@@ -19,6 +19,8 @@
   "search.build": "开始建造",
   "map.loading": "正在加载{place}...",
   "map.failed": "无法加载{place}。",
+  "map.tilesFailed": "无法加载部分地图细节。",
+  "map.retry": "重试",
   "map.no3d": "这个浏览器无法显示 3D。请尝试开启硬件加速。",
   "map.label": "{place}的 3D 地图。方向键移动，按住 Shift 再按方向键可旋转和倾斜，加号和减号缩放。",
   "map.choose": "{place}，{where}。选择其他地点",

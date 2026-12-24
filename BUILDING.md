@@ -143,6 +143,16 @@ Older lessons that still hold:
 - **Simplify what stands in for many.** Tokyo first took 359 MB of graphics memory against 220 MB for London. Its joined blocks had about eight corners each and rooftop machinery that small houses don't have, and raised roads kept every corner loose. Outlines may now stray 4 m from the houses, `joinedFrom` in `scene.json` tells the viewer to leave those roofs bare, and raised roads and flat roofs share their corners too. That took it to 274 MB, and it opens and runs as fast as London.
 - **A very long landmark is simplified until it fits.** `npm run landmark` removes more small detail from the light shape of a palace such as the Louvre, and keeps the detail up close.
 
+### Loading squares as people move
+
+Philadelphia uses the same square files as Paris and Yosemite. In Philadelphia, moving or turning the camera changes which squares are needed. The viewer keeps those in sight, looks a short way ahead and keeps up to six nearby squares for a quick turn back. Roads at ground level, water, terrain, photos and trees still cover the whole place. A missing square can leave a gap while the rest of the view works.
+
+- **Editing a place** still means editing its source files. The site applies edits before cutting squares. The checker sees the original outlines in `scene.json`. Leave generated files out of the pull request.
+- **Trying another place** means adding its id to `STREAMED` in `packages/opencities/src/streamed.mjs` and preparing the site again. Compare the opening, a turn, a wide view and street level against the whole map. Run the speed check above. Square size trades network round trips against time spent building each shape.
+- **Loading and release** use up to six requests at once. Each has eight seconds. A square that fails is tried again after one second, and then cut from the whole map after three more. If the opening squares take more than 2.5 seconds, the base appears while downloads continue. The viewer checks downloaded files against the prepared map. Releasing a square removes its tap targets, shadows and graphics together. Estimates reserve space until the renderer can count the compact vertex and index arrays. The 90 MB small-screen and 150 MB large-screen limits cover these arrays for streamed squares only. They exclude the rest of the scene and temporary work.
+- **Walking, driving and links to unloaded buildings** need the complete map. The viewer keeps the squares already loaded, fetches the rest and, for unavailable squares, tries the original scene from the same version. If that fails, the existing view stays usable. A complete map stays loaded until the place closes. The streaming budget no longer applies.
+- **Embedding the viewer** works with `mountCity` as before. Pass `streamBuildings: false` for the original scene, or use `city.complete()` to wait for every square. `city.tileStatus()` reports active, pending and failed keys and compact bytes while streaming. Use `onTileError` to show a control for `city.retryTiles()`. With the site running, `CHANNEL=chrome node site/scripts/check-tiles.mjs` tests recovery and navigation.
+
 ## By kind of place
 
 - **Big cities:** the skyline and the waterfront carry the view. Expect the map to have many recorded heights and real sections downtown, and few farther out. Around New York there are about 97,000 buildings within 6 km, so most of them can't be drawn. When water divides the city, the shore the map is centered on is kept fullest.
@@ -175,7 +185,7 @@ Older lessons that still hold:
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
 | Freeways in trenches are drawn at street level | Cut the ground open along them |
 | Landmarks have a detailed version up close, but the buildings around them are plain at every distance | Load detailed walls, shopfronts and street furniture block by block, the same way |
-| A place is limited to a 10 MB download, and to 26,000 buildings and 6 km from the center, or about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km). Even with squares, the whole map loads in the end | Load squares only as people move, with less detail far away |
+| A place is limited to a 10 MB download, and to 26,000 buildings and 6 km from the center, or about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km). Except in Philadelphia, the whole map loads in the end | Try loading on demand in more places and simplify distant scenery |
 | Trees share a few typical shapes and keep their leaves all year | Local species and seasons |
 | Automatic checks cover format, position, size and whether a source is listed. They can't tell whether a fact is true | A checker that opens each source and compares it with the fact |
 | Places don't update when the map changes | A scheduled job that finds changed buildings and opens a pull request |

@@ -19,6 +19,8 @@
   "search.build": "Jetzt bauen",
   "map.loading": "{place} wird geladen...",
   "map.failed": "{place} konnte nicht geladen werden.",
+  "map.tilesFailed": "Einige Kartendetails konnten nicht geladen werden.",
+  "map.retry": "Erneut versuchen",
   "map.no3d": "Dieser Browser kann kein 3D anzeigen. Versuche, die Hardwarebeschleunigung einzuschalten.",
   "map.label": "3D-Karte von {place}. Pfeiltasten bewegen die Karte, Umschalt mit Pfeiltasten dreht und neigt sie, Plus und Minus zoomen.",
   "map.choose": "{place}, {where}. Anderen Ort wählen",

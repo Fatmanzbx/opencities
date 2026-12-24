@@ -19,6 +19,8 @@
   "search.build": "Constrúyela",
   "map.loading": "Cargando {place}...",
   "map.failed": "No se pudo cargar {place}.",
+  "map.tilesFailed": "No se pudieron cargar algunos detalles del mapa.",
+  "map.retry": "Reintentar",
   "map.no3d": "Este navegador no puede mostrar 3D. Prueba a activar la aceleración por hardware.",
   "map.label": "Mapa en 3D de {place}. Las flechas mueven el mapa, Mayús con las flechas lo gira e inclina, y más y menos cambian el zoom.",
   "map.choose": "{place}, {where}. Elegir otro lugar",

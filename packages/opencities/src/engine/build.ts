@@ -74,7 +74,7 @@ const UNITS_WITHIN = 1600;
 
 export type Known = (id: string | 0) => number;
 
-export function buildingGeometry(data: Pick<SceneData, "buildings" | "stadiums" | "gone" | "joinedFrom">, ground: Ground, known: Known, glass?: number, numbers = numbersOf(data.buildings.length, data.gone)) {
+export function buildingGeometry(data: Pick<SceneData, "buildings" | "stadiums" | "gone" | "joinedFrom">, ground: Ground, known: Known, glass?: number, numbers = numbersOf(data.buildings.length, data.gone), localRoofs = false) {
   let foot = 0;
   const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4 });
   type About = readonly [seed: number, kind: number, facade: number, height: number];
@@ -131,7 +131,7 @@ export function buildingGeometry(data: Pick<SceneData, "buildings" | "stadiums" 
     const main = [Math.min(34, size * (0.34 + 0.2 * rollOf(index, 2))), Math.min(20, size * (0.2 + 0.14 * rollOf(index, 3)))];
     const housed = fits(cx, cy, main[0] + 3, main[1] + 3);
     if (housed) box(cx, cy, along, main[0], main[1], deck, h > 60 ? 5.5 : 3.6, plant);
-    if (Math.hypot(cx, cy) > UNITS_WITHIN) return;
+    if (!localRoofs && Math.hypot(cx, cy) > UNITS_WITHIN) return;
     const units = Math.min(9, Math.round(area / 260));
     for (let i = 0; i < units; i++) {
       const x = left + wide * rollOf(index, 10 + i), y = low + deep * rollOf(index, 30 + i), a = 2.4 + 3 * rollOf(index, 50 + i), b = 2 + 1.6 * rollOf(index, 70 + i);
@@ -213,7 +213,7 @@ function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUnif
 }
 
 /** The ground, the sky, the streets and the traffic. Buildings, landmarks and raised roads come after, a square at a time. `rest` lets the page answer between the longer steps. */
-export async function buildCity(data: SceneData, look: Look, extras: Extras, rest: () => Promise<void>) {
+export async function buildCity(data: SceneData, look: Look, extras: Extras & { stream?: boolean }, rest: () => Promise<void>) {
   const scene = new THREE.Scene();
   const time = { value: 0 }, scale = { value: 1 }, ballpark = { value: 0.04 };
   const light = buildLight();
@@ -231,17 +231,32 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras, res
 
   const sun = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm };
   // The stencil lets each patch of ground darken only once, however many shadows cross it.
-  const shadowOf = (vertexShader: string, geometry: THREE.BufferGeometry) => {
+  const makeShadow = (vertexShader: string, geometry: THREE.BufferGeometry) => {
     const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { ...light.uniforms, uStorm: storm, uFar, uGrown: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
     shadow.renderOrder = 6;
+    return shadow;
+  };
+  const shadowOf = (vertexShader: string, geometry: THREE.BufferGeometry) => {
+    const shadow = makeShadow(vertexShader, geometry);
     scene.add(shadow);
     return shadow;
   };
   /** Everything built: its shape, how to make it again, and what shows it. */
-  type Standing = { make: () => THREE.BufferGeometry; solid: THREE.Mesh; shadow?: THREE.Mesh; box: THREE.Box3 };
-  const standing: Standing[] = [];
+  type Standing = {
+    make: () => THREE.BufferGeometry;
+    solid: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+    shadow?: ReturnType<typeof makeShadow>;
+    box: THREE.Box3;
+    model?: number;
+    arrival?: { show: { value: number }; settled: THREE.ShaderMaterial };
+    bytes: number;
+  };
+  const standing = new Set<Standing>(), mounted = new Set<() => void>();
+  /** The landmarks whose light shape stands on the map, by their place in the list. */
+  const landmarks = new Map<number, Standing["solid"]>(), hidden = new Set<number>();
+  let closed = false;
   const ground = groundOf(data.hills), decks = data.decks ?? [];
-  const detail = buildDetail({ ...extras, town: look.photo, conifers: look.conifers }, scene, () => standing.map((s) => s.solid.geometry), sun, ground, Boolean(data.hills), shadowOf);
+  const detail = buildDetail({ ...extras, town: look.photo, conifers: look.conifers }, scene, () => Array.from(standing, (s) => s.solid.geometry), sun, ground, Boolean(data.hills), shadowOf);
   const extra = { defines: detail.defines, uniforms: detail.uniforms };
 
   // Flat layers are painted in order without depth, so they never flicker against each other.
@@ -283,18 +298,64 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras, res
   const paintOf = (defines: Defines, show = { value: 1 }) => new THREE.ShaderMaterial({ defines: { ...defines, ...extra.defines }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...lit, ...extra.uniforms, uShow: show }, side: THREE.DoubleSide, transparent: show.value < 1 });
   const skins = new Map<string, THREE.ShaderMaterial>(), paintFor = (defines: Defines) => { const key = Object.keys(defines).join(), p = skins.get(key) ?? paintOf(defines); skins.set(key, p); return p; };
   /** Squares that just arrived, on their way to fully visible. */
-  const arriving: { solid: THREE.Mesh; show: { value: number }; settled: THREE.ShaderMaterial }[] = [];
-  const ready = (make: () => THREE.BufferGeometry) => { const g = make(); g.computeBoundingBox(); return letGo(compact(g)); };
-  const stand = (make: () => THREE.BufferGeometry, defines: Defines, fresh = false) => {
-    const geometry = ready(make), show = { value: 0 }, settled = paintFor(defines);
-    const solid = new THREE.Mesh(geometry, fresh ? paintOf(defines, show) : settled);
-    if (fresh) arriving.push({ solid, show, settled });
-    solid.renderOrder = 10;
-    scene.add(solid);
-    const own: Standing = { make, solid, box: geometry.boundingBox!.clone() };
-    if (!hills) { own.shadow = shadowOf(shadowVertex, geometry); own.shadow.frustumCulled = false; }
-    standing.push(own);
-    return solid;
+  const arriving = new Set<Standing>();
+  const compactOf = (g: THREE.BufferGeometry) => { g.computeBoundingBox(); return compact(g); };
+  const makeStanding = (make: Standing["make"], defines: Defines, fresh: boolean, measure: boolean, model?: number): Standing => {
+    const geometry = make();
+    let fade: THREE.ShaderMaterial | undefined;
+    try {
+      compactOf(geometry);
+      const bytes = measure ? (geometry.index?.array.byteLength ?? 0)
+        + Object.values(geometry.attributes).reduce((total, a) => total + a.array.byteLength, 0) : 0;
+      letGo(geometry);
+      const show = { value: 0 }, settled = paintFor(defines);
+      if (fresh) fade = paintOf(defines, show);
+      const solid = new THREE.Mesh(geometry, fade ?? settled);
+      solid.renderOrder = 10;
+      if (model !== undefined) solid.visible = !hidden.has(model);
+      const own: Standing = { make, solid, box: geometry.boundingBox!.clone(), model, bytes };
+      if (fresh) own.arrival = { show, settled };
+      if (!hills) { own.shadow = makeShadow(shadowVertex, geometry); own.shadow.frustumCulled = false; }
+      return own;
+    } catch (error) {
+      fade?.dispose();
+      geometry.dispose();
+      throw error;
+    }
+  };
+  const putUp = (pieces: Standing[]) => {
+    for (const { solid, shadow } of pieces) {
+      scene.add(solid);
+      if (shadow) scene.add(shadow);
+    }
+    for (const own of pieces) {
+      standing.add(own);
+      if (own.arrival) arriving.add(own);
+      if (own.model !== undefined) {
+        landmarks.set(own.model, own.solid);
+        own.solid.visible = !hidden.has(own.model);
+      }
+    }
+  };
+  const takeDown = (own: Standing) => {
+    standing.delete(own);
+    arriving.delete(own);
+    if (own.model !== undefined && landmarks.get(own.model) === own.solid) landmarks.delete(own.model);
+    own.solid.removeFromParent();
+    own.shadow?.removeFromParent();
+    own.solid.geometry.dispose();
+    own.shadow?.material.dispose();
+    if (own.arrival) own.solid.material.dispose();
+  };
+  const stand = (make: Standing["make"], defines: Defines, fresh = false, model?: number) => {
+    const own = makeStanding(make, defines, fresh, false, model);
+    try {
+      putUp([own]);
+      return own;
+    } catch (error) {
+      takeDown(own);
+      throw error;
+    }
   };
   /** Shadows reach past what casts them, so each is skipped only when all of its shadow is out of view. */
   const castTo = new THREE.Vector3();
@@ -312,9 +373,18 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras, res
     (shadow as THREE.Mesh & { boundingSphere?: THREE.Sphere }).boundingSphere = all.getBoundingSphere(new THREE.Sphere());
     shadow.frustumCulled = castTo.y > 0.01;
   };
-  /** The landmarks whose light shape stands on the map, by their place in the list. */
-  const landmarks = new Map<number, THREE.Mesh>(), hidden = new Set<number>();
   const deckShapes = decks.length ? decksOf(decks, look.road, data.deckColors, { ground, banks: data.banks ?? (data.posts && []), posts: data.posts }) : null;
+
+  const squareSteps = (spot: Spot, { b, p, t, m = [], k = {} }: Rows, put: (make: Standing["make"], defines: Defines, model?: number) => void) => {
+    const known = (id: string | 0) => k[id] ?? 0;
+    const steps: (() => void)[] = [], step = (make: Standing["make"], defines: Defines, model?: number) => steps.push(() => put(make, defines, model));
+    const own = { ...data, stadiums: [], buildings: b.map(([, ...rest]) => rest as SceneData["buildings"][number]) }, numbers = b.map(([n]) => n), sections = [...p, ...t];
+    if (b.length) step(() => buildingGeometry(own, ground, known, look.glass, numbers, extras.stream), {});
+    if (sections.length) step(() => partGeometry(sections, known, ground, look.glass), { PAINT: 1 });
+    if (deckShapes && (spot.d || spot.o)) step(() => deckShapes(spot.d ?? [], spot.o ?? []), { PAINT: 1 });
+    for (const [index, model] of m) step(() => modelGeometry([model], known, [index]), { PAINT: 1, MODEL: 1 }, index);
+    return steps;
+  };
 
   // Stadiums: an open bowl, a field and floodlights.
   if (data.stadiums.length) {
@@ -488,7 +558,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras, res
     /** What a landmark's detailed version needs from the city. */
     closeUp: {
       scene, small: detail.small, skin: { defines: extra.defines, uniforms: { ...lit, ...extra.uniforms } },
-      swap(index: number, detailed: boolean) { if (detailed) hidden.add(index); else hidden.delete(index); const m = landmarks.get(index); if (m) m.visible = !detailed; },
+      swap(index: number, detailed: boolean) { if (closed) return; if (detailed) hidden.add(index); else hidden.delete(index); const m = landmarks.get(index); if (m) m.visible = !detailed; },
     },
     spots,
     country: Boolean(look.country),
@@ -503,7 +573,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras, res
     /** Hides the lights of the lamps in this list far below the ground, and shows all others. */
     dim(which: Set<number>) { const at = lamps.geometry.attributes.position as THREE.BufferAttribute; spots.forEach(([, y], i) => at.setY(i, which.has(i) ? -900 : y)); at.needsUpdate = true; },
     /** Everything built, in pieces that give their triangle corners when asked. */
-    pieces: (): Piece[] => standing.map(({ make, box }) => {
+    pieces: (): Piece[] => Array.from(standing, ({ make, box }) => {
       const { min, max } = box;
       return { x0: min.x, z0: min.z, x1: max.x, z1: max.z, corners: () => {
         const g = make(), at = g.getAttribute("position").array, order = g.index!.array, all = new Float32Array(order.length * 3);
@@ -519,27 +589,40 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras, res
       ];
     },
     /** Steps that build one square. Each is short, so the page can answer in between. */
-    square(spot: Spot, { b, p, t, m = [], k = {} }: Rows, fresh: boolean) {
-      const known = (id: string | 0) => k[id] ?? 0;
-      const steps: (() => void)[] = [], put = (make: () => THREE.BufferGeometry, defines: Defines) => steps.push(() => { stand(make, defines, fresh); if (castTo.y) spread(standing.at(-1)!); });
-      const own = { ...data, stadiums: [], buildings: b.map(([, ...rest]) => rest as SceneData["buildings"][number]) }, numbers = b.map(([n]) => n), sections = [...p, ...t];
-      if (b.length) put(() => buildingGeometry(own, ground, known, look.glass, numbers), {});
-      if (sections.length) put(() => partGeometry(sections, known, ground, look.glass), { PAINT: 1 });
-      if (deckShapes && (spot.d || spot.o)) put(() => deckShapes(spot.d ?? [], spot.o ?? []), { PAINT: 1 });
-      for (const [index, model] of m) {
-        put(() => modelGeometry([model], known, [index]), { PAINT: 1, MODEL: 1 });
-        steps.push(() => { const { solid } = standing.at(-1)!; landmarks.set(index, solid); solid.visible = !hidden.has(index); });
+    square(spot: Spot, rows: Rows, fresh: boolean) {
+      return squareSteps(spot, rows, (make, defines, model) => {
+        const own = stand(make, defines, fresh, model);
+        if (castTo.y) spread(own);
+      });
+    },
+    /** Mounts all of one square together and lets the caller release it again. */
+    mountSquare(spot: Spot, rows: Rows, fresh: boolean) {
+      if (closed) throw new Error("The city is closed");
+      const pieces: Standing[] = [];
+      const dispose = () => {
+        mounted.delete(dispose);
+        for (const own of pieces.splice(0)) takeDown(own);
+      };
+      try {
+        for (const step of squareSteps(spot, rows, (make, defines, model) => pieces.push(makeStanding(make, defines, fresh, true, model)))) step();
+        if (castTo.y) for (const own of pieces) spread(own);
+        putUp(pieces);
+        mounted.add(dispose);
+        return { bytes: pieces.reduce((total, own) => total + own.bytes, 0), dispose };
+      } catch (error) {
+        dispose();
+        throw error;
       }
-      return steps;
     },
     /** Draws the shadows that buildings cast on each other again, after more of them have arrived. */
     shade: detail.shade,
     /** Makes everything again that the graphics chip lost, as when a phone took its memory back. */
     restore(renderer: THREE.WebGLRenderer, done: () => void) {
       for (const s of standing) {
+        const geometry = letGo(compactOf(s.make()));
         s.solid.geometry.dispose();
-        s.solid.geometry = ready(s.make);
-        if (s.shadow) s.shadow.geometry = s.solid.geometry;
+        s.solid.geometry = geometry;
+        if (s.shadow) s.shadow.geometry = geometry;
       }
       hills?.draw(renderer, detail.small);
       detail.shade();
@@ -569,12 +652,14 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras, res
       flakes.o.visible = flakes.level.value > 0.01;
       light.settle(step, storm.value, detail.shade);
       reachShadows();
-      for (let i = arriving.length - 1; i >= 0; i--) {
-        const a = arriving[i];
+      for (const own of arriving) {
+        const a = own.arrival!;
         if ((a.show.value += 0.02 + step * 0.6) < 1) continue;
-        (a.solid.material as THREE.Material).dispose();
-        a.solid.material = a.settled;
-        arriving.splice(i, 1);
+        const fade = own.solid.material;
+        own.solid.material = a.settled;
+        own.arrival = undefined;
+        arriving.delete(own);
+        fade.dispose();
       }
       const night = light.uniforms.uNight.value;
       ballpark.value = 0.04 + 0.5 * night;
@@ -587,6 +672,12 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras, res
       drive(dt);
     },
     dispose() {
+      if (closed) return;
+      closed = true;
+      for (const unload of mounted) unload();
+      for (const own of standing) takeDown(own);
+      hidden.clear();
+      for (const paint of skins.values()) paint.dispose();
       detail.dispose();
       hills?.dispose();
       past?.dispose();
