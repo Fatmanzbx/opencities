@@ -5,6 +5,8 @@
 // One page at a time, so the numbers are fair. Compare two versions on the same computer, never two computers.
 import { chromium } from "playwright-core";
 
+/** What a place may take, as a phone sees it. Times depend on the computer, so these allow for one a little slower than ours. */
+const MOST = { "opens ms": 2000, "longest freeze ms": 200, "shapes MB": 250, "page MB": 150, "data to open MB": 2.5 };
 const site = process.env.SITE ?? "http://localhost:3517", desktop = Boolean(process.env.DESKTOP), rows = [];
 const browser = await chromium.launch({ channel: process.env.CHANNEL, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--enable-precise-memory-info", "--js-flags=--expose-gc"] });
 for (const place of process.argv.slice(2)) {
@@ -55,3 +57,8 @@ for (const place of process.argv.slice(2)) {
 }
 await browser.close();
 console.table(rows);
+if (!desktop && !process.env.SLOW) for (const r of rows) {
+  const over = Object.entries(MOST).filter(([k, most]) => r[k] > most);
+  console.log(over.length ? `✗ ${r.place} is over the limit: ${over.map(([k, most]) => `${k} ${r[k]}, at most ${most}`).join("; ")}` : `✓ ${r.place} is within every limit`);
+  if (over.length) process.exitCode = 1;
+}
