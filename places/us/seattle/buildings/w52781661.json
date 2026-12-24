@@ -1,0 +1,75 @@
+{
+ "id": "w52781661",
+ "name": "Smith Tower",
+ "by": "Fatmanzbx",
+ "facts": {
+  "height": {
+   "value": 148,
+   "source": "https://en.wikipedia.org/wiki/Smith_Tower",
+   "checked": "2026-12-24"
+  },
+  "floors": {
+   "value": 38,
+   "source": "https://en.wikipedia.org/wiki/Smith_Tower",
+   "checked": "2026-12-24"
+  },
+  "year": {
+   "value": "1914",
+   "source": "https://en.wikipedia.org/wiki/Smith_Tower",
+   "checked": "2026-12-24"
+  },
+  "architect": {
+   "value": "Gaggin & Gaggin",
+   "source": "https://en.wikipedia.org/wiki/Smith_Tower",
+   "checked": "2026-12-24"
+  },
+  "use": {
+   "value": "Offices and homes",
+   "source": "https://en.wikipedia.org/wiki/Smith_Tower",
+   "checked": "2026-12-24"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/52781661",
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://en.wikipedia.org/wiki/Smith_Tower",
+  "https://commons.wikimedia.org/wiki/Category:Smith_Tower_(Seattle)"
+ ],
+ "notes": "Outlines are the map's own building parts. Heights follow the 2021 King County laser scan (USGS 3DEP): the wide block is 74 m, the tower's walls end at about 116 m and its pyramid peaks at 141 m, which matches Wikipedia's 462 ft roof. The thin top reaches Wikipedia's 484 ft (148 m), above what the scan saw. The white terracotta color is estimated from photos.",
+ "sections": [
+  {
+   "outline": [[47.601816,-122.3318782],[47.601816,-122.3315717],[47.6019059,-122.3313918],[47.6020137,-122.3314917],[47.6020047,-122.3315184],[47.6020496,-122.3315584],[47.6020586,-122.3315317],[47.6022068,-122.331665],[47.6021304,-122.3318449],[47.6021125,-122.3318315],[47.6020855,-122.3318982],[47.6021035,-122.3319181],[47.6020361,-122.3320714]],
+   "top": 74,
+   "wall": "#dedad1",
+   "windows": "separate",
+   "roofColor": "#8a877c"
+  },
+  {
+   "outline": [[47.6019867,-122.3320181],[47.6018475,-122.3318915],[47.601843,-122.3318782],[47.6019103,-122.3317183],[47.6019193,-122.3317116],[47.6020631,-122.3318382],[47.6020631,-122.3318515],[47.6019957,-122.3320181]],
+   "top": 116,
+   "wall": "#dedad1",
+   "windows": "separate",
+   "roofColor": "#dedad1"
+  },
+  {
+   "outline": [[47.6019867,-122.3320181],[47.6018475,-122.3318915],[47.601843,-122.3318782],[47.6019103,-122.3317183],[47.6019193,-122.3317116],[47.6020631,-122.3318382],[47.6020631,-122.3318515],[47.6019957,-122.3320181]],
+   "base": 116,
+   "top": 141,
+   "roof": "pointed",
+   "roofHeight": 25,
+   "wall": "#dedad1",
+   "windows": "none",
+   "roofColor": "#d3cfc4"
+  },
+  {
+   "outline": [[47.6019469,-122.3318792],[47.6019469,-122.3318552],[47.601963,-122.3318552],[47.601963,-122.3318792]],
+   "base": 138,
+   "top": 148,
+   "roof": "pointed",
+   "roofHeight": 6,
+   "wall": "#c9c5b8",
+   "windows": "none",
+   "roofColor": "#c9c5b8"
+  }
+ ]
+}
