@@ -76,6 +76,8 @@ export async function spot(text) {
   return [Number(hit.lat), Number(hit.lon)];
 }
 
+/** The furthest a map may reach from its center, in meters. Trees are saved as half meters in 16 bits, which end just past 16 km, and the ground is drawn 5% wider than the map. */
+export const FURTHEST = 15_000;
 /** Meters from the center to the edge of the map. Larger places get larger maps. */
 export const reachOf = ({ kind, population }) => (kind === "park" ? 6000 : Math.round(Math.min(6000, Math.max(1500, 1000 * Math.sqrt((population ?? MIN_PEOPLE) / 3000))) / 100) * 100);
 export const slug = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
