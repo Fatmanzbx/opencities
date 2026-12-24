@@ -276,7 +276,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   let hills: ReturnType<typeof buildHills> | null = null;
   if (data.hills) {
     const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
-    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country));
+    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream);
     scene.add(hills.mesh);
   } else {
     flat(flatGeometry(data.green.map(pairs)), look.green, 2);
@@ -544,6 +544,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     follow(eye: THREE.Vector3, target: THREE.Vector3, distance: number) {
       sky.position.copy(eye);
       detail.follow(eye);
+      hills?.follow?.(eye, target, distance);
       const size = Math.max(1, distance / 430);
       for (const w of [rain.o, flakes.o]) {
         w.position.set(target.x, ground(target.x, target.z), target.z);
@@ -551,6 +552,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       }
       traffic.visible = distance < 3500;
     },
+    terrainStatus: () => hills?.status() ?? null,
     /** Draws things at their real size, for someone standing in the street. */
     close(on: boolean) { real = on; traffic.geometry = on ? near.body : far.body; traffic.material = on ? near.paint : far.paint; },
     /** What a new surface needs to share the city's light, shadows and weather. */

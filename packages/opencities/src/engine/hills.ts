@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { cornersOf } from "./corners.ts";
 import { picture } from "./detail.ts";
 import { beyondFragment, LIGHT, terrainFragment, terrainVertex } from "./shaders.ts";
+import { PATCH_CELLS, terrainGrid, terrainPatches } from "./terrain.ts";
 
 /** Real ground heights on a square grid, in decimeters above the sea. Each number is the change from the one before it, row by row from the north, which keeps the file small. */
 export type Hills = { half: number; across: number; steps: number[] };
@@ -46,32 +47,27 @@ export function footing(ground: Ground, ring: THREE.Vector2[]) {
 }
 
 /** The hills, wearing the map's own colors until the photos arrive. `paint` holds the flat layers in the order they are painted. */
-export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry; color: string; over?: boolean }[], uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false) {
-  const { half, across } = hills, up = heightsOf(hills), cell = (2 * half) / (across - 1);
-  const position = new Float32Array(across * across * 3), normal = new Float32Array(across * across * 3), index = new Uint32Array((across - 1) ** 2 * 6);
-  let used = 0;
-  const at = (i: number, j: number) => up[Math.min(across - 1, Math.max(0, j)) * across + Math.min(across - 1, Math.max(0, i))];
-  for (let j = 0; j < across; j++) for (let i = 0; i < across; i++) {
-    const k = (j * across + i) * 3;
-    position[k] = i * cell - half; position[k + 1] = up[j * across + i]; position[k + 2] = j * cell - half;
-    const x = at(i - 1, j) - at(i + 1, j), z = at(i, j - 1) - at(i, j + 1), long = Math.sqrt(x * x + 4 * cell * cell + z * z);
-    normal[k] = x / long; normal[k + 1] = (2 * cell) / long; normal[k + 2] = z / long;
-    if (i + 1 < across && j + 1 < across) { const a = j * across + i, d = a + across; index[used++] = a; index[used++] = d; index[used++] = a + 1; index[used++] = a + 1; index[used++] = d; index[used++] = d + 1; }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(position, 3));
-  g.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
-  g.setIndex(new THREE.BufferAttribute(index, 1));
+export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry; color: string; over?: boolean }[], uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false, stream = false) {
+  const { half, across } = hills, grid = terrainGrid(hills, heightsOf(hills));
   const map = { value: null as THREE.Texture | null };
-  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half } }, side: THREE.DoubleSide }));
-  mesh.renderOrder = 5;
-  mesh.frustumCulled = false;
+  const material = new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half } }, side: THREE.DoubleSide });
+  const patches = stream && across > PATCH_CELLS + 1 ? terrainPatches(hills, grid, groundOf(hills), material) : null;
+  const mesh = patches?.mesh ?? new THREE.Mesh(grid.exact({ x0: 0, z0: 0, x1: across - 1, z1: across - 1 }), material);
+  if (!patches) {
+    mesh.renderOrder = 5;
+    mesh.frustumCulled = false;
+  }
   let target: THREE.WebGLRenderTarget | null = null;
+  let closed = false;
   return {
     mesh,
+    follow: patches?.follow,
+    status: () => patches?.status() ?? null,
     /** Paints the land, parks and streets into one picture, once. Where nothing is painted, the sea shows. */
     draw(renderer: THREE.WebGLRenderer, small: boolean) {
+      if (closed) return;
       const size = Math.min(small ? 2048 : 4096, renderer.capabilities.maxTextureSize), only = new THREE.Scene();
+      target?.dispose();
       target = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
       target.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       const eye = new THREE.OrthographicCamera(-half, half, half, -half, 1, 100);
@@ -101,7 +97,12 @@ export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry
       map.value = target.texture;
     },
     dispose() {
+      if (closed) return;
+      closed = true;
+      patches?.dispose();
       target?.dispose();
+      target = null;
+      map.value = null;
     },
   };
 }
