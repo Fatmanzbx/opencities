@@ -232,6 +232,7 @@
   "privacy.github": "Les contributions se font sur GitHub. Votre nom d'utilisateur et ce que vous envoyez y sont publics. Votre nom d'utilisateur et votre photo GitHub apparaissent aussi sur la page des contributeurs et sur votre certificat.",
   "privacy.fix": "Pour corriger ou supprimer quelque chose, <a>ouvrez une issue sur GitHub</a>.",
   "people.thanks": "Merci à toutes les personnes qui ont aidé à construire OpenCities. <a>Ajoutez votre nom</a>.",
+  "people.recent": "Plus récents",
   "leaders": "Classement",
   "leaders.places_one": "{count} lieu",
   "leaders.places_other": "{count} lieux",

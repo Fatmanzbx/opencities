@@ -232,6 +232,7 @@
   "privacy.github": "贡献在 GitHub 上进行。你的用户名和提交内容在那里是公开的。贡献者页面和你的证书也会显示你的用户名和 GitHub 头像。",
   "privacy.fix": "如需更正或删除内容，请<a>在 GitHub 上提交 issue</a>。",
   "people.thanks": "感谢每一位帮助建造 OpenCities 的人。<a>加上你的名字</a>。",
+  "people.recent": "最新",
   "leaders": "排行榜",
   "leaders.places_one": "{count} 个地点",
   "leaders.places_other": "{count} 个地点",

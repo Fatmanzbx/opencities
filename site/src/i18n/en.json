@@ -232,6 +232,7 @@
   "privacy.github": "Contributions happen on GitHub. Your username and what you submit are public there. Your username and GitHub picture also appear on the contributors page and on the certificate made for you.",
   "privacy.fix": "To correct or remove something, <a>open an issue on GitHub</a>.",
   "people.thanks": "Thank you to everyone who has helped build OpenCities. <a>Add your name</a>.",
+  "people.recent": "Most recent",
   "leaders": "Leaderboard",
   "leaders.places_one": "{count} place",
   "leaders.places_other": "{count} places",

@@ -232,6 +232,7 @@
   "privacy.github": "参加はGitHubで行います。ユーザー名と提出した内容はGitHubで公開されます。ユーザー名とGitHubの画像は、参加者のページとあなたの証明書にも表示されます。",
   "privacy.fix": "修正や削除を希望する場合は、<a>GitHubでissueを作成してください</a>。",
   "people.thanks": "OpenCitiesづくりに参加してくださった皆さん、ありがとうございます。<a>あなたも参加しませんか</a>。",
+  "people.recent": "新着順",
   "leaders": "ランキング",
   "leaders.places_one": "{count}か所",
   "leaders.places_other": "{count}か所",
