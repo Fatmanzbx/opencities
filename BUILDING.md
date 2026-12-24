@@ -54,6 +54,14 @@ What we have learned so far about building cities, towns and national parks, and
 - **Water is often drawn twice.** Where a river meets the sea, the map may have a coastline, a water shape and a center line for the same water. The builder keeps only one.
 - **Photos can fail at full size.** The builder then asks for quarters. If `far.webp` and `far-small.webp` are nearly the same size, the photo came back small, so run the command again later.
 
+## Street level
+
+- **`npm run new` writes `street.json` and `intros.json`,** for a street-level view. The 3D map doesn't load them.
+- **Shops** come from OpenStreetMap: names, places, addresses and opening hours. Volunteers record them, so some are out of date and many have no hours.
+- **Ratings aren't saved.** Google's terms don't allow its ratings on another map.
+- **Introductions** need an article within 350 m of a building the map links to Wikidata, or within 120 m of one with the same name. A building with no name on the map gets none.
+- **Buildings above a street:** a `layer` tag isn't enough to raise one, because people also give it to ordinary buildings over a tunnel. The United States Capitol has one. The map must give the underside's height, call it a bridge, or show a station with a street beneath it. The height is a typical 5 m when the map doesn't say.
+
 ## Speed
 
 - Show the plain city first, then fade in photos and trees.

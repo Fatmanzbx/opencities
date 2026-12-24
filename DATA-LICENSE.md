@@ -17,6 +17,7 @@ The background music on opencities.dev is not in this repository and is not cove
 
 ## Sources under other terms
 
+- **Introductions of buildings** in each place's `intros.json`: from Wikipedia, shortened, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and not the ODbL. Each one links to its article, which lists its authors.
 - **Vancouver, BC:** street trees, parks, shoreline and building surveys from the City of Vancouver. Contains information licensed under the [Open Government Licence – Vancouver](https://opendata.vancouver.ca/pages/licence/).
 - **Vancouver, BC:** terrain, roof estimates and bridge profiles derived from [LidarBC](https://lidar.gov.bc.ca/) surface and ground grids. Contains information licensed under the [Open Government License – British Columbia](https://pub.data.gov.bc.ca/license/OGL-vbc2.0.pdf).
 - **Washington, DC:** aerial photos, laser scan and 3D buildings from the District of Columbia (DC GIS, Office of Planning, CyberCity 3D), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped, recolored and simplified.

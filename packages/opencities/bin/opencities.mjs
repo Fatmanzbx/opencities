@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // opencities new "Portland, Maine"       build a place
 // opencities measure [folder]             measure its heights with a public laser scan
+// opencities street [folder]             read its shops and introductions again, for street level
 // opencities check [folder]               check places before you open a pull request
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -14,6 +15,7 @@ const HELP = `OpenCities: build our cities in 3D, together.
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
       --approved "issue link"             Skip the size rule once a maintainer has agreed
   opencities measure places/us/portland  Measure its heights, ground and trees with a public laser scan (US only)
+  opencities street places/us/portland   Read its shops and introductions again, for street level ("new" already does this)
   opencities check [places/us/portland]   Check one place, or all of them
 `;
 const { values, positionals: [command, target] } = parseArgs({ allowPositionals: true, options: { at: { type: "string" }, reach: { type: "string" }, extract: { type: "string" }, approved: { type: "string" }, help: { type: "boolean", short: "h" } } });
@@ -79,6 +81,7 @@ async function create(query) {
   save("facts.json", `{\n${Object.entries(facts).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}\n`);
   save("trees.bin", trees);
   say(`Built ${folder}: ${counts.drawn} buildings (${counts.recorded} with a recorded height, ${counts.floors} from their floors, ${counts.guessed} estimated), ${counts.trees} trees, ${Math.round(relief)} m from low to high ground.`);
+  await (await import("../src/builder/street.mjs")).addStreet(folder, say);
   say("See it with: npm run dev");
 }
 
@@ -90,7 +93,8 @@ try {
     save();
     say(`Measured ${counts.city + counts.scan + counts.sections} buildings (${counts.city} from city records and the scan, ${counts.scan} from the scan alone, ${counts.sections} that the map already drew in sections). ${counts.kept} kept their old height, and ${counts.split} are newly split into sections.`);
     if (newer.length) say(`Probably built since the scan, so check these by hand: ${newer.map(([id, was, now]) => `${id} (map ${Math.round(was)} m, scan ${Math.round(now)} m)`).join(", ")}`);
-  } else if (command === "check") process.exitCode = (await import("../src/check.mjs")).check(target) ? 0 : 1;
+  } else if (command === "street" && target) await (await import("../src/builder/street.mjs")).addStreet(target.replace(/\/$/, ""), say);
+  else if (command === "check") process.exitCode = (await import("../src/check.mjs")).check(target) ? 0 : 1;
   else { say(HELP); process.exitCode = 1; }
 } catch (e) {
   console.error(`\n${e.message}`);
