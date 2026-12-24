@@ -1,0 +1,15 @@
+{
+  "id": "w299348074",
+  "name": "Hampton Hotel",
+  "by": "gdilla",
+  "shapeSources": [
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2015",
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2009",
+    "https://www.openstreetmap.org/way/299348074"
+  ],
+  "notes": "City of Vancouver 2015 outline 6571065 and 2009 LiDAR heights above grade. Colours and windows are estimates.",
+  "sections": [
+    {"outline":[[49.2827993,-123.1014262],[49.2831331,-123.1014118],[49.2831293,-123.1012097],[49.282795,-123.1012177]],"top":10.26,"wall":"#bc795b","roofColor":"#91897e","windows":"separate"},
+    {"outline":[[49.2828854,-123.1014225],[49.2828855,-123.1013843],[49.2830807,-123.1013847],[49.2830806,-123.1014141],[49.2831331,-123.1014118],[49.2831296,-123.1012258],[49.2828023,-123.1012251],[49.2828022,-123.101425],[49.2828278,-123.101425]],"top":11.72,"wall":"#bc795b","roofColor":"#91897e","windows":"separate","base":10.26}
+  ]
+}

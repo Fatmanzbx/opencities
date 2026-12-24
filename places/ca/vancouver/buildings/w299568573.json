@@ -1,0 +1,14 @@
+{
+  "id": "w299568573",
+  "name": "Chinese Times Building",
+  "by": "gdilla",
+  "shapeSources": [
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2015",
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2009",
+    "https://www.openstreetmap.org/way/299568573"
+  ],
+  "notes": "City of Vancouver 2015 outline 6597608 and 2009 LiDAR heights above grade. Colours and windows are estimates.",
+  "sections": [
+    {"outline":[[49.2805549,-123.1038951],[49.2805614,-123.1042463],[49.2807539,-123.1042385],[49.2807479,-123.1038871]],"top":9.92,"wall":"#be805b","roofColor":"#928778","windows":"separate"}
+  ]
+}

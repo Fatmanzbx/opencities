@@ -63,7 +63,8 @@ What we have learned so far about building cities, towns and national parks, and
 - **Big cities:** the skyline and the waterfront carry the view. Expect the map to have many recorded heights and real sections downtown, and few farther out. Around New York there are about 97,000 buildings within 6 km, so most of them can't be drawn. When water divides the city, the shore the map is centered on is kept fullest.
 - **Towns:** expect almost no recorded heights. Pitched roofs, trees and the main street matter most. Fix the town hall, the church, the library and the campus by hand.
 - **National parks:** nobody has added one yet, so this comes from the code and not from experience. Center the map with `--at` on a valley or a famous viewpoint, because the middle of a park is often empty. Ground is sampled every 24 m instead of 32 m, and trails and streams are drawn. Please write down what you find.
-- **Places outside the US:** none have been added yet either. There is no aerial photo, so the ground uses the style's colors. Look for the country's own open photos and laser scans.
+- **Places outside the US:** the builder uses the style's ground colors where it has no aerial photos. In Vancouver, we subtracted [LidarBC](https://lidar.gov.bc.ca/) ground heights from surface heights inside each footprint to estimate roofs. The City's [2009 survey](https://opendata.vancouver.ca/explore/dataset/building-footprints-2009/) separates wings of older landmarks. Check newer construction against the scan.
+- **Bridges:** sample the road along its center line and remove returns from towers and overhead signs. Check both ends against the viewer's ground grid. At Lions Gate, the north approach needed about 7 m of adjustment to meet the coarser ground. Leave the raised road out of the ground streets so cars only cross on the deck.
 
 ## Limits today, and ideas to try
 
@@ -84,7 +85,7 @@ What we have learned so far about building cities, towns and national parks, and
 
 ## Mistakes to avoid
 
-- **Don't rebuild Chicago, San Francisco, Scottsdale or Washington with `npm run new`.** Their scan detail would be replaced by estimates, so the command refuses.
+- **Don't rebuild Chicago, San Francisco, Scottsdale, Vancouver or Washington with `npm run new`.** Their scan detail would be replaced by estimates, so the command refuses.
 - **Don't edit `scene.json` by hand.** Put improvements in `buildings/`, which survives a rebuild.
 - **Don't hide a guess.** Say what you estimated in `notes`. An honest gap is better than a confident mistake.
 - **Don't trace Google, Apple or Bing,** even to check a shape. It would put the whole project's license at risk.

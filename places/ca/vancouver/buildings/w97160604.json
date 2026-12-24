@@ -1,0 +1,15 @@
+{
+  "id": "w97160604",
+  "name": "Vogue Theatre",
+  "by": "gdilla",
+  "shapeSources": [
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2015",
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2009",
+    "https://www.openstreetmap.org/way/97160604"
+  ],
+  "notes": "City of Vancouver 2015 outline 6575324 and 2009 LiDAR heights above grade. Colours and windows are estimates.",
+  "sections": [
+    {"outline":[[49.2798288,-123.1219139],[49.2799747,-123.1216929],[49.2797481,-123.1213427],[49.2796023,-123.1215639]],"top":16.6,"wall":"#e3cfb4","roofColor":"#a3998d","windows":"separate"},
+    {"outline":[[49.2797481,-123.1213427],[49.2796176,-123.1215406],[49.2796601,-123.1216031],[49.2797864,-123.1214019]],"top":22.4,"wall":"#e3cfb4","roofColor":"#a3998d","windows":"separate","base":16.6}
+  ]
+}

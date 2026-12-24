@@ -1,0 +1,19 @@
+{
+  "id": "w301875556",
+  "name": "Orpheum",
+  "by": "gdilla",
+  "shapeSources": [
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2015",
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2009",
+    "https://www.openstreetmap.org/way/301875556"
+  ],
+  "notes": "City of Vancouver 2015 outline 6526536 and 2009 LiDAR heights above grade. Colours and windows are estimates. The Granville entrance uses City outline 6526817.",
+  "sections": [
+    {"outline":[[49.2800307,-123.1207825],[49.2804666,-123.1201245],[49.280235,-123.1197676],[49.2799414,-123.1202108],[49.2799431,-123.1202135],[49.2798233,-123.1203958],[49.2798444,-123.1204282],[49.2798222,-123.1204621]],"top":14.61,"wall":"#b46b52","roofColor":"#907a69","windows":"separate"},
+    {"outline":[[49.2800605,-123.1205278],[49.2801272,-123.1206286],[49.2801708,-123.1205637],[49.2801048,-123.1204584]],"top":20.09,"wall":"#b46b52","roofColor":"#907a69","windows":"separate","base":14.61},
+    {"outline":[[49.2799097,-123.1202994],[49.2799741,-123.1203971],[49.2800213,-123.1203253],[49.2799581,-123.1202247]],"top":20.43,"wall":"#b46b52","roofColor":"#907a69","windows":"separate","base":14.61},
+    {"outline":[[49.2799581,-123.1202247],[49.2800213,-123.1203253],[49.2799741,-123.1203971],[49.2800605,-123.1205278],[49.2801048,-123.1204584],[49.2801708,-123.1205637],[49.2803906,-123.1202362],[49.280174,-123.1198916]],"top":24.17,"wall":"#b46b52","roofColor":"#907a69","windows":"separate","base":14.61},
+    {"outline":[[49.280174,-123.1198916],[49.2803906,-123.1202362],[49.2804652,-123.1201252],[49.2802407,-123.1197886]],"top":25.53,"wall":"#b46b52","roofColor":"#907a69","windows":"separate","base":14.61},
+    {"outline":[[49.2804439,-123.1209827],[49.2802149,-123.1206288],[49.2802033,-123.1206464],[49.2802009,-123.1206428],[49.2801637,-123.1206991],[49.2803952,-123.1210562]],"top":9.42,"wall":"#b46b52","roofColor":"#907a69","windows":"separate"}
+  ]
+}

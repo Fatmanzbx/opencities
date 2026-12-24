@@ -1,0 +1,17 @@
+{
+  "id": "w114505109",
+  "name": "Cathedral Place",
+  "by": "gdilla",
+  "shapeSources": [
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2015",
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2009",
+    "https://www.openstreetmap.org/way/114505109"
+  ],
+  "notes": "City of Vancouver 2015 outline 6528677 and 2009 LiDAR heights above grade. Colours and windows are estimates. The podium follows the OpenStreetMap tower footprint. The roof pitch is estimated within the measured top section.",
+  "sections": [
+    {"outline":[[49.2841308,-123.1203817],[49.2839198,-123.1200601],[49.2842554,-123.1195427],[49.2842945,-123.1196021],[49.284461,-123.1198767]],"top":59.13,"wall":"#e0cea9","roofColor":"#bcad94","windows":"separate"},
+    {"outline":[[49.2841878,-123.1202719],[49.2841956,-123.1202839],[49.2841975,-123.1202808],[49.2841572,-123.1202208],[49.2841288,-123.1202656],[49.2839857,-123.120053],[49.2839612,-123.1200931],[49.28411,-123.1203199],[49.2841184,-123.120307],[49.2841417,-123.1203425]],"top":70.16,"wall":"#e0cea9","roofColor":"#bcad94","windows":"separate","base":59.13},
+    {"outline":[[49.2842086,-123.120264],[49.284427,-123.1199066],[49.2842138,-123.119602],[49.2841815,-123.1196513],[49.2839966,-123.1199538],[49.2840232,-123.1199918],[49.2839857,-123.120053],[49.2841288,-123.1202656],[49.2841572,-123.1202208],[49.2841975,-123.1202808]],"top":90.87,"wall":"#e0cea9","roofColor":"#bcad94","windows":"separate","base":59.13},
+    {"outline":[[49.2843072,-123.1199367],[49.2842067,-123.1197845],[49.2840415,-123.1200391],[49.2841419,-123.1201916]],"top":103.52,"wall":"#e0cea9","roofColor":"#61998b","windows":"separate","roof":"pointed","roofHeight":8.9,"base":90.87}
+  ]
+}
