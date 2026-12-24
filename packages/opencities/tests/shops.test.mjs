@@ -56,23 +56,40 @@ test("traffic lights stand beside a crossing, facing the drivers, and take turns
 });
 test("a lamp knows its own street", () => assert.equal(streetOf(roadsOf([[12, -400, 0, 400, 0], [6, 0, -400, 0, 400]]), [30, 8, 6, 12]).road, 0));
 
-test("a streamed shop sign follows its wall arriving, leaving and returning", (t) => {
+function signFixture(t, centers) {
+  t.mock.method(performance, "now", () => 0);
   const pen = { measureText: (text) => ({ width: text.length * 10 }), fillRect() {}, strokeRect() {}, fillText() {} };
   const doc = globalThis.document;
   globalThis.document = { createElement: () => ({ getContext: () => pen }) };
   t.after(() => { if (doc) globalThis.document = doc; else delete globalThis.document; });
   const renderer = { initTexture() {}, copyTextureToTexture() {} }, ground = () => 0, noRoof = () => -Infinity;
-  const empty = [], block = solidsOf({ buildings: [["w1", 20, -15, -15, 15, -15, 15, 15, -15, 15]] }, ground, true);
-  const world = worldOf(empty, ground, []), roads = roadsOf([[12, -100, -45, 100, -45]]);
-  const shops = shopsOf(new THREE.Scene(), world, roads, { shops: [{ id: "n1", kind: "cafe", name: "Cafe", at: [0, 0] }], timeZone: "UTC" }, (at) => at, {}, true);
+  const blocks = solidsOf({ buildings: centers.map((x) => [`w${x}`, 20, 2 * x - 15, -15, 2 * x + 15, -15, 2 * x + 15, 15, 2 * x - 15, 15]) }, ground, true);
+  const world = worldOf([], ground, []), roads = roadsOf([[12, -100, -45, 220, -45]]);
+  const file = { shops: centers.map((x) => ({ id: `n${x}`, kind: "cafe", name: "Cafe", at: [x, 0] })), timeZone: "UTC" };
+  const shops = shopsOf(new THREE.Scene(), world, roads, file, (at) => at, {}, true);
   t.after(() => shops.dispose());
   const follow = (solids) => { world.setSolids(solids, noRoof); shops.follow(renderer, 0, 20, solids); };
-  follow(empty);
+  return { shops, blocks, follow };
+}
+
+test("a streamed shop sign follows its wall arriving, leaving and returning", (t) => {
+  const { shops, blocks, follow } = signFixture(t, [0]);
+  follow([]);
   assert.equal(shops.count(), 0);
-  follow(block);
+  follow(blocks);
   assert.equal(shops.count(), 1);
-  follow(empty);
+  follow([]);
   assert.equal(shops.count(), 0);
-  follow(block);
+  follow(blocks);
   assert.equal(shops.count(), 1);
+});
+
+test("a sign waiting for the next frame loses its wall before it can be drawn", (t) => {
+  const { shops, blocks, follow } = signFixture(t, [0, 22, 44, 84]);
+  follow(blocks);
+  assert.equal(shops.count(), 3);
+  follow(blocks.slice(0, 3));
+  assert.equal(shops.count(), 3);
+  follow(blocks);
+  assert.equal(shops.count(), 4);
 });

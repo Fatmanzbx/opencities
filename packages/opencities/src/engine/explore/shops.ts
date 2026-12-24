@@ -186,7 +186,7 @@ export function shopsOf(scene: THREE.Scene, world: World, roads: Roads, file: Sh
         if (s) { put(up, key(s.x, s.z), s); fresh = true; }
         else if (solids) waitForWall(shop);
       }
-      if (moved || removed || (fresh && !todo.length) || (fresh && !wanted.length)) {
+      if (moved || wallsChanged || (fresh && !todo.length) || (fresh && !wanted.length)) {
         fresh = false;
         const near: [number, Sign][] = [], n = Math.ceil(SEEN / CELL), cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
         for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const s of up.get(`${cx + i},${cz + j}`) ?? []) { const d = Math.hypot(s.x - x, s.z - z); if (d < SEEN + 6) near.push([d, s]); }
