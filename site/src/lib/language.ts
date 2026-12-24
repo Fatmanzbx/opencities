@@ -14,8 +14,20 @@ export const choose = (reads: readonly (string | null | undefined)[]): Language 
   for (const r of reads) { const l = (r ?? "").toLowerCase().split("-")[0]; if (l in LANGUAGES) return l as Language; }
   return "en";
 };
-/** Runs before the page is painted. It hides the English for a moment when another language is on its way, and never for long. */
-export const EARLY = `(function(){var d=document.documentElement,s=null;try{s=localStorage.getItem("${KEY}")}catch(e){}var r=[s].concat(navigator.languages||[]),l="en";for(var i=0;i<r.length;i++){var c=(r[i]||"").toLowerCase().split("-")[0];if(${JSON.stringify(Object.keys(LANGUAGES))}.indexOf(c)>=0){l=c;break}}if(l!="en"){d.lang=l;d.setAttribute("data-wait","");setTimeout(function(){d.removeAttribute("data-wait")},2500)}})()`;
+/** The map's own pages. They have an address in every language, and so do the home page and each place. */
+export const PAGES = ["contribute", "use", "explore"] as const;
+export const OTHERS = (Object.keys(LANGUAGES) as Language[]).filter((l) => l !== "en");
+// Spain and France share their letters with Spanish and French, so /es/madrid is a place and /es/us/boston is Boston in Spanish.
+const ADDRESS = `^(?:/(${OTHERS.join("|")}))?(/|/(?:${PAGES.join("|")})|/[a-z]{2}/[^/]+)?/?$`;
+/** Splits an address such as /zh/us/boston into its language and the rest. Pages without an address in each language give nothing. */
+export const readAddress = (path: string): { language: Language | null; rest: string } | null => {
+  const m = path.match(ADDRESS);
+  return m && { language: (m[1] as Language) ?? null, rest: m[2] ?? "/" };
+};
+/** The address of a page in a language. English has the short one. */
+export const addressIn = (language: Language, rest: string) => (language === "en" ? rest : rest.startsWith("/?") ? `/${language}${rest.slice(1)}` : `/${language}${rest === "/" ? "" : rest}`);
+/** What a page asks for first: the address, then what someone chose, then their browser. A page without its own address keeps the language of the last one. */
+export const EARLY = `(function(){var d=document.documentElement,g=function(s,k){try{return self[s].getItem(k)}catch(e){return null}},m=location.pathname.match(new RegExp(${JSON.stringify(ADDRESS)})),r=[m?m[1]:g("sessionStorage","${KEY}"),g("localStorage","${KEY}")].concat(navigator.languages||[]),l="en";for(var i=0;i<r.length;i++){var c=(r[i]||"").toLowerCase().split("-")[0];if(${JSON.stringify(Object.keys(LANGUAGES))}.indexOf(c)>=0){l=c;break}}if(l!="en"){d.lang=l;d.setAttribute("data-wait","");setTimeout(function(){d.removeAttribute("data-wait")},2500)}})()`;
 
 /** Puts values into the `{gaps}` of a sentence. */
 export const fill = (text: string, values: Values = {}) => text.replace(/\{(\w+)\}/g, (all, k: string) => String(values[k] ?? all));

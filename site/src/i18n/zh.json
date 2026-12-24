@@ -32,7 +32,7 @@
   "tool.more": "更多",
   "tool.less": "收起",
   "walk": "自由漫游",
-  "walk.in": "漫游{place}",
+  "walk.in": "漫游 {place}",
   "walk.pick": "选择你的角色",
   "walk.avatar": "角色 {n}",
   "walk.close": "关闭",

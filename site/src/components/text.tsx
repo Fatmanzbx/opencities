@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import { type Listed, where } from "@/lib/brand";
-import { choose, english, fill, KEY, type Key, type Language, type Text, textIn, type Values, type Words } from "@/lib/language";
+import { addressIn, choose, english, fill, KEY, readAddress, type Key, type Language, type Text, textIn, type Values, type Words } from "@/lib/language";
 
 const FILES: Record<Exclude<Language, "en">, () => Promise<{ default: Words }>> = {
   zh: () => import("@/i18n/zh.json"), es: () => import("@/i18n/es.json"), fr: () => import("@/i18n/fr.json"), ja: () => import("@/i18n/ja.json"),
@@ -22,8 +22,11 @@ async function load(language: Language) {
   listeners.forEach((f) => f());
 }
 export function setLanguage(language: Language) {
-  try { localStorage.setItem(KEY, language); } catch { /* storage is blocked */ }
+  try { localStorage.setItem(KEY, language); sessionStorage.setItem(KEY, language); } catch { /* storage is blocked */ }
   void load(language);
+  // The address follows, so it can be shared as it is. The map stays where it was.
+  const at = readAddress(location.pathname);
+  if (at) history.replaceState(null, "", addressIn(language, at.rest) + location.search);
 }
 export const useText = () => useSyncExternalStore(listen, () => now, () => english);
 
@@ -31,9 +34,13 @@ export const useText = () => useSyncExternalStore(listen, () => now, () => engli
 export function LanguageLoader() {
   useEffect(() => {
     const show = () => requestAnimationFrame(() => document.documentElement.removeAttribute("data-wait"));
-    let saved: string | null = null;
-    try { saved = localStorage.getItem(KEY); } catch { /* storage is blocked */ }
-    if (now === english) void load(choose([saved, ...navigator.languages])).then(show); else show();
+    const at = readAddress(location.pathname);
+    let saved: string | null = null, last: string | null = null;
+    try {
+      saved = localStorage.getItem(KEY);
+      if (at?.language) sessionStorage.setItem(KEY, at.language); else if (at) sessionStorage.removeItem(KEY); else last = sessionStorage.getItem(KEY);
+    } catch { /* storage is blocked */ }
+    if (now === english) void load(choose([at?.language ?? last, saved, ...navigator.languages])).then(show); else show();
   }, []);
   return null;
 }
