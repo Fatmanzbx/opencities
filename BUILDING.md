@@ -153,6 +153,10 @@ Philadelphia alone opts in. The same viewer and preparation step work for other 
 2. Run `npm run prepare-data -w site` from the repository root. Check that `site/public/places/gb/london/place.json` has `squares.stream` set to `true` and a `squares.scenery` entry. Restart `npm run dev`. Keep generated files out of Git. To revert, remove the ID and rebuild.
 3. Compare the opening view, a long pan and a turn at street level. Start walking, drive, change rides and use the small map to move across town. Watch for missing walls, trees and changes in ground height. Run `npm run speed -- gb/london` before and after. Run `npm test` and `npm run check`. With the site running, `CHANNEL=chrome node site/scripts/check-tiles.mjs` and `CHANNEL=chrome node site/scripts/check-streets.mjs` check recovery and movement in Philadelphia.
 
+#### Connecting two places
+
+For a larger region, keep the cities independently usable. The [Bay crossing example](examples/bay/EXPANDING.md) uses overlapping areas, one geographic camera and at most one neighbor beside the active place. Run `node site/scripts/prepare.mjs --bay` for an isolated preview. A missing detail square retries individually there. A missing area leaves the last usable map on screen. Test the return trip and a dropped connection before extending the route. Check bridge supports for duplicate building outlines and keep aerial coverage consistent across both seams.
+
 #### What loads
 
 - **Buildings.** The site applies edits before cutting squares. The checker still sees the original outlines. The viewer ranks visible squares, looks ahead and can keep six nearby squares for a turn back. Street mode puts nearby walls and raised roads first, including those behind the player. It waits for safe footing and nearby trunks before moving into a new area. If a jump on the small map fails, the player stays in place. Retry repeats the jump. On reconnect, the viewer retries missing building and scenery downloads without repeating a jump or changing the selection.

@@ -147,3 +147,30 @@ test("a canceled request for the same ID cannot attach after a reversal, and dis
   assert.equal(changes.length, count);
   assert.equal(loads.length, 3);
 });
+
+test("a thousand synthetic neighbors reuse two slots and release every area", async () => {
+  const areas = Array.from({length: 1000}, (_,i) => map(String(i), 1400 * i));
+  const live = new Set();
+  let peak = 0, opened = 0;
+  const window = createAreaWindow({
+    areas,
+    async load(id) {
+      opened++;
+      live.add(id);
+      peak = Math.max(peak, live.size);
+      return id;
+    },
+    release(id) { assert.ok(live.delete(id)); },
+    change() {},
+  });
+  for (let i = 0; i < areas.length; i++) {
+    window.update(areas[i].center, areas[i+1]?.center);
+    await flush();
+    assert.equal(window.current().id, areas[i].id);
+    assert.ok(live.size <= 2);
+  }
+  assert.equal(peak, 2);
+  assert.equal(opened, areas.length);
+  window.dispose();
+  assert.equal(live.size, 0);
+});
