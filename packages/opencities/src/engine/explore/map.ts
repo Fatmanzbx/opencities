@@ -1,3 +1,4 @@
+import { overview } from "../travel.ts";
 import type { SceneData } from "../build.ts";
 import type { Solid } from "../pick.ts";
 
@@ -16,7 +17,7 @@ const shape = (flat: number[], width = 0, step = 2): Shape => {
 };
 
 /** A flat map of the same city that follows someone around. A click on it takes them there. */
-export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Solid[] | (() => Solid[]), nameOf: (id: string) => { name?: string; known: boolean }, reach: number, person: Person) {
+export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Solid[] | (() => Solid[]), nameOf: (id: string) => { name?: string; known: boolean }, reach: number, person: Person, cities: { name: string; x: number; z: number }[] = []) {
   const all = (list?: number[][]) => (list ?? []).map((l) => shape(l));
   const land = data.land.length && !data.inland ? all(data.land) : null, areas: [Shape[], string][] = [[all(data.green), INK.green], [all(data.water), INK.sea], [all(data.islands), INK.green], [all(data.piers), INK.land]];
   const roads = [...data.roads.map(([w, ...l]) => shape(l, w)), ...(data.decks ?? []).filter(([w]) => w >= 4).map(([w, ...l]) => shape(l, w, 3))].sort((a, b) => a.width - b.width);
@@ -95,6 +96,14 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
     // Nothing is written over the arrow.
     const used: [number, number, number][] = [[w / 2 + (person.at.x - cx) / per, h / 2 + (person.at.z - cy) / per, 12]];
     out.font = "600 13px system-ui, sans-serif"; out.textAlign = "center"; out.lineWidth = 3.5; out.lineJoin = "round"; out.strokeStyle = "rgba(255,255,255,.92)"; out.fillStyle = INK.text;
+    for (const city of cities) {
+      const x = w / 2 + (city.x - cx) / per, y = h / 2 + (city.z - cy) / per + 24;
+      const half = out.measureText(city.name).width / 2;
+      if (x + half < 0 || x - half > w || y < 0 || y > h) continue;
+      used.push([x, y, half]);
+      out.strokeText(city.name, x, y); out.fillText(city.name, x, y);
+    }
+    if (cities.length && per > 7) return;
     for (const n of names) {
       if (used.length >= Math.min(26, (w * h) / 16000)) break;
       const x = w / 2 + (n.x - cx) / per, y = h / 2 + (n.y - cy) / per;
@@ -109,7 +118,7 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
   const hold = () => { cx = Math.max(-reach, Math.min(reach, cx)); cy = Math.max(-reach, Math.min(reach, cy)); };
   /** Zooms while the spot under the pointer stays put. */
   const zoom = (by: number, x = canvas.clientWidth / 2, y = canvas.clientHeight / 2) => {
-    const to = Math.max(NEAR, Math.min(FAR, (2.4 * reach) / Math.min(canvas.clientWidth, canvas.clientHeight), per * by)), dx = x - canvas.clientWidth / 2, dy = y - canvas.clientHeight / 2;
+    const to = Math.max(NEAR, Math.min(cities.length ? Math.max(FAR, 2.4 * reach / canvas.clientWidth) : Math.min(FAR, 2.4 * reach / Math.min(canvas.clientWidth, canvas.clientHeight)), per * by)), dx = x - canvas.clientWidth / 2, dy = y - canvas.clientHeight / 2;
     if (dx || dy) follow = false;
     cx += dx * (per - to); cy += dy * (per - to); per = to; sharpAt = performance.now() + 140; hold();
   };
@@ -141,7 +150,13 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
   return {
     zoom: (by: number) => zoom(by),
     /** A larger map shows more of the city, with the names of its best-known buildings. */
-    big(is: boolean) { labels = is; per = is ? Math.min(9, (1.6 * reach) / Math.max(300, Math.min(innerWidth, innerHeight))) : 1.6; follow = true; sharpAt = 0; },
+    big(is: boolean) {
+      labels = is; follow = true; sharpAt = 0;
+      if (is && cities.length) {
+        const fit = overview([...cities, person.at], canvas.clientWidth, canvas.clientHeight);
+        cx = fit.x; cy = fit.z; per = fit.per; follow = false;
+      } else per = is ? Math.min(9, (1.6 * reach) / Math.max(300, Math.min(innerWidth, innerHeight))) : 1.6;
+    },
     remove() { cancelAnimationFrame(frame); for (const [name, f] of Object.entries(on)) canvas.removeEventListener(name, f as EventListener); },
   };
 }

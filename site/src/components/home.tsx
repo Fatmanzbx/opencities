@@ -1,7 +1,8 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { type CityView, mountCity, type Picked, type Time } from "opencities/engine";
+import { cityAt } from "@/lib/roaming";
 import { Music } from "./music";
 import { type Listed } from "@/lib/brand";
 import { Divider, WIDTH } from "./divider";
@@ -26,9 +27,8 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   // What someone searched for stays out of the address. A crafted link could otherwise put words into the prompt people copy.
   const [subject, setSubject] = useState("");
   const [load, setLoad] = useState<{ id: string; state: "loading" | "ready" | "failed" | "no3d"; tileError: boolean }>({ id, state: "loading", tileError: false });
-  const state = load.id === id ? load.state : "loading", tileError = state === "ready" && load.tileError;
   const [attempt, setAttempt] = useState(0);
-  const retry = () => { setLoad({ id, state: "loading", tileError: false }); setAttempt((n) => n + 1); };
+  const retry = () => { setLoad({ id: mapId, state: "loading", tileError: false }); setAttempt((n) => n + 1); };
   const box = useRef<HTMLDivElement>(null), side = useRef<HTMLDivElement>(null), city = useRef<CityView | null>(null), wanted = useRef(building), changed = useRef(onGo), had = useRef(false);
   const [full, setFull] = useState(false), [height, setHeight] = useState<Height>("open"), [rising, setRising] = useState(false), [width, setWidth] = useState(WIDTH), [open, setOpen] = useState(true);
   // The weather and time of day stay the same from one city to the next.
@@ -45,10 +45,33 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   said.current = t("map.label", { place: place.name });
   // Walking fills the page, and leaving goes back to the map as it was.
   const [walk, setWalk] = useState<"pick" | "walk" | null>(null), wasFull = useRef(false);
-  const stroll = (to: "walk" | null) => { if (to) { wasFull.current = full; setFull(true); } else if (walk === "walk") setFull(wasFull.current); setWalk(to); };
-  const strollNow = useRef(stroll);
-  strollNow.current = stroll;
-  useEffect(() => strollNow.current(null), [id, page]);
+  const region = useMemo(() => place.roam ? places.filter(p => p.roam === place.roam) : undefined, [places, place.roam]);
+  const mapId = walk && place.roam ? place.roam : id;
+  const state = load.id === mapId ? load.state : "loading", tileError = state === "ready" && load.tileError;
+  const anchor = useRef<{ map: string; at: [number, number]; facing: number } | null>(null);
+  const pickWalker = () => {
+    if (place.roam && city.current) anchor.current = { map: place.roam, ...city.current.location() };
+    setWalk("pick");
+  };
+  const stroll = (to: "walk" | null) => {
+    if (to) { wasFull.current = full; setFull(true); }
+    else if (walk === "walk") {
+      setFull(wasFull.current);
+      const point = city.current?.location();
+      const here = place.roam && point && cityAt(places, place.roam, point.at);
+      if (here && point) {
+        anchor.current = { map: here.id, ...point };
+        if (here.id !== id) onGo(here.id);
+      }
+    }
+    setWalk(to);
+  };
+  const walking = useRef(false);
+  walking.current = walk === "walk";
+  useEffect(() => {
+    if (walking.current) setFull(wasFull.current);
+    setWalk(null);
+  }, [id, page]);
 
   // The map fills the page, and the whole screen where the browser allows it. iPhones only allow the first.
   const fill = (on: boolean) => {
@@ -75,11 +98,13 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   useEffect(() => {
     if (!seen) return;
     let active = true;
-    setLoad({ id, state: "loading", tileError: false });
+    setLoad({ id: mapId, state: "loading", tileError: false });
+    const position = anchor.current?.map === mapId ? anchor.current : undefined;
     const remove = mountCity(box.current!, {
-      place: id, base: "/places", label: said.current,
-      onReady: (c) => { if (!active) return; city.current = c; setLoad((l) => ({ ...l, state: "ready" })); if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
-      onError: (e) => { if (active) setLoad({ id, state: /3D/.test(e.message) ? "no3d" : "failed", tileError: false }); },
+      place: mapId, base: "/places", label: said.current, requireSquares: mapId !== id,
+      camera: position && { at: position.at, facing: position.facing, distance: 450, rise: 0.55 },
+      onReady: (c) => { if (!active) return; city.current = c; anchor.current = null; setLoad((l) => ({ ...l, state: "ready" })); if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
+      onError: (e) => { if (active) setLoad({ id: mapId, state: /3D/.test(e.message) ? "no3d" : "failed", tileError: false }); },
       onTileError: (failed) => { if (active) setLoad((l) => ({ ...l, tileError: failed })); },
       onPick: (p) => {
         if (!active) return;
@@ -91,7 +116,7 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
       },
     });
     return () => { active = false; city.current = null; remove(); };
-  }, [id, seen, reveal, attempt]);
+  }, [id, mapId, seen, reveal, attempt]);
 
   /** Opens a page, or the city itself. */
   const show = useCallback((to?: Page) => { city.current?.select(null); side.current?.scrollTo(0, 0); onGo(id, { page: to }); }, [id, onGo]);
@@ -129,7 +154,7 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
                   <p className="text-[1.3rem] leading-snug font-bold lg:text-[clamp(1rem,5.3cqi,1.6rem)] max-sm:text-[1.12rem] tracking-tight">{t("home.anyone")}<br />{t("home.use")}</p>
                 </div>
                 <div className="grid gap-2.5 pt-1 max-sm:pt-0">
-                  <WalkButton place={place.name} onClick={() => setWalk("pick")} />
+                  <WalkButton place={place.name} onClick={pickWalker} />
                   <Action icon="M4 20V9l6-3.5V20M10 20v-9h6v9M2.5 20h15M19 3v6M16 6h6" color="bg-[#0b5cad] text-white" onClick={() => add("")}>{t("contribute")}</Action>
                   <Action icon="M8 6.5 2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5M13.5 4.5l-3 15" color="bg-[#1d6b4c] text-white" onClick={() => show("use")}>{t("use")}</Action>
                   <Action icon="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19ZM2.5 12h19M12 2.5c2.8 2.6 4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5s1.4-6.9 4.2-9.5Z" color="bg-[#f3c56b] text-black" onClick={() => show("explore")}>{t("explore")}</Action>
@@ -148,13 +173,14 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
           {world && <World places={places} current={place} onPick={go} />}
           {/* Hidden while a globe shows, so only one 3D view runs at a time. */}
           <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0"} />
-          {walk && <Walk key={id} city={city} ready={state === "ready"} step={walk} onStep={stroll} />}
+          {walk && state !== "failed" && state !== "no3d" && <Walk region={region} key={id} city={city} ready={state === "ready"} step={walk} onStep={stroll} />}
           {hint === "shown" && !tileError && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
           {state !== "ready" && <div className="pointer-events-none absolute inset-x-6 top-1/2 grid justify-items-center gap-2 text-center text-white">
             <p role="status" className="label">{state === "no3d" ? t("map.no3d") : t(state === "loading" ? "map.loading" : "map.failed", { place: place.name })}</p>
+            {walk && state !== "loading" && <button type="button" onClick={() => stroll(null)} className="pointer-events-auto min-h-11 glass rounded-lg px-4 text-[15px] font-medium">{t("walk.leave")}</button>}
             {state === "failed" && <button type="button" onClick={retry} className="pointer-events-auto min-h-11 glass rounded-lg px-4 text-[15px] font-medium">{t("map.retry")}</button>}
           </div>}
-          {tileError && <div className="absolute inset-x-3 bottom-7 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-2 glass rounded-lg pl-3">
+          {tileError && <div className="absolute z-[60] inset-x-3 bottom-7 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-2 glass rounded-lg pl-3">
             <p role="status" className="label">{t("map.tilesFailed")}</p>
             <button type="button" onClick={() => city.current?.retryTiles()} className="min-h-11 rounded-r-lg px-3 text-[15px] font-medium underline">{t("map.retry")}</button>
           </div>}
@@ -166,7 +192,7 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
           <div className={`absolute top-3 right-3 glass grid rounded-lg [&>button:first-child]:rounded-t-lg ${more ? "short:grid-cols-2" : ""}`}>
             <Tool name={t(full ? "tool.leave" : "tool.full")} d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} onClick={() => fill(!full)} />
             {walk !== "walk" && <>
-            {state === "ready" && <Tool name={t("walk")} d="M13 3.200a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200ZM8 12l1.500-3.500L12.500 8l2 3 3 1.200M12 8.500l-1 5.500 3 2.500 1 4.500M11 14l-1 3.500L7.500 21" onClick={() => setWalk(walk ? null : "pick")} />}
+            {state === "ready" && <Tool name={t("walk")} d="M13 3.200a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200ZM8 12l1.500-3.500L12.500 8l2 3 3 1.200M12 8.500l-1 5.500 3 2.500 1 4.500M11 14l-1 3.500L7.500 21" onClick={() => walk ? stroll(null) : pickWalker()} />}
             <Tool name={t("tool.in")} d="M12 5v14M5 12h14" onClick={() => city.current?.zoom(0.7)} />
             <Tool name={t("tool.out")} d="M5 12h14" onClick={() => city.current?.zoom(1.4)} />
             </>}

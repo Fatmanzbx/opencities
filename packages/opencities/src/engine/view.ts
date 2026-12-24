@@ -1,3 +1,4 @@
+import { coverageOf, geographic } from "./travel.ts";
 import { meaning } from "./gesture.ts";
 import { carVertex } from "./shaders.ts";
 import { vehicleFrame, type VehiclePose } from "./vehicle.ts";
@@ -259,6 +260,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   let vehicle: { frame: VehicleFrame | null; remove: () => void } | null = null, loadingVehicle = false;
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
   const up = place.view?.lookUp ?? 40, park = place.kind === "park";
+  const covers = data.coverage && coverageOf(data.coverage);
   const home = homeOf(place);
   const startAt = initialPose ? viewOf(place, initialPose) : home;
   const goal = { ...startAt }, cam = { ...startAt };
@@ -635,7 +637,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const updateDemand = () => {
     if (!buildingStream || assembly.assembling) return;
     const ride = vehicle?.frame;
-    if (ride) nextFocus.copy(look);
+    if (ride || person) nextFocus.copy(look);
     else nextFocus.set(goal.x, look.y, goal.z);
     const { ranked, warm } = demandFor(demand, camera, look, nextFocus, city.far.value * 1.25);
     if (!person && !landing && !ride) { buildingStream.update(ranked, warm); return; }
@@ -897,6 +899,12 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
 
   return {
     place, facts, edits, sights: parkSights,
+    /** A geographic anchor for changing between a standalone map and a regional walk. */
+    location() {
+      const { x, z } = person?.at ?? goal;
+      const start = !person && place.walk && Math.hypot(x - home.x, z - home.z) < 1 ? place.walk : null;
+      return { at: start?.at ?? geographic(place.center, x, z), facing: start?.facing ?? -(person?.facing() ?? goal.angle) * 180 / Math.PI };
+    },
     /** Load all building squares. Scenery still follows the camera. */
     complete,
     /** Which streamed squares are mounted, waiting, or need a retry. */
@@ -1022,7 +1030,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         if (cancelled()) return null;
         const own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
         select(null);
-        const next = await explorer({ city, renderer, solids: streaming ? [] : walls(), street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
+        const next = await explorer({ covers, tunnels: data.hills?.tunnels, city, renderer, solids: streaming ? [] : walls(), street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
         if (cancelled()) { next?.leave(); return null; }
         if (!next) return null;
         person = next;
@@ -1034,7 +1042,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       }
     },
     /** Draws a small map of the same city on a canvas while someone walks. A click on it takes them there. */
-    async map(canvas: HTMLCanvasElement, onGo?: () => void): Promise<SmallMap | null> {
+    async map(canvas: HTMLCanvasElement, onGo?: () => void, cities?: { name: string; center: [number, number] }[]): Promise<SmallMap | null> {
       const { smallMap } = await import("./explore/map.ts"), who = person;
       if (!who || gone()) return null;
       return smallMap(canvas, data, streaming ? mapWalls : walls(), (b) => ({ name: edits.buildings[b]?.name ?? facts[b]?.name, known: Boolean(facts[b]?.wikidata) }), place.reach, {
@@ -1053,7 +1061,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
           };
           go();
         },
-      });
+      }, cities?.map(({ name, center }) => {
+        const [east, north] = flat(center);
+        return { name, x: east / 2, z: -north / 2 };
+      }));
     },
     /** Goes back to the map, above where the person was. */
     leave() {

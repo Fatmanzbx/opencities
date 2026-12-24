@@ -1,3 +1,4 @@
+import { type Tunnel, openings, APPROACH, CLEARANCE } from "./travel.ts";
 import * as THREE from "three";
 import { cornersOf } from "./corners.ts";
 import { picture } from "./detail.ts";
@@ -5,7 +6,7 @@ import { beyondFragment, LIGHT, terrainFragment, terrainVertex } from "./shaders
 import { PATCH_CELLS, terrainGrid, terrainPatches } from "./terrain.ts";
 
 /** Real ground heights on a square grid, in decimeters above the sea. Each number is the change from the one before it, row by row from the north, which keeps the file small. */
-export type Hills = { half: number; across: number; steps: number[] };
+export type Hills = { half: number; across: number; steps: number[]; tunnels?: Tunnel[] };
 /** Coarse heights around the hills, which leave a hole for them: `ring` is how many squares wide it is on each side. */
 export type Beyond = Hills & { ring: number; /** It has no photo of its own. */ bare?: boolean };
 /** A raised road, or a bridge cable when it is under 2 meters wide: width, then east, north and up for each point, in half meters. */
@@ -51,6 +52,7 @@ export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry
   const { half, across } = hills, grid = terrainGrid(hills, heightsOf(hills));
   const map = { value: null as THREE.Texture | null };
   const material = new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(uniforms.uPhotoAtlas && { STREAMED_SCENERY: 1 }), ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half } }, side: THREE.DoubleSide });
+  if (hills.tunnels) portals(material, hills.tunnels);
   const patches = stream && across > PATCH_CELLS + 1 ? terrainPatches(hills, grid, groundOf(hills), material) : null;
   const mesh = patches?.mesh ?? new THREE.Mesh(grid.exact({ x0: 0, z0: 0, x1: across - 1, z1: across - 1 }), material);
   if (!patches) {
@@ -210,4 +212,36 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
   }
   return all.done();
   };
+}
+
+/** Cut only the openings through the hill. Keep the ground above them for flight and landing. */
+function portals(material: THREE.ShaderMaterial, tunnels: Tunnel[]) {
+  const cuts = openings(tunnels);
+  if (!cuts.length) return;
+  material.defines.TUNNELS = cuts.length;
+  material.defines.APPROACH = APPROACH.toFixed(1);
+  material.uniforms.uEntry = { value: cuts.map(({ from, width }) => new THREE.Vector4(...from, width / 2)) };
+  material.uniforms.uExit = { value: cuts.map(({ to }) => new THREE.Vector4(...to, CLEARANCE)) };
+}
+
+export function liningOf(tunnels: Tunnel[]) {
+  const lining = new THREE.Group();
+  for (const { from: [x, z, y], to: [x1, z1, y1], width } of openings(tunnels)) {
+    const tunnel = new THREE.Group(), length = Math.hypot(x1 - x, z1 - z, y1 - y);
+    tunnel.position.set((x + x1) / 2, (y + y1) / 2, (z + z1) / 2);
+    tunnel.lookAt(x1, y1, z1);
+    const panel = (across: number, up: number, w: number, h: number, color: string) => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, length), new THREE.MeshBasicMaterial({ color }));
+      wall.position.set(across, up, 0);
+      tunnel.add(wall);
+    };
+    panel(0, CLEARANCE, width, 0.4, "#414754");
+    for (const side of [-1, 1]) {
+      panel(side * width / 2, CLEARANCE / 2, 0.4, CLEARANCE + 1, "#84827c");
+      panel(side * (width / 2 - 0.3), 1, 0.2, 0.2, "#f5bd53");
+      panel(side * width / 4, CLEARANCE - 0.24, 0.25, 0.1, "#fff2bc");
+    }
+    lining.add(tunnel);
+  }
+  return lining;
 }

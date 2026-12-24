@@ -10,11 +10,12 @@ import { numbersOf, type Rows, type Spot } from "./squares.ts";
 import { type Model, modelGeometry } from "./models.ts";
 import { type Beam3, landmarkGeometry, type Taper } from "./landmarks.ts";
 import { buildFalls, type Fall } from "./falls.ts";
-import { type Beyond, buildBeyond, buildHills, type Deck, decksOf, footing, type Ground, groundOf, type Hills } from "./hills.ts";
+import { type Beyond, buildBeyond, liningOf, buildHills, type Deck, decksOf, footing, type Ground, groundOf, type Hills } from "./hills.ts";
 import { buildingFragment, buildingVertex, carFragment, carVertex, FACADE, fallFragment, fallVertex, flatFragment, flatVertex, LIGHT, lightFragment, lightVertex, type Look, shadowFragment, shadowVertex, skyFragment, skyVertex } from "./shaders.ts";
 
 /** Coordinates are half meters: east, then north, from the place's center. */
 export type SceneData = {
+  coverage?: import("./travel.ts").Coverage;
   /** Meters from the center to the edge of the map. */
   reach: number;
   /** The id is the building's permanent OpenStreetMap id, such as w123, or 0 when it has none. */
@@ -278,6 +279,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
     hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), extras.stream);
     scene.add(hills.mesh);
+    if (data.hills?.tunnels) scene.add(liningOf(data.hills.tunnels));
   } else {
     flat(flatGeometry(data.green.map(pairs)), look.green, 2);
     await rest();

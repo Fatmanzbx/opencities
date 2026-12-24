@@ -4,7 +4,7 @@ export const BUILDERS = [{ name: "William Zhu", linkedin: "https://www.linkedin.
 export const TAGLINE = "Build our cities in 3D, together.";
 export const SITE = "https://opencities.dev";
 export const REPO = "https://github.com/william-wei-zhu/opencities";
-export type Listed = { id: string; name: string; region: string | null; country: string; kind: "city" | "park"; center: [number, number]; buildings: number | null; edits: number; picture?: boolean; /** The day it joined the map. Older places have none. */ added?: string; /** What other languages call it. */ names?: Record<string, { name: string; region?: string | null }>; /** Its usual name, when `name` is in another language. */ english?: string };
+export type Listed = { id: string; roam?: string; reach?: number; name: string; region: string | null; country: string; kind: "city" | "park"; center: [number, number]; buildings: number | null; edits: number; picture?: boolean; /** The day it joined the map. Older places have none. */ added?: string; /** What other languages call it. */ names?: Record<string, { name: string; region?: string | null }>; /** Its usual name, when `name` is in another language. */ english?: string };
 /** The place with its name and region in a language, or as they are on the map. */
 export const placeIn = (p: Listed, language: string): Listed => { const n = p.names?.[language]; return n ? { ...p, name: n.name, region: n.region ?? p.region, english: p.name } : p; };
 export const where = (p: Listed) => (p.country === "United States" && p.region ? p.region : p.country);
