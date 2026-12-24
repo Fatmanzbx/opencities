@@ -7,7 +7,7 @@ type Content = { about?: string; surprise?: string; story?: { title?: string; te
 export type Reply = { results?: { url: string; text?: string }[]; output?: { content?: Content; grounding?: { field: string; citations?: { url: string }[] }[] } };
 
 /** Homes for sale, reviews and people's profiles have no place here. */
-export const SKIPPED = ["rightmove.co.uk", "zoopla.co.uk", "onthemarket.com", "lovetorent.co.uk", "zillow.com", "realtor.com", "redfin.com", "trulia.com", "apartments.com", "streeteasy.com", "yelp.com", "tripadvisor.com", "tripadvisor.co.uk", "linkedin.com", "facebook.com", "instagram.com", "bytenants.com", "ukpostcodechecker.com", "streetcheck.co.uk", "geoview.info", "exa.ai"];
+export const SKIPPED = ["rightmove.co.uk", "zoopla.co.uk", "onthemarket.com", "lovetorent.co.uk", "zillow.com", "realtor.com", "redfin.com", "trulia.com", "apartments.com", "streeteasy.com", "yelp.com", "tripadvisor.com", "tripadvisor.co.uk", "linkedin.com", "facebook.com", "instagram.com", "bytenants.com", "ukpostcodechecker.com", "streetcheck.co.uk", "geoview.info", "cartogiraffe.com", "suumo.jp", "homes.co.jp", "athome.co.jp", "livable.co.jp", "mansion-review.jp", "e-mansion.co.jp", "mansion-note.homes.co.jp", "cowcamo.jp", "sohonavi.jp", "haruta-home.co.jp", "integrity-inc.co.jp", "creavision.co.jp", "housingjapan.com", "exa.ai"];
 /** How people search for a building's past in the language of its country. */
 const PAST: Record<string, string> = { fr: "histoire du bâtiment architecture", jp: "建物 歴史 概要", de: "Gebäude Geschichte Architektur", it: "edificio storia architettura", es: "edificio historia arquitectura", mx: "edificio historia arquitectura", br: "edifício história arquitetura", kr: "건물 역사", cn: "建筑 历史" };
 /** The newest page wins, because shops and exhibitions come and go. */
@@ -70,7 +70,7 @@ const namesOf = (name: string) => [name.replace(/\s*\([^)]*\)/g, ""), ...[...nam
 /** Pages of agents with something to sell or let. */
 const LISTING = /\/(propert(y|ies)|(office-|apartments?-|space-)?(for|to)-(sale|rent|lease|let)|rentals?|sales|lettings|listings?(?!\/the-list))(\/|-|$)/i;
 /** What only an agent's page or an inspection record says. */
-const ADVERT = /\b(guide price|price on application|(book|arrange|request) a viewing|(hpd|dob|housing|building code) violations?)\b/i;
+const ADVERT = /\b(guide price|price on application|(book|arrange|request) a viewing|(hpd|dob|housing|building code) violations?)\b|物件概要|物件情報|仲介手数料|空室|専有面積/i;
 const allowed = (url: string) => { try { const { protocol, hostname: h, pathname } = new URL(url); return /^https?:$/.test(protocol) && !LISTING.test(pathname) && !SKIPPED.some((d) => h === d || h.endsWith(`.${d}`)); } catch { return false; } };
 
 /** "4,000", "4.000" and "4 000" are one number. */

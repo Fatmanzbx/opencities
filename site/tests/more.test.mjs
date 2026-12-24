@@ -97,3 +97,9 @@ test("where streets have no names, the neighborhood tells namesakes apart", () =
   assert.ok(says("東京都目黒区中目黒にある高橋アパート。"));
   assert.match(questionFor(flats).query, /高橋アパート, in 中目黒 \/ Nakameguro, Tokyo/);
 });
+
+test("a Japanese rental ad is not a source, even when it is about the right building", () => {
+  const flats = { name: "高橋アパート", area: ["中目黒", "Nakameguro"], city: "Tokyo, Japan", town: "東京", language: "ja" }, page = "東京都目黒区中目黒にある高橋アパート。";
+  assert.ok(checked(reply({ about: "古いアパートです。" }, page), flats).about);
+  assert.equal(checked(reply({ about: "古いアパートです。" }, `${page}専有面積 20平米、仲介手数料 1か月。`), flats).about, undefined);
+});
