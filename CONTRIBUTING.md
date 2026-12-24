@@ -8,7 +8,7 @@ The easiest way is to let your AI do the setup. Copy a prompt from [opencities.d
 
 1. **Automatic checks** look at the format, position, size and sources.
 2. **A person** compares the facts with their sources and looks at the result in 3D.
-3. Once it is merged, it goes live on opencities.dev with your GitHub username beside it.
+3. Once it is merged, it goes live on opencities.dev, and your GitHub username goes on the contributors page.
 
 ## Good first contributions
 

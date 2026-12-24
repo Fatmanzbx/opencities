@@ -83,7 +83,6 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
           <Share url={`${SITE}/${place.id}?building=${id}`} title={`${name}, ${place.name}`} />
         </div>
         {under && <p className="text-muted first-letter:uppercase">{under}</p>}
-        {edit && <p className="text-muted"><T k="known.by" values={{ name: edit.by }} links={{ who: `https://github.com/${encodeURIComponent(edit.by)}` }} /></p>}
         {about && !under && !edit && !story && !rows.length && <p className="text-muted">{t("known.0")}</p>}
       </div>
       <Exa found={found} />
