@@ -83,6 +83,8 @@ What we have learned so far about building cities, towns and national parks, and
 | A place loads all at once. It is limited to 12 MB, 26,000 buildings and 6 km from the center, or 18 MB, about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km) | Split places into tiles that load as you move, with less detail far away |
 | Trees share a few typical shapes and keep their leaves all year | Local species and seasons |
 | Automatic checks cover format, position, size and whether a source is listed. They can't tell whether a fact is true | A checker that opens each source and compares it with the fact |
+| Certificates are drawn on the processor, in 1 to 4 seconds each. The newest 100 are drawn with the site, which adds over a minute to a build, and the rest when someone first opens them | Keep finished ones between builds, and draw only what changed |
+| Certificates stand each building on flat ground, and choose the side where most of it shows, which isn't always its front | Let a building say which way its front faces |
 | Places don't update when the map changes | A scheduled job that finds changed buildings and opens a pull request |
 
 ## Mistakes to avoid
