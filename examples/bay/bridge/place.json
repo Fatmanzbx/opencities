@@ -1,0 +1,36 @@
+{
+  "id": "connector/bay-bridge",
+  "name": "San Francisco–Oakland Bay Bridge",
+  "region": "California",
+  "country": "United States",
+  "kind": "city",
+  "center": [37.811, -122.342],
+  "reach": 5500,
+  "style": "san-francisco",
+  "view": { "at": [37.806, -122.368], "facing": 325, "distance": 3400, "rise": 0.45, "lookUp": 34 },
+  "walk": { "at": [37.7944333, -122.4014273], "facing": 170 },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors via BBBike",
+      "url": "https://www.openstreetmap.org/copyright",
+      "license": "ODbL-1.0",
+      "used": "Shorelines, buildings, roads, the eastbound route and the locations of bridge piers"
+    },
+    {
+      "name": "USGS 3D Elevation Program",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "license": "Public domain",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Historic American Engineering Record, CA-1352",
+      "url": "https://www.loc.gov/pictures/item/ca1352/",
+      "used": "West Span tower dimensions and structure"
+    },
+    {
+      "name": "Caltrans and Bay Area Toll Authority",
+      "url": "https://files.mtc.ca.gov/pdf/UpdatedFinal-QAQC-Rpt-2011Nov-v1.pdf",
+      "used": "East Span asymmetrical suspension profile"
+    }
+  ]
+}
