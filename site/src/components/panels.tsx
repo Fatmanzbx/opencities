@@ -2,7 +2,7 @@
 import type { Picked } from "opencities/engine";
 import { type Listed, SITE } from "@/lib/brand";
 import { contributePrompt, usePrompt } from "@/lib/prompts";
-import { Copy } from "./copy";
+import { Copy, Share } from "./copy";
 
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="text-[2.5rem] leading-none max-sm:text-[2rem]">{children}</h2>;
 
@@ -11,7 +11,7 @@ const Prompt = ({ title, text }: { title: string; text: string }) => (
   <>
     <H>{title}</H>
     <p className="text-lg">Paste this into Claude Code, Codex, Antigravity, Grok Build or any coding agent.</p>
-    <Copy open label="Copy prompt" text={text} />
+    <Copy label="Copy prompt" text={text} />
   </>
 );
 export const ContributePanel = ({ place, subject }: { place: Listed; subject: string }) => <Prompt title={subject ? `Build ${subject}` : "Contribute to the map"} text={contributePrompt({ place, subject: subject && `add ${subject}` })} />;
@@ -39,7 +39,10 @@ export function PickedPanel({ picked, place }: { picked: Picked; place: Listed }
   return (
     <>
       <div className="grid gap-1">
-        <H>{name ?? "Unnamed building"}</H>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0"><H>{name ?? "Unnamed building"}</H></div>
+          <Share url={`${SITE}/${place.id}?building=${id}`} title={`${name ?? "A building"} in ${place.name}`} />
+        </div>
         <p className="text-muted">{edit ? <>Checked by <Out href={`https://github.com/${encodeURIComponent(edit.by)}`}>{edit.by}</Out></> : KNOWN[picked.known]}</p>
       </div>
       {rows.length > 0 && (
@@ -53,8 +56,8 @@ export function PickedPanel({ picked, place }: { picked: Picked; place: Listed }
           ))}
         </dl>
       )}
-      <Copy label="Improve this building" text={contributePrompt({ place, building: { id, name, at: picked.at } })} />
-      <p className="-mt-1.5 text-muted">Copies a prompt for your coding agent.</p>
+      <p>Copy the prompt and paste it into your coding agent.</p>
+      <Copy fold label="Improve this building" text={contributePrompt({ place, building: { id, name, at: picked.at } })} />
       {edit?.notes && <p>{edit.notes}</p>}
       <p className="flex flex-wrap gap-x-5 gap-y-1">
         <Out href={`https://www.openstreetmap.org/${id[0] === "w" ? "way" : "relation"}/${id.slice(1)}`}>OpenStreetMap</Out>
@@ -62,7 +65,6 @@ export function PickedPanel({ picked, place }: { picked: Picked; place: Listed }
         {f.wikidata && /^Q\d+$/.test(f.wikidata) && <Out href={`https://www.wikidata.org/wiki/${f.wikidata}`}>Wikidata</Out>}
         {edit?.shapeSources?.map((u) => <Out key={u} href={u}>Shape: {new URL(u).hostname.replace("www.", "")}</Out>)}
       </p>
-      <Copy small label="Copy a link to this building" text={`${SITE}/${place.id}?building=${id}`} />
     </>
   );
 }
