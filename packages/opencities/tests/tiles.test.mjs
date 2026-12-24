@@ -142,7 +142,7 @@ test('ignores late completion after cancellation, reversal, and disposal', async
   assert.deepEqual(tiles.drops, ['a']);
 });
 
-test('a hanging load times out, lets other work progress, then fails after one retry', async t => {
+test('a hanging load times out, lets other work progress, then fails after two retries', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const tiles = fixture(t, { timeout: 20, budget: 1 });
   const ranked = demands('hang', 'next');
@@ -158,15 +158,20 @@ test('a hanging load times out, lets other work progress, then fails after one r
   assert.deepEqual(tiles.keys(), ['hang', 'hang']);
   t.mock.timers.tick(20);
   await setImmediate();
+  assert.deepEqual(tiles.status().failed, []);
+  t.mock.timers.tick(3000);
+  await setImmediate();
+  t.mock.timers.tick(20);
+  await setImmediate();
   assert.deepEqual(tiles.status().failed, ['hang']);
-  assert.equal(tiles.requests[1].signal.aborted, true);
-  assert.deepEqual(tiles.keys(), ['hang', 'hang', 'next']);
+  assert.equal(tiles.requests[2].signal.aborted, true);
+  assert.deepEqual(tiles.keys(), ['hang', 'hang', 'hang', 'next']);
   for (const request of tiles.requests) request.resolve(1);
   tiles.update(ranked, []);
   await setImmediate();
-  t.mock.timers.tick(1000);
+  t.mock.timers.tick(5000);
   await setImmediate();
-  assert.deepEqual(tiles.keys(), ['hang', 'hang', 'next']);
+  assert.deepEqual(tiles.keys(), ['hang', 'hang', 'hang', 'next']);
   assert.deepEqual(tiles.mounts, ['next']);
 
   tiles.retry();
@@ -225,7 +230,9 @@ test('an invalid measured size releases the mount and reports failure after retr
   await setImmediate();
   t.mock.timers.tick(1000);
   await setImmediate();
-  assert.deepEqual(tiles.drops, ['a', 'a']);
+  t.mock.timers.tick(3000);
+  await setImmediate();
+  assert.deepEqual(tiles.drops, ['a', 'a', 'a']);
   assert.deepEqual(tiles.status().failed, ['a']);
   assert.equal(tiles.status().bytes, 0);
 });
@@ -257,7 +264,7 @@ test('many turns and reversals stay within budget and release each mount exactly
   assert.equal(live.size, 0);
 });
 
-test('a renderer failure retries once and cannot strand other squares', async t => {
+test('a renderer failure is retried and cannot strand other squares', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const tiles = fixture(t, {
     load: async key => key,
@@ -271,7 +278,26 @@ test('a renderer failure retries once and cannot strand other squares', async t 
   assert.deepEqual(tiles.status().active, ['near']);
   t.mock.timers.tick(1000);
   await setImmediate();
+  t.mock.timers.tick(3000);
+  await setImmediate();
   assert.deepEqual(tiles.status().failed, ['broken']);
+});
+
+test('only the last try may use another source, and a manual retry starts over', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const tries = [];
+  let up = false;
+  const tiles = fixture(t, { load: async (key, signal, last) => { tries.push(last); if (!up) throw new Error('offline'); return 1; } });
+  tiles.update(demands('a'), []);
+  await setImmediate();
+  for (const wait of [1000, 3000]) { t.mock.timers.tick(wait); await setImmediate(); }
+  assert.deepEqual(tries, [false, false, true]);
+  assert.deepEqual(tiles.status().failed, ['a']);
+  up = true;
+  tiles.retry();
+  await setImmediate();
+  assert.deepEqual(tries, [false, false, true, false]);
+  assert.deepEqual(tiles.status().active, ['a']);
 });
 
 test('a square finishing during teardown is released exactly once', async t => {

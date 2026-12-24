@@ -94,21 +94,20 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (!r.ok) { if (fallback !== undefined) return fallback; throw new Error(`${id} could not be loaded (${r.status}).`); }
     return r.json() as Promise<T>;
   };
-  const deadline = (ms: number) => AbortSignal.any([life.signal, AbortSignal.timeout(ms)]);
-  const editsHere = get<Edits>("edits.json", { buildings: {}, businesses: [] }, { signal: deadline(20_000) });
-  const canonical = (integrity?: string) => get<SceneData>("scene.json", undefined, { signal: deadline(60_000), integrity });
+  const editsHere = get<Edits>("edits.json", { buildings: {}, businesses: [] });
+  const canonical = (integrity?: string) => get<SceneData>("scene.json", undefined, { integrity });
   const prefetched = streamBuildings === false ? canonical() : null;
   // Whoever closes the map early never waits for these.
   void editsHere.catch(() => {});
   void prefetched?.catch(() => {});
-  const place = await get<Place>("place.json", undefined, { signal: deadline(15_000) }), tiles = STYLES[place.style]?.tiles;
-  const sightsHere = place.kind === "park" ? get<{ sights: Record<string, Sight> }>("sights.json", { sights: {} }, { signal: deadline(20_000) }).catch(() => ({ sights: {} })) : { sights: {} };
+  const place = await get<Place>("place.json"), tiles = STYLES[place.style]?.tiles;
+  const sightsHere = place.kind === "park" ? get<{ sights: Record<string, Sight> }>("sights.json", { sights: {} }).catch(() => ({ sights: {} })) : { sights: {} };
   const available = streamBuildings === false ? undefined : place.squares;
   const plan = available?.stream && !validPlan(available) ? undefined : available, within = `squares/${plan?.made}`;
   const facts: Record<string, Facts> = {};
   let factsAsked: Promise<void> | null = null, factsHere = false;
   /** What the map says about each building. Nothing on the screen needs it, so it comes after the first view. */
-  const factsLoaded = () => (factsAsked ??= get<Record<string, Facts>>("facts.json", {}, { signal: deadline(20_000) }).then((f) => { Object.assign(facts, f); }, () => {}).then(() => { factsHere = true; }));
+  const factsLoaded = () => (factsAsked ??= get<Record<string, Facts>>("facts.json", {}).then((f) => { Object.assign(facts, f); }, () => {}).then(() => { factsHere = true; }));
   // The files of the first view are asked for along with the streets and the ground, not after them.
   const early = new Map<string, Promise<Rows>>();
   if (plan && !plan.stream) for (const { key } of plan.spots.filter((s) => turnOf(s, eyeOf(homeOf(place), Math.max(1, el.clientWidth), Math.max(1, el.clientHeight))) < 0)) { const file = get<Rows>(`${within}/${key}.json`); file.catch(() => {}); early.set(key, file); }
@@ -120,6 +119,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     return cut(applyEdits(scene, edits, place.center), tiles, (b) => howKnown(b, facts, edits), streaming);
   };
   const localSquares = () => (local ??= fromWhole());
+  let spare: ReturnType<typeof fromWhole> | null = null;
+  /** The same squares as the streamed ones, cut from the whole map. A failed download can be tried again. */
+  const spareSquares = () => (spare ??= fromWhole(true).catch((error) => { spare = null; throw error; }));
   let spots = plan?.spots, streaming = plan?.stream === true;
   const useLocal = async () => {
     life.signal.throwIfAborted();
@@ -129,7 +131,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     early.clear();
     return all.base;
   };
-  const data = plan ? await get<SceneData>(`${within}/base.json`, undefined, plan.stream ? { signal: deadline(8000), integrity: plan.baseIntegrity } : undefined).then((data) => {
+  const data = plan ? await get<SceneData>(`${within}/base.json`, undefined, plan.stream ? { integrity: plan.baseIntegrity } : undefined).then((data) => {
     if (plan.stream && (!data || data.reach !== place.reach || !["buildings", "stadiums", "roads", "green", "water", "land", "piers", "islands"].every((k) => Array.isArray(data[k as keyof SceneData])))) throw new Error("This map's base is invalid.");
     return data;
   }).catch(useLocal) : await useLocal(), edits = await editsHere;
@@ -256,7 +258,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     lit = t;
     if (lit) Object.assign(lit.node.style, { background: "#ffffff", color: "#102638" });
   };
-  let chosen: Tag | null = null, wanted: string | null = null, selected: string | null = null;
+  let chosen: Tag | null = null, wanted: string | null = null;
   const select = (b: string | null, fly = false) => {
     if (gone()) return;
     wanted = b;
@@ -282,7 +284,6 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (b && !named && coming?.busy() && !solids().some((s) => s.id === b)) return void coming.whole.then(() => { if (wanted === b && !gone()) select(b, fly); });
     if (chosen) { chosen.node.remove(); tags.splice(tags.indexOf(chosen), 1); chosen = null; }
     const mine = b ? solids().filter((s) => s.id === b) : [];
-    selected = mine.length ? b : null;
     glow.visible = mine.length > 0;
     edge.visible = glow.visible;
     glow.geometry.dispose();
@@ -413,7 +414,6 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (changedSquares) {
       changedSquares = false;
       if (edits.businesses.length) nameBusinesses();
-      if (selected && selected === wanted && !solids().some((s) => s.id === selected)) select(null);
     }
     if (shadeAfter && performance.now() >= shadeAfter) shade();
     city.settle(still ? 1 : Math.min(1, dt * 2.6));
@@ -474,7 +474,12 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     const { ranked, warm } = demandFor(demand, camera, look, nextFocus, city.far.value * 1.25);
     buildingStream.update(ranked, warm);
   };
-  const loadSquare = async (key: string, signal: AbortSignal) => {
+  const loadSquare = async (key: string, signal: AbortSignal, last: boolean) => {
+    if (last) {
+      const rows = (await spareSquares()).rows.get(key);
+      if (!rows) throw new Error(`${key} is missing.`);
+      return rows;
+    }
     const spot = squareByKey.get(key)!;
     return readSquare(await get<Rows>(`${within}/${key}.json`, undefined, { signal, integrity: spot.integrity }));
   };
@@ -510,7 +515,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const current = buildingStream!;
       current.update(current.status().active.map((key) => ({ key, bytes: held.get(key)!.mounted.bytes })), []);
       const missing = spots!.filter((spot) => !held.has(spot.key)).map(({ key, bytes }) => ({ key, bytes: bytes ?? 6_000_000 }));
-      const loader = stream({ budget: Infinity, load: loadSquare, mount: mountSquare, change });
+      const loader = stream({ budget: Infinity, requests: 6, load: loadSquare, mount: mountSquare, change });
       finishingStream = loader;
       const rebuilt: Mounted[] = [];
       try {
@@ -519,7 +524,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         life.signal.throwIfAborted();
         const failed = loader.status().failed;
         if (failed.length) {
-          const { rows } = await fromWhole(true);
+          const { rows } = await spareSquares();
           for (const key of failed) {
             life.signal.throwIfAborted();
             const piece = rows.get(key);
@@ -651,7 +656,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   try {
     if (streaming) {
       for (const step of city.first()) { step(); await breath(); life.signal.throwIfAborted(); }
-      buildingStream = stream({ budget: city.closeUp.small ? 90_000_000 : 150_000_000, load: loadSquare, mount: mountSquare, change });
+      buildingStream = stream({ budget: city.closeUp.small ? 90_000_000 : 150_000_000, requests: 6, load: loadSquare, mount: mountSquare, change });
       aim();
       city.far.value = Math.max(hazeAt(cam.distance), park ? CLEAR : 0);
       updateDemand();

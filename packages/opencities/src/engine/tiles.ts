@@ -4,22 +4,25 @@ export type Mounted = { bytes: number; dispose: () => void };
 type Timer = ReturnType<typeof setTimeout>;
 type Request = { controller: AbortController; deadline: Timer };
 
-const MAX_REQUESTS = 3;
 const MAX_WARM = 6;
-const RETRY_DELAY = 150;
+/** How long to wait before each new try, in milliseconds. */
+const RETRY_DELAYS = [1000, 3000];
 
 export function stream<T>(options: {
   budget: number;
-  load: (key: string, signal: AbortSignal) => Promise<T>;
+  /** `last` is true on the final try, when another source may still have the square. */
+  load: (key: string, signal: AbortSignal, last: boolean) => Promise<T>;
   mount: (key: string, value: T) => Mounted;
   change: () => void;
   timeout?: number;
+  /** The most downloads at once. */
+  requests?: number;
 }) {
   const mounted = new Map<string, Mounted>();
   const measured = new Map<string, number>();
   const requests = new Map<string, Request>();
   const backoffs = new Map<string, Timer>();
-  const retried = new Set<string>();
+  const retried = new Map<string, number>();
   const failed = new Set<string>();
   let ranked = new Map<string, number>();
   let warm: string[] = [];
@@ -59,15 +62,16 @@ export function stream<T>(options: {
 
   function fail(key: string, request: Request) {
     if (requests.get(key) !== request) return;
-    if (retried.has(key)) {
+    const tries = retried.get(key) ?? 0;
+    if (tries === RETRY_DELAYS.length) {
       failed.add(key);
       retried.delete(key);
     } else {
-      retried.add(key);
+      retried.set(key, tries + 1);
       backoffs.set(key, setTimeout(() => {
         backoffs.delete(key);
         reconcile();
-      }, RETRY_DELAY));
+      }, RETRY_DELAYS[tries]));
     }
     stop(key, request);
     reconcile();
@@ -84,7 +88,7 @@ export function stream<T>(options: {
       if (requests.get(key) !== request) return;
       let tile: Mounted;
       try {
-        const value = await options.load(key, controller.signal);
+        const value = await options.load(key, controller.signal, retried.get(key) === RETRY_DELAYS.length);
         if (requests.get(key) !== request) return;
         tile = options.mount(key, value);
         if (!Number.isSafeInteger(tile.bytes) || tile.bytes < 0) {
@@ -121,7 +125,7 @@ export function stream<T>(options: {
       if (!(bytes >= 0 && bytes <= remaining)) continue;
       remaining -= bytes;
       keep.add(key);
-      if (!mounted.has(key) && !backoffs.has(key) && next.size < MAX_REQUESTS) next.add(key);
+      if (!mounted.has(key) && !backoffs.has(key) && next.size < (options.requests ?? 3)) next.add(key);
     }
 
     let warmCount = 0;
@@ -154,7 +158,7 @@ export function stream<T>(options: {
       if (!ranked.has(key)) ranked.set(key, bytes);
     }
     warm = [...acceptable];
-    for (const key of retried) {
+    for (const key of retried.keys()) {
       if (ranked.has(key)) continue;
       clearTimeout(backoffs.get(key));
       backoffs.delete(key);

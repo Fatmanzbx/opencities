@@ -68,7 +68,7 @@ export function cut(data: SceneData, tiles?: string[], known: (id: string | 0) =
       return;
     }
     const spot: Spot = { key: `${size}_${x}_${y}`, box: [Infinity, Infinity, -Infinity, -Infinity], high: 0 }, own: Rows = { b: [], p: [], t: [] };
-    // ponytail: budget from shape sizes with padding for generated corners. Measure compact buffers if this estimate gets too loose.
+    // Budget from shape sizes with padding for generated corners. Measure compact buffers if this estimate gets too loose.
     if (stream) spot.bytes = total * 176;
     for (const t of list) {
       t.put(own, spot);
