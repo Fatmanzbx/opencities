@@ -6,7 +6,7 @@ import { believable, stepsOf } from "../../packages/opencities/src/builder/groun
 import { getBytes } from "../../packages/opencities/src/builder/net.mjs";
 import { buildScene, halfOf, readMap } from "../../packages/opencities/src/builder/scene.mjs";
 import { landFrom } from "../../packages/opencities/src/builder/shapes.mjs";
-import { addBridge, bridgeWays } from "./bridge-shapes.mjs";
+import { addBridge, bridgeWays, modeledSupports } from "./bridge-shapes.mjs";
 import { box, byId, routeFrom } from "./route.mjs";
 
 const outputs = new URL("bridge/", import.meta.url);
@@ -47,9 +47,10 @@ async function elevation(coast) {
 }
 
 const maps = await Promise.all(extracts.map(extract => readMap(center, reach, "city", { extract })));
+const nativeShape = row => row.type !== "way" || !modeledSupports.has(row.id);
 const map = {
-  buildings: byId(maps.map(map => map.buildings)),
-  parts: byId(maps.map(map => map.parts)),
+  buildings: byId(maps.map(map => map.buildings)).filter(nativeShape),
+  parts: byId(maps.map(map => map.parts)).filter(nativeShape),
   ground: byId(maps.map(map => map.ground)),
   beyond: false,
 };

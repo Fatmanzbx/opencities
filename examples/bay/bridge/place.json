@@ -4,11 +4,29 @@
   "region": "California",
   "country": "United States",
   "kind": "city",
-  "center": [37.811, -122.342],
+  "center": [
+    37.811,
+    -122.342
+  ],
   "reach": 5500,
   "style": "san-francisco",
-  "view": { "at": [37.806, -122.368], "facing": 325, "distance": 3400, "rise": 0.45, "lookUp": 34 },
-  "walk": { "at": [37.7944333, -122.4014273], "facing": 170 },
+  "view": {
+    "at": [
+      37.806,
+      -122.368
+    ],
+    "facing": 325,
+    "distance": 3400,
+    "rise": 0.45,
+    "lookUp": 34
+  },
+  "walk": {
+    "at": [
+      37.7944333,
+      -122.4014273
+    ],
+    "facing": 170
+  },
   "sources": [
     {
       "name": "OpenStreetMap contributors via BBBike",
@@ -31,6 +49,17 @@
       "name": "Caltrans and Bay Area Toll Authority",
       "url": "https://files.mtc.ca.gov/pdf/UpdatedFinal-QAQC-Rpt-2011Nov-v1.pdf",
       "used": "East Span asymmetrical suspension profile"
+    },
+    {
+      "name": "USDA NAIP through the USGS imagery cache",
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer",
+      "license": "Public domain",
+      "used": "Aerial photos"
     }
+  ],
+  "photos": [
+    1100,
+    2530,
+    5775
   ]
 }

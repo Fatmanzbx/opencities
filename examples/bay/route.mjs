@@ -18,8 +18,21 @@ export function byId(groups) {
 }
 
 export function routeFrom(extracts) {
-  const roads = byId(extracts.map(file => readExtract(file, [['way["highway"]']], box)[0]));
+  const data = extracts.map(file => readExtract(file, [['way["highway"]'], ['relation["type"="restriction"]']], box));
+  const roads = byId(data.map(([roads]) => roads));
   const ways = new Map(roads.map(way => [way.id, way]));
+  const turns = new Map(routeWays.slice(0, -1).map(([id, , via], i) => [`${id}:${via}`, routeWays[i + 1][0]]));
+  for (const row of byId(data.map(([, restrictions]) => restrictions))) {
+    const { tags, members } = row;
+    if (tags.except?.split(";").some(mode => ["vehicle", "motor_vehicle", "motorcar"].includes(mode))) continue;
+    const from = members.find(member => member.role === "from"), via = members.find(member => member.role === "via" && member.type === "node"), to = members.find(member => member.role === "to");
+    const next = turns.get(`${from?.ref}:${via?.ref}`);
+    if (!via || !to || next === undefined) continue;
+    const kind = tags["restriction:motorcar"] ?? tags["restriction:motor_vehicle"] ?? tags.restriction;
+    if (kind?.startsWith("no_") && next === to.ref || kind?.startsWith("only_") && next !== to.ref) {
+      throw new Error(`The route conflicts with OSM turn restriction r${row.id}.`);
+    }
+  }
   const nodes = [];
   let last;
   for (const [id, from, to] of routeWays) {

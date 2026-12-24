@@ -8,6 +8,9 @@ const westWestbound = [11415208, 23874736, 8921938, 1343738800, 120813417];
 const eastEastbound = [52527662, 1212176124, 237731428, 236348365];
 const eastWestbound = [839972875, 236348361, 236348360, 929579737, 497579295];
 export const bridgeWays = new Set([...westEastbound, ...westWestbound, ...eastEastbound, ...eastWestbound]);
+const westTowers = [[432712476, 139.6], [432712477, 153], [432712478, 153], [432712479, 139.6]];
+const eastTower = 237735191, centerAnchor = 236374789;
+export const modeledSupports = new Set([...westTowers.map(([id]) => id), eastTower, centerAnchor]);
 
 const west = [
   [-122.391849, 29], [-122.3905, 43], [-122.3860, 56], [-122.3806, 66],
@@ -84,8 +87,7 @@ export function addBridge(scene, center, features) {
   road(eastEastbound, toOakland, 23, white);
   road(eastWestbound, fromOakland, 23, white);
 
-  const w1 = middle(1136339258), w4 = middle(236374789), w7 = middle(1136339259);
-  const westTowers = [[432712476, 139.6], [432712477, 153], [432712478, 153], [432712479, 139.6]];
+  const w1 = middle(1136339258), w4 = middle(centerAnchor), w7 = middle(1136339259);
   const towers = westTowers.map(([id, top]) => { const { lat, lon } = middle(id); return { at: [lat, lon], top }; });
   const ends = [w1, w4, w7].map(({ lat, lon }) => [lat, lon]);
   const aboveWest = p => toCity(from(p).lon);
@@ -117,8 +119,8 @@ export function addBridge(scene, center, features) {
   }
   const anchor = to(w4);
   for (const side of [-19, 19]) beam(concrete, 6, offset(anchor, side), 0, offset(anchor, side), 88);
-  const footprint = feature(236374789).slice(0, -1).flatMap(to);
-  parts.push([124, 0, 0, 0, 0, 3, concrete, concrete, 236374789, "w236374789", ...footprint]);
+  const footprint = feature(centerAnchor).slice(0, -1).flatMap(to);
+  parts.push([124, 0, 0, 0, 0, 3, concrete, concrete, centerAnchor, `w${centerAnchor}`, ...footprint]);
   for (const [id] of westTowers) {
     const p = to(middle(id));
     for (const side of [-11.5, 11.5]) beam(concrete, 4, offset(p, side), 0, offset(p, side), 16);
@@ -126,7 +128,7 @@ export function addBridge(scene, center, features) {
 
   // The East Span's tower is a four-shaft mast. Its single cable loops
   // around the short west end and anchors at the long east end on both sides.
-  const tower = to(middle(237735191)), axisEnd = to({ lat: 37.81735, lon: -122.35502 });
+  const tower = to(middle(eastTower)), axisEnd = to({ lat: 37.81735, lon: -122.35502 });
   const axisLength = distance(tower, axisEnd);
   const along = [(axisEnd[0] - tower[0]) / axisLength, (axisEnd[1] - tower[1]) / axisLength];
   const at = (s, side) => [tower[0] + 2 * (s * along[0] - side * along[1]), tower[1] + 2 * (s * along[1] + side * along[0])];

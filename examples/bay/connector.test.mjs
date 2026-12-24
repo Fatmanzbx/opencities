@@ -17,6 +17,9 @@ test("the eastbound route follows both spans and Yerba Buena between the two dow
   const steps = route.slice(1).map((at, i) => distance(at, route[i]));
   assert.ok(steps.every(n => n > 0 && n < 36));
   assert.ok(Math.abs(steps.reduce((sum, n) => sum + n, 0) - 14904.5) < 250);
+  const ways = read("route-ways.json");
+  assert.ok(ways.some(([way]) => way === 513707467));
+  assert.ok(!ways.some(([way]) => way === 514169456));
 });
 
 test("the connector has two shore overlaps, both island outlines, open water, and real relief", () => {
@@ -63,5 +66,28 @@ test("both carriageways join at the east tunnel portal without a height step", (
       .filter(([east, north]) => east === x && north === y).map(([, , up]) => up);
     assert.equal(ends.length, 2);
     assert.ok(Math.abs(ends[0] - ends[1]) <= 0.2, `unmatched deck heights: ${ends.join(", ")}`);
+  }
+});
+
+test("the modeled bridge supports do not also have generic building facades", () => {
+  const scene = read("bridge/scene.json");
+  const supportIds = new Set(["w236374789", "w237735191", "w432712476", "w432712477", "w432712478", "w432712479"]);
+  assert.ok(scene.buildings.every(([id]) => !supportIds.has(id)));
+  const supportParts = scene.parts.filter(part => supportIds.has(part[9]));
+  assert.deepEqual(supportParts.map(part => [part[9], part[5]]), [["w236374789", 3]]);
+});
+
+test("three NAIP bands and their small versions cover the connector", async () => {
+  const sharp = (await import("sharp")).default;
+  const place = read("bridge/place.json");
+  assert.deepEqual(place.photos, [1100, 2530, 5775]);
+  assert.ok(place.sources.some(source => /USDA NAIP/.test(source.name) && source.license === "Public domain"));
+  for (const name of ["near", "mid", "far"]) {
+    const large = await sharp(readFileSync(new URL(`bridge/${name}.webp`, import.meta.url))).metadata();
+    const small = await sharp(readFileSync(new URL(`bridge/${name}-small.webp`, import.meta.url))).metadata();
+    assert.equal(large.format, "webp");
+    assert.equal(large.width, large.height);
+    assert.equal(small.width, small.height);
+    assert.ok(small.width < large.width);
   }
 });
