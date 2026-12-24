@@ -39,7 +39,7 @@ export async function readMap(center, reach, kind, { trees = true, extract } = {
     ['way["building"]', 'relation["building"]'],
     ['way["building:part"]', 'relation["building:part"]'],
     [`way["highway"~"^(${roads})$"]`, 'way["highway"~"^(service|footway|cycleway)$"]["bridge"]["name"]', 'way["man_made"="bridge"]["name"]'],
-    ['way["natural"~"^(water|wood|coastline)$"]', 'relation["natural"~"^(water|wood)$"]', 'way["landuse"~"^(forest|grass|recreation_ground|cemetery|meadow)$"]', 'relation["landuse"="forest"]', 'way["leisure"~"^(park|golf_course|garden|pitch|stadium)$"]', 'relation["leisure"~"^(park|golf_course|stadium)$"]', 'way["man_made"="pier"]', 'way["waterway"~"^(river|stream)$"]', ...(kind === "park" ? ['node["waterway"="waterfall"]'] : [])],
+    ['way["natural"~"^(water|wood|coastline)$"]', 'relation["natural"~"^(water|wood)$"]', 'way["landuse"~"^(forest|grass|recreation_ground|cemetery|meadow)$"]', 'relation["landuse"="forest"]', 'way["leisure"~"^(park|golf_course|garden|pitch|stadium)$"]', 'relation["leisure"~"^(park|golf_course|garden|stadium)$"]', 'way["man_made"="pier"]', 'way["waterway"~"^(river|stream)$"]', ...(kind === "park" ? ['node["waterway"="waterfall"]'] : [])],
     // Skipped where the city's own list of trees is used.
     ...(trees ? [['node["natural"~"^(tree|peak)$"]', 'way["amenity"~"^(university|college)$"]', 'relation["amenity"~"^(university|college)$"]', 'node["amenity"~"^(university|college)$"]']] : []),
   ];
@@ -129,10 +129,11 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   // Buildings.
   let found = [];
   const supports = bridges.flatMap((b) => b.towers.map((q) => p.to({ lat: q.at[0], lon: q.at[1] })));
+  // A contributed bridge brings its own towers. The map may draw them as supports, or as buildings named after the bridge.
+  const isSupport = (e) => (e.tags?.["bridge:support"] || bridges.some((b) => e.tags?.name?.startsWith(b.name))) && supports.some((q) => Math.hypot(...middle(outers(e)[0] ?? [[1e9, 1e9]]).map((v, i) => v - q[i])) < 120);
   for (const e of map.buildings) {
     const t = e.tags ?? {};
-    // A contributed bridge brings its own towers.
-    if (t["bridge:support"] && supports.some((q) => Math.hypot(...middle(outers(e)[0] ?? [[1e9, 1e9]]).map((v, i) => v - q[i])) < 120)) continue;
+    if (isSupport(e)) continue;
     if (/^(roof|no|ruins|construction)$/.test(t.building) || t.location === "underground") continue;
     const ring = tidy(simplify(outers(e).sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)))[0] ?? [], 0.7));
     if (!ring || area(ring) < 12) continue;
@@ -198,7 +199,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   // Real sections: setbacks, towers, domes and spires.
   const pieces = map.parts.flatMap((e) => {
     const t = e.tags ?? {}, whole = tidy(outers(e)[0] ?? []), yards = whole ? holes(e) : [], ring = whole && cut(whole, yards);
-    if (!ring || area(ring) < 1.5 || t["building:part"] === "no") return [];
+    if (!ring || area(ring) < 1.5 || t["building:part"] === "no" || isSupport(e)) return [];
     const [top, how] = heightOf(t, 0), base = number(t.min_height) ?? (number(t["building:min_level"]) ?? 0) * 3.4;
     return how && top - base >= 0.4 ? [{ ring, box: boxOf(ring), size: area(ring), top, base, row: ring.length > whole.length ? yardRow(t, ring, top, base) : rowOf(t, ring, top, base), used: false }] : [];
   });

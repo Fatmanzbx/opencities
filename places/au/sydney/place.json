@@ -1,0 +1,117 @@
+{
+  "id": "au/sydney",
+  "name": "Sydney",
+  "region": "New South Wales",
+  "country": "Australia",
+  "names": {
+    "zh": {
+      "name": "悉尼",
+      "region": "新南威尔士州"
+    },
+    "es": {
+      "name": "Sídney",
+      "region": "Nueva Gales del Sur"
+    },
+    "fr": {
+      "name": "Sydney",
+      "region": "Nouvelle-Galles du Sud"
+    },
+    "ja": {
+      "name": "シドニー",
+      "region": "ニューサウスウェールズ州"
+    },
+    "de": {
+      "name": "Sydney",
+      "region": "Neusüdwales"
+    },
+    "pt": {
+      "name": "Sydney",
+      "region": "Nova Gales do Sul"
+    },
+    "it": {
+      "name": "Sydney",
+      "region": "Nuova Galles del Sud"
+    },
+    "ko": {
+      "name": "시드니",
+      "region": "뉴사우스웨일스주"
+    },
+    "hi": {
+      "name": "सिडनी",
+      "region": "न्यू साउथ वेल्स"
+    }
+  },
+  "kind": "city",
+  "center": [
+    -33.861,
+    151.2153
+  ],
+  "reach": 6500,
+  "population": 5219674,
+  "populationSource": "https://www.openstreetmap.org/relation/5750005",
+  "qualifies": "Sydney has about 5,219,674 people.",
+  "osm": "relation/5750005",
+  "wikidata": "Q3130",
+  "style": "sydney",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": null,
+  "most": 44200,
+  "counts": {
+    "mapped": 56829,
+    "drawn": 44200,
+    "recorded": 914,
+    "floors": 15104,
+    "guessed": 28182,
+    "sections": 3853,
+    "bridges": 1253,
+    "trees": 90012,
+    "mappedTrees": 68217
+  },
+  "relief": 91,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "view": {
+    "at": [
+      -33.8553,
+      151.2118
+    ],
+    "facing": 247,
+    "distance": 1500,
+    "rise": 0.2
+  },
+  "walk": {
+    "at": [
+      -33.8573,
+      151.2099
+    ],
+    "facing": 18
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "Geoscience Australia, 5 m Digital Elevation Model from LiDAR",
+      "license": "CC BY 4.0",
+      "url": "https://services.ga.gov.au/gis/rest/services/DEM_LiDAR_5m_2025/MapServer",
+      "used": "Ground heights on land"
+    },
+    {
+      "name": "City of Sydney, Trees",
+      "license": "CC BY 4.0",
+      "url": "https://services1.arcgis.com/cNVyNtjGVZybOQWZ/arcgis/rest/services/Trees/FeatureServer",
+      "used": "Positions and heights of trees in the City of Sydney council area"
+    }
+  ]
+}

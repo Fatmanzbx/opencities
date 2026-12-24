@@ -1,6 +1,7 @@
 // Makes each place's card and share pictures from its own 3D view, with the site running.
 //   node site/scripts/pictures.mjs [us/chicago ...]
 // The pictures come closer than the opening view. ZOOM=0.85 stands further back, for a tower whose top would be cut off.
+// VIEW="-33.857,151.2075,165,1500,0.16" pictures another view than the opening one: latitude, longitude, facing, distance and rise.
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +14,10 @@ const wanted = process.argv.slice(2).length ? process.argv.slice(2) : all.filter
 const browser = await chromium.launch({ channel: process.env.CHANNEL, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
 for (const id of wanted) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
+  if (process.env.VIEW) await page.route(`**/places/${id}/place.json`, async (route) => {
+    const [lat, lon, facing, distance, rise] = process.env.VIEW.split(",").map(Number), response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), view: { at: [lat, lon], facing, distance, rise } } });
+  });
   await page.goto(`${site}/places/index.json`);
   await page.evaluate(async ([place, zoom]) => {
     document.body.innerHTML = '<div id="city" style="position:fixed;inset:0"></div>';

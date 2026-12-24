@@ -102,13 +102,14 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 
 `npm run new` raises every bridge off the ground with estimated heights. To give one its towers and cables, write `bridges/<name>.json` and run the same `npm run new` command again. It is drawn when the place is built, so the first four cities don't support it yet.
 
-- `type` is `suspension`, `truss` or `stayed` (straight cables from the towers to the road). For `stayed`, each tower can have its own `deck` height, `stays` is the number of cables on each side of a tower, and `backStays` is `middle` or `sides`.
+- `type` is `suspension`, `truss`, `arch` or `stayed` (straight cables from the towers to the road). For `stayed`, each tower can have its own `deck` height, `stays` is the number of cables on each side of a tower, and `backStays` is `middle` or `sides`.
+- An `arch` stands over the road, with the road hanging from it. `ends` holds its two feet, and `towers` the pairs of stone towers beyond them. `"arch": { "top": 134, "foot": 10, "thick": 18, "endThick": 57, "apart": 30, "panels": 28 }` gives the heights of its highest point and its feet over the water, how deep its truss is in the middle and at the ends, the distance between its two sides, and into how many panels it is divided.
 - `deck` is the road's height over the water in meters, and `width` is the distance between the outer cables.
 - `towers` is a list of `{ "at": [lat, lon], "top": 82.9 }` in order from one side to the other. `ends` holds the two spots where the cables or trusses meet the road.
 - `legs`, `legThickness` (half a leg's width), `towerWidth` (between the outer legs, if wider than the road), `crossbars` (heights in meters) and `braced` shape the towers. `cables` lists how far each cable is from the middle.
 - `color`, `towerColor`, `facts`, `shapeSources` and `notes` work as they do for buildings.
 
-`places/us/new-york/bridges/` has five examples, and `places/us/boston/bridges/` has a cable-stayed one.
+`places/us/new-york/bridges/` has five examples, `places/us/boston/bridges/` has a cable-stayed one, and `places/au/sydney/bridges/` has an arch.
 
 ## Add a 3D model of a landmark
 
@@ -180,7 +181,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 ```
 
 - **What qualifies:** towns of 5,000 people or more, college towns, and national or major protected parks, in any country. For anything else, open an issue first. If a maintainer agrees, add `--approved "issue link"`.
-- `--at` centers the map on a landmark or on `"lat, lon"`. Parks usually need it.
+- `--at` centers the map on a landmark or on `"lat, lon"`. Parks usually need it. South of the equator, join it with an equals sign, as in `--at="-33.861,151.2153"`.
 - **National parks** also get their mountains beyond the edge, waterfalls and the names of peaks. Tapping a name opens its page, like a building's, and `?building=n6256710614` links to it. `places/us/yosemite` is the example, and `BUILDING.md` has what it taught us.
 - `--name` sets a shorter name, such as `--name London` when the map says Greater London.
 - `--reach` is the distance in meters from the center to the edge, from 1000 to 8000. Above 6000, a map may draw more buildings.

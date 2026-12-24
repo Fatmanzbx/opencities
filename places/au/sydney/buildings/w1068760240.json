@@ -1,0 +1,23 @@
+{
+  "id": "w1068760240",
+  "name": "One Sydney Harbour, Tower 1",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 247,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 72,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2024",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "The shape is from OpenStreetMap."
+}

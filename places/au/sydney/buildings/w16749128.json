@@ -1,0 +1,168 @@
+{
+  "id": "w16749128",
+  "name": "St Mary's Cathedral",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 74.6,
+      "source": "https://en.wikipedia.org/wiki/St_Mary%27s_Cathedral,_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "1928",
+      "source": "https://en.wikipedia.org/wiki/St_Mary%27s_Cathedral,_Sydney",
+      "checked": "2026-12-24"
+    },
+    "architect": {
+      "value": "William Wardell",
+      "source": "https://en.wikipedia.org/wiki/St_Mary%27s_Cathedral,_Sydney",
+      "checked": "2026-12-24"
+    },
+    "material": {
+      "value": "Sydney sandstone",
+      "source": "https://en.wikipedia.org/wiki/St_Mary%27s_Cathedral,_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8709084, 151.2132392],
+        [-33.8709039, 151.2131689],
+        [-33.8712273, 151.2131256],
+        [-33.8712363, 151.2131959],
+        [-33.8714339, 151.2131689],
+        [-33.8714294, 151.2130986],
+        [-33.8714968, 151.2130877],
+        [-33.8715057, 151.2131635],
+        [-33.8717124, 151.2131364],
+        [-33.8717393, 151.213396],
+        [-33.8715372, 151.2134231],
+        [-33.8715417, 151.2134772],
+        [-33.8715237, 151.2135042],
+        [-33.8714968, 151.2135042],
+        [-33.8714743, 151.213488],
+        [-33.8714698, 151.2134285],
+        [-33.8712542, 151.2134555],
+        [-33.8712587, 151.2135313],
+        [-33.8710611, 151.2135583],
+        [-33.8710746, 151.2137098],
+        [-33.8708185, 151.2137422],
+        [-33.8707961, 151.2137206],
+        [-33.8707961, 151.2136881],
+        [-33.8708096, 151.2136665],
+        [-33.8707916, 151.2136503],
+        [-33.8707871, 151.2136178],
+        [-33.8708051, 151.2135908],
+        [-33.8708814, 151.21358],
+        [-33.8708769, 151.2135042],
+        [-33.8707602, 151.2135205],
+        [-33.8707332, 151.2132662]
+      ],
+      "top": 14,
+      "windows": "separate",
+      "wall": "#c9a56b",
+      "roofColor": "#6c6a66"
+    },
+    {
+      "outline": [
+        [-33.8716645, 151.2131927],
+        [-33.8716772, 151.2133434],
+        [-33.8707565, 151.2134559],
+        [-33.8707438, 151.2133052]
+      ],
+      "top": 30.3,
+      "roof": "gable",
+      "roofHeight": 9,
+      "wall": "#c9a56b",
+      "roofColor": "#6c6a66",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [-33.8712692, 151.2131105],
+        [-33.8713037, 151.2135195],
+        [-33.8711786, 151.2135348],
+        [-33.8711441, 151.2131258]
+      ],
+      "top": 29,
+      "roof": "gable",
+      "roofHeight": 8.5,
+      "ridge": "long",
+      "wall": "#c9a56b",
+      "roofColor": "#6c6a66",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [-33.8712721, 151.2132515],
+        [-33.871283, 151.2133807],
+        [-33.8711757, 151.2133938],
+        [-33.8711648, 151.2132646]
+      ],
+      "top": 46.3,
+      "wall": "#c9a56b",
+      "roofColor": "#6c6a66",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [-33.8717052, 151.2131398],
+        [-33.8717139, 151.2132432],
+        [-33.8716245, 151.2132541],
+        [-33.8716158, 151.2131508]
+      ],
+      "top": 46,
+      "wall": "#c9a56b",
+      "roofColor": "#6c6a66",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [-33.8716969, 151.2131495],
+        [-33.8717042, 151.2132357],
+        [-33.8716327, 151.2132444],
+        [-33.8716254, 151.2131583]
+      ],
+      "base": 46,
+      "top": 74.6,
+      "roof": "pointed",
+      "roofHeight": 27,
+      "wall": "#c9a56b",
+      "roofColor": "#b9975f",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [-33.8717171, 151.2132819],
+        [-33.8717258, 151.2133853],
+        [-33.8716365, 151.2133962],
+        [-33.8716278, 151.2132928]
+      ],
+      "top": 46,
+      "wall": "#c9a56b",
+      "roofColor": "#6c6a66",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [-33.8717089, 151.2132916],
+        [-33.8717162, 151.2133777],
+        [-33.8716447, 151.2133865],
+        [-33.8716374, 151.2133004]
+      ],
+      "base": 46,
+      "top": 74.6,
+      "roof": "pointed",
+      "roofHeight": 27,
+      "wall": "#c9a56b",
+      "roofColor": "#b9975f",
+      "windows": "none"
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/16749128",
+    "https://en.wikipedia.org/wiki/St_Mary%27s_Cathedral,_Sydney"
+  ],
+  "notes": "Finished in 1928, with the spires added in 2000. The spires have their published height, and the central tower and the nave are close to the published 46 m and 30 m. The size and place of the towers and transepts, the height of the aisles and the colors are estimated from the outline on OpenStreetMap."
+}

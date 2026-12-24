@@ -1,0 +1,64 @@
+{
+  "id": "w232513268",
+  "name": "Deutsche Bank Place",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 240,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 39,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2005",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8669783, 151.2118383],
+        [-33.8665695, 151.2118924],
+        [-33.8665471, 151.2116598],
+        [-33.8665605, 151.2116598],
+        [-33.8665471, 151.2114975],
+        [-33.8670636, 151.2114326],
+        [-33.8670726, 151.2115516],
+        [-33.8670636, 151.211557],
+        [-33.8670681, 151.2115949],
+        [-33.867122, 151.211584],
+        [-33.86714, 151.211822]
+      ],
+      "top": 160
+    },
+    {
+      "outline": [
+        [-33.8668848, 151.2116564],
+        [-33.8668778, 151.211653],
+        [-33.8668749, 151.2116445],
+        [-33.8668778, 151.2116361],
+        [-33.8668848, 151.2116326],
+        [-33.8668918, 151.2116361],
+        [-33.8668946, 151.2116445],
+        [-33.8668918, 151.211653]
+      ],
+      "base": 160,
+      "top": 240,
+      "roof": "pointed",
+      "roofHeight": 48,
+      "wall": "#c9cccd",
+      "roofColor": "#c9cccd",
+      "windows": "none"
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/232513268",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. The published height includes what stands on the roof. The roof's own height is the one on OpenStreetMap, and a plain mast stands for the rest, so its shape is not real."
+}

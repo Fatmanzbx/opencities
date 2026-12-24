@@ -1,0 +1,62 @@
+{
+  "id": "w232507334",
+  "name": "Capita Centre",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 173,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 31,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "1989",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8665336, 151.209891],
+        [-33.8664977, 151.2094583],
+        [-33.86661, 151.2094529],
+        [-33.8666144, 151.209361],
+        [-33.8667088, 151.2093501],
+        [-33.8667088, 151.2093826],
+        [-33.8667357, 151.2093826],
+        [-33.8667761, 151.2094745],
+        [-33.8667986, 151.209864]
+      ],
+      "top": 158
+    },
+    {
+      "outline": [
+        [-33.8666649, 151.2095249],
+        [-33.8666579, 151.2095214],
+        [-33.866655, 151.209513],
+        [-33.8666579, 151.2095046],
+        [-33.8666649, 151.2095011],
+        [-33.8666718, 151.2095046],
+        [-33.8666747, 151.209513],
+        [-33.8666718, 151.2095214]
+      ],
+      "base": 158,
+      "top": 173,
+      "roof": "pointed",
+      "roofHeight": 9,
+      "wall": "#c9cccd",
+      "roofColor": "#c9cccd",
+      "windows": "none"
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/232507334",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. The published height includes what stands on the roof. The roof's own height is the one on OpenStreetMap, and a plain mast stands for the rest, so its shape is not real."
+}

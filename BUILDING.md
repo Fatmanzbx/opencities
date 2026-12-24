@@ -39,6 +39,8 @@ What we have learned so far about building cities, towns and national parks, and
 - **Two sources can be wrong together.** The map and PLATEAU both give the mall under Tokyo Skytree part of the tower's height. Look at the tallest 50 buildings after every build.
 - **France records every building.** IGN's BD TOPO gives heights, roof materials and wall materials under an open license, and `builder/france.mjs` reads it for any French city. In Paris it covered 43,402 of the 44,200 buildings drawn. Its heights stop at the gutter, so the builder adds a typical roof above and never shows that total as a recorded height.
 - **A roof height is not the highest point.** City files usually leave out spires, so a difference at the Empire State Building is expected.
+- **Australia has no open file of building heights that we found.** In Sydney, 914 of the 44,200 buildings drawn have a recorded height, and most of the rest are typical for their size. More than 20 of the 50 tallest were 10 m or more off, because the map gave only floors, so each was set to its published height in `buildings/`. New South Wales has an open laser scan on [ELVIS](https://elevation.fsdf.org.au/), which would be the next step.
+- **Facts alone don't change a shape.** A height in `buildings/` fills in the panel, but the drawn building keeps its old height until the file has `sections`.
 - **Unfinished towers are left out.** The map gives 2 World Trade Center its planned 374 m while it is still a building site. The builder skips anything marked as under construction, so check for new towers when you rebuild.
 
 ## Shapes
@@ -53,15 +55,19 @@ What we have learned so far about building cities, towns and national parks, and
 - **PLATEAU's most detailed shapes** (LOD2) have real roofs, and `site/scripts/art/tokyo.mjs` turns them into landmarks. They stand at their height above the sea, and some reach below the street, so the script sets the top to the published height and cuts off what is underground. Their photo textures can show ads, so it leaves them out.
 - **Old, dense cities need three things** that a plain block misses: open courtyards, steep mansard roofs with attic windows, and no slope on a wall shared with a neighbor. `builder/mansard.mjs` does all three where roof materials are recorded.
 - **A building can be protected by its architect's copyright.** France's exception for buildings in public places leaves out commercial use, which this project's open license allows. So the Centre Pompidou, whose architects include Renzo Piano, stays a plain block. Check this before modeling any recent landmark.
+- **A shape can be a trademark too.** The Sydney Opera House Trust has registered the building's shape and asks for approval of every use of its image. So it is only simple flat pieces in `buildings/`, with no detailed model, and it is never the subject of Sydney's share pictures, which are made with `VIEW="-33.8562,151.2090,168,2450,0.15"`.
+- **Curved shells from flat pieces:** a `slope` roof over a triangle is an exact flat facet, so a few dozen make a curved shell. `site/scripts/art/sydney.mjs` does this for the Opera House.
 - **A palace is one outline on the map.** The Louvre came out as a single flat slab until its wings took their separate heights from the national record. Its model was then drawn in code from the same record: walls up to each wing's gutter, steep roofs set in from the edge, and domes where the record has a taller piece.
 - **Split large walls when shade is baked into a model.** Shade is kept only at corners, so a wall whose corners sit under a ledge turned dark all over. `npm run landmark` now does this for you.
 - **A river inland isn't at sea level.** The Seine is about 26 m up, and its quays are nearly as high as its bridges. Bridges there are measured from the ground around them.
 - **The map may cut a bridge in pieces.** The road through Tower Bridge's towers is tagged as a passage through a building, which the builder normally leaves out.
+- **An arch bridge** such as Sydney Harbour Bridge is `"type": "arch"` in `bridges/`. The map may draw its pylons again as buildings, and the builder leaves those out when their name starts with the bridge's name.
 
 ## Ground, photos and trees
 
 - **Hills:** the builder keeps ground heights only when a place has at least 25 m of relief. Flat places get sharper streets and shadows without them.
 - **World ground heights include tall buildings.** In Tokyo they put a false hill as high as a house on the avenue in front of the palace. If a flat street climbs beside towers, look for the country's bare ground heights and add them in `builder/records.mjs`, as Tokyo does.
+- **Australia's bare ground is open.** `builder/australia.mjs` reads Geoscience Australia's 5 m heights, and any Australian city can use it in `builder/records.mjs`. The survey leaves the sea empty, so the usual terrain tiles fill in the water. Its server only answers when both coordinate systems are EPSG:4283.
 - **Tall buildings lean in aerial photos,** and their shadows look like stains. Where you can, combine several summers to cancel both out. The viewer shows the photo only on low roofs for the same reason.
 - **Pick the photo's year.** The newest photo of Paris shows a temporary Olympic stadium below the Eiffel Tower, so `--photo-year 2021` asks for an older one.
 - **In a dense city, show less of the photo.** Shadows and cars fill narrow streets. `photo` in a style sets how much of it is seen there.

@@ -1,0 +1,41 @@
+{
+  "id": "w1241501338",
+  "name": "1 Elizabeth",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 174,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 38,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2024",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8663854, 151.2101615],
+        [-33.8664123, 151.2101182],
+        [-33.8670007, 151.2100371],
+        [-33.8670726, 151.2105023],
+        [-33.8664438, 151.2105618],
+        [-33.8664303, 151.2105401],
+        [-33.8664123, 151.2105239]
+      ],
+      "top": 174
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1241501338",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. Its height was 133 m on our map, mostly from the number of floors, and is now the published one."
+}
