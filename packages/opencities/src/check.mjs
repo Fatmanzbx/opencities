@@ -1,6 +1,7 @@
 // Checks every place, building and business before a pull request. The same checks run on GitHub.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { gzipSync } from "node:zlib";
 import { area, inside, project } from "./builder/geo.mjs";
 import { MIN_PEOPLE } from "./builder/places.mjs";
 import { CLOSED } from "./sources.mjs";
@@ -176,6 +177,11 @@ export function outlinesOf(scene) {
 
 export const placeFolders = (root = "places") => readdirSync(root).filter((c) => statSync(join(root, c)).isDirectory()).flatMap((c) => readdirSync(join(root, c)).filter((p) => statSync(join(root, c, p)).isDirectory()).map((p) => join(root, c, p)));
 
+/** The most a visitor downloads to open a place. */
+const DOWNLOAD = 10 * MB;
+/** How much of a file a visitor downloads. Data travels compressed, a phone gets the small photos instead of the full ones, and preview pictures aren't part of the map. */
+export const downloadOf = (name, bytes) => (/-small\.webp$|^preview\./.test(name) ? 0 : /\.webp$/.test(name) ? bytes.length : gzipSync(bytes).length);
+
 export function checkPlace(folder) {
   const bad = [], say = (where, m) => bad.push(`${where}: ${m}`), read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8"));
   let place, scene, size = 0, street = 0;
@@ -184,11 +190,10 @@ export function checkPlace(folder) {
     if (!FILES.test(f)) say(f, "isn't a file we use. Places hold data only, never code");
     // These two load only when someone walks the streets, so they have a limit of their own.
     else if (f === "street.json" || f === "intros.json") street += statSync(join(folder, f)).size;
-    else size += statSync(join(folder, f)).size;
+    else size += downloadOf(f, readFileSync(join(folder, f)));
   }
   try { place = read("place.json"); scene = read("scene.json"); if (existsSync(join(folder, "facts.json"))) read("facts.json"); } catch (e) { return { bad: [`${folder}: ${e.message}`], edits: 0 }; }
-  const limit = place.reach > 6000 && place.built ? 18 : 12;
-  if (size > limit * MB) say("size", `${(size / MB).toFixed(1)} MB is over the ${limit} MB limit for this place`);
+  if (size > DOWNLOAD) say("size", `opening this place downloads ${(size / MB).toFixed(1)} MB, over the ${DOWNLOAD / MB} MB limit`);
   if (street > 6 * MB) say("size", `street.json and intros.json are ${(street / MB).toFixed(1)} MB together, over their 6 MB limit`);
   if (place.id !== relative("places", folder).replaceAll("\\", "/") && !folder.endsWith(place.id)) say("place.json", "\"id\" must match its folder");
   if (!place.maintainers?.length || !place.maintainers.every((m) => /^[a-z\d](?:[a-z\d-]{0,38})$/i.test(m))) say("place.json", "\"maintainers\" must list the GitHub username of whoever added the place, for the contributors page");

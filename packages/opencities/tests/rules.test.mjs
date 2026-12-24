@@ -7,7 +7,7 @@ import { treetops } from "../src/builder/canopy.mjs";
 import { matcher } from "../src/builder/extract.mjs";
 import { shapeBridge } from "../src/builder/bridges.mjs";
 import { meaning } from "../src/engine/gesture.ts";
-import { checkBridge, checkBuilding, checkBusiness } from "../src/check.mjs";
+import { checkBridge, checkBuilding, checkBusiness, downloadOf } from "../src/check.mjs";
 
 test("the size rule", () => {
   assert.ok(qualifies({ name: "A", kind: "city", population: 5000 }).ok);
@@ -105,4 +105,12 @@ test("what two fingers mean", () => {
   assert.equal(by([2, -12], [-2, 12]), "pinch");
   assert.equal(by([0, 0], [4, 25]), "pinch");
   assert.equal(by([12, 1], [12, 2]), "pinch");
+});
+
+test("a place's size is what a visitor downloads", () => {
+  const same = Buffer.alloc(100_000, 1);
+  assert.ok(downloadOf("scene.json", same) < 1000, "data travels compressed");
+  assert.equal(downloadOf("far.webp", same), 100_000);
+  assert.equal(downloadOf("far-small.webp", same), 0);
+  assert.equal(downloadOf("preview.jpg", same), 0);
 });

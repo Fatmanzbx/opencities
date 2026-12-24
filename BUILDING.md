@@ -112,7 +112,7 @@ What we have learned so far about building cities, towns and national parks, and
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
 | Freeways in trenches are drawn at street level | Cut the ground open along them |
 | Contributed models are drawn only when a place is built with `npm run new`, so the cities made from laser scans can't use them yet | Add them to a finished `scene.json` with a command of their own |
-| A place loads all at once. It is limited to 12 MB, 26,000 buildings and 6 km from the center, or 18 MB, about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km) | Split places into tiles that load as you move, with less detail far away |
+| A place loads all at once. It is limited to a 10 MB download, and to 26,000 buildings and 6 km from the center, or about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km) | Split places into tiles that load as you move, with less detail far away |
 | Trees share a few typical shapes and keep their leaves all year | Local species and seasons |
 | Automatic checks cover format, position, size and whether a source is listed. They can't tell whether a fact is true | A checker that opens each source and compares it with the fact |
 | Places don't update when the map changes | A scheduled job that finds changed buildings and opens a pull request |

@@ -152,7 +152,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - People start walking in the middle of that view. To choose a better spot, add `"walk": { "at": [lat, lon], "facing": 25 }`, at a well-known spot in the open where people see the skyline or a landmark right away, never beside a wall or in deep shade.
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - Improve two or three landmarks before opening the pull request.
-- A place can be at most 12 MB, or 18 MB when its reach is above 6000. `street.json` and `intros.json` load only at street level, so they don't count, but can be at most 6 MB together.
+- Opening a place can download at most 10 MB, counted after compression. `npm run check` measures it. `street.json` and `intros.json` load only at street level, so they don't count, but can be at most 6 MB together before compression.
 
 ## Improve the look
 
