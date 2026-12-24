@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { type Car, joined, lanesOf, moveCars, type Road, type Rules } from "./traffic.ts";
+import { type Car, clearAhead, joined, lanesOf, moveCars, type Road, type Rules } from "./traffic.ts";
 import { buildLight, type Time } from "./light.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { type Part, partGeometry, pitched } from "./parts.ts";
@@ -392,6 +392,8 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
   let weather: "rain" | "snow" | null = null;
 
   let rules: Rules | null = null, lanes: Car[][] = [];
+  /** Where each car is, for people who bump into it. */
+  const solid = cars.map(() => ({ x: 0, y: -999, z: 0, sin: 0, cos: 1 }));
   const drive = (dt: number) => {
     moveCars(cars, dt, rules, lanes);
     cars.forEach((c, i) => {
@@ -409,6 +411,10 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
       seat.scale.setScalar(real ? 0.5 : 1);
       seat.updateMatrix();
       traffic.setMatrixAt(i, seat.matrix);
+      if (!rules?.who) return;
+      const block = solid[i], sin = dx * way, cos = -dy * way;
+      block.x = x; block.y = seat.position.y; block.z = z; block.sin = sin; block.cos = cos;
+      c.clear = clearAhead(rules.who, x, block.y, z, sin, cos);
     });
     traffic.instanceMatrix.needsUpdate = true;
   };
@@ -448,8 +454,12 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     spots,
     /** The main streets in one piece each, as traffic follows them, and then all other streets. */
     streets: () => [...streets, ...data.roads.filter((r) => !busy(r))],
-    /** Makes traffic stop at red lights and behind other cars, or not. */
-    obey(next: Rules | null) { rules = next; lanes = next ? lanesOf(cars) : []; },
+    /** Where each car is while someone roams, and which way it goes. */
+    cars: solid,
+    /** The trees, once they have loaded. */
+    trees: () => detail.trees(),
+    /** Makes traffic stop at red lights, behind other cars and for people, or not. */
+    obey(next: Rules | null) { rules = next; if (!next) for (const c of cars) c.clear = undefined; lanes = next ? lanesOf(cars) : []; },
     /** Hides the lights of the lamps in this list far below the ground, and shows all others. */
     dim(which: Set<number>) { const at = lamps.geometry.attributes.position as THREE.BufferAttribute; spots.forEach(([, y], i) => at.setY(i, which.has(i) ? -900 : y)); at.needsUpdate = true; },
     /** Everything built, as triangle corners. */

@@ -57,7 +57,7 @@ export function buildDetail({ base, photos }: Extras, scene: THREE.Scene, blocks
   const uniforms: Uniforms = { uPhotoNear: { value: blank }, uPhotoMid: { value: blank }, uPhotoFar: { value: blank }, uPhoto: ready, uWidth: { value: new THREE.Vector3(...(photos ?? [1, 2, 3])) }, uSunMap: { value: blank }, uSunView: { value: new THREE.Matrix4() }, uShaded: shaded, ...(hilly && { uWideMap: { value: blank }, uWideView: { value: new THREE.Matrix4() } }) };
   const defines: Record<string, number> = hilly ? { PHOTO: 1, HILLS: 1 } : { PHOTO: 1 };
   const owned: { dispose: () => void }[] = [blank], cells: Cell[] = [];
-  let loaded = false, gone = false;
+  let loaded = false, gone = false, planted: Int16Array | null = null;
 
   const maps = new Map<string, THREE.WebGLRenderTarget>();
   let drawer: THREE.WebGLRenderer | null = null;
@@ -130,6 +130,7 @@ export function buildDetail({ base, photos }: Extras, scene: THREE.Scene, blocks
     uniforms,
     defines,
     small,
+    trees: () => planted,
     shade,
     load(renderer: THREE.WebGLRenderer, done: () => void) {
       drawer = renderer;
@@ -146,7 +147,7 @@ export function buildDetail({ base, photos }: Extras, scene: THREE.Scene, blocks
         .then((all) => {
           const list = all.at(-1) as ArrayBuffer;
           if (gone) return;
-          plant(new Int16Array(list));
+          plant((planted = new Int16Array(list)));
           loaded = true;
           done();
         }, () => {}); // Without them the plain city stays.

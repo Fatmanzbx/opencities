@@ -3,8 +3,10 @@ import type { Vector2 } from "three";
 export type Road = [width: number, ...line: number[]];
 /** A place a car stops when the light is red: how far along its route, for cars going forward (1) or back (-1). */
 export type Stop = { at: number; way: 1 | -1; first: boolean };
-export type Rules = { stops: Stop[][]; /** Seconds into the round of the lights. */ round: { value: number } };
-export type Car = { points: Vector2[]; /** Set on a bridge, whose road leaves the ground. */ heights?: number[]; lengths: number[]; total: number; at: number; /** The usual speed. Below zero goes back along the line. */ speed: number; /** The speed right now, never below zero. */ now: number; route: number };
+export type Rules = { stops: Stop[][]; /** Seconds into the round of the lights. */ round: { value: number }; /** Who is in the street right now. */ who?: Body[] };
+export type Car = { points: Vector2[]; /** Set on a bridge, whose road leaves the ground. */ heights?: number[]; lengths: number[]; total: number; at: number; /** The usual speed. Below zero goes back along the line. */ speed: number; /** The speed right now, never below zero. */ now: number; route: number; /** Free meters in front of it, up to someone in its lane. */ clear?: number };
+/** Someone cars brake for: the middle of a round body, in the scene's meters. */
+export type Body = { x: number; y: number; z: number; r: number };
 
 /** Seconds of green, then yellow until the second number, and all of it. The other street has the second half. */
 export const GREEN = 11, YELLOW = 14, ROUND = 28;
@@ -50,6 +52,17 @@ export function stopsOf(crossings: { at: number; half: number; first: boolean }[
   return groups.flatMap((g): Stop[] => [{ at: g.from - 8, way: 1, first: g.first }, { at: g.to + 8, way: -1, first: g.last }]).filter((s) => s.at > 0 && s.at < total);
 }
 
+/** How far a car can go before it reaches someone in its lane. The car is at x, y, z and goes toward sin, cos. */
+export function clearAhead(who: Body[], x: number, y: number, z: number, sin: number, cos: number) {
+  let free = Infinity;
+  for (const b of who) {
+    const dx = b.x - x, dz = b.z - z, along = dx * sin + dz * cos, side = Math.abs(dx * cos - dz * sin);
+    // Someone right beside the car, or far above it, isn't in its way.
+    if (along > 0.5 && along < 45 && side < 1.2 + b.r && Math.abs(b.y - y) < 2.5) free = Math.min(free, Math.max(0, along - 2.2 - b.r - 1.2));
+  }
+  return free;
+}
+
 const FASTER = 3.5, BRAKE = 5, HARD = 9, SPACE = 6.5;
 /** Cars that go the same way on the same route, in order. */
 export function lanesOf(cars: Car[]) {
@@ -75,6 +88,7 @@ export function moveCars(cars: Car[], dt: number, rules: Rules | null, lanes: Ca
         if ((c.now * c.now) / (2 * HARD) > d) continue;
         most = Math.min(most, d < 0.3 ? 0 : Math.sqrt(2 * BRAKE * d));
       }
+      if (c.clear !== undefined && c.clear < 45) most = Math.min(most, c.clear < 0.2 ? 0 : Math.sqrt(2 * BRAKE * c.clear));
       if (follow) { const next = lane[(i + 1) % lane.length], gap = ((((next.at - c.at) * way) % total) + total) % total; most = Math.min(most, Math.sqrt(next.now * next.now + 2 * BRAKE * Math.max(0, gap - SPACE))); if (gap < SPACE * 0.9) most = Math.min(most, next.now * 0.6); }
       c.now = Math.max(most, c.now - HARD * 1.5 * dt, 0);
     });

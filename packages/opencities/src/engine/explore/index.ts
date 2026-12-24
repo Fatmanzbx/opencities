@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { buildCity } from "../build.ts";
 import type { Deck } from "../hills.ts";
 import { pick, type Solid } from "../pick.ts";
-import { stopsOf } from "../traffic.ts";
+import { type Body, stopsOf } from "../traffic.ts";
 import { loadAvatar } from "./avatar.ts";
 import { type Car, loadCar } from "./car.ts";
 import { worldOf } from "./collide.ts";
@@ -12,6 +12,7 @@ import { FALL, glideOf, launch } from "./jump.ts";
 import { postsOf } from "./posts.ts";
 import { roadsOf } from "./roads.ts";
 import { type ShopFile, shopsOf } from "./shops.ts";
+import { thingsOf } from "./things.ts";
 import { streetNear } from "./street-near.ts";
 import { streetsOf } from "./streets.ts";
 
@@ -24,7 +25,9 @@ export type Doing = { driving: boolean; gliding: boolean };
 
 /** Someone in the city, on foot or in a car, seen from behind. */
 export async function explorer({ city, renderer, solids, decks, green, roads, reach, shops: file, spot, left }: Setting, folder: string, name: string, start: Start) {
-  const avatar = await loadAvatar(folder, name), world = worldOf(solids, city.ground, decks, roofsOf(city.shapes()));
+  const avatar = await loadAvatar(folder, name), walls = worldOf(solids, city.ground, decks, roofsOf(city.shapes())), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
+  /** Buildings, and also trees, posts and cars. */
+  const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number) { const a = things.push(p, radius, tall), b = walls.push(p, radius, tall); return a || b; } };
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
   let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, soaring = false, above = 0, close = 0, jumps = 0, from = 0, speed = 1, sideways = 0, forward = 0;
   /** `wings` is on from the moment someone asks to glide until they land or ask again. */
@@ -53,13 +56,15 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
   go(start.x, start.z, start.exact);
   avatar.group.position.copy(at);
   city.scene.add(avatar.group);
-  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin), streetsNow = city.streets(), net = roadsOf(streetsNow), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, world, surface, city.spots, city.dim, left);
+  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand);
+  const who: Body[] = [];
+  let planted = false;
   // Traffic follows the same lights that people see.
   const met = net.crossings(net.pieces), long = new Map(net.pieces.map((p) => [p.road, p.from + p.long]));
-  city.obey({ stops: streetsNow.map((_, i) => (met.has(i) ? stopsOf(met.get(i)!, long.get(i)!) : [])), round: posts.round });
+  city.obey({ stops: streetsNow.map((_, i) => (met.has(i) ? stopsOf(met.get(i)!, long.get(i)!) : [])), round: posts.round, who });
   let shops: ReturnType<typeof shopsOf> | null = null, lens: THREE.PerspectiveCamera | null = null;
   // Signs go up when the list arrives. Without it, the streets work as before.
-  void file.then((f) => { if (f && !gone) shops = shopsOf(city.scene, world, net, f, spot, surface, city.closeUp.small); });
+  void file.then((f) => { if (f && !gone) shops = shopsOf(city.scene, walls, net, f, spot, surface, city.closeUp.small); });
   const caster = new THREE.Raycaster();
 
   return {
@@ -108,6 +113,9 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
     look(dx: number, dy: number) { alone = HAND; yaw -= dx * 0.005; pitch = Math.max(-0.5, Math.min(1.2, pitch + dy * 0.004)); },
     /** Moves the person one step, and puts the camera behind them. */
     step(dt: number, camera: THREE.PerspectiveCamera) {
+      if (!planted) { const list = city.trees(); if (list) { things.plant(list); planted = true; } }
+      // Only traffic that could be reached in this step.
+      things.drive(city.cars.filter((c) => Math.abs(c.x - at.x) < 14 && Math.abs(c.z - at.z) < 14));
       const ahead = Number(held.has("up")) - Number(held.has("down")) + forward, side = Number(held.has("right")) - Number(held.has("left")) + sideways, gliding = air && wings && rising < 3 && (soaring || at.y - world.floor(at.x, at.y, at.z) > 4), going = !gliding && !driving && Math.hypot(ahead, side) > 0.15, fast = held.has("fast") || Math.hypot(sideways, forward) > 0.92 ? RUN : WALK;
       if (going) {
         const way = Math.atan2(-Math.sin(yaw) * ahead + Math.cos(yaw) * side, -Math.cos(yaw) * ahead - Math.sin(yaw) * side), off = Math.atan2(Math.sin(way - turn), Math.cos(way - turn));
@@ -152,6 +160,12 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       avatar.group.position.copy(at);
       avatar.group.rotation.y = turn;
       avatar.step(dt, city.light);
+      // Cars see the person, or the whole length of the car.
+      who.length = 0;
+      for (const o of driving ? [-1.45, 0, 1.45] : [0]) who.push({ x: at.x + Math.sin(turn) * o, y: at.y, z: at.z + Math.cos(turn) * o, r: driving ? 0.95 : RADIUS });
+      // A car that comes too close pushes, and nobody stands inside one.
+      if (!going && !driving) world.push(at, RADIUS, TALL);
+      else if (driving && Math.abs(drive.along(turn)) < 0.5) drive.settle(at, turn);
       streets.follow(at.x, at.z);
       posts.follow(at.x, at.z, dt);
       shops?.follow(renderer, at.x, at.z);
