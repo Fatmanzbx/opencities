@@ -30,6 +30,17 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
   }
   const at = <T>(from: Map<string, T[]>, x: number, z: number): T[] => from.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? [];
 
+  /** The height of the raised road under someone's feet, if they are on one. */
+  const bridge = (x: number, y: number, z: number) => {
+    let up = -Infinity;
+    for (const r of at(roads, x, z)) {
+      const dx = r.bx - r.ax, dz = r.bz - r.az, t = Math.max(0, Math.min(1, ((x - r.ax) * dx + (z - r.az) * dz) / (dx * dx + dz * dz || 1)));
+      const high = r.ay + (r.by - r.ay) * t;
+      if (high > up && high <= y + STEP && Math.hypot(r.ax + dx * t - x, r.az + dz * t - z) <= r.half) up = high;
+    }
+    return up;
+  };
+
   return {
     ground,
     /** The highest thing under someone's feet: the ground, a roof or a bridge. */
@@ -41,13 +52,9 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
         const high = roof(s, x, z);
         if (high > up && high <= y + (y > ground(x, z) + 2 ? CLIMB : STEP)) up = high;
       }
-      for (const r of at(roads, x, z)) {
-        const dx = r.bx - r.ax, dz = r.bz - r.az, t = Math.max(0, Math.min(1, ((x - r.ax) * dx + (z - r.az) * dz) / (dx * dx + dz * dz || 1)));
-        const high = r.ay + (r.by - r.ay) * t;
-        if (high > up && high <= y + STEP && Math.hypot(r.ax + dx * t - x, r.az + dz * t - z) <= r.half) up = high;
-      }
-      return up;
+      return Math.max(up, bridge(x, y, z));
     },
+    bridge,
     /** Moves a round body out of any wall it is in, so it slides along instead of stopping. */
     push(p: { x: number; y: number; z: number }, radius: number, tall: number) {
       let touched = false;
