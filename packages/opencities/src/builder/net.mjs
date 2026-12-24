@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const AGENT = "3d-city-builder/0.1";
+export const AGENT = "3d-city-builder/0.1";
 export const cacheDir = process.env.OPENCITIES_CACHE ?? join(process.cwd(), ".cache");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 

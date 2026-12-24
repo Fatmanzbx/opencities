@@ -14,8 +14,10 @@ const calm = (hex) => {
   const light = Math.min(0.8, Math.max(0.3, mid)), k = ((1 - Math.abs(2 * light - 1)) * 0.42) / (hi - lo);
   return "#" + c.map((v) => Math.round(Math.min(1, Math.max(0, light + (v - mid) * k)) * 255).toString(16).padStart(2, "0")).join("");
 };
+/** Nothing in daylight is pure black, and a tower drawn that way looks like a hole in the city. */
+const visible = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), hi = Math.max(...c); return hi >= 60 ? hex : "#" + c.map((v) => Math.round(v * 0.5 + 60 - hi * 0.5).toString(16).padStart(2, "0")).join(""); };
 const plainColor = (v) => { const s = (v ?? "").toLowerCase().split(";")[0].trim(); return NAMES[s] ?? (/^#[0-9a-f]{6}$/.test(s) ? s : /^#[0-9a-f]{3}$/.test(s) ? "#" + [...s.slice(1)].map((c) => c + c).join("") : ""); };
-export const color = (v) => { const c = plainColor(v); return c && calm(c); };
+export const color = (v) => { const c = plainColor(v); return c && visible(calm(c)); };
 const material = (v) => MATERIALS[(v ?? "").toLowerCase().split(/[;/]/)[0]] ?? "";
 
 /** How tall, and how we know: 2 recorded, 1 worked out from its floors, 0 a guess. */

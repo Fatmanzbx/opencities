@@ -106,7 +106,7 @@ export function checkBridge(b, file) {
 }
 
 const MODEL = ["id", "name", "building", "by", "at", "source", "license", "partly", "near", "replaces", "road", "notes", "corners", "faces"];
-const OPEN = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "ODbL-1.0"], KINDS = ["plain", "windows", "glass", "stone", "bands"];
+const OPEN = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "ODbL-1.0"], KINDS = ["plain", "windows", "glass", "stone", "bands", "lit"];
 export function checkModel(m, file, { center, reach, outlines }) {
   const bad = [], say = (x) => x && bad.push(x);
   if (!NAME.test(m.id ?? "") || file !== `${m.id}.json`) say("\"id\" must be simple, such as tower-bridge, and match the file name");

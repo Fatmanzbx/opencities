@@ -17,7 +17,8 @@ export function qualifies({ name, kind, population = null, colleges = 0 }) {
 const TOWNS = new Set(["city", "town", "village", "borough", "suburb", "municipality", "hamlet", "quarter", "neighbourhood", "statistical", "city_district", "county"]);
 /** National parks and wilderness areas: classes 1 and 2 of the international list of protected areas. */
 export const isPark = (r) => { const t = r.extratags ?? {}; return r.type === "national_park" || t.boundary === "national_park" || (t.boundary === "protected_area" && /^(1|1a|1b|2)$/i.test(t.protect_class ?? "")) || /national park/i.test(t.protection_title ?? ""); };
-const isTown = (r) => TOWNS.has(r.addresstype) && (r.category === "place" || r.category === "boundary");
+/** Tokyo is a province on the map, linked to the city it is. */
+const isTown = (r) => (TOWNS.has(r.addresstype) || /^(city|town)$/.test(r.extratags?.linked_place ?? "")) && (r.category === "place" || r.category === "boundary");
 const people = (r) => parseInt((r.extratags?.population ?? "").replace(/[ ,.]/g, ""), 10) || null;
 const search = (q) => getJson(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q, format: "jsonv2", limit: "8", extratags: "1", addressdetails: "1", "accept-language": "en" })}`);
 

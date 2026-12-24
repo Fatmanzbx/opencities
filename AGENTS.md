@@ -124,8 +124,8 @@ So a city can have many detailed landmarks and still open quickly. `places/gb/lo
 
 - Export it as one glTF Binary file (`.glb`), with its pictures inside and without Draco or Meshopt compression. Blender can do this.
 - Use meters, with up as +Y, east as +X and north as -Z. Put its base at height 0. Use `--scale` and `--turn` (clockwise degrees) if it was made another way.
-- Its origin goes in the middle of the building. Use `--at "lat, lon"` to put it somewhere else.
-- Name the materials after what they are, because the name decides the surface: `brick`, `ashlar` (stone blocks), `stone`, `concrete`, `slate`, `lead`, `copper`, `metal`, `gold`, `glass`, `paint` or `lamp`. Stone joints, bricks and weathering are drawn for you, so plain colors are enough.
+- Its origin goes in the middle of the building. Use `--at "lat, lon"` to put it somewhere else. A tower that the map doesn't count as a building always needs it.
+- Name the materials after what they are, because the name decides the surface: `brick`, `ashlar` (stone blocks), `stone`, `concrete`, `slate`, `lead`, `copper`, `metal`, `gold`, `glass`, `paint` or `lamp`. Stone joints, bricks and weathering are drawn for you, so plain colors are enough. Anything made of `lamp` glows after dark, from far away too, so it suits a tower that is lit at night.
 - Use pictures for things such as clock faces and signs. A texture can repeat, up to 32 times across one triangle, and a model can have 16 pictures.
 - Use as much detail as you like. The command simplifies it to about 120,000 triangles, and `npm run check` allows at most 600 KB for each file.
 

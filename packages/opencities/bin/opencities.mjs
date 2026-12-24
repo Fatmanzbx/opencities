@@ -41,7 +41,7 @@ async function create(query) {
   const { buildScene, collegesIn, halfOf, parksIn, readMap } = await import("../src/builder/scene.mjs");
   const { hillsFor, photosFor } = await import("../src/builder/ground.mjs");
   const { canopyFor } = await import("../src/builder/canopy.mjs");
-  const { addRecords, cityTrees } = await import("../src/builder/records.mjs");
+  const { addRecords, cityGround, cityTrees } = await import("../src/builder/records.mjs");
   const place = await lookUp(query);
   if (!place) throw new Error(`Nothing called "${query}" was found. Try adding the state or country.`);
   if (values.name) place.name = values.name;
@@ -64,11 +64,12 @@ async function create(query) {
   say(rule.ok ? rule.why : `Approved in ${values.approved}.`);
 
   mkdirSync(folder, { recursive: true });
-  const records = await addRecords(map.buildings, center, box);
+  const records = await addRecords(map.buildings, center, box, say);
   if (records) say(`Added ${records.added} heights from the city's own records.`);
+  if (records?.differ?.length) say(`${records.differ.length} heights on the map are far from the city's, so check these by hand: ${records.differ.slice(0, 25).join(", ")}`);
   const contributed = (kind) => { const from = join(folder, kind); return existsSync(from) ? readdirSync(from).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(from, f), "utf8"))) : []; };
   const bridges = contributed("bridges"), models = contributed("models");
-  const { hills, relief } = await hillsFor(center, halfOf(reach), place.kind === "park" ? 24 : 32);
+  const { hills, relief } = await hillsFor(center, halfOf(reach), place.kind === "park" ? 24 : 32, await cityGround(center, box, say));
   const canopy = place.code === "us" ? await canopyFor(center, halfOf(reach), parksIn(map, center)).catch((e) => (say(`Treetops couldn't be read from the aerial photo: ${e.message}`), null)) : null;
   const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, models, planted: own?.list, canopy });
   if (hills) {
@@ -82,7 +83,7 @@ async function create(query) {
   const names = old?.names ?? (await namesOf(place.osm).catch(() => null));
   const today = new Date().toISOString().slice(0, 10);
   const about = {
-    id, name: place.name, region: place.region, country: place.country, ...(names && { names }), kind: place.kind, center, reach,
+    id, name: place.name, region: old?.region ?? place.region, country: place.country, ...(names && { names }), kind: place.kind, center, reach,
     population: place.population, populationSource: place.populationSource, qualifies: rule.ok ? rule.why : `Approved in ${values.approved}`,
     osm: place.osm, wikidata: place.wikidata, style: old?.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old?.maintainers ?? [], photos, counts, relief: Math.round(relief), built: today, added: old ? old.added : today, ...(old?.view && { view: old.view }), ...(old?.walk && { walk: old.walk }),
     sources: [
@@ -91,7 +92,7 @@ async function create(query) {
       ...(records ? [records.source] : []),
       ...(own ? [own.source] : []),
       // Projects that contributed models came from stay credited.
-      ...(old?.sources ?? []).filter((s) => models.some((m) => m.source.startsWith(s.url))),
+      ...(old?.sources ?? []).filter((s) => s.url !== records?.source.url && models.some((m) => m.source.startsWith(s.url))),
       ...(photos ? [{ name: "USDA NAIP through USGS", license: "Public domain", url: "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip", used: canopy ? "Aerial photos, and where trees stand in parks" : "Aerial photos" }] : []),
     ],
   };
@@ -100,7 +101,7 @@ async function create(query) {
   save("scene.json", JSON.stringify(scene));
   save("facts.json", `{\n${Object.entries(facts).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}\n`);
   save("trees.bin", trees);
-  say(`Built ${folder}: ${counts.drawn} buildings (${counts.recorded} with a recorded height, ${counts.floors} from their floors, ${counts.guessed} estimated), ${counts.trees} trees, ${Math.round(relief)} m from low to high ground.`);
+  say(`Built ${folder}: ${counts.drawn} buildings (${counts.recorded} with a recorded height, ${counts.floors} from their floors, ${counts.guessed} estimated)${counts.blocks ? `, ${counts.joined} small houses joined into ${counts.blocks} blocks` : ""}, ${counts.trees} trees, ${Math.round(relief)} m from low to high ground.`);
   await (await import("../src/builder/street.mjs")).addStreet(folder, say);
   await (await import("../src/builder/about.mjs")).addAbout(folder, say, { extract: values.extract }).catch((e) => say(`The building panel still works, with less to say (${e.message}). To try again: npm run about -- ${folder}`));
   say("See it with: npm run dev");

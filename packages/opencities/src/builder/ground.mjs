@@ -4,8 +4,8 @@ import sharp from "sharp";
 import { METERS } from "./geo.mjs";
 import { getBytes } from "./net.mjs";
 
-/** Real ground heights on a square grid. Flat places return null, which draws sharper streets. */
-export async function hillsFor([lat0, lon0], half, step = 32) {
+/** Real ground heights on a square grid. Flat places return null, which draws sharper streets. `known` gives a better height for a point where there is one. */
+export async function hillsFor([lat0, lon0], half, step = 32, known = null) {
   const cos = Math.cos((lat0 * Math.PI) / 180), kx = METERS * cos, z = 13, n = 2 ** z;
   const px = (lon) => ((lon + 180) / 360) * n * 256, py = (lat) => ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * n * 256;
   const tiles = new Map(), across = Math.round((2 * half) / step) + 1, cell = (2 * half) / (across - 1);
@@ -18,6 +18,7 @@ export async function hillsFor([lat0, lon0], half, step = 32) {
   }));
   const read = (x, y) => { const t = tiles.get(`${Math.floor(x / 256)}/${Math.floor(y / 256)}`), k = ((y % 256) * 256 + (x % 256)) * 3; return t[k] * 256 + t[k + 1] + t[k + 2] / 256 - 32768; };
   let up = spots.map(([x, y]) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j; return (read(i, j) * (1 - u) + read(i + 1, j) * u) * (1 - v) + (read(i, j + 1) * (1 - u) + read(i + 1, j + 1) * u) * v; });
+  if (known) up = up.map((v, k) => known(lat0 - (Math.floor(k / across) * cell - half) / METERS, lon0 + ((k % across) * cell - half) / kx) ?? Math.min(v, 2));
   up = up.map((v) => Math.max(v, -5));
   const sorted = [...up].sort((a, b) => a - b), low = sorted[0], relief = sorted[Math.floor(up.length * 0.98)] - sorted[Math.floor(up.length * 0.02)];
   if (relief < 25) return { hills: null, relief };

@@ -1,0 +1,99 @@
+{
+  "id": "jp/tokyo",
+  "name": "Tokyo",
+  "region": "Kanto",
+  "country": "Japan",
+  "names": {
+    "zh": {
+      "name": "东京",
+      "region": "关东"
+    },
+    "es": {
+      "name": "Tokio",
+      "region": "Kantō"
+    },
+    "fr": {
+      "name": "Tokyo",
+      "region": "Kantō"
+    },
+    "ja": {
+      "name": "東京",
+      "region": "関東"
+    }
+  },
+  "kind": "city",
+  "center": [
+    35.675,
+    139.755
+  ],
+  "reach": 6000,
+  "population": 13613660,
+  "populationSource": "https://www.openstreetmap.org/relation/1543125",
+  "qualifies": "Tokyo has about 13,613,660 people.",
+  "osm": "relation/1543125",
+  "wikidata": "Q1490",
+  "style": "tokyo",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 318685,
+    "drawn": 26214,
+    "recorded": 25418,
+    "floors": 227,
+    "guessed": 569,
+    "sections": 2278,
+    "bridges": 3494,
+    "trees": 52709,
+    "mappedTrees": 9325,
+    "joined": 292456,
+    "blocks": 61891
+  },
+  "relief": 36,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "view": {
+    "at": [
+      35.6584,
+      139.7458
+    ],
+    "facing": 318,
+    "distance": 850,
+    "rise": 0.2,
+    "lookUp": 60
+  },
+  "walk": {
+    "at": [
+      35.656,
+      139.748
+    ],
+    "facing": 320
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Project PLATEAU, Ministry of Land, Infrastructure, Transport and Tourism (Japan), edited by OpenCities",
+      "license": "CC BY 4.0, also usable under the ODbL",
+      "url": "https://www.mlit.go.jp/plateau/",
+      "used": "Ground heights, shapes of some landmarks, and heights of buildings that the map has no height for"
+    },
+    {
+      "name": "OpenCities, original landmark shapes",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/tokyo.mjs",
+      "used": "Shapes of Tokyo Tower, Tokyo Skytree, Sensō-ji and Zōjō-ji's Sangedatsumon gate"
+    }
+  ]
+}
