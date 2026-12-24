@@ -214,14 +214,17 @@ export async function packNear(s, { sheet, spots }) {
 }
 const facesOf = (file) => { const b = gunzipSync(file); return JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString()).faces; };
 
-/** The light shape, as `corners` and `faces` in a model file. */
+/** The light shape, as `corners` and `faces` in a model file. A very long building, such as a palace, gives up more small detail until it fits the limit. */
 export async function lightShape(s) {
+  for (let error = 0.6; ; error *= 1.25) { const m = await lighter(s, error); if (error > 2 || JSON.stringify(m).length < 560 * 1024) return m; }
+}
+async function lighter(s, error) {
   await M.ready;
   M.useExperimentalFeatures = true;
   const far = unpictured(s, () => true), plain = { ...far, kind: far.kind.map((k) => (k === GLASS ? GLASS : 0)) };
   let glass = 0, all = 0;
   for (let t = 0; t < s.kind.length; t++) { const [a, b, c] = [0, 3, 6].map((k) => s.position.slice(t * 9 + k, t * 9 + k + 3)), size = length(crossOf(a, b, c)); all += size; if (s.kind[t] === GLASS) glass += size; }
-  const m = fewer(plain, LIGHT, 0.6, { colors: 18, crumbs: 0.1 }), at = new Map(), corners = [], groups = new Map();
+  const m = fewer(plain, LIGHT, error, { colors: 18, crumbs: 0.1 }), at = new Map(), corners = [], groups = new Map();
   for (let t = 0; t < m.kind.length; t++) {
     const three = [0, 1, 2].map((k) => { const p = m.position.slice(t * 9 + k * 3, t * 9 + k * 3 + 3), q = [Math.round(p[0] * 10), Math.round(p[1] * 10), Math.round(-p[2] * 10)], key = q.join(); if (!at.has(key)) { at.set(key, corners.length); corners.push(q); } return at.get(key); });
     if (three[0] === three[1] || three[1] === three[2] || three[0] === three[2]) continue;

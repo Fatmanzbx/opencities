@@ -53,7 +53,7 @@ export async function addLandmark(folder, file, o, say = () => {}) {
   // The map often names only one part of a landmark, or gives the height of its lowest roof.
   const known = (facts[o.building] = { ...facts[o.building], name: o.name }), height = known.height;
   if (height && Math.abs(height - box.high[1]) > box.high[1] * 0.1) delete known.height;
-  writeFileSync(join(folder, "facts.json"), JSON.stringify(facts));
+  writeFileSync(join(folder, "facts.json"), `{\n${Object.entries(facts).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}\n`);
   if (!place.sources.some((q) => o.source.startsWith(q.url))) { place.sources.push({ name: o.credit ?? o.by, license: o.license, url: o.source, used: `Shape of ${o.name}` }); writeFileSync(join(folder, "place.json"), `${JSON.stringify(place, null, 2)}\n`); }
   say(`${o.name} is on the map: ${Math.round(size[0])} by ${Math.round(size[2])} meters, and ${Math.round(box.high[1])} meters tall.`);
   if (height && Math.abs(height - box.high[1]) > height * 0.1) say(`The map says it is ${height} meters tall. Check which is right, and use --scale if the model isn't in meters.`);
