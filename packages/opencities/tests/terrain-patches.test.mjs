@@ -168,3 +168,18 @@ test("terrain uses the high resolution photo tiles only when the atlas is presen
     atlas.value.dispose();
   }
 });
+
+test("mountain rock shading works with and without terrain streaming", () => {
+  for (const stream of [false, true]) {
+    const terrain = buildHills(hills, [], {}, true, true, stream, "#645342");
+    const { material, geometry } = stream ? terrain.mesh.children[0] : terrain.mesh;
+    try {
+      assert.equal(material.defines.ROCK, 1);
+      assert.equal(material.uniforms.uRock.value.getHexString(), "645342");
+    } finally {
+      if (!stream) geometry.dispose();
+      material.dispose();
+      terrain.dispose();
+    }
+  }
+});
