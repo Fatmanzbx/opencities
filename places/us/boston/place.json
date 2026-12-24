@@ -39,13 +39,13 @@
   "built": "2026-12-24",
   "view": {
     "at": [
-      42.3505,
-      -71.0765
+      42.352,
+      -71.0715
     ],
-    "facing": 140,
-    "distance": 1900,
-    "rise": 0.26,
-    "lookUp": 80
+    "facing": 121,
+    "distance": 1650,
+    "rise": 0.24,
+    "lookUp": 40
   },
   "sources": [
     {
