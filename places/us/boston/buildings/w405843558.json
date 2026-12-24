@@ -1,0 +1,38 @@
+{
+  "id": "w405843558",
+  "name": "200 Clarendon (John Hancock Tower)",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 240.8,
+      "source": "https://en.wikipedia.org/wiki/John_Hancock_Tower",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 60,
+      "source": "https://en.wikipedia.org/wiki/John_Hancock_Tower",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "1976",
+      "source": "https://en.wikipedia.org/wiki/John_Hancock_Tower",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "Henry N. Cobb of I.M. Pei & Partners",
+      "source": "https://en.wikipedia.org/wiki/John_Hancock_Tower",
+      "checked": "2026-12-23"
+    },
+    "use": {
+      "value": "Offices",
+      "source": "https://en.wikipedia.org/wiki/John_Hancock_Tower",
+      "checked": "2026-12-23"
+    },
+    "address": {
+      "value": "200 Clarendon Street",
+      "source": "https://en.wikipedia.org/wiki/John_Hancock_Tower",
+      "checked": "2026-12-23"
+    }
+  },
+  "notes": "The height is the roof. Antennas bring it to 260 m."
+}

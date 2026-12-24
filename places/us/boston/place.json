@@ -1,0 +1,84 @@
+{
+  "id": "us/boston",
+  "name": "Boston",
+  "region": "Massachusetts",
+  "country": "United States",
+  "kind": "city",
+  "center": [
+    42.358,
+    -71.078
+  ],
+  "reach": 4000,
+  "population": 675647,
+  "populationSource": "https://www.openstreetmap.org/relation/2315704",
+  "qualifies": "Boston has about 675,647 people.",
+  "osm": "relation/2315704",
+  "wikidata": "Q100",
+  "style": "boston",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    800,
+    1840,
+    4200
+  ],
+  "counts": {
+    "mapped": 36187,
+    "drawn": 26000,
+    "recorded": 676,
+    "floors": 5873,
+    "guessed": 19451,
+    "sections": 7617,
+    "trees": 44924,
+    "mappedTrees": 11918,
+    "measured": 25627,
+    "notMeasured": 383
+  },
+  "relief": 30,
+  "built": "2026-12-24",
+  "view": {
+    "at": [
+      42.3505,
+      -71.0765
+    ],
+    "facing": 140,
+    "distance": 1900,
+    "rise": 0.26,
+    "lookUp": 80
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights, ground heights and trees from the 2021 laser scan"
+    },
+    {
+      "name": "City of Boston Planning Department, Buildings with Roof Breaks",
+      "license": "PDDL-1.0",
+      "url": "https://data.boston.gov/dataset/boston-buildings-with-roof-breaks",
+      "used": "Roof outlines and heights in Boston"
+    }
+  ],
+  "measured": "2026-12-24",
+  "heights": "Measured by the 2021 laser scan and the city's own roof records where possible, otherwise from OpenStreetMap or estimated"
+}

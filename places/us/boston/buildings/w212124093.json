@@ -1,0 +1,28 @@
+{
+  "id": "w212124093",
+  "name": "Bunker Hill Monument",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 67.4,
+      "source": "https://www.nps.gov/bost/learn/historyculture/bhm.htm",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "1843",
+      "source": "https://www.nps.gov/bost/learn/historyculture/bhm.htm",
+      "checked": "2026-12-23"
+    },
+    "material": {
+      "value": "Granite",
+      "source": "https://www.nps.gov/bost/learn/historyculture/bhm.htm",
+      "checked": "2026-12-23"
+    },
+    "use": {
+      "value": "Monument",
+      "source": "https://www.nps.gov/bost/learn/historyculture/bhm.htm",
+      "checked": "2026-12-23"
+    }
+  },
+  "notes": "The Park Service gives 221 feet. The laser scan reads 67.0 m."
+}

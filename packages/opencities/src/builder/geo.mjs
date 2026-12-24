@@ -1,5 +1,5 @@
 // Flat map math. Scenes use whole half meters east and north of the place's center.
-export const METERS = 111320;
+export const METERS = 111320, EARTH = 6378137;
 export const project = ([lat0, lon0]) => {
   const kx = METERS * Math.cos((lat0 * Math.PI) / 180);
   return {

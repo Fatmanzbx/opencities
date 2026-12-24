@@ -1,0 +1,32 @@
+{
+  "id": "r11207403",
+  "name": "One Dalton",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 226,
+      "source": "https://en.wikipedia.org/wiki/One_Dalton",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 61,
+      "source": "https://en.wikipedia.org/wiki/One_Dalton",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "2019",
+      "source": "https://en.wikipedia.org/wiki/One_Dalton",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "Henry N. Cobb, Pei Cobb Freed & Partners and CambridgeSeven",
+      "source": "https://en.wikipedia.org/wiki/One_Dalton",
+      "checked": "2026-12-23"
+    },
+    "use": {
+      "value": "Hotel and residences",
+      "source": "https://en.wikipedia.org/wiki/One_Dalton",
+      "checked": "2026-12-23"
+    }
+  }
+}

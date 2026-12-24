@@ -1,0 +1,99 @@
+{
+  "id": "w1253315804",
+  "name": "South Station Tower",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 206,
+      "source": "https://en.wikipedia.org/wiki/South_Station_Tower",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 51,
+      "source": "https://en.wikipedia.org/wiki/South_Station_Tower",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "2025",
+      "source": "https://en.wikipedia.org/wiki/South_Station_Tower",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "César Pelli",
+      "source": "https://en.wikipedia.org/wiki/South_Station_Tower",
+      "checked": "2026-12-23"
+    },
+    "use": {
+      "value": "Offices and residences",
+      "source": "https://en.wikipedia.org/wiki/South_Station_Tower",
+      "checked": "2026-12-23"
+    }
+  },
+  "shapeSources": [
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://www.openstreetmap.org/way/1253315804",
+    "https://en.wikipedia.org/wiki/South_Station_Tower"
+  ],
+  "notes": "Newer than the laser scan. OpenStreetMap says 210 m. The real tower narrows near the top, which is not drawn yet.",
+  "sections": [
+    {
+      "outline": [
+        [
+          42.3518241,
+          -71.0550544
+        ],
+        [
+          42.3517972,
+          -71.0551334
+        ],
+        [
+          42.3517612,
+          -71.0551942
+        ],
+        [
+          42.351613,
+          -71.0552672
+        ],
+        [
+          42.3513839,
+          -71.0551699
+        ],
+        [
+          42.3512582,
+          -71.0549207
+        ],
+        [
+          42.3512267,
+          -71.0548234
+        ],
+        [
+          42.3512582,
+          -71.0547627
+        ],
+        [
+          42.3514962,
+          -71.0546289
+        ],
+        [
+          42.3517073,
+          -71.054714
+        ],
+        [
+          42.3517208,
+          -71.0547262
+        ],
+        [
+          42.3518151,
+          -71.0549025
+        ],
+        [
+          42.3518286,
+          -71.0549754
+        ]
+      ],
+      "top": 206,
+      "wall": "#9db4c4",
+      "windows": "glass"
+    }
+  ]
+}
