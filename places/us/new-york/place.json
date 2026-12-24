@@ -5,10 +5,10 @@
   "country": "United States",
   "kind": "city",
   "center": [
-    40.745,
-    -73.986
+    40.7598,
+    -73.9853
   ],
-  "reach": 6000,
+  "reach": 7800,
   "population": 8467513,
   "populationSource": "https://www.openstreetmap.org/relation/175905",
   "qualifies": "New York has about 8,467,513 people.",
@@ -19,22 +19,22 @@
     "william-wei-zhu"
   ],
   "photos": [
-    1200,
-    2760,
-    6300
+    1560,
+    3588,
+    8190
   ],
   "counts": {
-    "mapped": 95584,
-    "drawn": 26000,
-    "recorded": 24790,
-    "floors": 396,
-    "guessed": 814,
-    "sections": 15276,
-    "bridges": 449,
-    "trees": 71042,
-    "mappedTrees": 124029
+    "mapped": 216123,
+    "drawn": 43940,
+    "recorded": 40470,
+    "floors": 745,
+    "guessed": 2725,
+    "sections": 16379,
+    "bridges": 668,
+    "trees": 86521,
+    "mappedTrees": 190870
   },
-  "relief": 62,
+  "relief": 69,
   "built": "2026-12-24",
   "view": {
     "at": [

@@ -72,7 +72,7 @@ What we have learned so far about building cities, towns and national parks, and
 | Bridge road heights are estimated from the water they cross and a typical slope | Read them from a scan |
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/bridges.mjs` to tracks and paths |
 | Contributed buildings are stacked sections with five roof shapes, so curves and tapers are only approximate | Let people contribute a small 3D model, with a license and a size limit |
-| A place loads all at once. It is limited to 12 MB, 26,000 buildings and 6 km from the center (Scottsdale, made earlier, reaches 12 km) | Split places into tiles that load as you move, with less detail far away |
+| A place loads all at once. It is limited to 12 MB, 26,000 buildings and 6 km from the center, or 18 MB, about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km) | Split places into tiles that load as you move, with less detail far away |
 | Trees share a few typical shapes and keep their leaves all year | Local species and seasons |
 | Automatic checks cover format, position, size and whether a source is listed. They can't tell whether a fact is true | A checker that opens each source and compares it with the fact |
 | Places don't update when the map changes | A scheduled job that finds changed buildings and opens a pull request |

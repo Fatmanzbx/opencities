@@ -130,8 +130,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const limit = () => {
     goal.rise = Math.min(1.45, Math.max(0.07, goal.rise));
     goal.distance = Math.min(place.reach * 1.9, Math.max(NEAREST, goal.distance));
-    const out = Math.hypot(goal.x, goal.z);
-    if (out > place.reach) { goal.x *= place.reach / out; goal.z *= place.reach / out; }
+    // The map is a square, so its corners can be visited too.
+    goal.x = Math.min(place.reach, Math.max(-place.reach, goal.x));
+    goal.z = Math.min(place.reach, Math.max(-place.reach, goal.z));
   };
   let width = 1, height = 1, frame = 0, before = 0, visible = true;
   const resize = () => {

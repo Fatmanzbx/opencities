@@ -124,13 +124,14 @@ npm run new -- "Kyoto, Japan" --reach 3000
 
 - **What qualifies:** towns of 5,000 people or more, college towns, and national or major protected parks, in any country. For anything else, open an issue first. If a maintainer agrees, add `--approved "issue link"`.
 - `--at` centers the map on a landmark or on `"lat, lon"`. Parks usually need it.
-- `--reach` is the distance in meters from the center to the edge, from 1000 to 6000.
+- `--reach` is the distance in meters from the center to the edge, from 1000 to 8000. Above 6000, a map may draw more buildings.
 - The free map service is sometimes busy. Wait a few minutes and run the same command again. Finished downloads are kept, so it continues where it stopped.
+- **For a big city, download the map first.** The free service isn't meant for that much data. Get a `.osm.pbf` file of the area from [BBBike](https://download.bbbike.org/osm/bbbike/) or [Geofabrik](https://download.geofabrik.de/), keep it in `.cache/`, and add `--extract .cache/NewYork.osm.pbf`.
 - Then set `style` in `place.json` to one from `packages/opencities/src/engine/styles.ts`, or add a new style there.
 - Set the opening view so people see the best-known landmark first: `"view": { "at": [lat, lon], "facing": 90, "distance": 1500, "rise": 0.3 }`. `facing` is a compass direction in degrees, and `rise` is how far the camera looks down, from 0.07 to 1.45.
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - Improve two or three landmarks before opening the pull request.
-- A place can be at most 12 MB.
+- A place can be at most 12 MB, or 18 MB when its reach is above 6000.
 
 ## Improve the look
 

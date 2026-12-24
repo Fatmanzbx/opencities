@@ -74,7 +74,7 @@ export function checkBusiness(b, file, { center, reach, outlines }) {
   for (const k of Object.keys(b)) if (!BUSINESS.includes(k)) say(`"${k}" isn't a field we use. Phone numbers, reviews and ads stay out`);
   for (const [k, n] of [["name", 100], ["category", 40], ["by", 60]]) if (!text(b[k], n)) say(`needs "${k}"`);
   if (!spot(b.at)) say("needs \"at\", as [latitude, longitude]");
-  else { const { to } = project(center), p = to({ lat: b.at[0], lon: b.at[1] }); if (Math.hypot(...p) > reach * 2) say("is outside this map"); }
+  else { const { to } = project(center), p = to({ lat: b.at[0], lon: b.at[1] }); if (Math.max(...p.map(Math.abs)) > reach * 2) say("is outside this map"); }
   if (b.building !== undefined && !outlines.has(b.building)) say(`"building" ${b.building} isn't on this map`);
   say(link(b.website, "website"));
   say(link(b.source, "source"));
@@ -128,7 +128,8 @@ export function checkPlace(folder) {
     else size += statSync(join(folder, f)).size;
   }
   try { place = read("place.json"); scene = read("scene.json"); if (existsSync(join(folder, "facts.json"))) read("facts.json"); } catch (e) { return { bad: [`${folder}: ${e.message}`], edits: 0 }; }
-  if (size > 12 * MB) say("size", `${(size / MB).toFixed(1)} MB is over the 12 MB limit for one place`);
+  const limit = place.reach > 6000 && place.built ? 18 : 12;
+  if (size > limit * MB) say("size", `${(size / MB).toFixed(1)} MB is over the ${limit} MB limit for this place`);
   if (place.id !== relative("places", folder).replaceAll("\\", "/") && !folder.endsWith(place.id)) say("place.json", "\"id\" must match its folder");
   for (const k of ["name", "country", "style"]) if (!text(place[k], 100)) say("place.json", `needs "${k}"`);
   if (!["city", "park"].includes(place.kind)) say("place.json", "\"kind\" must be city or park");

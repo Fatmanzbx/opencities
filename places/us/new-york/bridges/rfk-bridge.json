@@ -1,0 +1,61 @@
+{
+  "id": "rfk-bridge",
+  "name": "Robert F. Kennedy Bridge",
+  "by": "william-wei-zhu",
+  "type": "suspension",
+  "facts": {
+    "year": {
+      "value": "1936",
+      "source": "https://en.wikipedia.org/wiki/Robert_F._Kennedy_Bridge",
+      "checked": "2026-12-23"
+    },
+    "height": {
+      "value": 96,
+      "source": "https://en.wikipedia.org/wiki/Robert_F._Kennedy_Bridge",
+      "checked": "2026-12-23"
+    }
+  },
+  "deck": 47,
+  "width": 30,
+  "color": "#9aa3a6",
+  "towerColor": "#8d979b",
+  "legs": 2,
+  "legThickness": 2.4,
+  "crossbars": [
+    93,
+    50,
+    20
+  ],
+  "towers": [
+    {
+      "at": [
+        40.7813,
+        -73.92798
+      ],
+      "top": 96
+    },
+    {
+      "at": [
+        40.77802,
+        -73.92548
+      ],
+      "top": 96
+    }
+  ],
+  "ends": [
+    [
+      40.782965,
+      -73.929249
+    ],
+    [
+      40.776355,
+      -73.924211
+    ]
+  ],
+  "shapeSources": [
+    "https://en.wikipedia.org/wiki/Robert_F._Kennedy_Bridge",
+    "https://www.openstreetmap.org/way/1016642595",
+    "https://www.openstreetmap.org/way/1016642596"
+  ],
+  "notes": "This is the suspension span between Queens and Wards Island. The cable ends are placed from the recorded 700 ft side spans. Road height, leg sizes and colors are estimated."
+}

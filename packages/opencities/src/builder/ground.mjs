@@ -27,8 +27,10 @@ export async function hillsFor([lat0, lon0], half, step = 32) {
 
 /** Aerial photos of the ground from the US farm survey (public domain). They cover the lower 48 states. */
 export async function photosFor([lat0, lon0], reach, folder) {
-  const kx = METERS * Math.cos((lat0 * Math.PI) / 180), widths = [reach * 0.2, reach * 0.46, reach * 1.05].map(Math.round), size = 2048;
+  const kx = METERS * Math.cos((lat0 * Math.PI) / 180), widths = [reach * 0.2, reach * 0.46, reach * 1.05].map(Math.round);
   const shots = await Promise.all(["near", "mid", "far"].map(async (name, k) => {
+    // The widest photo of a large map needs more detail.
+    const wide = name === "far" && reach > 6000, size = wide ? 4096 : 2048;
     // x and y count pieces from the left and the top, when the photo is asked for in several.
     const w = widths[k], ask = (size, across = 1, x = 0, y = 0) => new URLSearchParams({ bbox: [lon0 + (-w + (2 * w * x) / across) / kx, lat0 + (w - (2 * w * (y + 1)) / across) / METERS, lon0 + (-w + (2 * w * (x + 1)) / across) / kx, lat0 + (w - (2 * w * y) / across) / METERS].join(","), bboxSR: "4326", imageSR: "4326", size: `${size},${size}`, adjustAspectRatio: "false", format: "jpg", compressionQuality: "92", interpolation: "RSP_BilinearInterpolation", f: "image" });
     const get = (tries, ...what) => getBytes(`https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?${ask(...what)}`, { timeout: 45_000, tries });
@@ -38,13 +40,13 @@ export async function photosFor([lat0, lon0], reach, folder) {
       for (const [x, y] of at) pieces.push({ input: await get(3, size / 2, 2, x, y), left: (x * size) / 2, top: (y * size) / 2 });
       return sharp({ create: { width: size, height: size, channels: 3, background: "#000" } }).composite(pieces).png().toBuffer();
     };
-    const photo = sharp(await get(1, size).catch(quarters).catch(() => get(3, size / 2)));
+    const photo = sharp(await (wide ? quarters() : get(1, size).catch(quarters)).catch(() => get(3, size / 2)));
     const { channels } = await photo.stats();
     if (channels[0].stdev < 3) throw new Error("The photo came back blank.");
     // Photos are darker and bluer than the scene's afternoon light.
     const lift = Math.min(1.25, 118 / ((channels[0].mean + channels[1].mean + channels[2].mean) / 3));
     const lit = photo.linear([lift * 1.03, lift, lift * 0.95], [4, 3, 0]);
-    return [name, await lit.clone().webp({ quality: 68 }).toBuffer(), await lit.clone().resize(1024).webp({ quality: 66 }).toBuffer()];
+    return [name, await lit.clone().resize({ width: 3584, withoutEnlargement: true }).webp({ quality: wide ? 60 : 68 }).toBuffer(), await lit.clone().resize({ width: wide ? 2048 : 1024, withoutEnlargement: true }).webp({ quality: 66 }).toBuffer()];
   }));
   // Saved together, so a place never ends up with only some of its photos.
   for (const [name, large, small] of shots) { writeFileSync(`${folder}/${name}.webp`, large); writeFileSync(`${folder}/${name}-small.webp`, small); }

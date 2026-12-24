@@ -9,11 +9,12 @@ const HELP = `OpenCities: build our cities in 3D, together.
 
   opencities new "Portland, Maine"       Build a city, town or national park from open map data
       --at "Yosemite Village"             Center the map on a spot, or on "lat, lon"
-      --reach 3000                        Meters from the center to the edge (1000 to 6000)
+      --reach 3000                        Meters from the center to the edge (1000 to 8000)
+      --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
       --approved "issue link"             Skip the size rule once a maintainer has agreed
   opencities check [places/us/portland]   Check one place, or all of them
 `;
-const { values, positionals: [command, target] } = parseArgs({ allowPositionals: true, options: { at: { type: "string" }, reach: { type: "string" }, approved: { type: "string" }, help: { type: "boolean", short: "h" } } });
+const { values, positionals: [command, target] } = parseArgs({ allowPositionals: true, options: { at: { type: "string" }, reach: { type: "string" }, extract: { type: "string" }, approved: { type: "string" }, help: { type: "boolean", short: "h" } } });
 const say = (...m) => console.log(...m);
 
 async function create(query) {
@@ -28,21 +29,21 @@ async function create(query) {
   // Only places made by this command have a "built" date. The first four hold laser scan detail it can't make again.
   if (old && !old.built) throw new Error(`${place.name} was made with laser scans, and rebuilding it here would replace them with estimates. Improve its buildings instead, as described in AGENTS.md.`);
   const center = (values.at ? await spot(values.at) : place.center).map((n) => Math.round(n * 1e5) / 1e5);
-  const reach = Math.min(6000, Math.max(1000, Number(values.reach) || reachOf(place)));
+  const reach = Math.min(8000, Math.max(1000, Number(values.reach) || reachOf(place)));
   let rule = qualifies(place);
   // A small town may still be a college town, which only the map can say.
   const maybe = place.kind === "city" && !rule.ok;
   if (!rule.ok && !maybe && !values.approved) throw new Error(rule.why);
   say(`${place.name}, ${place.country}. Reading the map, which can take a few minutes for a big city...`);
   const near = halfOf(reach), dLat = near / 111320, dLon = dLat / Math.cos((center[0] * Math.PI) / 180);
-  const own = await cityTrees(center, [center[0] - dLat, center[1] - dLon, center[0] + dLat, center[1] + dLon]).catch((e) => (say(`The city's list of trees couldn't be read: ${e.message}`), null));
-  const map = await readMap(center, reach, place.kind, { trees: !own });
+  const box = [center[0] - dLat, center[1] - dLon, center[0] + dLat, center[1] + dLon], own = await cityTrees(center, box).catch((e) => (say(`The city's list of trees couldn't be read: ${e.message}`), null));
+  const map = await readMap(center, reach, place.kind, { trees: !own, extract: values.extract });
   if (maybe) rule = qualifies({ ...place, colleges: collegesIn(map.ground) });
   if (!rule.ok && !values.approved) throw new Error(rule.why);
   say(rule.ok ? rule.why : `Approved in ${values.approved}.`);
 
   mkdirSync(folder, { recursive: true });
-  const records = await addRecords(map.buildings, center);
+  const records = await addRecords(map.buildings, center, box);
   if (records) say(`Added ${records.added} heights from the city's own records.`);
   const spans = join(folder, "bridges"), bridges = existsSync(spans) ? readdirSync(spans).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(spans, f), "utf8"))) : [];
   const { hills, relief } = await hillsFor(center, halfOf(reach), place.kind === "park" ? 24 : 32);

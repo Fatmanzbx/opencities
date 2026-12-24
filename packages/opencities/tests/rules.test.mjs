@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { qualifies, reachOf, slug } from "../src/builder/places.mjs";
 import { clip, join, landFrom } from "../src/builder/shapes.mjs";
 import { area, project, tidy } from "../src/builder/geo.mjs";
+import { matcher } from "../src/builder/extract.mjs";
 import { raise, shapeBridge } from "../src/builder/bridges.mjs";
 import { checkBridge, checkBuilding, checkBusiness } from "../src/check.mjs";
 
@@ -62,6 +63,14 @@ test("bridges rise over water and meet the ground", () => {
   assert.ok(ups[0] < 4 && ups.at(-1) < 4);
   assert.ok(Math.max(...ups) > 30);
   ups.forEach((v, i) => i && assert.ok(Math.abs(v - ups[i - 1]) <= 1.5, "too steep"));
+});
+
+test("a downloaded map answers the same questions", () => {
+  const water = matcher('way["natural"~"^(water|wood)$"]'), pier = matcher('way["man_made"="pier"]'), any = matcher('relation["building"]');
+  assert.equal(any.type, "relation");
+  assert.ok(any.test({ building: "yes" }) && !any.test({ "building:part": "yes" }));
+  assert.ok(water.test({ natural: "wood" }) && !water.test({ natural: "waterfall" }) && !water.test({}));
+  assert.ok(pier.test({ man_made: "pier" }) && !pier.test({ man_made: "piers" }));
 });
 
 test("contributed bridges", () => {
