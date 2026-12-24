@@ -26,8 +26,11 @@ export default async function Certificate(props: Props) {
         <h1 className="sr-only">{w.title}</h1>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/certificates/${w.path}.jpg`} alt={`Certificate for ${w.user}. ${w.title}. ${w.made}.`} width={1200} height={630} className="h-auto w-full rounded-lg bg-[#faf7f0] shadow-[0_1px_2px_rgb(0_0_0/.12),0_18px_50px_-12px_rgb(0_0_0/.35)]" />
-        <Link href={w.link} {...out} className="mt-2 flex min-h-16 items-center justify-center gap-3 rounded-lg bg-[#f3c56b] px-6 py-3 text-center text-xl font-semibold text-black hover:brightness-105 sm:min-h-18 sm:text-2xl">{w.open}<span aria-hidden>→</span></Link>
-        <ShareCertificate page={`${SITE}/contributors/${w.path}`} image={`/certificates/${w.path}.jpg`} title={w.title} text={w.told} />
+        <div className="pt-2">
+          <ShareCertificate page={`${SITE}/contributors/${w.path}`} image={`/certificates/${w.path}.jpg`} title={w.title} text={w.told}>
+            <Link href={w.link} {...out} className="flex min-h-14 items-center justify-center gap-2.5 rounded-lg bg-[#f3c56b] px-6 py-2 text-center text-xl font-semibold text-black hover:brightness-105 max-sm:col-span-2">{w.open}<span aria-hidden>→</span></Link>
+          </ShareCertificate>
+        </div>
         <Footer />
       </main>
     </>
