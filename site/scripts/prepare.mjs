@@ -31,6 +31,22 @@ mkdirSync(to, { recursive: true });
 const { outputFiles: [engine] } = await build({ stdin: { contents: 'export { cut } from "./squares.ts"; export { applyEdits, howKnown } from "./data.ts"; export { STYLES } from "./styles.ts";', resolveDir: join(site, "../packages/opencities/src/engine"), loader: "ts" }, bundle: true, format: "esm", platform: "node", write: false });
 const { cut, applyEdits, howKnown, STYLES } = await import(`data:text/javascript;base64,${Buffer.from(engine.contents).toString("base64")}`);
 const integrity = (data) => `sha256-${createHash("sha256").update(data).digest("base64")}`;
+function squares(target, place, data, facts, edits, stream, canonical) {
+  const { base, spots, rows } = cut(data, STYLES[place.style]?.tiles, (id) => howKnown(id, facts, edits), stream);
+  const baseText = JSON.stringify(base), hash = createHash("sha256");
+  const files = [["base", baseText], ...spots.map((spot) => {
+    const text = JSON.stringify(rows.get(spot.key));
+    if (stream) spot.integrity = integrity(text);
+    return [spot.key, text];
+  })];
+  for (const [name, text] of files) hash.update(name).update(text);
+  // The folder is named after what is in it, so browsers can keep the files for good.
+  const made = hash.digest("hex").slice(0, 12), into = join(target, "squares", made);
+  mkdirSync(into, { recursive: true });
+  for (const [name, text] of files) writeFileSync(join(into, `${name}.json`), text);
+  return { made, spots, ...(stream && { stream, baseIntegrity: integrity(baseText), sceneIntegrity: canonical && integrity(canonical) }) };
+}
+
 const list = [], credits = {}, works = {};
 // GitHub usernames ignore capitals, so the same person always lands on one line.
 const credit = (user, place, kind) => { const u = (credits[user.toLowerCase()] ??= { user, places: {} }), p = (u.places[place] ??= {}); p[kind] = (p[kind] ?? 0) + 1; return p; };
@@ -48,30 +64,18 @@ for (const [id, folder] of source) {
   // The map in squares, so the first view opens before the rest arrives.
   const facts = existsSync(join(folder, "facts.json")) ? json(join(folder, "facts.json")) : {};
   const stream = preview || STREAMED.has(place.id), scene = readFileSync(join(folder, "scene.json"));
-  const { base, spots, rows } = cut(applyEdits(JSON.parse(scene.toString("utf8")), edits, place.center), STYLES[place.style]?.tiles, (id) => howKnown(id, facts, edits), stream);
-  const baseText = JSON.stringify(base), hash = createHash("sha256");
-  const files = [["base", baseText], ...spots.map((spot) => {
-    const text = JSON.stringify(rows.get(spot.key));
-    if (stream) spot.integrity = integrity(text);
-    return [spot.key, text];
-  })];
-  for (const [name, text] of files) hash.update(name).update(text);
-  // The folder is named after what is in it, so browsers can keep the files for good.
-  const made = hash.digest("hex").slice(0, 12), into = join(target, "squares", made);
-  mkdirSync(into, { recursive: true });
-  for (const [name, text] of files) writeFileSync(join(into, `${name}.json`), text);
+  const plan = squares(target, place, applyEdits(JSON.parse(scene.toString("utf8")), edits, place.center), facts, edits, stream, scene);
   // Tiny photos to look at while the real ones load.
   if (place.photos) await Promise.all(["near", "mid", "far"].map((n) => sharp(join(folder, `${n}-small.webp`)).resize(512).webp({ quality: 60 }).toFile(join(target, `${n}-first.webp`))));
   // The map needs only the names and heights of a park's sights.
   if (existsSync(join(folder, "sights.json"))) writeFileSync(join(target, "sights.json"), JSON.stringify({ sights: Object.fromEntries(Object.entries(json(join(folder, "sights.json")).sights).map(([k, { kind, name, at, height, elevation, names }]) => [k, { kind, name, at, height, elevation, names }])) }));
   const scenery = stream ? await prepareScenery(target, existsSync(join(folder, "trees.bin")) ? readFileSync(join(folder, "trees.bin")) : null,
     place.photos ? PHOTO_BANDS.map((n) => join(folder, `${n}.webp`)) : null) : undefined;
-  const squares = { made, spots, ...(stream && { stream, baseIntegrity: integrity(baseText), sceneIntegrity: integrity(scene), scenery }) };
-  writeFileSync(join(target, "place.json"), JSON.stringify({ ...place, squares }));
+  writeFileSync(join(target, "place.json"), JSON.stringify({ ...place, squares: { ...plan, scenery } }));
   // The building panel downloads one small piece of what is known, and never the whole file.
   mkdirSync(join(target, "about"), { recursive: true });
   piecesOf(folder).forEach((p, i) => writeFileSync(join(target, "about", `${i}.json`), JSON.stringify(p)));
-  if (preview) { areas.push({ id, center: place.center, reach: place.reach, name: place.name, spots: spots.length }); continue; }
+  if (preview) { areas.push({ id, center: place.center, reach: place.reach, name: place.name, spots: plan.spots.length }); continue; }
   for (const who of place.maintainers ?? []) credit(who, place.id, "added");
   for (const kind of ["buildings", "bridges", "businesses"]) for (const x of read(kind)) {
     const p = credit(x.by, place.id, kind), sections = x.sections?.length ?? 0;
@@ -84,6 +88,8 @@ for (const [id, folder] of source) {
 }
 const first = ["us/new-york", "us/chicago", "us/san-francisco", "us/washington", "us/scottsdale"], rank = (p) => { const i = first.indexOf(p.id); return i < 0 ? 99 : i; };
 if (!preview) {
+  const { prepareRegions } = await import("./prepare-regions.mjs");
+  await prepareRegions(root, to, list, { applyEdits, squares });
   list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   writeFileSync(join(to, "index.json"), JSON.stringify(list));
   writeFileSync(join(to, "credits.json"), JSON.stringify(Object.values(credits)));

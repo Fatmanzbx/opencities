@@ -148,3 +148,8 @@ test("the Bay connector retains both bridge decks and Oakland's distinct terrain
   const [width, ...oaklandDeck] = oakland.scene.decks[0];
   hasDeck(oakland, oaklandDeck.slice(0, 3), width);
 });
+test("contributed sections keep the stable number that determines their footing", () => {
+  const group = 1_000_123;
+  const scene = source([-100,-100,100,100], { parts:[[40,4,0,0,0,0,"","",group,"w123",...rectangle(1,1,8,8)]] });
+  assert.equal(mergeGeometry([scene],frame).parts[0][8],group);
+});

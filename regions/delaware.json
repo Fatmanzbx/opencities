@@ -1,0 +1,4 @@
+{
+  "cities": ["us/philadelphia", "us/camden"],
+  "bounds": {"us/philadelphia": [null, null, -75.13435, null]}
+}

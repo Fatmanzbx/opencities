@@ -280,7 +280,7 @@ export function mergeGeometry(sources, frame) {
       const tower = rows.findIndex((row, i) => measured(row[0], outlines[i]));
       // Each source numbers sections independently. Equal group numbers must not share a footing here.
       rows.forEach((row, i) => {
-        if (tower < 0 || Math.abs(row[0] - rows[tower][0]) > 12) merged.parts.push([...row.slice(0, 8), nextGroup, row[9], ...coordinates(outlines[i])]);
+        if (tower < 0 || Math.abs(row[0] - rows[tower][0]) > 12) merged.parts.push([...row.slice(0, 8), row[8] >= 1_000_000 ? row[8] : nextGroup, row[9], ...coordinates(outlines[i])]);
       });
       nextGroup++;
     }
