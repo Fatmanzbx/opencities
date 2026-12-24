@@ -59,12 +59,12 @@
   "photos": null,
   "most": 44200,
   "counts": {
-    "mapped": 56829,
+    "mapped": 56828,
     "drawn": 44200,
     "recorded": 914,
-    "floors": 15104,
-    "guessed": 28182,
-    "sections": 3853,
+    "floors": 15103,
+    "guessed": 28183,
+    "sections": 3856,
     "bridges": 1253,
     "trees": 90012,
     "mappedTrees": 68217
