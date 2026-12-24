@@ -16,7 +16,7 @@ export default function Privacy() {
         <p><T k="privacy.exa" links={{ a: "https://exa.ai/privacy-policy" }} /></p>
         <p><T k="privacy.github" /></p>
         <p><T k="privacy.fix" links={{ a: `${REPO}/issues` }} /></p>
-        <Footer credit />
+        <Footer />
       </main>
     </>
   );

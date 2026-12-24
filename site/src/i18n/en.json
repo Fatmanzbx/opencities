@@ -206,7 +206,6 @@
   "about": "About",
   "contributors": "Contributors",
   "privacy": "Privacy",
-  "credit": "Built by <a>{a}</a> and <b>{b}</b>",
   "about.title": "An open-source 3D map that everyone can build",
   "about.intro": "The best 3D maps belong to companies, and developers can only rent them. OpenCities is open source, so you can download it, change it and use it in your own product. Anyone can improve it with the AI they already use.",
   "about.open": "What open source means here",

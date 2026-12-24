@@ -206,7 +206,6 @@
   "about": "À propos",
   "contributors": "Contributeurs",
   "privacy": "Confidentialité",
-  "credit": "Créé par <a>{a}</a> et <b>{b}</b>",
   "about.title": "Une carte 3D open source que chacun peut construire",
   "about.intro": "Les meilleures cartes 3D appartiennent à des entreprises, et les développeurs ne peuvent que les louer. OpenCities est open source : vous pouvez la télécharger, la modifier et l'utiliser dans votre propre produit. Chacun peut l'améliorer avec l'IA qu'il utilise déjà.",
   "about.open": "Ce que veut dire open source ici",

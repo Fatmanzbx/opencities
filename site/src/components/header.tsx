@@ -2,9 +2,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LanguagePicker } from "./language";
-import { T, useText } from "./text";
+import { useText } from "./text";
 import { addressIn } from "@/lib/language";
-import { BUILDERS, NAME, REPO } from "@/lib/brand";
+import { NAME, REPO } from "@/lib/brand";
 
 export const Header = ({ middle }: { middle?: React.ReactNode }) => {
   const { t, language } = useText();
@@ -26,15 +26,13 @@ export const Header = ({ middle }: { middle?: React.ReactNode }) => {
   );
 };
 
-/** The About and Privacy pages also say who built it. */
-export const Footer = ({ credit }: { credit?: boolean }) => {
+export const Footer = () => {
   const { t } = useText();
   return (
   <footer className="flex flex-wrap gap-x-5 text-base text-muted [&_a]:py-2 [&_a]:hover:underline">
     <Link href="/about">{t("about")}</Link>
     <Link href="/contributors">{t("contributors")}</Link>
     <Link href="/privacy">{t("privacy")}</Link>
-    {credit && <p className="py-2"><T k="credit" values={{ a: BUILDERS[0].name, b: BUILDERS[1].name }} links={{ a: BUILDERS[0].linkedin, b: BUILDERS[1].linkedin }} className="underline" /></p>}
   </footer>
   );
 };

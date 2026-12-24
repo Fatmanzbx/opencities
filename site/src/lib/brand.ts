@@ -1,5 +1,5 @@
 export const NAME = "OpenCities";
-/** The people who built it, credited equally on the About and Privacy pages. */
+/** The people who built it, named equally in the Feedback section of the About page. */
 export const BUILDERS = [{ name: "William Zhu", linkedin: "https://www.linkedin.com/in/william-wei-zhu/" }, { name: "Boxuan Zhou", linkedin: "https://www.linkedin.com/in/boxuan-zhou" }];
 export const TAGLINE = "Build our cities in 3D, together.";
 export const SITE = "https://opencities.dev";
