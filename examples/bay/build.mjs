@@ -65,7 +65,7 @@ const { scene, facts, trees, counts } = buildScene({ center, reach, kind: "city"
 addBridge(scene, center, featuresById);
 
 saveJSON("scene.json", scene);
-saveJSON("facts.json", facts);
+save("facts.json", "{\n" + Object.entries(facts).map(([key, value]) => JSON.stringify(key) + ":" + JSON.stringify(value)).join(",\n") + "\n}\n");
 save("trees.bin", trees);
 saveJSON("street.json", { timeZone: "America/Los_Angeles", shops: [] });
 writeFileSync(new URL("route.json", import.meta.url), "[\n" + route.map(point => "  " + JSON.stringify(point)).join(",\n") + "\n]\n");
