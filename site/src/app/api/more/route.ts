@@ -12,7 +12,7 @@ export const maxDuration = 30;
 /** Each costs money, so there are only so many new questions a day. After that, the panel shows what the map says. Answers are kept for a week, here and by the network. */
 const DAILY = Number(process.env.EXA_DAILY ?? 1000), WEEK = 7 * 86400;
 /** Raise it when the question or the checks change, so old answers aren't used. */
-const VERSION = 3;
+const VERSION = 4;
 /** The language of a country, for what its people call a city. */
 const SPOKEN: Record<string, string> = { fr: "fr", jp: "ja", de: "de", it: "it", es: "es", mx: "es", br: "pt", kr: "ko", cn: "zh" };
 /** What Wikidata calls a building today, in English and in the language of its country. */

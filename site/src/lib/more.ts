@@ -7,7 +7,7 @@ type Content = { about?: string; surprise?: string; story?: { title?: string; te
 export type Reply = { results?: { url: string; text?: string }[]; output?: { content?: Content; grounding?: { field: string; citations?: { url: string }[] }[] } };
 
 /** Homes for sale, reviews and people's profiles have no place here. */
-export const SKIPPED = ["rightmove.co.uk", "zoopla.co.uk", "onthemarket.com", "lovetorent.co.uk", "zillow.com", "realtor.com", "redfin.com", "trulia.com", "apartments.com", "streeteasy.com", "yelp.com", "tripadvisor.com", "tripadvisor.co.uk", "linkedin.com", "facebook.com", "instagram.com", "bytenants.com", "exa.ai"];
+export const SKIPPED = ["rightmove.co.uk", "zoopla.co.uk", "onthemarket.com", "lovetorent.co.uk", "zillow.com", "realtor.com", "redfin.com", "trulia.com", "apartments.com", "streeteasy.com", "yelp.com", "tripadvisor.com", "tripadvisor.co.uk", "linkedin.com", "facebook.com", "instagram.com", "bytenants.com", "ukpostcodechecker.com", "streetcheck.co.uk", "geoview.info", "exa.ai"];
 /** How people search for a building's past in the language of its country. */
 const PAST: Record<string, string> = { fr: "histoire du bâtiment architecture", jp: "建物 歴史 概要", de: "Gebäude Geschichte Architektur", it: "edificio storia architettura", es: "edificio historia arquitectura", mx: "edificio historia arquitectura", br: "edifício história arquitetura", kr: "건물 역사", cn: "建筑 历史" };
 /** The newest page wins, because shops and exhibitions come and go. */
@@ -27,7 +27,7 @@ export function questionFor({ name, address, near, city, language, sight }: Aske
   if (sight) return aboutSight(it!, where, sight, language);
   return {
     query: `surprising stories, secrets and little-known history of ${it}, ${where}, and what to see inside`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
-    systemPrompt: `You write short, lively museum labels about the building "${it}" (${where}) only. Skip pages about other buildings with a similar name or address. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards, amenities or business news. Say each thing only once. Never mention residents, living private people, inspections, violations, complaints, suicides, crimes by living people, reviews, prices, or any home, office or space for sale or rent. No advertising words. ${fresh()} Write everything in ${LANGUAGE[language] ?? "English"}, whatever language the pages are in.`,
+    systemPrompt: `You write short, lively museum labels about the building "${it}" (${where}) only. Skip pages about other buildings with a similar name or address, above all the same street in another city, and leave everything empty if no page is about this one. Never explain which building it is not. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards, amenities or business news. Say each thing only once. Never mention residents, living private people, inspections, violations, complaints, suicides, crimes by living people, reviews, prices, or any home, office or space for sale or rent. No advertising words. ${fresh()} Write everything in ${LANGUAGE[language] ?? "English"}, whatever language the pages are in.`,
     outputSchema: {
       type: "object", required: ["about", "surprise", "story", "inside"],
       properties: {
@@ -85,7 +85,9 @@ function isAbout(asked: Asked) {
   const { name, address, near, city, town: local, also = [] } = asked, names = name ? namesOf(name) : [], others = also.flatMap(namesOf), addresses = address ? addressesOf(address) : [], streets = (near ?? []).map(plain), towns = [city.split(",")[0], ...(local ? [local] : [])].map(plain);
   return (text: string) => {
     const page = plain(text), has = (list: string[]) => list.some((x) => page.includes(JOINED.test(x) ? x.trim() : x)), town = has(towns);
-    return (town && (has(addresses) || has(others))) || (has(names) && (address || !streets.length ? town && canTell(asked) : has(streets)));
+    // Many cities have the same street. Without a name to go by, the city has to stand near the address, or be what the page is about.
+    const here = () => name || addresses.some((a) => towns.some((t) => page.split(t).length > 3 || page.split(a).slice(1).some((after, i) => after.slice(0, 200).includes(t) || page.split(a)[i].slice(-200).includes(t))));
+    return (town && ((has(addresses) && here()) || has(others))) || (has(names) && (address || !streets.length ? town && canTell(asked) : has(streets)));
   };
 }
 /** The letters of a language, to notice an answer in another one. */

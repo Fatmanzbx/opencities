@@ -77,3 +77,10 @@ test("an answer in the wrong language is dropped", () => {
   for (const language of ["ja", "ko", "hi", "zh", "de"]) assert.equal(says("This is the clock tower of the palace and its bell.", language), undefined);
   assert.ok(says("Das ist der Uhrturm des Palastes.", "de"));
 });
+
+test("the same street in another city isn't this building", () => {
+  const house = { address: "39 Cardigan Street", city: "London, United Kingdom", language: "en" }, far = " word".repeat(100), says = (page) => checked(reply({ about: "A brick house." }, page), house).about;
+  assert.equal(says(`39 Cardigan Street, Oxford.${far} Trains to London.`), undefined);
+  assert.ok(says("39 Cardigan Street, Kennington, London."));
+  assert.ok(says(`London news. London schools.${far} It stands at 39 Cardigan Street.${far} More from London.`));
+});
