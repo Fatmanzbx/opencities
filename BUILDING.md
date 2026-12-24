@@ -30,6 +30,7 @@ What we have learned so far about building cities, towns and national parks, and
   - Boats, bridge cables and the sides of raised highways are sometimes marked as plants, which puts trees in the harbor and on the road.
   - Some areas are left out on purpose. Washington's scan has gaps around the White House and the Capitol.
 
+- **Some scans mark only the ground.** King County's 2021 scan, which covers Seattle, sorts points into ground, bridges and everything else, with no roofs or plants. `npm run measure` then takes the highest point inside each outline as the roof, and keeps the trees `npm run new` planted. A tree that hangs over a small roof can make it read too high, so look at low houses under big trees.
 - **Compare two sources before you trust either.** Boston publishes its own roof heights, and 95% of them are within 1 m of the scan. Where they differ by a lot, one of them is usually older than the building.
 - **Use the city's own file.** New York publishes a roof height for every building, and `builder/records.mjs` uses it where the map has none. It supplied Citigroup Center, 383 Madison Avenue and others that would have been guesses. Add your city there if it publishes heights that anyone may use.
 - **A roof height is not the highest point.** City files usually leave out spires, so a difference at the Empire State Building is expected.

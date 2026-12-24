@@ -93,6 +93,13 @@ export function fromScan(ring, found, size) {
   return { main, peak, low, high, line: all[cut][2], split: high - low };
 }
 
+/** Whether a scan marks roofs at all. One that doesn't has a handful by mistake at most. */
+export function sortedOut({ roof, ground }) {
+  let roofs = 0, floor = 0;
+  for (let k = 0; k < roof.length; k += 7) { if (roof[k] !== EMPTY) roofs++; if (ground[k] !== EMPTY) floor++; }
+  return roofs > floor / 500;
+}
+
 export async function measure(folder, say = console.log) {
   const open = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = open("place.json"), scene = open("scene.json"), { center } = place;
   if (!place.built) throw new Error(`${place.name} was measured before this command existed.`);
@@ -100,6 +107,10 @@ export async function measure(folder, say = console.log) {
   const half = Math.round(place.reach * 1.05), found = await newestScan(center);
   if (!found) throw new Error(`No public laser scan covers ${place.name} yet.`);
   const scan = await readScan(found.name, center, half, { say }), { n } = scan;
+  // Some scans tell the ground from everything else and nothing more, as King County's 2021 one does.
+  // The highest point inside a building's outline is then taken for its roof, and the trees the map came with stay.
+  const sorted = sortedOut(scan);
+  if (!sorted) { scan.roof = scan.other; say("This scan doesn't mark roofs or plants, so roofs are the highest points inside each outline, and the trees stay as they were."); }
   if (!scene.hills) throw new Error(`${place.name} is flat, and measuring flat places isn't ready yet.`);
   const { hills, at, under } = groundOf(scan, scene.hills);
   scene.hills = hills;
@@ -216,12 +227,12 @@ export async function measure(folder, say = console.log) {
   counts.bridges = liftDecks(scan, scene.decks ?? [], at);
   // Supports move with the road they hold up.
   if (scene.posts) { const up = heightsOf(scene.decks); for (const q of scene.posts) q[2] = Math.round((up(q[0] / 2, q[1] / 2, q[2] / 2) ?? q[2] / 2) * 20) / 10; }
-  const trees = treesOf(scan, label, drawn, at, scene, spans);
+  const trees = sorted ? treesOf(scan, label, drawn, at, scene, spans) : readFileSync(join(folder, "trees.bin"));
   return { place, scene, trees, counts, newer, scanned: found, city, homes, pairsSeen, save: () => {
     place.measured = new Date().toISOString().slice(0, 10);
     place.heights = `Measured by the ${found.year} laser scan${city ? " and the city's own roof records" : ""} where possible, otherwise from OpenStreetMap or estimated`;
     Object.assign(place.counts, { measured: counts.city + counts.scan + counts.sections, sections: scene.parts.length, trees: trees.length / 6, notMeasured: counts.kept });
-    place.sources = [...place.sources, { name: "US Geological Survey 3DEP", license: "Public domain", url: "https://www.usgs.gov/3d-elevation-program", used: `Building heights, ground heights and trees from the ${found.year} laser scan` }, ...(city ? [city.source] : [])];
+    place.sources = [...place.sources, { name: "US Geological Survey 3DEP", license: "Public domain", url: "https://www.usgs.gov/3d-elevation-program", used: `Building heights, ground heights${sorted ? " and trees" : ""} from the ${found.year} laser scan` }, ...(city ? [city.source] : [])];
     writeFileSync(join(folder, "place.json"), JSON.stringify(place, null, 2) + "\n");
     writeFileSync(join(folder, "scene.json"), JSON.stringify(scene));
     writeFileSync(join(folder, "trees.bin"), trees);
