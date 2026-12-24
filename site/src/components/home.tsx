@@ -85,7 +85,7 @@ export function Home({ places, id, building, onPlace }: { places: Listed[]; id: 
             {panel !== "home" && <button onClick={() => show("home")} className="-my-1 -ml-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">← Back to {place.name}</button>}
             {panel === "home" && (
               <>
-                <h1 className="text-[3.1rem] leading-[0.98] lg:text-[clamp(2.3rem,12.6cqi,4.2rem)] max-sm:text-[clamp(1.4rem,7.2vw,2rem)]">{TAGLINE}</h1>
+                <h1 className="text-[2.3rem] leading-[1.04] lg:text-[clamp(1.8rem,9.4cqi,3rem)] max-sm:text-[clamp(1.15rem,5.9vw,1.6rem)]">{TAGLINE}</h1>
                 <div className="grid gap-1.5">
                   <p className="label">100% open source</p>
                   <p className="text-[1.3rem] leading-snug font-bold lg:text-[clamp(1rem,5.3cqi,1.6rem)] max-sm:text-[1.12rem] tracking-tight">Anyone can contribute.<br />Anyone can use it in their own project.</p>
