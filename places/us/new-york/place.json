@@ -7,7 +7,12 @@
     "zh": {"name": "纽约", "region": "纽约州"},
     "es": {"name": "Nueva York", "region": "Nueva York"},
     "fr": {"name": "New York", "region": "New York"},
-    "ja": {"name": "ニューヨーク", "region": "ニューヨーク州"}
+    "ja": {"name": "ニューヨーク", "region": "ニューヨーク州"},
+    "de": {"name": "New York", "region": "New York"},
+    "pt": {"name": "Nova York", "region": "Nova York"},
+    "it": {"name": "New York", "region": "New York"},
+    "ko": {"name": "뉴욕", "region": "뉴욕주"},
+    "hi": {"name": "न्यूयॉर्क", "region": "न्यूयॉर्क"}
   },
   "kind": "city",
   "center": [

@@ -30,7 +30,7 @@ const Prompt = ({ title, text, children }: { title: string; text: string; childr
 export const ContributePanel = ({ subject, places }: { subject: string; places: Listed[] }) => { const text = useText(); return <Prompt title={subject ? text.t("build.title", { name: subject }) : text.t("contribute")} text={contributePrompt(text, { missing: subject })}><Challenge places={places} /></Prompt>; };
 export const UsePanel = ({ place }: { place: Listed }) => { const text = useText(); return <Prompt title={text.t("use")} text={usePrompt(text, place)} />; };
 
-const ORDER = ["year", "architect", "style", "height", "floors", "heritage", "named", "renovated", "material"], FACTS = new Set([...ORDER, "use", "address"]), SOME = 5;
+const ORDER = ["year", "architect", "style", "height", "floors", "heritage", "named", "renovated", "material"], FACTS = new Set([...ORDER, "use", "address", "elevation"]), SOME = 5;
 const words = (s: string) => s.replaceAll("_", " ");
 const web = (u?: string) => (u && /^https?:\/\//.test(u) ? u : undefined);
 
@@ -46,7 +46,59 @@ export function PickedPanel({ picked, place }: { picked: Picked; place: Listed }
       </>
     );
   }
+  if (picked.type === "sight") return <Wild key={picked.id} picked={picked} place={place} />;
   return <Building key={picked.id} picked={picked} place={place} />;
+}
+
+type Row = { k: string; v: string; from?: { source: string; checked: string } };
+const Known = ({ rows }: { rows: Row[] }) => {
+  const { t } = useText();
+  return (
+    <dl className="divide-y divide-line border-y border-line">
+      {rows.map(({ k, v, from }) => (
+        <div key={k} className="flex items-baseline gap-3 py-2">
+          <dt className="label w-24 shrink-0 text-muted capitalize">{FACTS.has(k) ? t(`fact.${k}` as Key) : k}</dt>
+          <dd className="min-w-0 flex-1 leading-snug font-semibold wrap-anywhere first-letter:uppercase">{v}</dd>
+          {from && <dd className="shrink-0 text-base" title={t("fact.when", { date: from.checked })}><Out href={from.source}>{t("fact.source")}</Out></dd>}
+        </div>
+      ))}
+    </dl>
+  );
+};
+const Story = ({ lang, text, url }: { lang: string; text: string; url: string }) => (
+  <div className="grid gap-1">
+    <p lang={lang} className="text-lg leading-snug">{text}</p>
+    <p className="text-[15px] text-muted"><T k="story.from" links={{ a: url, b: "https://creativecommons.org/licenses/by-sa/4.0/" }} /></p>
+  </div>
+);
+
+/** The page of a park's peak or waterfall, laid out like a building's. */
+function Wild({ picked: { id, sight: s }, place }: { picked: Extract<Picked, { type: "sight" }>; place: Listed }) {
+  const text = useText(), { t, language } = text, [about, setAbout] = useState<About | null>(null), found = useFound(place.id, id, Boolean(about));
+  useEffect(() => { let here = true; void aboutBuilding(place.id, id).then((a) => { if (here) setAbout(a); }); return () => { here = false; }; }, [place.id, id]);
+  const meters = (n: number) => `${new Intl.NumberFormat(language).format(n)} m`, story = about?.story?.[language] ?? about?.story?.en, told = about?.story?.[language] ? language : "en", site = web(about?.website);
+  const rows: Row[] = [...(s.height ? [{ k: "height", v: meters(s.height) }] : []), ...(s.elevation ? [{ k: "elevation", v: meters(s.elevation) }] : [])];
+  return (
+    <>
+      <div className="grid gap-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0"><H>{s.name}</H></div>
+          <Share url={`${SITE}/${place.id}?building=${id}`} title={`${s.name}, ${place.name}`} />
+        </div>
+        <p className="text-muted">{[s.names?.[language], t(`sight.${s.kind}`)].filter(Boolean).join(" · ")}</p>
+      </div>
+      <Exa found={found} sight />
+      {story && found !== "busy" && !(found?.about || found?.surprise || found?.story) && <Story lang={told} {...story} />}
+      {rows.length > 0 && <Known rows={rows} />}
+      <p className="flex flex-wrap gap-2">
+        {site && <Go href={site}>{t("fact.website")}</Go>}
+        <Go href={`https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `${s.name}, ${place.english ?? place.name}` })}`}>{t("link.google")}</Go>
+      </p>
+      <Copy fold color="bg-[#f3c56b] text-black hover:brightness-110" label={t("improve.sight")} text={contributePrompt(text, { place, building: { id, name: s.name, at: s.at } })} />
+      <p className="-mt-2 text-[15px] text-muted">{t("paste.building")}</p>
+      <p className="text-[15px]"><Out href={`https://www.openstreetmap.org/node/${id.slice(1)}`}>OpenStreetMap</Out></p>
+    </>
+  );
 }
 
 /** The story, the key facts, what is inside and where to go next. What isn't known is left out. */
@@ -62,7 +114,7 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
     heritage: says(a.heritage),
   };
   // Checked facts carry their source.
-  const rows = [...new Set([...ORDER, ...Object.keys(given)])].flatMap((k): { k: string; v: string; from?: { source: string; checked: string } }[] => (k in given ? [{ k, v: `${given[k].value}${k === "height" ? " m" : ""}`, from: given[k] }] : known[k] ? [{ k, v: known[k] }] : []));
+  const rows = [...new Set([...ORDER, ...Object.keys(given)])].flatMap((k): Row[] => (k in given ? [{ k, v: `${given[k].value}${k === "height" ? " m" : ""}`, from: given[k] }] : known[k] ? [{ k, v: known[k] }] : []));
   const story = a.story?.[language] ?? a.story?.en, told = a.story?.[language] ? language : "en", week = readHours(a.hours), [today, minute] = a.zone ? nowIn(a.zone) : [0, 0], now = week && a.zone ? openNow(week, [today, minute]) : null, inside = a.inside ?? [], address = given.address ? undefined : a.address;
   const highlights = found && found !== "busy" && found.inside.length > 0, list = (shops: NonNullable<About["inside"]>) => (
     <ul className="grid gap-1">
@@ -88,21 +140,10 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
       <Exa found={found} />
       {/* Wikipedia speaks only when nothing better was found. */}
       {story && found !== "busy" && !(found?.about || found?.surprise || found?.story) && (
-        <div className="grid gap-1">
-          <p lang={told} className="text-lg leading-snug">{story.text}</p>
-          <p className="text-[15px] text-muted"><T k="story.from" links={{ a: story.url, b: "https://creativecommons.org/licenses/by-sa/4.0/" }} /></p>
-        </div>
+        <Story lang={told} {...story} />
       )}
       {rows.length > 0 && (
-        <dl className="divide-y divide-line border-y border-line">
-          {rows.map(({ k, v, from }) => (
-            <div key={k} className="flex items-baseline gap-3 py-2">
-              <dt className="label w-24 shrink-0 text-muted capitalize">{FACTS.has(k) ? t(`fact.${k}` as Key) : k}</dt>
-              <dd className="min-w-0 flex-1 leading-snug font-semibold wrap-anywhere first-letter:uppercase">{v}</dd>
-              {from && <dd className="shrink-0 text-base" title={t("fact.when", { date: from.checked })}><Out href={from.source}>{t("fact.source")}</Out></dd>}
-            </div>
-          ))}
-        </dl>
+        <Known rows={rows} />
       )}
       {(week || a.entry) && (
         <section className="grid gap-1.5">

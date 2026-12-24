@@ -7,7 +7,12 @@
     "zh": {"name": "旧金山", "region": "加利福尼亚州"},
     "es": {"name": "San Francisco", "region": "California"},
     "fr": {"name": "San Francisco", "region": "Californie"},
-    "ja": {"name": "サンフランシスコ", "region": "カリフォルニア州"}
+    "ja": {"name": "サンフランシスコ", "region": "カリフォルニア州"},
+    "de": {"name": "San Francisco", "region": "Kalifornien"},
+    "pt": {"name": "São Francisco", "region": "Califórnia"},
+    "it": {"name": "San Francisco", "region": "California"},
+    "ko": {"name": "샌프란시스코", "region": "캘리포니아주"},
+    "hi": {"name": "सैन फ्रांसिस्को", "region": "कैलिफ़ोर्निया"}
   },
   "kind": "city",
   "center": [

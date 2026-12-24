@@ -47,7 +47,7 @@ export function cornersOf(layout: Record<string, number>, back = 4) {
   };
 }
 
-/** The same shape in smaller numbers: 36 bytes a corner instead of 48, or 40 instead of 60 with paint. Positions, and what picks a wall's colors and windows, stay exact. The shaders read it when `COMPACT` is set. */
+/** The same shape in smaller numbers: 36 bytes a corner instead of 48, or 40 instead of 60 with paint. Positions, and what picks a wall's colors and windows, stay exact. `buildingVertex` in `shaders.ts` reads it. */
 export function compact(g: THREE.BufferGeometry) {
   const count = g.attributes.position.count, normal = g.attributes.normal.array, about = g.attributes.aBuild.array, paint = g.attributes.aPaint?.array, order = g.index!.array;
   // Which way a wall faces, with its kind of wall and how much is known about it in the fourth number.

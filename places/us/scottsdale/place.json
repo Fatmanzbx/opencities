@@ -7,7 +7,12 @@
     "zh": {"name": "斯科茨代尔", "region": "亚利桑那州"},
     "es": {"name": "Scottsdale", "region": "Arizona"},
     "fr": {"name": "Scottsdale", "region": "Arizona"},
-    "ja": {"name": "スコッツデール", "region": "アリゾナ州"}
+    "ja": {"name": "スコッツデール", "region": "アリゾナ州"},
+    "de": {"name": "Scottsdale", "region": "Arizona"},
+    "pt": {"name": "Scottsdale", "region": "Arizona"},
+    "it": {"name": "Scottsdale", "region": "Arizona"},
+    "ko": {"name": "스코츠데일", "region": "애리조나주"},
+    "hi": {"name": "स्कॉट्सडेल", "region": "एरिज़ोना"}
   },
   "kind": "city",
   "center": [

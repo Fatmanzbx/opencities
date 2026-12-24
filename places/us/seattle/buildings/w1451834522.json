@@ -1,0 +1,59 @@
+{
+ "id": "w1451834522",
+ "name": "T-Mobile Park roof",
+ "by": "william-wei-zhu",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/1451834522",
+  "https://www.openstreetmap.org/way/1451834510",
+  "https://www.openstreetmap.org/way/1451834511",
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://en.wikipedia.org/wiki/T-Mobile_Park"
+ ],
+ "notes": "The lower panels of the movable roof, parked open over the railway. The outline, the 46 m underside and the two tall supports at the ends are the map's own. The top follows the 2021 laser scan. The color is an estimate.",
+ "sections": [
+  {
+   "outline": [
+    [47.5922791,-122.3312723],
+    [47.5922792,-122.3301341],
+    [47.5922252,-122.3301472],
+    [47.5919659,-122.3302103],
+    [47.5907788,-122.3304411],
+    [47.590455,-122.3305192],
+    [47.5904109,-122.3305299],
+    [47.5904109,-122.33161],
+    [47.5904527,-122.3316024],
+    [47.5907952,-122.3315405],
+    [47.591954,-122.3313311],
+    [47.5920875,-122.3313069],
+    [47.5922264,-122.3312818]
+   ],
+   "base": 46,
+   "top": 63.5,
+   "wall": "#c9ced1",
+   "windows": "none",
+   "roofColor": "#dfe2e3"
+  },
+  {
+   "outline": [
+    [47.5904109,-122.33161],
+    [47.5904109,-122.3305299],
+    [47.590455,-122.3305192],
+    [47.5904527,-122.3316024]
+   ],
+   "top": 46,
+   "wall": "#c9ced1",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [47.5922264,-122.3312818],
+    [47.5922252,-122.3301472],
+    [47.5922792,-122.3301341],
+    [47.5922791,-122.3312723]
+   ],
+   "top": 46,
+   "wall": "#c9ced1",
+   "windows": "none"
+  }
+ ]
+}

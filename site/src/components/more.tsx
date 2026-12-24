@@ -26,11 +26,11 @@ const From = ({ url, className = "text-link" }: { url: string; className?: strin
 const BLUE = "rounded-lg bg-[#1018eb] p-5 text-white";
 
 /** A surprise first, then what the building is, a story, and what to look for inside. */
-export function Exa({ found }: { found: Found | "busy" | null }) {
+export function Exa({ found, sight }: { found: Found | "busy" | null; /** A mountain or a waterfall, not a building. */ sight?: boolean }) {
   const { t, language } = useText();
-  if (found === "busy") return <div role="note" className={`flex min-h-40 items-center justify-center ${BLUE}`}><span className="animate-pulse text-lg font-semibold motion-reduce:animate-none">{t("more.busy")}</span></div>;
+  if (found === "busy") return <div role="note" className={`flex min-h-40 items-center justify-center ${BLUE}`}><span className="animate-pulse text-lg font-semibold motion-reduce:animate-none">{t(sight ? "more.busy.sight" : "more.busy")}</span></div>;
   if (!found || !(found.about || found.surprise || found.story || found.inside.length)) return null;
-  const { about, surprise, story, inside } = found, [before, after] = t("more.powered", { exa: "\n" }).split("\n");
+  const { about, surprise, story, inside } = found, [before, after] = t(sight ? "more.powered.sight" : "more.powered", { exa: "\n" }).split("\n");
   return (
     <section className="grid gap-4">
       {surprise && (
@@ -49,7 +49,7 @@ export function Exa({ found }: { found: Found | "busy" | null }) {
       )}
       {inside.length > 0 && (
         <div className="grid gap-2">
-          <h3 className="serif text-2xl leading-tight">{t("more.inside")}</h3>
+          <h3 className="serif text-2xl leading-tight">{t(sight ? "more.here" : "more.inside")}</h3>
           <ul lang={language} className="grid gap-2">
             {inside.map((x) => <li key={x.name} className="rounded-lg bg-surface p-3.5 leading-snug"><p className="text-lg font-semibold">{x.name}</p><p>{x.text}{" "}<From url={x.url} /></p></li>)}
           </ul>

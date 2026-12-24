@@ -7,7 +7,12 @@
     "zh": {"name": "伦敦", "region": "英格兰"},
     "es": {"name": "Londres", "region": "Inglaterra"},
     "fr": {"name": "Londres", "region": "Angleterre"},
-    "ja": {"name": "ロンドン", "region": "イングランド"}
+    "ja": {"name": "ロンドン", "region": "イングランド"},
+    "de": {"name": "London", "region": "England"},
+    "pt": {"name": "Londres", "region": "Inglaterra"},
+    "it": {"name": "Londra", "region": "Inghilterra"},
+    "ko": {"name": "런던", "region": "잉글랜드"},
+    "hi": {"name": "लंदन", "region": "इंग्लैंड"}
   },
   "kind": "city",
   "center": [

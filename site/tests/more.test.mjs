@@ -43,3 +43,9 @@ test("the question names the place, the language and a sentence on what the buil
   assert.ok(q.outputSchema.required.includes("about"));
   assert.deepEqual(checked(reply({ about: "A clock tower." }, "Big Ben, London"), asked).about, { text: "A clock tower.", url: A });
 });
+
+test("a waterfall isn't asked about as a building", () => {
+  const q = questionFor({ name: "Vernal Fall", city: "Yosemite, California, United States", language: "hi", sight: "fall" });
+  assert.match(q.systemPrompt, /waterfall "Vernal Fall" \(Yosemite, California.*Write in Hindi/);
+  assert.doesNotMatch(JSON.stringify(q), /building/);
+});

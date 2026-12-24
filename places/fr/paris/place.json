@@ -19,6 +19,26 @@
     "ja": {
       "name": "パリ",
       "region": "イル＝ド＝フランス地域圏"
+    },
+    "de": {
+      "name": "Paris",
+      "region": "Île-de-France"
+    },
+    "pt": {
+      "name": "Paris",
+      "region": "Île-de-France"
+    },
+    "it": {
+      "name": "Parigi",
+      "region": "Île-de-France"
+    },
+    "ko": {
+      "name": "파리",
+      "region": "일드프랑스"
+    },
+    "hi": {
+      "name": "पेरिस",
+      "region": "इल-द-फ़्रांस"
     }
   },
   "kind": "city",

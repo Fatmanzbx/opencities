@@ -16,5 +16,5 @@ export function Start({ places }: { places: Listed[] }) {
     // A new city or page is a step back can undo. A building in the same city is not.
     history[next === id && to === page ? "replaceState" : "pushState"](null, "", url);
   }, [places, id, page, language]);
-  return <Home places={places} id={id} page={page} building={building && /^[wr]\d+$/.test(building) ? building : undefined} onGo={go} />;
+  return <Home places={places} id={id} page={page} building={building && /^[nwr]\d+$/.test(building) ? building : undefined} onGo={go} />;
 }

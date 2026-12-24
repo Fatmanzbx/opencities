@@ -1,6 +1,6 @@
 {"source":"OpenStreetMap contributors, Wikidata and Wikipedia","license":"ODbL","storyLicense":"CC BY-SA 4.0","read":"2026-12-24",
 "names":{
-"Q5604":{"en":"Frank Lloyd Wright","zh":"弗兰克·劳埃德·赖特","ja":"フランク・ロイド・ライト"}
+"Q5604":{"en":"Frank Lloyd Wright","zh":"弗兰克·劳埃德·赖特","ja":"フランク・ロイド・ライト","ko":"프랭크 로이드 라이트","hi":"फ़्रैंक लॉयड राइट"}
 },
 "buildings":{
 "r10114327":{"address":"8850 East Pima Center Parkway"},
@@ -1086,5 +1086,20 @@
 "r2451357":{"text":"Spiral House ou David and Gladys Wright House est une villa organique construite en 1952 par l'architecte américain Frank Lloyd Wright, pour son fils David Wright, à Phoenix en Arizona aux États-Unis.","url":"https://fr.wikipedia.org/wiki/David_and_Gladys_Wright_House"}
 },
 "ja":{
+
+},
+"de":{
+
+},
+"pt":{
+
+},
+"it":{
+
+},
+"ko":{
+
+},
+"hi":{
 
 }}}

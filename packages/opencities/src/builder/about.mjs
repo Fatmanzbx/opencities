@@ -2,11 +2,11 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLOSED } from "../sources.mjs";
+import { LANGUAGES, LENGTH } from "./languages.mjs";
 import { ask, chunks, linkedTo, sentencesOf, shorten, standing } from "./intros.mjs";
 import { overpass, RECENT } from "./net.mjs";
+import { namesOf as namesIn } from "./places.mjs";
 
-/** Languages the site speaks besides English, and how Wikipedia writes them. */
-const LANGUAGES = { zh: { variant: "zh-cn" }, es: {}, fr: {}, ja: {} };
 /** The site downloads one small piece at a time, and finds a building's piece by its number. */
 export const PIECES = 64;
 export const pieceOf = (id) => Number(id.slice(-6).replace(/\D/g, "")) % PIECES;
@@ -68,7 +68,7 @@ async function namesOf(ids) {
     for (const id of some) {
       const l = entities[id]?.labels ?? {}, en = (l.en?.value ?? l.mul?.value)?.replace(/\.? \([^)]*\)$/, "");
       if (!en || entities[id].claims?.P31?.some((c) => ONLY_A_NAME.has(c.mainsnak.datavalue?.value.id))) continue;
-      const own = { zh: SIMPLIFIED[en] ?? (l["zh-cn"] ?? l["zh-hans"] ?? l.zh)?.value, es: l.es?.value, fr: l.fr?.value, ja: l.ja?.value };
+      const own = { ...Object.fromEntries(Object.keys(LANGUAGES).map((k) => [k, l[k]?.value])), zh: SIMPLIFIED[en] ?? (l["zh-cn"] ?? l["zh-hans"] ?? l.zh)?.value };
       names[id] = { en, ...Object.fromEntries(Object.entries(own).filter(([, v]) => v && v !== en)) };
     }
   }
@@ -76,14 +76,14 @@ async function namesOf(ids) {
 }
 
 /** The same introductions from Wikipedia in the site's other languages, for buildings with an article there. */
-async function storiesIn(language, linked) {
+export async function storiesIn(language, linked) {
   const titles = new Map([...linked].flatMap(([id, e]) => (e.sitelinks?.[`${language}wiki`] ? [[id, e.sitelinks[`${language}wiki`].title]] : []))), pages = new Map(), stories = {};
   for (const some of chunks([...new Set(titles.values())].sort(), 20)) {
     const { query } = await ask(`${language}.wikipedia.org`, { action: "query", prop: "extracts|info|pageprops", ppprop: "disambiguation", inprop: "url", exintro: "1", explaintext: "1", exlimit: "20", redirects: "1", ...LANGUAGES[language], titles: some.join("|") });
     const became = new Map([...(query.normalized ?? []), ...(query.converted ?? []), ...(query.redirects ?? [])].map((r) => [r.from, r.to])), byTitle = new Map(query.pages.map((p) => [p.title, p]));
     for (const t of some) { let to = t; for (let i = 0; i < 4 && became.has(to); i++) to = became.get(to); const p = byTitle.get(to) ?? byTitle.get(t); if (p?.extract && !p.pageprops) pages.set(t, p); }
   }
-  for (const [id, t] of [...titles].sort((a, b) => a[0].localeCompare(b[0]))) { const p = pages.get(t), text = p && shorten(p.extract, language === "zh" || language === "ja" ? 220 : 480, language); if (text) stories[id] = { text, url: p.fullurl }; }
+  for (const [id, t] of [...titles].sort((a, b) => a[0].localeCompare(b[0]))) { const p = pages.get(t), text = p && shorten(p.extract, LENGTH[language] ?? 480, language); if (text) stories[id] = { text, url: p.fullurl }; }
   return stories;
 }
 
@@ -106,10 +106,34 @@ export async function addAbout(folder, say, { extract } = {}) {
   for (const [id, e] of linked) { const w = fromWikidata(e); if (doubts(facts[id].year, facts[id].use, e)) { delete w.year; w.doubt = true; } for (const k of ["architect", "style", "heritage", "named"]) w[k]?.forEach((q) => ids.add(q)); add(id, { ...w, ...(buildings[id]?.record && { record: buildings[id].record }) }); }
   const names = await namesOf(ids), stories = {};
   for (const l of Object.keys(LANGUAGES)) stories[l] = await storiesIn(l, linked);
-  const lines = (o) => `{\n${Object.entries(o).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}`;
-  writeFileSync(join(folder, "about.json"), `{"source":"OpenStreetMap contributors, Wikidata and Wikipedia","license":"ODbL","storyLicense":"CC BY-SA 4.0","read":"${new Date().toISOString().slice(0, 10)}",\n"names":${lines(names)},\n"buildings":${lines(buildings)},\n"stories":{${Object.entries(stories).map(([l, s]) => `\n"${l}":${lines(s)}`).join(",")}}}\n`);
+  save(folder, { read: new Date().toISOString().slice(0, 10), names, buildings, stories });
   const has = (k) => Object.values(buildings).filter((b) => b[k]).length;
   say(`Building panel: ${has("address")} addresses, ${has("year")} years, ${has("architect")} architects, ${has("style")} styles, ${has("record")} heritage records, ${has("hours")} with opening hours. Introductions: ${Object.entries(stories).map(([l, s]) => `${Object.keys(s).length} ${l}`).join(", ")}.`);
+}
+
+/** Adds the languages a place doesn't have yet, and changes nothing else about it. For when the site learns a new language. */
+export async function addLanguages(folder, say) {
+  const json = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = json("place.json"), about = json("about.json");
+  const lacks = Object.keys(LANGUAGES).filter((l) => !place.names?.[l]), silent = Object.keys(LANGUAGES).filter((l) => !about.stories[l]);
+  if (lacks.length && place.names && place.osm) { place.names = { ...place.names, ...(await namesIn(place.osm, lacks)) }; 
+    // Only the names change. The rest of the file keeps the layout its author gave it.
+    const text = readFileSync(join(folder, "place.json"), "utf8"), from = text.indexOf("{", text.indexOf('"names":')), short = /"names": \{\s*"\w+": \{"/.test(text);
+    const inner = short ? `{\n${Object.entries(place.names).map(([l, n]) => `    "${l}": {"name": ${JSON.stringify(n.name)}, "region": ${JSON.stringify(n.region)}}`).join(",\n")}\n  }` : JSON.stringify(place.names, null, 2).replaceAll("\n", "\n  ");
+    let to = from; for (let deep = 0; ; to++) { if (text[to] === "{") deep++; if (text[to] === "}" && !--deep) break; }
+    writeFileSync(join(folder, "place.json"), text.slice(0, from) + inner + text.slice(to + 1));
+  }
+  if (silent.length) {
+    const found = await namesOf(new Set(Object.keys(about.names))), linked = await linkedTo(place, json("scene.json"), json("facts.json"));
+    for (const [id, had] of Object.entries(about.names)) for (const l of silent) if (found[id]?.[l] && found[id][l] !== had.en) had[l] = found[id][l];
+    for (const l of silent) about.stories[l] = await storiesIn(l, linked);
+    save(folder, about);
+  }
+  say(`${folder}: ${lacks.length ? `named in ${lacks.map((l) => `${l} (${place.names?.[l]?.name ?? "nothing found"})`).join(", ")}` : "already named in every language"}. Introductions: ${silent.map((l) => `${Object.keys(about.stories[l]).length} ${l}`).join(", ") || "nothing new"}.`);
+}
+
+function save(folder, { read, names, buildings, stories }) {
+  const lines = (o) => `{\n${Object.entries(o).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}`;
+  writeFileSync(join(folder, "about.json"), `{"source":"OpenStreetMap contributors, Wikidata and Wikipedia","license":"ODbL","storyLicense":"CC BY-SA 4.0","read":"${read}",\n"names":${lines(names)},\n"buildings":${lines(buildings)},\n"stories":{${Object.entries(stories).map(([l, s]) => `\n"${l}":${lines(s)}`).join(",")}}}\n`);
 }
 
 /** The shops and services on the map inside each building, by building id. */
@@ -155,5 +179,7 @@ export function piecesOf(folder) {
     const shops = (inside.get(id) ?? []).filter((s) => s.name.toLowerCase() !== own).sort((x, y) => x.name.localeCompare(y.name)).map(({ name, kind, website }) => tidy({ name, kind, website }));
     pieces[pieceOf(id)][id] = tidy({ ...b, story: Object.keys(story).length ? story : undefined, inside: shops, near: near[id], zone: b.hours ? street.timeZone : undefined });
   }
+  // A park's peaks and waterfalls have a page too.
+  for (const [id, { story = {}, website }] of Object.entries(json("sights.json", { sights: {} }).sights)) pieces[pieceOf(id)][id] = tidy({ website, story: Object.keys(story).length ? Object.fromEntries(Object.entries(story).map(([l, s]) => [l, { text: two(s.text, l), url: s.url }])) : undefined });
   return pieces;
 }

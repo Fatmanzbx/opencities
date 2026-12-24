@@ -2,18 +2,19 @@
 type Sourced = { url: string };
 /** What the building is, one surprising fact, one short story, and what is worth seeing inside. Any of them can be missing. */
 export type Found = { about?: Sourced & { text: string }; surprise?: Sourced & { text: string }; story?: Sourced & { title: string; text: string }; inside: (Sourced & { name: string; text: string })[] };
-export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; city: string; language: string };
+export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; city: string; language: string; /** A mountain or a waterfall, not a building. */ sight?: "peak" | "fall" };
 type Content = { about?: string; surprise?: string; story?: { title?: string; text?: string }; inside?: { name?: string; text?: string }[] };
 export type Reply = { results?: { url: string; text?: string }[]; output?: { content?: Content; grounding?: { field: string; citations?: { url: string }[] }[] } };
 
 /** Homes for sale, reviews and people's profiles have no place here. Wikipedia is already in the story above. */
 export const SKIPPED = ["rightmove.co.uk", "zoopla.co.uk", "onthemarket.com", "lovetorent.co.uk", "zillow.com", "realtor.com", "redfin.com", "trulia.com", "apartments.com", "streeteasy.com", "yelp.com", "tripadvisor.com", "tripadvisor.co.uk", "linkedin.com", "facebook.com", "instagram.com", "wikipedia.org", "exa.ai"];
-const LANGUAGE: Record<string, string> = { en: "English", zh: "Simplified Chinese", es: "Spanish", fr: "French", ja: "Japanese" };
+const LANGUAGE: Record<string, string> = { en: "English", zh: "Simplified Chinese", es: "Spanish", fr: "French", ja: "Japanese", de: "German", pt: "Brazilian Portuguese", it: "Italian", ko: "Korean", hi: "Hindi" };
 
 const says = (description: string) => ({ type: "string", description });
 
-export function questionFor({ name, address, near, city, language }: Asked) {
+export function questionFor({ name, address, near, city, language, sight }: Asked) {
   const where = [name && address, !address && near?.length && `near ${near.slice(0, 2).join(" and ")}`, city].filter(Boolean).join(", "), it = name ?? address;
+  if (sight) return aboutSight(it!, where, sight, language);
   return {
     query: `surprising stories, secrets and little-known history of ${it}, ${where}, and what to see inside`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
     systemPrompt: `You write short, lively museum labels about the building "${it}" (${where}) only. Skip pages about other buildings with a similar name or address. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards, amenities or business news. Say each thing only once. Never mention residents, living private people, suicides, crimes by living people, reviews, prices, or any home, office or space for sale or rent. No advertising words. Write in ${LANGUAGE[language] ?? "English"}.`,
@@ -24,6 +25,25 @@ export function questionFor({ name, address, near, city, language }: Asked) {
         surprise: says("The single most surprising true thing about this building, that people would repeat to a friend. One vivid sentence under 30 words with a concrete detail. Empty if nothing is surprising."),
         story: { type: "object", required: ["title", "text"], properties: { title: says("A headline under 7 words"), text: says("A true episode from its past with a person, an accident, a secret, a rivalry or a film. 2 short sentences, under 50 words. Different from the surprise. Empty if there is none.") } },
         inside: { type: "array", maxItems: 4, description: "Specific things a visitor can see, eat or do inside this building now. Nothing on the outside, and no generic amenities such as offices, gyms, lounges or meeting rooms. Empty if visitors can't go in.", items: { type: "object", required: ["name", "text"], properties: { name: says("Its name, under 6 words"), text: says("What makes it worth seeing, under 14 words") } } },
+      },
+    },
+    contents: { text: { maxCharacters: 12000 } },
+  };
+}
+
+/** The same about a park's mountain or waterfall. */
+function aboutSight(it: string, where: string, sight: "peak" | "fall", language: string) {
+  const kind = sight === "fall" ? "waterfall" : "mountain or rock";
+  return {
+    query: `surprising stories, history, geology and names of ${it}, ${where}, and how to see it`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
+    systemPrompt: `You write short, lively national park signs about the ${kind} "${it}" (${where}) only. Skip pages about other places with a similar name. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards or travel tips. Say each thing only once. Never mention deaths, accidents, crimes, living private people, reviews, prices, tours or lodging. No advertising words. Write in ${LANGUAGE[language] ?? "English"}.`,
+    outputSchema: {
+      type: "object", required: ["about", "surprise", "story", "inside"],
+      properties: {
+        about: says(`What this ${kind} is and why people come to see it, for someone who has never heard of it. One or two plain sentences, under 40 words. No height, which is shown beside it.`),
+        surprise: says(`The single most surprising true thing about this ${kind}, that people would repeat to a friend. One vivid sentence under 30 words with a concrete detail. Empty if nothing is surprising.`),
+        story: { type: "object", required: ["title", "text"], properties: { title: says("A headline under 7 words"), text: says("A true episode from its past, such as how it was formed or named, a first climb, or an artist. 2 short sentences, under 50 words. Different from the surprise. Empty if there is none.") } },
+        inside: { type: "array", maxItems: 4, description: "Specific things to look for or do there: a trail, a viewpoint, a feature of the rock or water, or the best season or hour. Nothing about other sights, and no safety advice. Empty if the pages name none.", items: { type: "object", required: ["name", "text"], properties: { name: says("Its name, under 6 words"), text: says("What makes it worth it, under 14 words") } } },
       },
     },
     contents: { text: { maxCharacters: 12000 } },

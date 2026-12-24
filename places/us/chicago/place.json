@@ -7,7 +7,12 @@
     "zh": {"name": "芝加哥", "region": "伊利诺伊州"},
     "es": {"name": "Chicago", "region": "Illinois"},
     "fr": {"name": "Chicago", "region": "Illinois"},
-    "ja": {"name": "シカゴ", "region": "イリノイ州"}
+    "ja": {"name": "シカゴ", "region": "イリノイ州"},
+    "de": {"name": "Chicago", "region": "Illinois"},
+    "pt": {"name": "Chicago", "region": "Illinois"},
+    "it": {"name": "Chicago", "region": "Illinois"},
+    "ko": {"name": "시카고", "region": "일리노이주"},
+    "hi": {"name": "शिकागो", "region": "इलिनॉय"}
   },
   "kind": "city",
   "center": [

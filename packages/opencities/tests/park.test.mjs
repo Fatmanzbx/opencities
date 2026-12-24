@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkWild } from "../src/check.mjs";
+import { checkSights, checkWild } from "../src/check.mjs";
+import { labelled, match } from "../src/builder/sights.mjs";
 import { downhill, dropOn, fallsFrom, streamThrough } from "../src/builder/falls.mjs";
 import { inside, insideOf } from "../src/builder/geo.mjs";
 import { believable, stepsOf, toneOf } from "../src/builder/ground.mjs";
@@ -83,4 +84,18 @@ test("the check finds an outer ring that doesn't meet the map, and a broken wate
   assert.equal(checkWild({ beyond, reach: 95 }).length, 1);
   assert.deepEqual(checkWild({ hills, falls: [["Fall", 90, 0, 0, 0, 10, 0]], reach: 95 }), []);
   assert.equal(checkWild({ hills, falls: [["Fall", 90, 0, 0, 0]], reach: 95 }).length, 1);
+});
+
+test("a named peak or waterfall finds its own mark on the map", () => {
+  const labels = labelled({ peaks: [["Bald Rock", 200, 0, 2000, 3], ["Nobody's Rock", 0, 0, 1500, 0]], falls: [["Bald Rock", 90, 5, 0, 200, 0, 190]] });
+  assert.deepEqual(labels.map((l) => `${l.kind} ${l.name}`), ["fall Bald Rock", "peak Bald Rock"]);
+  const at = (id, east, north, tags) => ({ id, lat: north / 111320, lon: east / 111320, tags: { name: "Bald Rock", ...tags } });
+  const found = match(labels, [at(1, 100, 0, { natural: "peak" }), at(2, 0, 100, { waterway: "waterfall" }), at(3, 5000, 0, { natural: "peak" })], [0, 0]);
+  assert.deepEqual(labels.map((l) => found.get(l).id), [2, 1]);
+  assert.equal(match(labels, [at(3, 5000, 0, { natural: "peak" })], [0, 0]).size, 0);
+});
+test("a sight's page needs a name, a spot and stories from Wikipedia", () => {
+  const file = (s) => ({ license: "ODbL", storyLicense: "CC BY-SA 4.0", read: "2026-12-24", sights: { n1: { kind: "peak", name: "Bald Rock", at: [1, 2], ...s } } });
+  assert.deepEqual(checkSights(file({ story: { de: { text: "Ein Fels.", url: "https://de.wikipedia.org/wiki/Fels" } } })), []);
+  for (const bad of [{ name: "" }, { at: [1] }, { kind: "hill" }, { website: "javascript:alert(1)" }, { story: { de: { text: "Ein Fels.", url: "https://example.com" } } }]) assert.equal(checkSights(file(bad)).length, 1);
 });

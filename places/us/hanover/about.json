@@ -1,6 +1,6 @@
 {"source":"OpenStreetMap contributors, Wikidata and Wikipedia","license":"ODbL","storyLicense":"CC BY-SA 4.0","read":"2026-12-24",
 "names":{
-"Q1066442":{"en":"Charles Moore","zh":"查尔斯·摩尔","es":"Charles Willard Moore","fr":"Charles Willard Moore","ja":"チャールズ・W・ムーア"},
+"Q1066442":{"en":"Charles Moore","zh":"查尔斯·摩尔","es":"Charles Willard Moore","fr":"Charles Willard Moore","ja":"チャールズ・W・ムーア","de":"Charles Willard Moore","pt":"Charles W. Moore","ko":"찰스 무어"},
 "Q18345509":{"en":"Chad Floyd"},
 "Q59245770":{"en":"Antonio Nervi"},
 "Q7411798":{"en":"Samuel J. F. Thayer"}
@@ -415,5 +415,20 @@
 "w837183231":{"text":"Le Hood Museum of Art est l'un des plus anciens musées des États-Unis. Il fait partie du campus du Dartmouth College dans le New Hampshire et est en relation avec le Hopkins Center for the Arts.","url":"https://fr.wikipedia.org/wiki/Hood_Museum_of_Art"}
 },
 "ja":{
+
+},
+"de":{
+
+},
+"pt":{
+
+},
+"it":{
+
+},
+"ko":{
+
+},
+"hi":{
 
 }}}

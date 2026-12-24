@@ -54,3 +54,19 @@ test("cable-stayed bridges hang from their towers", () => {
   // Each tower has 10 cables on one side in the middle, and 20 on the other.
   assert.equal(beams.filter((m) => m[1] === 0.16).length, 60);
 });
+
+test("a scan that marks no roofs is told apart from one that does", async () => {
+  const { sortedOut } = await import("../src/builder/measure.mjs");
+  const EMPTY = -32768, ground = new Int16Array(7000).fill(100), none = new Int16Array(7000).fill(EMPTY), some = Int16Array.from(none, (v, k) => (k % 5 ? v : 300));
+  assert.equal(sortedOut({ roof: none, ground }), false);
+  // A few points marked by mistake don't make a scan a sorted one.
+  none[0] = 300;
+  assert.equal(sortedOut({ roof: none, ground }), false);
+  assert.equal(sortedOut({ roof: some, ground }), true);
+});
+
+test("an indoor arena isn't an open stadium", async () => {
+  const { hasRoof } = await import("../src/builder/scene.mjs");
+  for (const sport of ["basketball;hockey", "ice_hockey"]) assert.equal(hasRoof({ sport }), true);
+  for (const sport of [undefined, "baseball", "american_football;soccer", "field_hockey", "athletics;basketball"]) assert.equal(hasRoof({ sport }), false);
+});

@@ -31,6 +31,8 @@ What we have learned so far about building cities, towns and national parks, and
   - Some areas are left out on purpose. Washington's scan has gaps around the White House and the Capitol.
   - **Check what the survey labels.** In Philadelphia, the [2015 Delaware Valley survey](https://www.fisheries.noaa.gov/inport/item/60138) has ground and bridge points but no points marked as roofs or vegetation in Center City. Save the original `trees.bin` and tree count before measuring. If the result reports zero buildings measured and zero trees, keep the original trees and describe which heights actually came from the scan in `place.json`. Check the collection date too. This survey's file name ends in 2017.
 
+- **Some scans mark only the ground.** King County's 2021 scan, which covers Seattle, sorts points into ground, bridges and everything else, with no roofs or plants. `npm run measure` then takes the highest point inside each outline as the roof, and keeps the trees `npm run new` planted. A tree that hangs over a small roof can make it read too high, so look at low houses under big trees.
+- **Look at every stadium.** The map calls indoor arenas stadiums too, and Seattle's Climate Pledge Arena first came out as an open bowl. `hasRoof` in `builder/scene.mjs` now tells them apart by the sport. A movable roof is worse: the scan sees its top and not the air below, so T-Mobile Park's became a solid tower. Give such a roof its own `buildings/<map id>.json` with a `base`.
 - **Compare two sources before you trust either.** Boston publishes its own roof heights, and 95% of them are within 1 m of the scan. Where they differ by a lot, one of them is usually older than the building.
 - **Use the city's own file.** New York publishes a roof height for every building, and `builder/records.mjs` uses it where the map has none. It supplied Citigroup Center, 383 Madison Avenue and others that would have been guesses. Add your city there if it publishes heights that anyone may use.
 - **Japan has PLATEAU,** the government's open 3D models of more than 200 cities. `builder/plateau.mjs` reads its building heights, which gave Tokyo 273,000 heights the map lacked. The map doesn't record PLATEAU's building numbers, so buildings are matched by where they stand. A shop at the foot of a tower can lie inside the tower's outline and pick up its height, so an outline counts only for a building that fills a good part of it.
@@ -116,17 +118,20 @@ Every place must stay within these limits, measured by `npm run speed -- fr/pari
 | Page memory | 150 MB | 384 MB | 29 MB |
 | Map data before it opens | 2.5 MB | 3.5 MB | 1.6 MB |
 
-Times depend on the computer, so compare with Paris on the same one. The other three don't. Paris and Yosemite load by squares today. The other places still load whole, and some are over these limits until they switch.
+Times depend on the computer, so compare with Paris on the same one. The other three don't. `npm run check` also works out the graphics memory without a browser, so a new place that is too heavy can't be merged by accident.
+
+Every place loads by squares, and a new one does too without any extra work. On the same test, London went from 3.0 to 1.0 s, New York to 1.0 s and Tokyo to 1.1 s. The smaller cities open in about half a second.
 
 How Paris got there, and what to keep doing:
 
-- **Cut the map into squares.** `cut` in `engine/squares.ts` divides buildings, sections and raised roads into squares of 500 m to 4 km, smaller where it is dense. `site/scripts/prepare.mjs` makes the files, so `scene.json` never changes and nobody does this by hand. `SQUARES` there lists the places that use them.
+- **Cut the map into squares.** `cut` in `engine/squares.ts` divides buildings, sections, landmarks and raised roads into squares of 500 m to 4 km, smaller where it is dense. `site/scripts/prepare.mjs` makes the files, so `scene.json` never changes and nobody does this by hand. The viewer cuts `scene.json` the same way when a site serves a place without those files.
 - **First view first.** The place opens when the squares in view are built. The rest follow, nearest first. If a file can't be loaded, the viewer takes that square from `scene.json`.
+- **Nothing waits for what isn't on the screen.** London's landmarks and the facts about its buildings were almost half of what it downloaded before opening. Landmarks now come with their square, and `facts.json` comes after the first view.
 - **Work in short steps.** Anything longer than about 50 ms on a slow phone freezes the page. Give new work to `bringIn` as steps. Pausing after every tiny step is slow too: it took up almost half of Paris's opening time, so steps under 30 ms run together.
 - **Keep shapes once.** After a shape is on the graphics chip, `letGo` drops the page's copy. Whoever needs its corners later, such as someone walking on a roof, makes that one square again with `pieces()`.
 - **Use small numbers.** `compact` stores a corner in 36 to 40 bytes instead of 48 to 60. Positions stay exact.
 - **Unpack photos in the background,** and show a tiny one first. `picture` in `engine/detail.ts` does the first, and `prepare.mjs` makes the tiny ones.
-- **Prove that it looks the same.** Compare pictures of the opening view, from above, at street level, at sunset and at night. In Paris at most 0.007% of the pixels changed, and in Yosemite none.
+- **Prove that it looks the same.** Compare pictures of the opening view, from above, at street level, at sunset and at night. Across the 13 places we had then, at most 0.05% of the pixels changed.
 
 Older lessons that still hold:
 
@@ -151,6 +156,7 @@ Older lessons that still hold:
   - **Mountains can't stop at the edge.** `beyond` in `scene.json` holds coarse ground out to 20 km, with its own photo, `beyond.webp`. Nobody can walk there.
   - **Waterfalls** come from `waterway=waterfall` points that have a name and a height of 20 m or more. The map marks some at the top and others at the foot, so `builder/falls.mjs` finds the steepest piece of the stream nearby that drops as far. Widths are typical, and every fall is drawn with spring water, even those that are dry by late summer.
   - **Labels** show the peaks and falls that the most Wikipedias write about, up to eight at once, and falls without an article by their height, and never through a hill.
+  - **Every name opens a page.** `npm run sights` matches each peak and waterfall named on the map to its OpenStreetMap node, then to Wikidata and Wikipedia. A sight without a `wikidata` tag still gets a page, with less to say, so adding the tag on OpenStreetMap helps everyone. The view turns to the side where the ground falls away, because a summit often stands far behind its famous wall, as El Capitan's does.
   - **Trees** stand nearest the roads and lowest in the valley first, because a park has more than can be drawn. They are conifers when the style says `conifers`.
   - **Building heights** are nearly all estimates. `npm run measure` relies on a list of scans that leaves Yosemite out, though USGS has the 2019 scan as separate files.
 - **Places outside the US:** the builder uses the style's ground colors where it has no aerial photos. In Vancouver, we subtracted [LidarBC](https://lidar.gov.bc.ca/) ground heights from surface heights inside each footprint to estimate roofs. The City's [2009 survey](https://opendata.vancouver.ca/explore/dataset/building-footprints-2009/) separates wings of older landmarks. Check newer construction against the scan.
