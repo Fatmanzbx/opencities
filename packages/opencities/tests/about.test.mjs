@@ -41,14 +41,13 @@ test("a named building without an address knows the streets around it", () => {
   const near = streetsNear(scene, { w1: { name: "Hall" }, w2: { name: "Shop" } }, { w2: { address: "10-14 Main Street" } });
   assert.deepEqual(near, { w1: ["Main Street"] });
 });
-test("each building's piece has two sentences, names in every language, and no shop twice", () => {
+test("each building's piece has names in every language, and no shop twice", () => {
   const folder = mkdtempSync(join(tmpdir(), "about-")), put = (f, o) => writeFileSync(join(folder, f), JSON.stringify(o));
   put("place.json", { center: [0, 0] }); put("scene.json", scene); put("facts.json", { w1: { name: "Cafe One" } });
   put("street.json", { timeZone: "Europe/London", shops: [shop("Cafe One", 0.00009), shop("Books", 0.0001)] });
-  put("intros.json", { intros: { w1: { text: "One. Two. Three.", url: "https://en.wikipedia.org/wiki/One" } } });
-  const about = { license: "ODbL", storyLicense: "CC BY-SA 4.0", read: "2026-12-24", names: { Q1: { en: "Ann", zh: "安" }, Q3: { en: "Cafe Royal" }, Q4: { en: "Stellantis" } }, buildings: { w1: { architect: ["Q1", "Q2"], named: ["Q3", "Q4"], hours: "24/7" } }, stories: { zh: { w1: { text: "一。二。三。", url: "https://zh.wikipedia.org/wiki/1" } } } };
+  const about = { license: "ODbL", read: "2026-12-24", names: { Q1: { en: "Ann", zh: "安" }, Q3: { en: "Cafe Royal" }, Q4: { en: "Stellantis" } }, buildings: { w1: { architect: ["Q1", "Q2"], named: ["Q3", "Q4"], hours: "24/7" } } };
   put("about.json", about);
   assert.deepEqual(checkAbout(about), []);
-  assert.deepEqual(piecesOf(folder)[pieceOf("w1")].w1, { architect: [{ en: "Ann", zh: "安" }], named: [{ en: "Cafe Royal" }], hours: "24/7", story: { en: { text: "One. Two.", url: "https://en.wikipedia.org/wiki/One" }, zh: { text: "一。二。", url: "https://zh.wikipedia.org/wiki/1" } }, inside: [{ name: "Books", kind: "cafe" }], zone: "Europe/London" });
+  assert.deepEqual(piecesOf(folder)[pieceOf("w1")].w1, { architect: [{ en: "Ann", zh: "安" }], named: [{ en: "Cafe Royal" }], hours: "24/7", inside: [{ name: "Books", kind: "cafe" }], zone: "Europe/London" });
   assert.match(checkAbout({ ...about, buildings: { w1: { phone: "1" } } }).join(), /isn't a field/);
 });

@@ -3,7 +3,6 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import timeZoneAt from "@photostructure/tz-lookup";
 import { CLOSED } from "../sources.mjs";
-import { introsFor } from "./intros.mjs";
 import { overpass, RECENT } from "./net.mjs";
 import { number } from "./sections.mjs";
 
@@ -48,9 +47,9 @@ export function liftedFrom(elements) {
   return { raised, buried };
 }
 
-/** Writes `street.json` and `intros.json`. One failing doesn't stop the other, and running it again fills the gap. */
+/** Writes `street.json`. Running it again fills the gap if the map was busy. */
 export async function addStreet(folder, say) {
-  const json = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = json("place.json"), scene = json("scene.json"), facts = json("facts.json"), [lat, lon] = place.center, today = new Date().toISOString().slice(0, 10);
+  const json = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = json("place.json"), scene = json("scene.json"), [lat, lon] = place.center, today = new Date().toISOString().slice(0, 10);
   const dLat = scene.reach / 111320, dLon = dLat / Math.cos((lat * Math.PI) / 180), box = `(${[lat - dLat, lon - dLon, lat + dLat, lon + dLon].map((n) => n.toFixed(5)).join(",")})`;
   const ask = (filters, out) => overpass(`[out:json][timeout:180];(${filters.map((f) => `nwr${f}${box};`).join("")});out ${out};`, { maxAge: RECENT });
   let missing = false;
@@ -62,10 +61,5 @@ export async function addStreet(folder, say) {
     const up = Object.keys(about.raised).length;
     say(`Street level: ${shops.length} shops and restaurants, ${shops.filter((s) => s.hours).length} with opening hours, and ${up === 1 ? "1 building that stands" : `${up} buildings that stand`} above the street.`);
   } catch (e) { missing = true; say(`Shops for street level couldn't be read: ${e.message}`); }
-  try {
-    const intros = await introsFor(place, scene, facts);
-    writeFileSync(join(folder, "intros.json"), `${JSON.stringify({ source: "Wikipedia", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", read: today, intros }, null, 1)}\n`);
-    say(`Street level: ${Object.keys(intros).length} buildings have a short introduction from Wikipedia.`);
-  } catch (e) { missing = true; say(`Introductions couldn't be read: ${e.message}`); }
   if (missing) say(`Street level still works without them. To try again: npm run street -- ${folder}`);
 }

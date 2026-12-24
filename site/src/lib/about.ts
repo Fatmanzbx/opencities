@@ -9,8 +9,6 @@ export type About = {
   near?: string[];
   /** The map's year probably isn't when the building went up, so it isn't shown. */
   doubt?: true;
-  /** Two sentences from Wikipedia, by language. */
-  story?: Record<string, { text: string; url: string }>;
   inside?: { name: string; kind: string; website?: string }[];
 };
 /** The piece a building is in, as `piecesOf` in the builder cuts them. */

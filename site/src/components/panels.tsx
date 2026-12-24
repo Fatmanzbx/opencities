@@ -65,18 +65,12 @@ const Known = ({ rows }: { rows: Row[] }) => {
     </dl>
   );
 };
-const Story = ({ lang, text, url }: { lang: string; text: string; url: string }) => (
-  <div className="grid gap-1">
-    <p lang={lang} className="text-lg leading-snug">{text}</p>
-    <p className="text-[15px] text-muted"><T k="story.from" links={{ a: url, b: "https://creativecommons.org/licenses/by-sa/4.0/" }} /></p>
-  </div>
-);
 
 /** The page of a park's peak or waterfall, laid out like a building's. */
 function Wild({ picked: { id, sight: s }, place }: { picked: Extract<Picked, { type: "sight" }>; place: Listed }) {
   const text = useText(), { t, language } = text, [about, setAbout] = useState<About | null>(null), found = useFound(place.id, id, Boolean(about));
   useEffect(() => { let here = true; void aboutBuilding(place.id, id).then((a) => { if (here) setAbout(a); }); return () => { here = false; }; }, [place.id, id]);
-  const meters = (n: number) => `${new Intl.NumberFormat(language).format(n)} m`, story = about?.story?.[language] ?? about?.story?.en, told = about?.story?.[language] ? language : "en", site = web(about?.website);
+  const meters = (n: number) => `${new Intl.NumberFormat(language).format(n)} m`, site = web(about?.website);
   const rows: Row[] = [...(s.height ? [{ k: "height", v: meters(s.height) }] : []), ...(s.elevation ? [{ k: "elevation", v: meters(s.elevation) }] : [])];
   return (
     <>
@@ -88,7 +82,6 @@ function Wild({ picked: { id, sight: s }, place }: { picked: Extract<Picked, { t
         <p className="text-muted">{[s.names?.[language], t(`sight.${s.kind}`)].filter(Boolean).join(" · ")}</p>
       </div>
       <Exa found={found} sight />
-      {story && (found === "busy" || !(found?.about || found?.surprise || found?.story)) && <Story lang={told} {...story} />}
       {rows.length > 0 && <Known rows={rows} />}
       <p className="flex flex-wrap gap-2">
         {site && <Go href={site}>{t("fact.website")}</Go>}
@@ -101,7 +94,7 @@ function Wild({ picked: { id, sight: s }, place }: { picked: Extract<Picked, { t
   );
 }
 
-/** The story, the key facts, what is inside and where to go next. What isn't known is left out. */
+/** What Exa finds, the key facts, what is inside and where to go next. What isn't known is left out. */
 function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extract<Picked, { type: "building" }>; place: Listed }) {
   const text = useText(), { t, language } = text, [about, setAbout] = useState<About | null>(null), [all, setAll] = useState(false), open = useOpen(), found = useFound(place.id, id, Boolean(about && (f.name || about.address)));
   useEffect(() => { let here = true; void aboutBuilding(place.id, id).then((a) => { if (here) setAbout(a); }); return () => { here = false; }; }, [place.id, id]);
@@ -115,7 +108,7 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
   };
   // Checked facts carry their source.
   const rows = [...new Set([...ORDER, ...Object.keys(given)])].flatMap((k): Row[] => (k in given ? [{ k, v: `${given[k].value}${k === "height" ? " m" : ""}`, from: given[k] }] : known[k] ? [{ k, v: known[k] }] : []));
-  const story = a.story?.[language] ?? a.story?.en, told = a.story?.[language] ? language : "en", week = readHours(a.hours), [today, minute] = a.zone ? nowIn(a.zone) : [0, 0], now = week && a.zone ? openNow(week, [today, minute]) : null, inside = a.inside ?? [], address = given.address ? undefined : a.address;
+  const said = found && found !== "busy" && (found.about || found.surprise || found.story || found.inside.length), week = readHours(a.hours), [today, minute] = a.zone ? nowIn(a.zone) : [0, 0], now = week && a.zone ? openNow(week, [today, minute]) : null, inside = a.inside ?? [], address = given.address ? undefined : a.address;
   const highlights = found && found !== "busy" && found.inside.length > 0, list = (shops: NonNullable<About["inside"]>) => (
     <ul className="grid gap-1">
       {shops.map((s, i) => (
@@ -135,13 +128,9 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
           <Share url={`${SITE}/${place.id}?building=${id}`} title={`${name}, ${place.name}`} />
         </div>
         {under && <p className="text-muted first-letter:uppercase">{under}</p>}
-        {about && !under && !edit && !story && !rows.length && <p className="text-muted">{t("known.0")}</p>}
+        {about && !under && !edit && found !== "busy" && !said && !rows.length && <p className="text-muted">{t("known.0")}</p>}
       </div>
       <Exa found={found} />
-      {/* Wikipedia speaks while Exa is looking, and afterwards only when nothing better was found. */}
-      {story && (found === "busy" || !(found?.about || found?.surprise || found?.story)) && (
-        <Story lang={told} {...story} />
-      )}
       {rows.length > 0 && (
         <Known rows={rows} />
       )}

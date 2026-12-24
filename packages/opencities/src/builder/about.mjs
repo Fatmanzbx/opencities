@@ -2,8 +2,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLOSED } from "../sources.mjs";
-import { LANGUAGES, LENGTH } from "./languages.mjs";
-import { ask, chunks, linkedTo, sentencesOf, shorten, standing } from "./intros.mjs";
+import { LANGUAGES } from "./languages.mjs";
+import { ask, chunks, linkedTo, standing } from "./wikidata.mjs";
 import { overpass, RECENT } from "./net.mjs";
 import { namesOf as namesIn } from "./places.mjs";
 
@@ -64,27 +64,15 @@ export function doubts(year, use, { claims }) {
 async function namesOf(ids) {
   const names = {};
   for (const some of chunks([...ids].sort(), 50)) {
-    const { entities } = await ask("www.wikidata.org", { action: "wbgetentities", ids: some.join("|"), props: "labels|claims", languages: ["en", "mul", "zh-cn", "zh-hans", ...Object.keys(LANGUAGES)].join("|") });
+    const { entities } = await ask("www.wikidata.org", { action: "wbgetentities", ids: some.join("|"), props: "labels|claims", languages: ["en", "mul", "zh-cn", "zh-hans", ...LANGUAGES].join("|") });
     for (const id of some) {
       const l = entities[id]?.labels ?? {}, en = (l.en?.value ?? l.mul?.value)?.replace(/\.? \([^)]*\)$/, "");
       if (!en || entities[id].claims?.P31?.some((c) => ONLY_A_NAME.has(c.mainsnak.datavalue?.value.id))) continue;
-      const own = { ...Object.fromEntries(Object.keys(LANGUAGES).map((k) => [k, l[k]?.value])), zh: SIMPLIFIED[en] ?? (l["zh-cn"] ?? l["zh-hans"] ?? l.zh)?.value };
+      const own = { ...Object.fromEntries(LANGUAGES.map((k) => [k, l[k]?.value])), zh: SIMPLIFIED[en] ?? (l["zh-cn"] ?? l["zh-hans"] ?? l.zh)?.value };
       names[id] = { en, ...Object.fromEntries(Object.entries(own).filter(([, v]) => v && v !== en)) };
     }
   }
   return names;
-}
-
-/** The same introductions from Wikipedia in the site's other languages, for buildings with an article there. */
-export async function storiesIn(language, linked) {
-  const titles = new Map([...linked].flatMap(([id, e]) => (e.sitelinks?.[`${language}wiki`] ? [[id, e.sitelinks[`${language}wiki`].title]] : []))), pages = new Map(), stories = {};
-  for (const some of chunks([...new Set(titles.values())].sort(), 20)) {
-    const { query } = await ask(`${language}.wikipedia.org`, { action: "query", prop: "extracts|info|pageprops", ppprop: "disambiguation", inprop: "url", exintro: "1", explaintext: "1", exlimit: "20", redirects: "1", ...LANGUAGES[language], titles: some.join("|") });
-    const became = new Map([...(query.normalized ?? []), ...(query.converted ?? []), ...(query.redirects ?? [])].map((r) => [r.from, r.to])), byTitle = new Map(query.pages.map((p) => [p.title, p]));
-    for (const t of some) { let to = t; for (let i = 0; i < 4 && became.has(to); i++) to = became.get(to); const p = byTitle.get(to) ?? byTitle.get(t); if (p?.extract && !p.pageprops) pages.set(t, p); }
-  }
-  for (const [id, t] of [...titles].sort((a, b) => a[0].localeCompare(b[0]))) { const p = pages.get(t), text = p && shorten(p.extract, LENGTH[language] ?? 480, language); if (text) stories[id] = { text, url: p.fullurl }; }
-  return stories;
 }
 
 /** Writes `about.json`. `extract` is a downloaded map, which saves asking the free service for a big city. */
@@ -104,17 +92,16 @@ export async function addAbout(folder, say, { extract } = {}) {
   }
   const linked = await linkedTo(place, scene, facts), ids = new Set();
   for (const [id, e] of linked) { const w = fromWikidata(e); if (doubts(facts[id].year, facts[id].use, e)) { delete w.year; w.doubt = true; } for (const k of ["architect", "style", "heritage", "named"]) w[k]?.forEach((q) => ids.add(q)); add(id, { ...w, ...(buildings[id]?.record && { record: buildings[id].record }) }); }
-  const names = await namesOf(ids), stories = {};
-  for (const l of Object.keys(LANGUAGES)) stories[l] = await storiesIn(l, linked);
-  save(folder, { read: new Date().toISOString().slice(0, 10), names, buildings, stories });
+  const names = await namesOf(ids);
+  save(folder, { read: new Date().toISOString().slice(0, 10), names, buildings });
   const has = (k) => Object.values(buildings).filter((b) => b[k]).length;
-  say(`Building panel: ${has("address")} addresses, ${has("year")} years, ${has("architect")} architects, ${has("style")} styles, ${has("record")} heritage records, ${has("hours")} with opening hours. Introductions: ${Object.entries(stories).map(([l, s]) => `${Object.keys(s).length} ${l}`).join(", ")}.`);
+  say(`Building panel: ${has("address")} addresses, ${has("year")} years, ${has("architect")} architects, ${has("style")} styles, ${has("record")} heritage records, ${has("hours")} with opening hours.`);
 }
 
 /** Adds the languages a place doesn't have yet, and changes nothing else about it. For when the site learns a new language. */
 export async function addLanguages(folder, say) {
   const json = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = json("place.json"), about = json("about.json");
-  const lacks = Object.keys(LANGUAGES).filter((l) => !place.names?.[l]), silent = Object.keys(LANGUAGES).filter((l) => !about.stories[l]);
+  const lacks = LANGUAGES.filter((l) => !place.names?.[l]), silent = LANGUAGES.filter((l) => !Object.values(about.names).some((n) => n[l]));
   if (lacks.length && place.names && place.osm) { place.names = { ...place.names, ...(await namesIn(place.osm, lacks)) }; 
     // Only the names change. The rest of the file keeps the layout its author gave it.
     const text = readFileSync(join(folder, "place.json"), "utf8"), from = text.indexOf("{", text.indexOf('"names":')), short = /"names": \{\s*"\w+": \{"/.test(text);
@@ -122,18 +109,18 @@ export async function addLanguages(folder, say) {
     let to = from; for (let deep = 0; ; to++) { if (text[to] === "{") deep++; if (text[to] === "}" && !--deep) break; }
     writeFileSync(join(folder, "place.json"), text.slice(0, from) + inner + text.slice(to + 1));
   }
-  if (silent.length) {
-    const found = await namesOf(new Set(Object.keys(about.names))), linked = await linkedTo(place, json("scene.json"), json("facts.json"));
+  const wanted = Object.keys(about.names).length && silent.length;
+  if (wanted) {
+    const found = await namesOf(new Set(Object.keys(about.names)));
     for (const [id, had] of Object.entries(about.names)) for (const l of silent) if (found[id]?.[l] && found[id][l] !== had.en) had[l] = found[id][l];
-    for (const l of silent) about.stories[l] = await storiesIn(l, linked);
     save(folder, about);
   }
-  say(`${folder}: ${lacks.length ? `named in ${lacks.map((l) => `${l} (${place.names?.[l]?.name ?? "nothing found"})`).join(", ")}` : "already named in every language"}. Introductions: ${silent.map((l) => `${Object.keys(about.stories[l]).length} ${l}`).join(", ") || "nothing new"}.`);
+  say(`${folder}: ${lacks.length ? `named in ${lacks.map((l) => `${l} (${place.names?.[l]?.name ?? "nothing found"})`).join(", ")}` : "already named in every language"}. ${wanted ? `Architects, styles and heritage now have names in ${silent.join(", ")}` : "Architects, styles and heritage needed nothing new"}.`);
 }
 
-function save(folder, { read, names, buildings, stories }) {
+function save(folder, { read, names, buildings }) {
   const lines = (o) => `{\n${Object.entries(o).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}`;
-  writeFileSync(join(folder, "about.json"), `{"source":"OpenStreetMap contributors, Wikidata and Wikipedia","license":"ODbL","storyLicense":"CC BY-SA 4.0","read":"${read}",\n"names":${lines(names)},\n"buildings":${lines(buildings)},\n"stories":{${Object.entries(stories).map(([l, s]) => `\n"${l}":${lines(s)}`).join(",")}}}\n`);
+  writeFileSync(join(folder, "about.json"), `{"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"${read}",\n"names":${lines(names)},\n"buildings":${lines(buildings)}}\n`);
 }
 
 /** The shops and services on the map inside each building, by building id. */
@@ -167,19 +154,17 @@ export function streetsNear(scene, facts, buildings, most = 4, reach = 220) {
 
 /** Everything about each building in one place, cut into the pieces the site downloads. */
 export function piecesOf(folder) {
-  const json = (f, none) => (existsSync(join(folder, f)) ? JSON.parse(readFileSync(join(folder, f), "utf8")) : none), about = json("about.json", { names: {}, buildings: {}, stories: {} }), { intros } = json("intros.json", { intros: {} }), street = json("street.json", { shops: [] }), facts = json("facts.json", {});
-  const scene = json("scene.json"), near = streetsNear(scene, facts, about.buildings), inside = insideOf(scene, json("place.json").center, street.shops), pieces = Array.from({ length: PIECES }, () => ({})), two = (text, l) => sentencesOf(text, l).slice(0, 2).join("").trim();
-  for (const id of new Set([...Object.keys(about.buildings), ...Object.keys(intros), ...inside.keys(), ...Object.keys(near)])) {
-    const b = { ...about.buildings[id] }, story = {}, own = facts[id]?.name?.toLowerCase();
+  const json = (f, none) => (existsSync(join(folder, f)) ? JSON.parse(readFileSync(join(folder, f), "utf8")) : none), about = json("about.json", { names: {}, buildings: {} }), street = json("street.json", { shops: [] }), facts = json("facts.json", {});
+  const scene = json("scene.json"), near = streetsNear(scene, facts, about.buildings), inside = insideOf(scene, json("place.json").center, street.shops), pieces = Array.from({ length: PIECES }, () => ({}));
+  for (const id of new Set([...Object.keys(about.buildings), ...inside.keys(), ...Object.keys(near)])) {
+    const b = { ...about.buildings[id] }, own = facts[id]?.name?.toLowerCase();
     for (const k of ["architect", "style", "heritage", "named"]) if (b[k]) { b[k] = b[k].map((q) => about.names[q]).filter(Boolean); if (!b[k].length) delete b[k]; }
     // "Named after: shard" says nothing. A person's or a place's name does, if it is in the building's own: Chrysler the company has since been renamed Stellantis.
     if (b.named) { b.named = b.named.filter((n) => /^\p{Lu}/u.test(n.en) && n.en.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 && own?.includes(w))); if (!b.named.length) delete b.named; }
-    if (intros[id]) story.en = { text: two(intros[id].text), url: intros[id].url };
-    for (const [l, all] of Object.entries(about.stories)) if (all[id]) story[l] = { text: two(all[id].text, l), url: all[id].url };
     const shops = (inside.get(id) ?? []).filter((s) => s.name.toLowerCase() !== own).sort((x, y) => x.name.localeCompare(y.name)).map(({ name, kind, website }) => tidy({ name, kind, website }));
-    pieces[pieceOf(id)][id] = tidy({ ...b, story: Object.keys(story).length ? story : undefined, inside: shops, near: near[id], zone: b.hours ? street.timeZone : undefined });
+    pieces[pieceOf(id)][id] = tidy({ ...b, inside: shops, near: near[id], zone: b.hours ? street.timeZone : undefined });
   }
   // A park's peaks and waterfalls have a page too.
-  for (const [id, { story = {}, website }] of Object.entries(json("sights.json", { sights: {} }).sights)) pieces[pieceOf(id)][id] = tidy({ website, story: Object.keys(story).length ? Object.fromEntries(Object.entries(story).map(([l, s]) => [l, { text: two(s.text, l), url: s.url }])) : undefined });
+  for (const [id, { website }] of Object.entries(json("sights.json", { sights: {} }).sights)) pieces[pieceOf(id)][id] = tidy({ website });
   return pieces;
 }
