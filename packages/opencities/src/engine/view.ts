@@ -12,6 +12,7 @@ import { STYLES } from "./styles.ts";
 import type { explorer } from "./explore/index.ts";
 import type { ShopFile } from "./explore/shops.ts";
 import type { SmallMap } from "./explore/map.ts";
+import { highestOf } from "./hills.ts";
 
 export type Picked = { type: "building"; id: string; known: number; facts: Facts; edit?: Edits["buildings"][string]; at: [lat: number, lon: number] } | { type: "business"; business: Business } | { type: "sight"; id: string; sight: Sight };
 export type Options = {
@@ -744,7 +745,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const [{ explorer }] = await Promise.all([import("./explore/index.ts"), complete()]), own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
       if (gone()) return null;
       select(null);
-      const next = await explorer({ city, renderer, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
+      const next = await explorer({ city, renderer, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
       // The map was closed while the person loaded.
       if (gone()) { next.leave(); return null; }
       person?.leave();
