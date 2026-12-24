@@ -28,7 +28,7 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
   }
   // A landmark's 3D model counts as a building someone shaped. The most detailed one is named on their certificate.
   for (const m of read("models")) { const p = credit(m.by, place.id, "buildings"), sections = m.faces.reduce((n, f) => n + f.length, 0); if (sections > (p.best?.sections ?? 0)) p.best = { id: m.building, name: m.name, sections }; }
-  list.push({ id: place.id, name: place.name, region: place.region, country: place.country, kind: place.kind, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, added: place.added, buildings: place.counts?.drawn ?? null, edits: Object.keys(edits.buildings).length + edits.businesses.length });
+  list.push({ id: place.id, name: place.name, region: place.region, country: place.country, names: place.names, kind: place.kind, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, added: place.added, buildings: place.counts?.drawn ?? null, edits: Object.keys(edits.buildings).length + edits.businesses.length });
 }
 const first = ["us/new-york", "us/chicago", "us/san-francisco", "us/washington", "us/scottsdale"], rank = (p) => { const i = first.indexOf(p.id); return i < 0 ? 99 : i; };
 list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));

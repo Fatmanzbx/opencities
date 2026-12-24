@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Footer, Header } from "@/components/header";
+import { SeePlace } from "@/components/did";
 import { ShareCertificate } from "@/components/share";
 import { T } from "@/components/text";
 import { NAME, SITE } from "@/lib/brand";
@@ -29,7 +30,7 @@ export default async function Certificate(props: Props) {
         <img src={`/certificates/${w.path}.jpg`} alt={`Certificate for ${w.user}. ${w.title}. ${w.made}.`} width={1200} height={630} className="h-auto w-full rounded-lg bg-[#faf7f0] shadow-[0_1px_2px_rgb(0_0_0/.12),0_18px_50px_-12px_rgb(0_0_0/.35)]" />
         <div className="pt-2">
           <ShareCertificate page={`${SITE}/contributors/${w.path}`} image={`/certificates/${w.path}.jpg`} title={w.title} text={w.told}>
-            <Link href={w.link} {...out} className="flex min-h-14 items-center justify-center gap-2.5 rounded-lg bg-[#f3c56b] px-6 py-2 text-center text-xl font-semibold text-black hover:brightness-105 max-sm:col-span-2">{w.place ? <T k="see3d" values={{ place: w.place }} /> : <T k="openmap" />}<span aria-hidden>→</span></Link>
+            <Link href={w.link} {...out} className="flex min-h-14 items-center justify-center gap-2.5 rounded-lg bg-[#f3c56b] px-6 py-2 text-center text-xl font-semibold text-black hover:brightness-105 max-sm:col-span-2">{w.place ? <SeePlace place={w.place} /> : <T k="openmap" />}<span aria-hidden>→</span></Link>
           </ShareCertificate>
         </div>
         <Footer />

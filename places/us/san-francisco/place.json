@@ -3,6 +3,12 @@
   "name": "San Francisco",
   "region": "California",
   "country": "United States",
+  "names": {
+    "zh": {"name": "旧金山", "region": "加利福尼亚州"},
+    "es": {"name": "San Francisco", "region": "California"},
+    "fr": {"name": "San Francisco", "region": "Californie"},
+    "ja": {"name": "サンフランシスコ", "region": "カリフォルニア州"}
+  },
   "kind": "city",
   "center": [
     37.80090373,

@@ -25,7 +25,7 @@ const { values, positionals: [command, target] } = parseArgs({ allowPositionals:
 const say = (...m) => console.log(...m);
 
 async function create(query) {
-  const { lookUp, qualifies, reachOf, slug, spot } = await import("../src/builder/places.mjs");
+  const { lookUp, namesOf, qualifies, reachOf, slug, spot } = await import("../src/builder/places.mjs");
   const { buildScene, collegesIn, halfOf, parksIn, readMap } = await import("../src/builder/scene.mjs");
   const { hillsFor, photosFor } = await import("../src/builder/ground.mjs");
   const { canopyFor } = await import("../src/builder/canopy.mjs");
@@ -67,9 +67,10 @@ async function create(query) {
   const same = old?.photos && old.reach === reach && String(old.center) === String(center) && ["near", "mid", "far"].every((n) => existsSync(join(folder, `${n}.webp`)));
   let photos = same ? old.photos : null;
   if (!same && place.code === "us") photos = await photosFor(center, reach, folder).catch((e) => (say(`No aerial photo: ${e.message}`), null));
+  const names = old?.names ?? (await namesOf(place.osm).catch(() => null));
   const today = new Date().toISOString().slice(0, 10);
   const about = {
-    id, name: place.name, region: place.region, country: place.country, kind: place.kind, center, reach,
+    id, name: place.name, region: place.region, country: place.country, ...(names && { names }), kind: place.kind, center, reach,
     population: place.population, populationSource: place.populationSource, qualifies: rule.ok ? rule.why : `Approved in ${values.approved}`,
     osm: place.osm, wikidata: place.wikidata, style: old?.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old?.maintainers ?? [], photos, counts, relief: Math.round(relief), built: today, added: old ? old.added : today, ...(old?.view && { view: old.view }), ...(old?.walk && { walk: old.walk }),
     sources: [

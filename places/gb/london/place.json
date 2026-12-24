@@ -3,6 +3,12 @@
   "name": "London",
   "region": "England",
   "country": "United Kingdom",
+  "names": {
+    "zh": {"name": "伦敦", "region": "英格兰"},
+    "es": {"name": "Londres", "region": "Inglaterra"},
+    "fr": {"name": "Londres", "region": "Angleterre"},
+    "ja": {"name": "ロンドン", "region": "イングランド"}
+  },
   "kind": "city",
   "center": [
     51.5055,

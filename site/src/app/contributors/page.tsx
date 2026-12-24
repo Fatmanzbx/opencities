@@ -25,11 +25,11 @@ export default async function Contributors() {
                 <h2 className="font-sans text-2xl font-semibold break-words"><a className="hover:underline" href={`https://github.com/${c.user}`} target="_blank" rel="noopener noreferrer">{c.user}</a></h2>
                 <ul className="grid gap-1.5">
                   {c.founder && <li><T k="people.started" /></li>}
-                  {c.places.map((p) => <li key={p.id}><DidFor place={p} /></li>)}
+                  {c.places.map((p) => <li key={p.place.id}><DidFor {...p} /></li>)}
                   {c.pulls.map((p) => <li key={p.number} className="break-words text-muted"><T k="people.pull" values={{ number: p.number, title: p.title }} links={{ a: `${REPO}/pull/${p.number}` }} /></li>)}
                 </ul>
                 <div className="mt-1.5 flex flex-wrap gap-2.5">
-                  {c.certificates.map((w) => <Link key={w.path} href={`/contributors/${w.path}`} className="flex min-h-11 items-center rounded-lg bg-[#f3c56b] px-4 font-semibold text-black hover:brightness-105"><ShareName place={c.certificates.length > 1 ? w.name : undefined} /></Link>)}
+                  {c.certificates.map((w) => <Link key={w.path} href={`/contributors/${w.path}`} className="flex min-h-11 items-center rounded-lg bg-[#f3c56b] px-4 font-semibold text-black hover:brightness-105"><ShareName place={c.certificates.length > 1 ? w.place : undefined} /></Link>)}
                 </div>
               </div>
             </li>

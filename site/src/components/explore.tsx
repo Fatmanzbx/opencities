@@ -21,7 +21,7 @@ export function Explore({ places, current, onPick, onAdd, onClose }: { places: L
     if (matchMedia("(pointer: fine)").matches) box.current?.querySelector("input")?.focus();
     return () => removeEventListener("keydown", key);
   }, [onClose]);
-  const missing = Boolean(typed.trim()) && !shown.some((p) => plain(p.name) === plain(typed));
+  const missing = Boolean(typed.trim()) && !shown.some((p) => [p.name, p.english ?? ""].some((n) => plain(n) === plain(typed)));
   const pick = (p: Listed) => (p.id === current.id ? onClose() : setDive(p));
 
   return (

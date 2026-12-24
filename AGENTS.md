@@ -165,7 +165,7 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 - All text on the site lives in `site/src/i18n`. Change English first, then the same line in every other file. `npm test` checks that none is missing.
 - To add a language, copy `en.json`, translate it, and add it to `LANGUAGES` in `site/src/lib/language.ts` and `FILES` in `site/src/components/text.tsx`. A fluent person should read it before you open a pull request.
 - Each language gets its own addresses, such as `/zh` and `/zh/us/boston`, from its code in `LANGUAGES`.
-- Keep `{gaps}` and `<a>links</a>` as they are. Names of places and buildings are never translated.
+- Keep `{gaps}` and `<a>links</a>` as they are. Names of buildings are never translated. Names of places are, in `names` in `place.json`, and `npm run new` fills them in from OpenStreetMap. Check them.
 
 ## Before you open a pull request
 

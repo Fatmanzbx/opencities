@@ -3,6 +3,12 @@
   "name": "Vancouver",
   "region": "British Columbia",
   "country": "Canada",
+  "names": {
+    "zh": {"name": "温哥华", "region": "不列颠哥伦比亚省"},
+    "es": {"name": "Vancouver", "region": "Columbia Británica"},
+    "fr": {"name": "Vancouver", "region": "Colombie-Britannique"},
+    "ja": {"name": "バンクーバー", "region": "ブリティッシュコロンビア州"}
+  },
   "kind": "city",
   "added": "2026-12-23",
   "center": [

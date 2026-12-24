@@ -3,6 +3,12 @@
   "name": "Scottsdale",
   "region": "Arizona",
   "country": "United States",
+  "names": {
+    "zh": {"name": "斯科茨代尔", "region": "亚利桑那州"},
+    "es": {"name": "Scottsdale", "region": "Arizona"},
+    "fr": {"name": "Scottsdale", "region": "Arizona"},
+    "ja": {"name": "スコッツデール", "region": "アリゾナ州"}
+  },
   "kind": "city",
   "center": [
     33.54082053,

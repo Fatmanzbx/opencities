@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NAME, TAGLINE } from "./brand";
+import { type Listed, NAME, placeIn, TAGLINE } from "./brand";
 import { addressIn, type Key, type Language, OTHERS, PAGES, type Words } from "./language";
 
 /** Tells search engines where the same page is in every language. */
@@ -16,8 +16,8 @@ export function pageMeta(url: string, title: string, description: string): Metad
 }
 
 /** The same for the home page, a page or a place in another language. */
-export async function metaIn(language: Language, rest: string, place?: { id: string; name: string; picture?: boolean }): Promise<Metadata> {
-  const words: Words = (await import(`../i18n/${language}.json`)).default, page = PAGES.find((p) => `/${p}` === rest);
+export async function metaIn(language: Language, rest: string, at?: Listed): Promise<Metadata> {
+  const words: Words = (await import(`../i18n/${language}.json`)).default, page = PAGES.find((p) => `/${p}` === rest), place = at && placeIn(at, language);
   const name = place?.name ?? (page && words[page as Key]), title = name ? `${name} | ${NAME}` : `${NAME}: ${words.tagline}`, description = words.tagline;
   const images = [place?.picture ? { ...PICTURE, url: `/places/${place.id}/preview.jpg`, alt: place.name } : PICTURE];
   return { title: { absolute: title }, description, alternates: inEvery(rest, language), openGraph: { title, description, url: addressIn(language, rest), siteName: NAME, type: "website", images }, twitter: { card: "summary_large_image", title, description, images } };

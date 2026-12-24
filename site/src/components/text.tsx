@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
-import { type Listed, where } from "@/lib/brand";
+import { type Listed, placeIn, where } from "@/lib/brand";
 import { addressIn, choose, english, fill, KEY, readAddress, type Key, type Language, type Text, textIn, type Values, type Words } from "@/lib/language";
 
 const FILES: Record<Exclude<Language, "en">, () => Promise<{ default: Words }>> = {
@@ -56,7 +56,10 @@ export function T({ k, values, links = {}, className = a }: { k: Key; values?: V
   });
 }
 
-/** Names a place's country in the visitor's language. Names of places stay as they are on the map. */
+/** Every place, named in the visitor's language where we know it. */
+export function usePlaces(places: Listed[]) { const { language } = useText(); return useMemo(() => places.map((p) => placeIn(p, language)), [places, language]); }
+
+/** Names a place's country in the visitor's language. */
 export function useWhere() {
   const { language } = useText();
   const names = useMemo(() => (language === "en" ? null : new Intl.DisplayNames(language, { type: "region" })), [language]);

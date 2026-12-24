@@ -3,6 +3,12 @@
   "name": "Hanover",
   "region": "New Hampshire",
   "country": "United States",
+  "names": {
+    "zh": {"name": "汉诺威", "region": "新罕布什尔州"},
+    "es": {"name": "Hanover", "region": "Nuevo Hampshire"},
+    "fr": {"name": "Hanover", "region": "New Hampshire"},
+    "ja": {"name": "ハノーバー", "region": "ニューハンプシャー州"}
+  },
   "kind": "city",
   "center": [
     43.70235,
