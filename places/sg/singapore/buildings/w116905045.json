@@ -1,0 +1,55 @@
+{
+ "id": "w116905045",
+ "name": "Marina Bay Residences",
+ "by": "william-wei-zhu",
+ "facts": {
+  "height": {
+   "value": 227,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore",
+   "checked": "2026-12-24"
+  },
+  "floors": {
+   "value": 61,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore",
+   "checked": "2026-12-24"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/116905045",
+  "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore"
+ ],
+ "notes": "The outline and sections are the map's own. The map gave it 245 m.",
+ "sections": [
+  {
+   "outline": [
+    [
+     1.279874,
+     103.855268
+    ],
+    [
+     1.279744,
+     103.855129
+    ],
+    [
+     1.279645,
+     103.854931
+    ],
+    [
+     1.279443,
+     103.855044
+    ],
+    [
+     1.279578,
+     103.855291
+    ],
+    [
+     1.279762,
+     103.855439
+    ]
+   ],
+   "top": 227,
+   "windows": "glass",
+   "wall": "#4c5e69"
+  }
+ ]
+}

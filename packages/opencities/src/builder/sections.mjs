@@ -17,11 +17,12 @@ const calm = (hex) => {
 /** Nothing in daylight is pure black, and a tower drawn that way looks like a hole in the city. */
 const visible = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), hi = Math.max(...c); return hi >= 60 ? hex : "#" + c.map((v) => Math.round(v * 0.5 + 60 - hi * 0.5).toString(16).padStart(2, "0")).join(""); };
 const plainColor = (v) => { const s = (v ?? "").toLowerCase().split(";")[0].trim(); return NAMES[s] ?? (/^#[0-9a-f]{6}$/.test(s) ? s : /^#[0-9a-f]{3}$/.test(s) ? "#" + [...s.slice(1)].map((c) => c + c).join("") : ""); };
-/** Mappers paint slate roofs navy blue and old copper bright turquoise. */
+/** Mappers paint slate roofs navy blue, old copper bright turquoise and clay tiles pure red. */
 export const roofColor = (v) => {
   const c = color(v);
   if (!c) return "";
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const raw = plainColor(v), [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), [red, ...rest] = [1, 3, 5].map((i) => parseInt(raw.slice(i, i + 2), 16));
+  if (red > 200 && Math.max(...rest) < 90) return MATERIALS.roof_tiles;
   return b > r + 24 && Math.max(r, g, b) < 130 ? MATERIALS.slate : g > r + 24 && g >= b - 4 && g > 185 ? "#8fae9f" : c;
 };
 /** Churches, arches and monuments: bare stone, never rows of office windows. */
@@ -39,6 +40,12 @@ export function heightOf(t, guess) {
   return [guess, 0];
 }
 
+/** How far above the ground a whole building starts, such as a deck across the tops of towers. 0 when it stands on the ground. */
+export function underside(t, top) {
+  const base = number(t.min_height) ?? (number(t["building:min_level"]) ?? 0) * LEVEL;
+  return base >= 2.5 && base < top - 0.5 ? base : 0;
+}
+
 /** One section: [top, base, roof shape, roof height, slope bearing or 1 for a ridge across, look, wall color, roof color]. Heights are half meters. */
 export function rowOf(t, ring, top, base = 0, bare = solemn(t)) {
   const roof = ROOFS[t["roof:shape"]] ?? 0, size = area(ring);
@@ -49,6 +56,7 @@ export function rowOf(t, ring, top, base = 0, bare = solemn(t)) {
   const turn = roof === 4 ? Math.round(number(t["roof:direction"]) ?? 0) : t["roof:orientation"] === "across" ? 1 : 0;
   // 0 picks a facade by height, 1 glass, 2 ribbon windows, 3 no windows.
   const m = (t["building:material"] ?? "").toLowerCase(), slim = size < 45 || top - base < 2.6 || /monument|memorial|obelisk/i.test(`${t.name} ${t.historic} ${t.man_made}`);
-  const look = slim || bare || /metal|bronze|copper/.test(m) ? 3 : /concrete.*glass|glass.*concrete/.test(m) ? 2 : /glass/.test(m) ? 1 : 0;
+  // Metal with many floors is the cladding of a tower with windows. Without them it is a spire or a roof.
+  const look = slim || bare || (/metal|bronze|copper/.test(m) && !(number(t["building:levels"]) >= 10 && top - base > 30)) ? 3 : /concrete.*glass|glass.*concrete/.test(m) ? 2 : /glass/.test(m) ? 1 : 0;
   return [Math.round(top * 2), Math.round(base * 2), roof, Math.round(rise * 2), turn, look, color(t["building:colour"]) || material(m) || (bare ? STONE : ""), roofColor(t["roof:colour"]) || material(t["roof:material"])];
 }

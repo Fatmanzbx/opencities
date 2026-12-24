@@ -47,6 +47,8 @@ export const CITIES = [
       },
     },
   },
+  // Singapore shares no bare ground heights or building heights that fit this project's license, so tall buildings are taken out of the world's.
+  { box: [1.15, 103.59, 1.48, 104.1], bare: true },
 ];
 const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
 
@@ -58,6 +60,9 @@ export async function cityTrees(center, box) {
 
 /** The bare ground's height, where a city publishes it. Satellite heights include the tops of tall buildings, which look like hills. */
 export async function cityGround(center, box, say) { return (await cityAt(center)?.ground?.(box, say)) ?? null; }
+
+/** Whether tall buildings must be taken out of the world's ground heights here. */
+export const needsBare = (center) => Boolean(cityAt(center)?.bare);
 
 const lineOf = (b) => (b.geometry ?? b.members?.filter((m) => m.role === "outer").flatMap((m) => m.geometry ?? []) ?? []).filter(Boolean).map((q) => [q.lon, q.lat]);
 
