@@ -10,7 +10,7 @@ const day = /* glsl */ `
   uniform vec3 uSun; uniform vec3 uDisc; uniform vec3 uBeam; uniform vec3 uShade; uniform vec3 uGround; uniform vec3 uGlare; uniform float uDark; uniform float uNight;
 `;
 
-const fog = /* glsl */ `
+export const fog = /* glsl */ `
   ${day}
   uniform vec3 uHorizon;
   uniform float uFar;
@@ -32,7 +32,7 @@ const photo = /* glsl */ `
   #endif
 `;
 /** Whether the sun reaches a spot, or another building is in the way. */
-const sunlight = /* glsl */ `
+export const sunlight = /* glsl */ `
   #ifdef PHOTO
   uniform sampler2D uSunMap; uniform mat4 uSunView; uniform float uShaded;
   #ifdef HILLS

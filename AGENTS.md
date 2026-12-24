@@ -105,6 +105,8 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 
 For a shape that sections can't describe, write `models/<name>.json` and run the same `npm run new` command again. The model takes the place of the plain block, and it survives a rebuild. `places/gb/london/models/` has 30 examples.
 
+A landmark can also have a detailed version, which loads only when someone comes within about 480 meters. Keep the light model, add `"near": true` to it, and put `<id>.bin` and a smaller `<id>-small.bin` for phones in the place's `near/` folder. Each can download at most 600 KB and have at most 130,000 triangles. They don't count toward the 10 MB limit. `packages/opencities/src/engine/near.ts` reads the format. Big Ben, St Paul's and Tower Bridge are examples.
+
 - `building` is the landmark's map id. `replaces` lists any other map ids the model stands in for. Add `"partly": true` when it covers only one wing, so the rest of the building stays.
 - `at` is the model's own spot, as `[lat, lon]`.
 - `corners` holds `[east, up, north]` for each corner in whole decimeters from that spot. Each corner is written as the difference from the one before it.

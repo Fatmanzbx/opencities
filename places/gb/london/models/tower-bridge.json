@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/terminum-labs/boris-bikes/blob/main/src/models/tower_bridge.js",
   "license": "MIT",
+  "near": true,
   "replaces": [
     "w367652791",
     "w934173812",

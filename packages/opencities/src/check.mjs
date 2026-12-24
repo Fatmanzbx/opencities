@@ -105,7 +105,7 @@ export function checkBridge(b, file) {
   return bad;
 }
 
-const MODEL = ["id", "name", "building", "by", "at", "source", "license", "partly", "replaces", "road", "notes", "corners", "faces"];
+const MODEL = ["id", "name", "building", "by", "at", "source", "license", "partly", "near", "replaces", "road", "notes", "corners", "faces"];
 const OPEN = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "ODbL-1.0"], KINDS = ["plain", "windows", "glass", "stone", "bands"];
 export function checkModel(m, file, { center, reach, outlines }) {
   const bad = [], say = (x) => x && bad.push(x);
@@ -114,7 +114,7 @@ export function checkModel(m, file, { center, reach, outlines }) {
   for (const [k, n] of [["name", 120], ["by", 60]]) if (!text(m[k], n)) say(`needs "${k}"`);
   if (!ID.test(m.building ?? "") || !outlines.has(m.building)) say("\"building\" must be a map id on this map");
   if (m.replaces !== undefined && !(Array.isArray(m.replaces) && m.replaces.every((id) => ID.test(id)))) say("\"replaces\" must be a list of map ids");
-  if (m.partly !== undefined && typeof m.partly !== "boolean") say("\"partly\" must be true or false");
+  for (const k of ["partly", "near"]) if (m[k] !== undefined && typeof m[k] !== "boolean") say(`"${k}" must be true or false`);
   if (!spot(m.at)) say("needs \"at\", as [latitude, longitude]");
   else if (Math.max(...project(center).to({ lat: m.at[0], lon: m.at[1] }).map(Math.abs)) > reach * 2) say("is outside this map");
   say(link(m.source, "source"));
@@ -182,11 +182,28 @@ const DOWNLOAD = 10 * MB;
 /** How much of a file a visitor downloads. Data travels compressed, a phone gets the small photos instead of the full ones, and preview pictures aren't part of the map. */
 export const downloadOf = (name, bytes) => (/-small\.webp$|^preview\./.test(name) ? 0 : /\.webp$/.test(name) ? bytes.length : gzipSync(bytes).length);
 
+/** Landmarks' detailed versions, which load only when someone comes close. Each needs a full file and a smaller one for phones. */
+export function checkNear(ids, files, read) {
+  const bad = [], wanted = ids.flatMap((id) => [`${id}.bin`, `${id}-small.bin`]);
+  for (const f of files) if (!wanted.includes(f)) bad.push(`${f} belongs to no model with "near": true`);
+  for (const f of wanted) {
+    if (!files.includes(f)) { bad.push(`${f} is missing`); continue; }
+    const bytes = read(f), size = gzipSync(bytes).length;
+    if (size > 600 * 1024) bad.push(`${f} downloads ${Math.round(size / 1024)} KB, over the 600 KB limit. Simplify it`);
+    try {
+      const long = bytes.readUInt32LE(0), h = JSON.parse(bytes.subarray(4, 4 + long).toString());
+      if (h.faces > 130_000) bad.push(`${f} has ${h.faces} triangles, over the limit of 130,000`);
+      if (4 + long + h.faces * 9 + h.corners * 15 + h.drawn * 4 + h.picture !== bytes.length) bad.push(`${f} is cut short`);
+    } catch { bad.push(`${f} can't be read`); }
+  }
+  return bad;
+}
+
 export function checkPlace(folder) {
   const bad = [], say = (where, m) => bad.push(`${where}: ${m}`), read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8"));
   let place, scene, size = 0, street = 0;
   for (const f of readdirSync(folder)) {
-    if (f === "buildings" || f === "businesses" || f === "bridges" || f === "models" || f === ".DS_Store") continue;
+    if (f === "buildings" || f === "businesses" || f === "bridges" || f === "models" || f === "near" || f === ".DS_Store") continue;
     if (!FILES.test(f)) say(f, "isn't a file we use. Places hold data only, never code");
     // These two load only when someone walks the streets, so they have a limit of their own.
     else if (f === "street.json" || f === "intros.json") street += statSync(join(folder, f)).size;
@@ -194,6 +211,8 @@ export function checkPlace(folder) {
   }
   try { place = read("place.json"); scene = read("scene.json"); if (existsSync(join(folder, "facts.json"))) read("facts.json"); } catch (e) { return { bad: [`${folder}: ${e.message}`], edits: 0 }; }
   if (size > DOWNLOAD) say("size", `opening this place downloads ${(size / MB).toFixed(1)} MB, over the ${DOWNLOAD / MB} MB limit`);
+  const detailed = existsSync(join(folder, "models")) ? readdirSync(join(folder, "models")).filter((f) => f.endsWith(".json")).map((f) => read(`models/${f}`)).filter((m) => m.near).map((m) => m.id) : [], files = existsSync(join(folder, "near")) ? readdirSync(join(folder, "near")).filter((f) => f !== ".DS_Store") : [];
+  for (const m of checkNear(detailed, files, (f) => readFileSync(join(folder, "near", f)))) say("near", m);
   if (street > 6 * MB) say("size", `street.json and intros.json are ${(street / MB).toFixed(1)} MB together, over their 6 MB limit`);
   if (place.id !== relative("places", folder).replaceAll("\\", "/") && !folder.endsWith(place.id)) say("place.json", "\"id\" must match its folder");
   if (!place.maintainers?.length || !place.maintainers.every((m) => /^[a-z\d](?:[a-z\d-]{0,38})$/i.test(m))) say("place.json", "\"maintainers\" must list the GitHub username of whoever added the place, for the contributors page");

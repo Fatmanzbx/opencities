@@ -3,7 +3,7 @@ import { buildLight, type Time } from "./light.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { type Part, partGeometry, pitched } from "./parts.ts";
 import { buildDetail, type Extras } from "./detail.ts";
-import { type Model, modelGeometry } from "./models.ts";
+import { hideModels, type Model, modelGeometry } from "./models.ts";
 import { type Beam3, landmarkGeometry, type Taper } from "./landmarks.ts";
 import { buildHills, type Deck, deckGeometry, footing, type Ground, groundOf, type Hills } from "./hills.ts";
 import { buildingFragment, buildingVertex, carFragment, carVertex, FACADE, fallFragment, fallVertex, flatFragment, flatVertex, LIGHT, lightFragment, lightVertex, type Look, shadowFragment, shadowVertex, skyFragment, skyVertex } from "./shaders.ts";
@@ -271,11 +271,14 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     const solid = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ defines: { ...defines, ...extra.defines }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...lit, ...extra.uniforms }, side: THREE.DoubleSide }));
     solid.renderOrder = 10;
     scene.add(solid);
+    return solid;
   };
   stand(blocks, {});
   if (parts.length) stand(partGeometry(parts, known, ground, look.glass), { PAINT: 1 });
   if (data.tapers || data.beams) stand(landmarkGeometry(data.tapers ?? [], data.beams ?? [], ground), { PAINT: 1 });
-  if (data.models) stand(modelGeometry(data.models, known), { PAINT: 1, MODEL: 1 });
+  const shapes = data.models ? stand(modelGeometry(data.models, known), { PAINT: 1, MODEL: 1 }) : null, hidden = new Set<number>();
+  // With a list of materials, only the listed parts are drawn. Shadows still use the whole shape.
+  if (shapes) { hideModels(shapes.geometry, hidden); (shapes as THREE.Mesh).material = [shapes.material]; }
   if (decks.length) stand(deckGeometry(decks, look.road, data.deckColors, { ground, banks: data.banks ?? (data.posts && []), posts: data.posts }), { PAINT: 1 });
 
   // Stadiums: an open bowl, a field and floodlights.
@@ -436,6 +439,11 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     close(on: boolean) { real = on; traffic.geometry = on ? near.body : far.body; traffic.material = on ? near.paint : far.paint; },
     /** What a new surface needs to share the city's light, shadows and weather. */
     skin: { defines: extra.defines, uniforms: { ...extra.uniforms, ...sun } },
+    /** What a landmark's detailed version needs from the city. */
+    closeUp: {
+      scene, small: detail.small, skin: { defines: extra.defines, uniforms: { ...lit, ...extra.uniforms } },
+      swap(index: number, detailed: boolean) { if (detailed) hidden.add(index); else hidden.delete(index); if (shapes) hideModels(shapes.geometry, hidden); },
+    },
     spots,
     /** Everything built, as triangle corners. */
     shapes: () => standing.map((g) => g.getAttribute("position").array),
@@ -478,7 +486,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.LineSegments) {
           o.geometry.dispose();
-          (o.material as THREE.Material).dispose();
+          for (const m of [o.material].flat()) (m as THREE.Material).dispose();
         }
       });
     },
