@@ -254,8 +254,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     while (counted < here.length) known.push(...solidIn(here[counted++]));
     return streaming ? Array.from(held.values()).flatMap((square) => (square.solids ??= solidIn(square.rows))) : known;
   };
-  /** Everything people can bump into, once the whole map is here. */
-  const walls = () => (every ??= streaming ? Array.from(held.values()).flatMap(({ rows }) => solidIn(rows, true)) : here.flatMap((rows) => solidIn(rows, true)));
+  /** Street taps need unnamed walls too. Only a whole map can keep the same walls forever. */
+  const walls = streaming ? mapWalls : () => (every ??= here.flatMap((rows) => solidIn(rows, true)));
   type VehicleFrame = ReturnType<typeof vehicleFrame>;
   let vehicle: { frame: VehicleFrame | null; remove: () => void } | null = null, loadingVehicle = false;
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
@@ -1049,7 +1049,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     async map(canvas: HTMLCanvasElement, onGo?: () => void): Promise<SmallMap | null> {
       const { smallMap } = await import("./explore/map.ts"), who = person;
       if (!who || gone()) return null;
-      return smallMap(canvas, data, streaming ? mapWalls : walls(), (b) => ({ name: edits.buildings[b]?.name ?? facts[b]?.name, known: Boolean(facts[b]?.wikidata) }), place.reach, {
+      return smallMap(canvas, data, streaming ? walls : walls(), (b) => ({ name: edits.buildings[b]?.name ?? facts[b]?.name, known: Boolean(facts[b]?.wikidata) }), place.reach, {
         at: who.at, facing: who.facing,
         go(x, z) {
           const go = () => {
