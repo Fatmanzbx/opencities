@@ -1,6 +1,8 @@
 // Building heights and trees that cities publish themselves. Heights are used only for buildings whose height the map doesn't have.
+import { AUSTRALIA, australiaGround } from "./australia.mjs";
 import { addFrance } from "./france.mjs";
 import { boxOf, inside, METERS, middle } from "./geo.mjs";
+import { GEDTM, townGround } from "./gedtm.mjs";
 import { getJson } from "./net.mjs";
 import { plateau, plateauGround } from "./plateau.mjs";
 
@@ -37,6 +39,10 @@ export const CITIES = [
     source: { name: "Project PLATEAU, Ministry of Land, Infrastructure, Transport and Tourism (Japan), edited by OpenCities", license: "CC BY 4.0, also usable under the ODbL", url: "https://www.mlit.go.jp/plateau/", used: "Ground heights, shapes of some landmarks, and heights of buildings that the map has no height for" },
   },
   {
+    // Hong Kong, around the harbor. Its towers stand so close that satellite heights put a 40 m hill on Nathan Road.
+    box: [22.15, 113.98, 22.4, 114.32], ground: townGround, groundSource: GEDTM,
+  },
+  {
     box: [48.81, 2.22, 48.91, 2.47],
     trees: {
       source: { name: "Ville de Paris, Les arbres", license: "ODbL-1.0", url: "https://opendata.paris.fr/explore/dataset/les-arbres/", used: "Positions and heights of trees" },
@@ -47,6 +53,24 @@ export const CITIES = [
       },
     },
   },
+  {
+    // Greater Sydney. The City of Sydney's trees cover only its own council area, around the center.
+    box: [-34.1, 150.7, -33.6, 151.35], ground: australiaGround, groundSource: AUSTRALIA,
+    trees: {
+      source: { name: "City of Sydney, Trees", license: "CC BY 4.0", url: "https://services1.arcgis.com/cNVyNtjGVZybOQWZ/arcgis/rest/services/Trees/FeatureServer", used: "Positions and heights of trees in the City of Sydney council area" },
+      async read([s, w, n, e]) {
+        const out = [], PAGE = 2000;
+        for (let from = 0; ; from += PAGE) {
+          const { features, error, exceededTransferLimit } = await getJson(`https://services1.arcgis.com/cNVyNtjGVZybOQWZ/arcgis/rest/services/Trees/FeatureServer/0/query?${new URLSearchParams({ where: "Tree_Status='Tree'", geometry: [w, s, e, n].join(","), geometryType: "esriGeometryEnvelope", inSR: "4326", outSR: "4326", outFields: "TreeHeight", orderByFields: "OBJECTID", resultOffset: from, resultRecordCount: PAGE, f: "json" })}`);
+          if (!features) throw new Error(error?.message ?? "no trees came back");
+          for (const { attributes: a, geometry: g } of features) if (g) out.push({ lon: g.x, lat: g.y, tall: a.TreeHeight > 1 && a.TreeHeight <= 45 ? Math.max(3, a.TreeHeight) : 6 });
+          if (!exceededTransferLimit && features.length < PAGE) return out;
+        }
+      },
+    },
+  },
+  // Singapore shares no bare ground heights or building heights that fit this project's license, so tall buildings are taken out of the world's.
+  { box: [1.15, 103.59, 1.48, 104.1], bare: true },
 ];
 const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
 
@@ -57,7 +81,12 @@ export async function cityTrees(center, box) {
 }
 
 /** The bare ground's height, where a city publishes it. Satellite heights include the tops of tall buildings, which look like hills. */
-export async function cityGround(center, box, say) { return (await cityAt(center)?.ground?.(box, say)) ?? null; }
+export async function cityGround(center, box, say, ways) { return (await cityAt(center)?.ground?.(box, say, ways)) ?? null; }
+
+/** Whom to credit for the bare ground, where that isn't already the source of the building heights. */
+export const groundCredit = (center) => cityAt(center)?.groundSource ?? null;
+/** Whether tall buildings must be taken out of the world's ground heights here. */
+export const needsBare = (center) => Boolean(cityAt(center)?.bare);
 
 const lineOf = (b) => (b.geometry ?? b.members?.filter((m) => m.role === "outer").flatMap((m) => m.geometry ?? []) ?? []).filter(Boolean).map((q) => [q.lon, q.lat]);
 

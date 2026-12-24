@@ -1,0 +1,48 @@
+{
+ "id": "w46595418",
+ "name": "Singapore Land Tower",
+ "by": "william-wei-zhu",
+ "facts": {
+  "height": {
+   "value": 213,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore",
+   "checked": "2026-12-24"
+  },
+  "floors": {
+   "value": 49,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore",
+   "checked": "2026-12-24"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/46595418",
+  "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore"
+ ],
+ "notes": "The outline and sections are the map's own. The map gave it 190 m.",
+ "sections": [
+  {
+   "outline": [
+    [
+     1.28446,
+     103.851989
+    ],
+    [
+     1.284684,
+     103.852272
+    ],
+    [
+     1.284967,
+     103.852051
+    ],
+    [
+     1.284743,
+     103.851764
+    ]
+   ],
+   "top": 213,
+   "windows": "auto",
+   "wall": "#dbdcdf",
+   "roofColor": "#dbdcdf"
+  }
+ ]
+}

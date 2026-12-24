@@ -1,0 +1,61 @@
+{
+  "id": "w537523565",
+  "name": "EY Centre",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 155,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 40,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2015",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8625316, 151.208079],
+        [-33.8625271, 151.2081277],
+        [-33.8624912, 151.2081764],
+        [-33.8624598, 151.2081926],
+        [-33.8623924, 151.2081926],
+        [-33.8623654, 151.2081818],
+        [-33.862343, 151.2081602],
+        [-33.8623205, 151.2081115],
+        [-33.862325, 151.2078897],
+        [-33.8623295, 151.2078573],
+        [-33.862343, 151.2078248],
+        [-33.8623654, 151.2078032],
+        [-33.8623969, 151.2077924],
+        [-33.8624508, 151.2077924],
+        [-33.8624642, 151.2077599],
+        [-33.8624822, 151.2077437],
+        [-33.8626933, 151.2077383],
+        [-33.8627337, 151.2077653],
+        [-33.8627517, 151.207787],
+        [-33.8627607, 151.207814],
+        [-33.8627607, 151.2079546],
+        [-33.8627337, 151.2079925],
+        [-33.8627203, 151.2080033],
+        [-33.8626978, 151.2080141],
+        [-33.8626529, 151.2080141],
+        [-33.8626529, 151.2080844],
+        [-33.8626215, 151.2080844]
+      ],
+      "top": 155
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/537523565",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. Its height was 126.5 m on our map, mostly from the number of floors, and is now the published one."
+}

@@ -1,0 +1,38 @@
+{
+  "id": "w548828451",
+  "name": "201 Elizabeth Street",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 165,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 40,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "1978",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8736437, 151.2097071],
+        [-33.8736123, 151.2093285],
+        [-33.8739941, 151.2092744],
+        [-33.87403, 151.2096585]
+      ],
+      "top": 165
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/548828451",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. Its height was 136.5 m on our map, mostly from the number of floors, and is now the published one."
+}

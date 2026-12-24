@@ -1,0 +1,33 @@
+{
+ "id": "w27087018",
+ "name": "Central Plaza",
+ "by": "william-wei-zhu",
+ "facts": {
+  "height": {
+   "value": 373.9,
+   "source": "https://en.wikipedia.org/wiki/Central_Plaza_(Hong_Kong)",
+   "checked": "2026-12-24"
+  },
+  "floors": {
+   "value": 78,
+   "source": "https://en.wikipedia.org/wiki/Central_Plaza_(Hong_Kong)",
+   "checked": "2026-12-24"
+  },
+  "year": {
+   "value": "1992",
+   "source": "https://en.wikipedia.org/wiki/Central_Plaza_(Hong_Kong)",
+   "checked": "2026-12-24"
+  },
+  "architect": {
+   "value": "Dennis Lau & Ng Chun Man Architects & Engineers",
+   "source": "https://en.wikipedia.org/wiki/Central_Plaza_(Hong_Kong)",
+   "checked": "2026-12-24"
+  },
+  "material": {
+   "value": "Reinforced concrete",
+   "source": "https://en.wikipedia.org/wiki/Central_Plaza_(Hong_Kong)",
+   "checked": "2026-12-24"
+  }
+ },
+ "notes": "The height includes the mast. The roof is 309 m up. The shape is the open map's own."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "w1116329930",
+  "name": "Salesforce Tower",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 265.8,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 56,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2022",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "The shape is from OpenStreetMap."
+}

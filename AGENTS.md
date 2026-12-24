@@ -102,13 +102,14 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 
 `npm run new` raises every bridge off the ground with estimated heights. To give one its towers and cables, write `bridges/<name>.json` and run the same `npm run new` command again. It is drawn when the place is built, so the first four cities don't support it yet.
 
-- `type` is `suspension`, `truss` or `stayed` (straight cables from the towers to the road). For `stayed`, each tower can have its own `deck` height, `stays` is the number of cables on each side of a tower, and `backStays` is `middle` or `sides`.
+- `type` is `suspension`, `truss`, `arch` or `stayed` (straight cables from the towers to the road). For `stayed`, each tower can have its own `deck` height, `stays` is the number of cables on each side of a tower, and `backStays` is `middle` or `sides`. When each tower is one pole between two roads, add `"mast": { "base": 10.5, "tip": 3.5 }`, half its thickness at the foot and the top, with `metalFrom` and `metal` for a different color higher up.
+- An `arch` stands over the road, with the road hanging from it. `ends` holds its two feet, and `towers` the pairs of stone towers beyond them. `"arch": { "top": 134, "foot": 10, "thick": 18, "endThick": 57, "apart": 30, "panels": 28 }` gives the heights of its highest point and its feet over the water, how deep its truss is in the middle and at the ends, the distance between its two sides, and into how many panels it is divided.
 - `deck` is the road's height over the water in meters, and `width` is the distance between the outer cables.
 - `towers` is a list of `{ "at": [lat, lon], "top": 82.9 }` in order from one side to the other. `ends` holds the two spots where the cables or trusses meet the road.
 - `legs`, `legThickness` (half a leg's width), `towerWidth` (between the outer legs, if wider than the road), `crossbars` (heights in meters) and `braced` shape the towers. `cables` lists how far each cable is from the middle.
 - `color`, `towerColor`, `facts`, `shapeSources` and `notes` work as they do for buildings.
 
-`places/us/new-york/bridges/` has five examples, and `places/us/boston/bridges/` has a cable-stayed one.
+`places/us/new-york/bridges/` has five examples, `places/us/boston/bridges/` has a cable-stayed one, `places/hk/hong-kong/bridges/` has one with masts, and `places/au/sydney/bridges/` has an arch.
 
 ## Add a 3D model of a landmark
 
@@ -180,11 +181,12 @@ npm run new -- "Kyoto, Japan" --reach 3000
 ```
 
 - **What qualifies:** towns of 5,000 people or more, college towns, and national or major protected parks, in any country. For anything else, open an issue first. If a maintainer agrees, add `--approved "issue link"`.
-- `--at` centers the map on a landmark or on `"lat, lon"`. Parks usually need it.
+- `--at` centers the map on a landmark or on `"lat, lon"`. Parks usually need it. South of the equator, join it with an equals sign, as in `--at="-33.861,151.2153"`.
 - **National parks** also get their mountains beyond the edge, waterfalls and the names of peaks. Tapping a name opens its page, like a building's, and `?building=n6256710614` links to it. `places/us/yosemite` is the example, and `BUILDING.md` has what it taught us.
 - `--name` sets a shorter name, such as `--name London` when the map says Greater London.
 - `--reach` is the distance in meters from the center to the edge, from 1000 to 8000. Above 6000, a map may draw more buildings.
 - `--most` draws more buildings in a dense city, up to 44200. `--photo-year` picks an older aerial photo in France, when the newest shows a building site or an event. Both are kept in `place.json`.
+- If the map shows a tower that isn't finished, add `"unfinished": [{ "id": "w123456", "why": "...", "source": "...", "checked": "2026-12-23" }]` to `place.json` and run the same command again. It stays out until someone removes the line.
 - The free map service is sometimes busy. Wait a few minutes and run the same command again. Finished downloads are kept, so it continues where it stopped.
 - **For a big city, download the map first.** The free service isn't meant for that much data. Get a `.osm.pbf` file of the area from [BBBike](https://download.bbbike.org/osm/bbbike/) or [Geofabrik](https://download.geofabrik.de/), keep it in `.cache/`, and add `--extract .cache/NewYork.osm.pbf`.
 - Then set `style` in `place.json` to one from `packages/opencities/src/engine/styles.ts`, or add a new style there.
@@ -192,7 +194,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - People start walking in the middle of that view. To choose a better spot, add `"walk": { "at": [lat, lon], "facing": 25 }`, with `"rise": -0.2` to look up at something tall, at a well-known spot in the open where people see the skyline or a landmark right away, never beside a wall or in deep shade.
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - Improve two or three landmarks before opening the pull request.
-- **Every new place must stay within the speed limits** in "Speed" in `BUILDING.md`. With the site running, `npm run speed -- us/portland` measures it. Put the result in the pull request.
+- **Every new place must stay within the speed limits** in "Speed" in `BUILDING.md`. With the site running, `npm run speed -- us/portland` measures it. Put the table it prints in the pull request.
 - A place's map, photos and trees can be at most 10 MB, counted after compression. `npm run check` measures it. `street.json`, `about.json` and `sights.json` load later or are tiny on the site, so they don't count, but each can be at most 6 MB before compression.
 
 ## Improve the look
@@ -215,10 +217,23 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 ## Before you open a pull request
 
 1. `npm run check` and `npm test` both pass.
-2. You looked at the result on the running site and compared it with your sources.
-3. The person you are helping has seen it and agrees.
-4. The pull request has a picture and lists the sources.
-5. If you learned something the next person should know, it is in `BUILDING.md`.
-6. Your person's GitHub username is in `by` on each building, bridge and business, and in `maintainers` in `place.json` for a new place. https://opencities.dev/contributors credits them from these and from the merged pull request, so there is no list to edit. Each merged pull request also gets its own certificate to share, at `/contributors/USERNAME/NUMBER`, which names what it added or improved. So give the pull request a clear title, and put separate work in separate pull requests.
+2. You measured the load speed. With the site running, run `npm run speed -- us/portland gb/london`, with your place first. Show your person the table it prints, and put it in the pull request. If a place is over a limit, fix that first.
+3. You looked at the result on the running site and compared it with your sources.
+4. The person you are helping has seen it and agrees.
+5. The pull request has a picture and lists the sources.
+6. If you learned something the next person should know, it is in `BUILDING.md`.
+7. Your person's GitHub username is in `by` on each building, bridge and business, and in `maintainers` in `place.json` for a new place. https://opencities.dev/contributors credits them from these and from the merged pull request, so there is no list to edit. Each merged pull request also gets its own certificate to share, at `/contributors/USERNAME/NUMBER`, which names what it added or improved. So give the pull request a clear title, and put separate work in separate pull requests.
 
 Keep one pull request to one topic. A city, or a group of buildings in one area, is fine.
+
+## After a merge
+
+Clean up as soon as your work is in `main` and its check on GitHub has passed. Don't wait to be asked. Remove only what you made for that work:
+
+1. **Make sure nothing is lost.** Run `git fetch --prune`. `git status` must show no changes, and `git merge-base --is-ancestor your-branch origin/main` must succeed. If the pull request was squashed, that test fails, so check on GitHub that it was merged and that you have no newer commits.
+2. **Stop the programs you started,** such as the site, by their process id.
+3. **Delete scratch files:** test scripts, pictures and logs that aren't part of the project. Look at the ignored files too, with `git status --ignored`. If you worked in a separate worktree, move a large map file you may need again, such as `.cache/Sydney.osm.pbf`, to `.cache/` in the main folder.
+4. **Remove the worktree,** if you made one, from another folder: `git worktree remove ../opencities-sydney`. If it refuses, find out why instead of forcing it.
+5. **Delete the branch** on your computer with `git branch -d your-branch`, and on GitHub with `git push origin --delete your-branch`. Use `-D` only after a squashed pull request that you checked in step 1.
+
+**Leave everything else alone.** Several people and agents may be working at once. Never remove a branch or worktree that has changes not in `main`, that a program is still using, or that someone else made. Tell the person you are helping about it instead. Never delete `main`, `.env.local` or another contributor's fork.

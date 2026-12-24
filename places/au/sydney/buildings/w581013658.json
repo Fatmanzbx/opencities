@@ -1,0 +1,28 @@
+{
+  "id": "w581013658",
+  "name": "Crown Sydney",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 271.3,
+      "source": "https://en.wikipedia.org/wiki/Crown_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 75,
+      "source": "https://en.wikipedia.org/wiki/Crown_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2020",
+      "source": "https://en.wikipedia.org/wiki/Crown_Sydney",
+      "checked": "2026-12-24"
+    },
+    "architect": {
+      "value": "WilkinsonEyre",
+      "source": "https://en.wikipedia.org/wiki/Crown_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "The shape is from OpenStreetMap, which draws the curved tower as straight blocks."
+}

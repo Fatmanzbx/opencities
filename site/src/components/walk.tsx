@@ -36,7 +36,7 @@ export const WalkButton = ({ place, onClick }: { place: string; onClick: () => v
   return (
     <button onClick={onClick} className="group relative flex h-30 items-center overflow-hidden rounded-lg bg-linear-to-b from-[#7fb2dc] to-[#f6dcc0] pl-5 text-left text-black hover:brightness-105 max-sm:h-27 max-sm:pl-4">
       <span className="relative z-10 min-w-0 flex-1 text-[clamp(1.25rem,6.6cqi,1.7rem)] leading-[1.12] font-bold tracking-tight text-balance">{t("walk.in", { place })}</span>
-      <img src={`${FOLDER}/looks/crew-gear.webp`} alt="" className="h-full max-[22.5rem]:h-[78%] w-auto shrink-0 self-end transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none origin-bottom" />
+      <img src={`${FOLDER}/looks/crew-trio.webp`} alt="" className="h-full max-[22.5rem]:h-[78%] w-auto shrink-0 self-end transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none origin-bottom" />
     </button>
   );
 };

@@ -1,0 +1,31 @@
+{
+  "id": "anzac-bridge",
+  "name": "Anzac Bridge",
+  "by": "william-wei-zhu",
+  "type": "stayed",
+  "facts": {
+    "height": { "value": 120, "source": "https://en.wikipedia.org/wiki/Anzac_Bridge", "checked": "2026-12-24" },
+    "year": { "value": "1995", "source": "https://en.wikipedia.org/wiki/Anzac_Bridge", "checked": "2026-12-24" },
+    "material": { "value": "Reinforced concrete", "source": "https://en.wikipedia.org/wiki/Anzac_Bridge", "checked": "2026-12-24" }
+  },
+  "deck": 30,
+  "width": 32.2,
+  "color": "#d9dad6",
+  "towerColor": "#c3bdb0",
+  "stays": 16,
+  "backStays": "sides",
+  "towers": [
+    { "at": [-33.86869, 151.184], "top": 120 },
+    { "at": [-33.86962, 151.18755], "top": 120 }
+  ],
+  "ends": [
+    [-33.868313, 151.182555],
+    [-33.869997, 151.188995]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1078694182",
+    "https://www.openstreetmap.org/way/1078694181",
+    "https://en.wikipedia.org/wiki/Anzac_Bridge"
+  ],
+  "notes": "The pylons stand where the map has them, with their published height and the published deck width. The road's height, the number of cables, the length of the side spans, the shape of the pylons' legs and the colors are estimated."
+}

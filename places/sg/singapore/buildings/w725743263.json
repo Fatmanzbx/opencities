@@ -1,0 +1,101 @@
+{
+ "id": "w725743263",
+ "name": "Guoco Midtown Office Tower",
+ "by": "william-wei-zhu",
+ "facts": {
+  "height": {
+   "value": 192,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore",
+   "checked": "2026-12-24"
+  },
+  "floors": {
+   "value": 30,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore",
+   "checked": "2026-12-24"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/725743263",
+  "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore"
+ ],
+ "notes": "The outline and sections are the map's own. Its floors made the tower 102.5 m tall, so everything above 40 m is stretched to the published height, and the steps in between are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     1.297705,
+     103.858045
+    ],
+    [
+     1.29762,
+     103.857964
+    ],
+    [
+     1.297328,
+     103.858269
+    ],
+    [
+     1.297414,
+     103.85835
+    ]
+   ],
+   "top": 14,
+   "windows": "none",
+   "wall": "#3a3b3c"
+  },
+  {
+   "outline": [
+    [
+     1.29731,
+     103.857627
+    ],
+    [
+     1.297216,
+     103.857726
+    ],
+    [
+     1.29709,
+     103.857852
+    ],
+    [
+     1.296969,
+     103.857977
+    ],
+    [
+     1.297301,
+     103.858301
+    ],
+    [
+     1.297328,
+     103.858269
+    ],
+    [
+     1.297414,
+     103.85835
+    ],
+    [
+     1.297705,
+     103.858045
+    ],
+    [
+     1.29762,
+     103.857964
+    ],
+    [
+     1.29767,
+     103.857914
+    ],
+    [
+     1.297638,
+     103.857887
+    ],
+    [
+     1.297333,
+     103.8576
+    ]
+   ],
+   "top": 192,
+   "windows": "glass"
+  }
+ ]
+}

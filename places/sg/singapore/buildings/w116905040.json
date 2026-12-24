@@ -1,0 +1,60 @@
+{
+ "id": "w116905040",
+ "name": "Marina Bay Financial Centre Tower 1",
+ "by": "william-wei-zhu",
+ "facts": {
+  "height": {
+   "value": 192,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore",
+   "checked": "2026-12-24"
+  },
+  "floors": {
+   "value": 33,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore",
+   "checked": "2026-12-24"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/116905040",
+  "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore"
+ ],
+ "notes": "The outline and sections are the map's own. The map gave it 245 m.",
+ "sections": [
+  {
+   "outline": [
+    [
+     1.280444,
+     103.854069
+    ],
+    [
+     1.280013,
+     103.853916
+    ],
+    [
+     1.279905,
+     103.85423
+    ],
+    [
+     1.279959,
+     103.854379
+    ],
+    [
+     1.280328,
+     103.854513
+    ],
+    [
+     1.280458,
+     103.85415
+    ],
+    [
+     1.280422,
+     103.854136
+    ]
+   ],
+   "top": 192,
+   "windows": "glass",
+   "wall": "#4c5e69",
+   "roofColor": "#5e6468"
+  }
+ ]
+}

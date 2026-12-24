@@ -1,0 +1,65 @@
+{
+  "id": "w569944414",
+  "name": "HSBC Centre",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 162,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 37,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "1988",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8745196, 151.2073596],
+        [-33.8744926, 151.2070784],
+        [-33.8744971, 151.2070135],
+        [-33.8745151, 151.206981],
+        [-33.874542, 151.206954],
+        [-33.8746768, 151.2069107],
+        [-33.8747801, 151.2068458],
+        [-33.8749193, 151.2067863],
+        [-33.8751574, 151.2067106],
+        [-33.8751574, 151.2067647],
+        [-33.8751933, 151.2067647],
+        [-33.8752023, 151.2070135],
+        [-33.8752113, 151.2071271],
+        [-33.8751035, 151.2072785],
+        [-33.8751035, 151.2072893],
+        [-33.8751215, 151.2072839],
+        [-33.8751259, 151.207338],
+        [-33.8748295, 151.2073705],
+        [-33.874825, 151.2073326],
+        [-33.874578, 151.2073542]
+      ],
+      "top": 11
+    },
+    {
+      "outline": [
+        [-33.874807, 151.2070081],
+        [-33.8749193, 151.2068512],
+        [-33.8751664, 151.2068133],
+        [-33.8751978, 151.2071162],
+        [-33.8750945, 151.2072785],
+        [-33.874843, 151.207311]
+      ],
+      "top": 162
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/569944414",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. Its height was 136.5 m on our map, mostly from the number of floors, and is now the published one. Its sections were stretched to match."
+}
