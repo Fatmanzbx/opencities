@@ -4,6 +4,7 @@ import { buildCity, type SceneData } from "./build.ts";
 import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Place } from "./data.ts";
 import type { Time } from "./light.ts";
 import { pick, shell, solidsOf } from "./pick.ts";
+import { drivesLeft } from "./traffic.ts";
 import { STYLES } from "./styles.ts";
 import type { explorer } from "./explore/index.ts";
 import type { ShopFile } from "./explore/shops.ts";
@@ -80,7 +81,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   }
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   THREE.ColorManagement.enabled = false;
-  const city = buildCity(data, STYLES[place.style] ?? STYLES.city, { base: folder, photos: place.photos }, (b) => howKnown(b, facts, edits));
+  const city = buildCity(data, STYLES[place.style] ?? STYLES.city, { base: folder, photos: place.photos, left: drivesLeft(place.id) }, (b) => howKnown(b, facts, edits));
   const solids = solidsOf(data, city.ground), flat = flatten(place.center);
   let every: typeof solids | null = null;
   const walls = () => (every ??= solidsOf(data, city.ground, true));
@@ -311,7 +312,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     async explore(folder: string, avatar: string, at?: [lat: number, lon: number], facing = 0) {
       const { explorer } = await import("./explore/index.ts"), own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
       select(null);
-      const next = await explorer({ city, renderer, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own) } : { x: goal.x, z: goal.z, facing: goal.angle });
+      const next = await explorer({ city, renderer, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own) } : { x: goal.x, z: goal.z, facing: goal.angle });
       // The map was closed while the person loaded.
       if (gone()) { next.leave(); return null; }
       person?.leave();

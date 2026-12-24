@@ -9,7 +9,7 @@ const CELL = 40, MOTORWAY = 16;
 
 /** Finds the streets near a spot quickly. */
 export function roadsOf(roads: [width: number, ...line: number[]][]) {
-  const cells = new Map<string, Piece[]>();
+  const cells = new Map<string, Piece[]>(), pieces: Piece[] = [];
   roads.forEach(([width, ...flat], road) => {
     const line = pairs(flat);
     let from = 0;
@@ -18,6 +18,7 @@ export function roadsOf(roads: [width: number, ...line: number[]][]) {
       if (long < 0.01) continue;
       const p: Piece = { road, width, ax: a.x, az: -a.y, dx: (b.x - a.x) / long, dz: (a.y - b.y) / long, from, long };
       from += long;
+      pieces.push(p);
       for (let x = Math.floor(Math.min(a.x, b.x) / CELL); x <= Math.floor(Math.max(a.x, b.x) / CELL); x++) for (let z = Math.floor(Math.min(-a.y, -b.y) / CELL); z <= Math.floor(Math.max(-a.y, -b.y) / CELL); z++) { const k = `${x},${z}`, l = cells.get(k); if (l) l.push(p); else cells.set(k, [p]); }
     }
   });
@@ -28,7 +29,7 @@ export function roadsOf(roads: [width: number, ...line: number[]][]) {
   };
   const away = (p: Piece, x: number, z: number) => { const t = Math.max(0, Math.min(p.long, (x - p.ax) * p.dx + (z - p.az) * p.dz)); return Math.hypot(p.ax + p.dx * t - x, p.az + p.dz * t - z); };
   return {
-    near, away,
+    near, away, pieces,
     /** Meters from the edge of the nearest street, up to 40. Below zero is on it. */
     edge(x: number, z: number, skip = -1) { let d = 40; for (const p of near(x, z, 40)) if (p.road !== skip) d = Math.min(d, away(p, x, z) - p.width / 2); return d; },
     /** Where the main streets among these pieces cross other main streets, for each road. */
