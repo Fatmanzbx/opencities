@@ -7,7 +7,7 @@ import sharp from "sharp";
 import type { Certificate } from "./contributors";
 
 /** The size that LinkedIn, X and others show in full. Drawn at twice this. */
-const SIZE = { width: 1200, height: 630 }, EDGE = 56, FACE = 64;
+const SIZE = { width: 1200, height: 630 }, EDGE = 56, FACE = 80, LOGO = 68;
 /** The box the drawing fits in, between the words and the picture of the person. */
 const BOX = { left: 650, width: 410, height: 630 - EDGE * 2 };
 /** One color for all the words and lines. */
@@ -50,14 +50,16 @@ const sizeOf = (title: string) => { const word = Math.max(...title.split(/\s+/).
 /** The certificate as JPEG, which every site accepts and loads quickly. */
 export async function certificate(work: Certificate): Promise<Buffer> {
   const [art, avatar, logo, type] = await Promise.all([building(work), face(work.user), file("public/brand/logo.png").then((b) => sharp(b).resize(860, 860).png().toBuffer()).then((b) => url(b, "png")), fonts()]);
+  const size = sizeOf(work.title);
   const drawn = new ImageResponse(
     <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", position: "relative", width: "100%", height: "100%", padding: u(EDGE), color: INK, fontFamily: "Sans", fontSize: u(24) }}>
       {/* eslint-disable @next/next/no-img-element */}
-      <img src={logo} alt="" width={u(52)} height={u(52)} />
-      <div style={{ display: "flex", flexDirection: "column", width: u(570) }}>
-        {/* A name with a hyphen gets its own line, or it would break there. */}
-        <div style={{ display: "flex", flexDirection: "column", fontFamily: "Serif", fontSize: u(sizeOf(work.title)), lineHeight: 1, letterSpacing: "-0.025em" }}>
-          {(work.user.includes("-") ? [work.user, work.title.slice(work.user.length + 1)] : [work.title]).map((line) => <div key={line} style={{ display: "flex", textWrap: "balance", whiteSpace: line === work.user ? "nowrap" : "normal" }}>{line}</div>)}
+      <img src={logo} alt="" width={u(LOGO)} height={u(LOGO)} />
+      <div style={{ display: "flex", flexDirection: "column", width: u(640) }}>
+        {/* The name is a little larger than the rest, on a line of its own. */}
+        <div style={{ display: "flex", flexDirection: "column", fontFamily: "Serif", fontSize: u(size), lineHeight: 1, letterSpacing: "-0.025em" }}>
+          <div style={{ display: "flex", fontSize: u(Math.min(size * 1.22, 1320 / work.user.length)), whiteSpace: "nowrap" }}>{work.user}</div>
+          <div style={{ display: "flex", textWrap: "balance" }}>{work.title.slice(work.user.length + 1)}</div>
         </div>
         <div style={{ display: "flex", lineHeight: 1.35, marginTop: u(24) }}>{work.made}</div>
       </div>
