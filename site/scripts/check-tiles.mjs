@@ -10,7 +10,7 @@ try {
   page.setDefaultTimeout(40_000);
   const errors = [];
   let failedTile, tileFailures = 0, down = true, placeLoads = 0, sceneLoads = 0, failPlace = false;
-  const isTile = (url) => new URL(url).pathname.startsWith(`${folder}squares/`) && !new URL(url).pathname.endsWith("/base.json");
+  const isTile = (url) => new URL(url).pathname.startsWith(`${folder}squares/`) && new URL(url).pathname.endsWith(".json") && !new URL(url).pathname.endsWith("/base.json");
   const unavailable = (route) => route.fulfill({ status: 503, body: "Temporary test failure" });
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("request", (request) => {

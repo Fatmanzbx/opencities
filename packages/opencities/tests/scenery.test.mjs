@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { setImmediate } from "node:timers/promises";
 import test from "node:test";
 import { sceneryStream } from "../src/engine/scenery.ts";
 
 test("scenery pins a destination without releasing live trees, retries failed cells, and cleans up on close", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const near = "tree_0_0", far = "tree_10_0", pending = "tree_20_0";
   const calls = new Map(), removed = [];
   let cancelled = false;
@@ -14,7 +16,7 @@ test("scenery pins a destination without releasing live trees, retries failed ce
       cancelled = true;
       reject(signal.reason);
     }, { once: true }));
-    if (key === far && count <= 2) return new Response(null, { status: 503 });
+    if (key === far && count <= 3) return new Response(null, { status: 503 });
     const x = Number(key.split("_")[1]);
     return new Response(new Int16Array([800 * x + 2, -2, 100]));
   });
@@ -34,8 +36,14 @@ test("scenery pins a destination without releasing live trees, retries failed ce
     const original = scenery.trees();
     assert.equal(scenery.trees(), original);
     assert.equal(scenery.treesReady(elsewhere.x, elsewhere.z), false);
-    await until(() => scenery.treesFailed(elsewhere.x, elsewhere.z));
-    assert.equal(calls.get(far), 2);
+    await setImmediate();
+    for (const wait of [1000, 3000]) {
+      assert.equal(scenery.treesFailed(elsewhere.x, elsewhere.z), false);
+      t.mock.timers.tick(wait);
+      await setImmediate();
+    }
+    assert.equal(scenery.treesFailed(elsewhere.x, elsewhere.z), true);
+    assert.equal(calls.get(far), 3);
     assert.equal(scenery.trees(), original);
     assert.deepEqual(scenery.status().active, [near]);
     scenery.retry();

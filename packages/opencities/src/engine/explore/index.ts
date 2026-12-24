@@ -133,6 +133,11 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
   // Signs go up when the list arrives. Without it, the streets work as before.
   void file.then((f) => { if (f && !closed()) shops = shopsOf(city.scene, walls, net, f, spot, surface, city.closeUp.small); });
   const caster = new THREE.Raycaster();
+  const poseAvatar = (dt: number) => {
+    if (driving && car!.seat) { car!.seat.getWorldPosition(avatar.group.position); car!.seat.getWorldQuaternion(avatar.group.quaternion); }
+    else { avatar.group.position.copy(at); avatar.group.rotation.set(0, turn, 0); }
+    avatar.step(dt, city.light);
+  };
 
   return {
     at, held, go,
@@ -233,16 +238,14 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
         } else if (air) avatar.fly(rising / speed, at.y - floor);
         else if (going) avatar.play("run", fast === RUN ? 1.8 : 1.1, fast === RUN ? 0.16 : -0.1);
         else avatar.play("idle");
+        poseAvatar(dt);
         // Cars see the person, or the whole length of the car.
         who.length = 0;
         for (const o of driving ? [-1.45, 0, 1.45] : [0]) who.push({ x: at.x + Math.sin(turn) * o, y: at.y, z: at.z + Math.cos(turn) * o, r: driving ? 0.95 : RADIUS });
         // A car that comes too close pushes, and nobody stands inside one.
         if (!going && !driving) world.push(at, RADIUS, TALL);
         else if (driving && Math.abs(drive.along(turn)) < 0.5) drive.settle(at, turn);
-      }
-      if (driving && car!.seat) { car!.seat.getWorldPosition(avatar.group.position); car!.seat.getWorldQuaternion(avatar.group.quaternion); }
-      else { avatar.group.position.copy(at); avatar.group.rotation.set(0, turn, 0); }
-      avatar.step(dt, city.light);
+      } else poseAvatar(0);
       streets.follow(at.x, at.z);
       posts.follow(at.x, at.z, dt);
       shops?.follow(renderer, at.x, at.z);

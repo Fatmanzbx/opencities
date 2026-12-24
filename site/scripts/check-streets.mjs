@@ -14,6 +14,14 @@ try {
       const path = new URL(r.url()).pathname;
       if (/\/(scene\.json|trees\.bin|(near|mid|far)(-small)?\.webp)$/.test(path)) full.push(path);
     });
+    // Exhaust the retries for one aerial image while the rest of the map stays usable.
+    const image = "**/near-first.webp";
+    let attempts = 0, offline = true;
+    await page.route(image, (route) => {
+      attempts++;
+      return offline ? route.fulfill({ status: 503 }) : route.continue();
+    });
+    await page.addInitScript(() => { delete AbortSignal.any; });
     await page.goto(site + "/places/index.json");
     await page.evaluate(async () => {
       document.body.innerHTML = '<main style="position:fixed;inset:0"></main>';
@@ -21,6 +29,17 @@ try {
       await new Promise((resolve, reject) => {
         window.unmount = mountCity("main", { place: "us/philadelphia", base: "/places", onError: reject, onTileError: (failed) => { window.tileError = failed; }, onReady: (city) => { window.city = city; resolve(); } });
       });
+    });
+    await page.waitForFunction(() => window.tileError && city.sceneryStatus().failed.includes("first_0"));
+    assert.equal(attempts, 3);
+    offline = false;
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event("online"));
+      window.dispatchEvent(new Event("online"));
+    });
+    await page.waitForFunction(() => !window.tileError && city.sceneryStatus().active.includes("first_0"));
+    assert.equal(attempts, 4, "reconnecting should heal the missing image once without a click");
+    await page.evaluate(async () => {
       window.player = await city.explore("/avatars", "a");
     });
     const settled = async (action) => {
@@ -53,21 +72,28 @@ try {
     assert(await page.evaluate(async () => {
       let driving = false;
       player.watch((state) => { driving = state.driving; });
-      await player.drive("/drive/car.bin");
+      await player.use("coupe", "blue", "/drive/car.bin");
       return driving;
     }), "the player should enter the car");
     await advance();
     await settled("driving");
+    await page.evaluate(() => player.use("carpet", "red", "/drive/car.bin"));
+    await advance();
+    await settled("riding");
+    await page.evaluate(() => player.use("coupe", "blue", "/drive/car.bin"));
+    await settled("back in car");
     // A missing trunk at the destination must keep the car on safe ground.
     const before = await page.evaluate(() => player.at.toArray());
     const trees = "**/scenery-*/tree_*.bin";
     let blocked = 0;
     await page.route(trees, (r) => { blocked++; return r.fulfill({ status: 503 }); });
     assert.equal(await page.evaluate(() => player.go(-1800, 1100)), false);
-    assert(blocked >= 2);
+    assert(blocked >= 3);
     await page.waitForFunction(() => window.tileError);
     assert.deepEqual(await page.evaluate(() => player.at.toArray()), before);
     await page.unroute(trees);
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    assert(await page.evaluate(() => window.tileError), "reconnecting must not perform a failed jump for the player");
     assert(await page.evaluate(() => { city.retryTiles(); return player.go(-1800, 1100); }));
     await page.waitForFunction(() => !window.tileError);
     await page.waitForFunction(() => Math.hypot(player.at.x + 1800, player.at.z - 1100) < 200);
