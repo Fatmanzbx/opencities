@@ -19,6 +19,8 @@
   "search.build": "つくる",
   "map.loading": "{place}を読み込み中...",
   "map.failed": "{place}を読み込めませんでした。",
+  "map.tilesFailed": "地図の一部の詳細を読み込めませんでした。",
+  "map.retry": "再試行",
   "map.no3d": "このブラウザーでは3Dを表示できません。ハードウェアアクセラレーションをオンにしてみてください。",
   "map.label": "{place}の3D地図。矢印キーで移動、Shiftと矢印キーで回転と傾き、プラスとマイナスで拡大と縮小ができます。",
   "map.choose": "{place}、{where}。別の場所を選ぶ",

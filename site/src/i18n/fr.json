@@ -19,6 +19,8 @@
   "search.build": "Construire",
   "map.loading": "Chargement de {place}...",
   "map.failed": "Impossible de charger {place}.",
+  "map.tilesFailed": "Certains détails de la carte n’ont pas pu être chargés.",
+  "map.retry": "Réessayer",
   "map.no3d": "Ce navigateur ne peut pas afficher la 3D. Essayez d'activer l'accélération matérielle.",
   "map.label": "Carte 3D de {place}. Les flèches déplacent la carte, Maj avec les flèches la tourne et l'incline, plus et moins règlent le zoom.",
   "map.choose": "{place}, {where}. Choisir un autre lieu",
