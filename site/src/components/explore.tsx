@@ -18,6 +18,7 @@ export function Explore({ places, current, onPick, onAdd, onClose }: { places: L
     if (matchMedia("(pointer: fine)").matches) box.current?.querySelector("input")?.focus();
     return () => removeEventListener("keydown", key);
   }, [onClose]);
+  const missing = Boolean(typed.trim()) && !shown.some((p) => plain(p.name) === plain(typed));
   const pick = (p: Listed) => (p.id === current.id ? onClose() : setDive(p));
 
   return (
@@ -42,10 +43,17 @@ export function Explore({ places, current, onPick, onAdd, onClose }: { places: L
           </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-width:thin] sm:p-5">
-          {typed.trim() && !shown.some((p) => plain(p.name) === plain(typed)) && <Missing name={typed.trim()} onAdd={onAdd} />}
-          <p className={shown.length === places.length ? "sr-only" : "label mb-3 text-muted"} role="status">{shown.length} {shown.length === 1 ? "place" : "places"}</p>
+          {missing && <Missing name={typed.trim()} onAdd={onAdd} />}
+          <p className={shown.length === places.length || !shown.length ? "sr-only" : "label mb-3 text-muted"} role="status">{shown.length} {shown.length === 1 ? "place" : "places"}</p>
           <div className="grid grid-cols-2 gap-3">{shown.map((p) => <PlaceCard key={p.id} place={p} current={p.id === current.id} lit={p.id === hover} onPick={pick} onHover={setHover} />)}</div>
         </div>
+        {/* A search with no match offers the same thing at the top, with the name filled in. */}
+        {!missing && (
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line p-4 sm:px-5">
+            <p className="text-lg leading-tight font-semibold">Is your city missing?</p>
+            <button onClick={() => onAdd("")} className="min-h-12 shrink-0 rounded-lg bg-[#0b5cad] px-5 text-lg font-semibold text-white hover:brightness-110">Add your city</button>
+          </div>
+        )}
       </section>
     </div>
   );
@@ -53,7 +61,7 @@ export function Explore({ places, current, onPick, onAdd, onClose }: { places: L
 
 /** A failed search is an invitation. */
 export const Missing = ({ name, onAdd }: { name: string; onAdd: (name: string) => void }) => (
-  <button onClick={() => onAdd(name.replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase()))} className="mb-3 flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-ink px-5 py-2.5 text-left font-semibold text-page hover:opacity-85">
+  <button onClick={() => onAdd(name.replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase()))} className="mb-3 flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-[#0b5cad] px-5 py-2.5 text-left font-semibold text-white hover:brightness-110">
     <span className="min-w-0 truncate text-lg first-letter:uppercase">Add {name.replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase())} to the map</span>
     <span className="shrink-0">Build it</span>
   </button>
