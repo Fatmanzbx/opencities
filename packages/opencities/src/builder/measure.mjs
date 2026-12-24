@@ -1,4 +1,6 @@
 // Replaces a place's estimated heights with measured ones, and finds its real ground and trees.
+import { heightsOf } from "./refresh.mjs";
+import { settle } from "./roads.mjs";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { area, boxOf, project, simplify, tidy } from "./geo.mjs";
@@ -212,6 +214,8 @@ export async function measure(folder, say = console.log) {
   scene.parts = [...sections, ...rows];
 
   counts.bridges = liftDecks(scan, scene.decks ?? [], at);
+  // Supports move with the road they hold up.
+  if (scene.posts) { const up = heightsOf(scene.decks); for (const q of scene.posts) q[2] = Math.round((up(q[0] / 2, q[1] / 2, q[2] / 2) ?? q[2] / 2) * 20) / 10; }
   const trees = treesOf(scan, label, drawn, at, scene, spans);
   return { place, scene, trees, counts, newer, scanned: found, city, homes, pairsSeen, save: () => {
     place.measured = new Date().toISOString().slice(0, 10);
@@ -224,35 +228,15 @@ export async function measure(folder, say = console.log) {
   } };
 }
 
-/** Gives raised roads the height the scan saw. Where it saw nothing, such as under another road, they pass straight between the points it did. */
+/** Gives raised roads the height the scan saw. */
 export function liftDecks(scan, decks, at) {
   const { n, half, bridge } = scan;
-  let lifted = 0;
-  for (const deck of decks) {
-    // Cables are drawn as very thin decks.
-    if (deck[0] < 2) continue;
-    const spots = [], up = [];
-    for (let i = 1; i < deck.length; i += 3) {
-      const c = Math.floor(deck[i] / 2 + half), r = Math.floor(half - deck[i + 1] / 2), seen = [];
-      for (let y = Math.max(0, r - 3); y <= Math.min(n - 1, r + 3); y++) for (let x = Math.max(0, c - 3); x <= Math.min(n - 1, c + 3); x++) { const v = bridge[y * n + x]; if (v !== EMPTY) seen.push(v / 10); }
-      spots.push(i);
-      // Signs, lamps and trucks stand above the road.
-      up.push(seen.length > 5 ? ranked(seen.sort((a, b) => a - b), 0.35) : null);
-    }
-    const known = up.map((v, i) => (v === null ? -1 : i)).filter((i) => i >= 0);
-    if (known.length < 2 || known.length < up.length * 0.4) continue;
-    lifted++;
-    // How far along the road each point is.
-    const far = [0];
-    for (let k = 1; k < spots.length; k++) far.push(far[k - 1] + Math.hypot(deck[spots[k]] - deck[spots[k - 1]], deck[spots[k] + 1] - deck[spots[k - 1] + 1]));
-    const smooth = up.map((v, i) => {
-      if (v === null) { const a = known.findLast((k) => k < i), b = known.find((k) => k > i); return a === undefined ? up[b] : b === undefined ? up[a] : up[a] + ((up[b] - up[a]) * (far[i] - far[a])) / (far[b] - far[a] || 1); }
-      const near = [up[i - 1], v, up[i + 1]].filter((x) => x != null).sort((a, b) => a - b);
-      return near.length === 3 ? near[1] : v;
-    });
-    smooth.forEach((v, i) => { deck[spots[i] + 2] = Math.round(Math.max(v, at([deck[spots[i]], deck[spots[i] + 1]]) + 0.3) * 2); });
-  }
-  return lifted;
+  return settle(decks, at, (x, y) => {
+    const c = Math.floor(x / 2 + half), r = Math.floor(half - y / 2), seen = [];
+    for (let j = Math.max(0, r - 3); j <= Math.min(n - 1, r + 3); j++) for (let i = Math.max(0, c - 3); i <= Math.min(n - 1, c + 3); i++) { const v = bridge[j * n + i]; if (v !== EMPTY) seen.push(v / 10); }
+    // Signs, lamps and trucks stand above the road.
+    return seen.length > 5 ? ranked(seen.sort((a, b) => a - b), 0.35) : null;
+  });
 }
 
 /** One tree at each local top of the plants in the scan, thinning out far from the center, where the photo already shows them. */

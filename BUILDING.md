@@ -54,6 +54,19 @@ What we have learned so far about building cities, towns and national parks, and
 - **Water is often drawn twice.** Where a river meets the sea, the map may have a coastline, a water shape and a center line for the same water. The builder keeps only one.
 - **Photos can fail at full size.** The builder then asks for quarters. If `far.webp` and `far-small.webp` are nearly the same size, the photo came back small, so run the command again later.
 
+## Overpasses and interchanges
+
+- **The map has no heights.** OpenStreetMap says which roads are bridges, which `layer` they are on, and where roads join. `builder/roads.mjs` works out the rest, the same way for every city, with no settings.
+- **How it works:** every road starts on the ground and is only ever pushed up: far enough to clear what it crosses, no steeper than a real road, with rounded tops and dips, and level with a road it runs beside. Rules that only push up have one lowest answer, so the result never depends on the order.
+- **When the map contradicts itself,** the loop of roads that can't all be right is found exactly. It gives up smoothness first, then being level with its neighbors, then a gentle slope, and a crossing last.
+- **`layer` only compares two roads where they cross.** It isn't a height, and it isn't a floor number.
+- **Join roads by the map's node ids,** never by position. Two roads can cross at the same spot on different levels.
+- **Approaches aren't tagged as bridges.** A 60 m overpass that starts from the ground at its own ends only gets about a meter high, so the road before it has to rise too.
+- **Heights are the lowest that work,** so real ones are often higher: about 4 m typically, around Interstate 93 in Boston. Where there is a laser scan, a bridge stays at the height the scan saw, even when that is lower than a typical one, and only the roads around it move.
+- **A scan sees only the top road.** Where two raised roads cross, the lower one's scanned height is really the upper one's, so it is worked out from the road on either side instead.
+- **A post never stands on another road,** and a ramp's solid sides leave room for the roads beside it.
+- **A freeway in a trench stays on the ground,** and the streets over it go up, because the ground can't be cut open yet.
+
 ## Street level
 
 - **`npm run new` writes `street.json` and `intros.json`,** for a street-level view. The 3D map doesn't load them.
@@ -93,7 +106,8 @@ What we have learned so far about building cities, towns and national parks, and
 | Aerial photos cover only the lower 48 US states | A list of open photo sources by country |
 | Ground heights are 24 to 32 m apart, so cliffs look soft. Arches, caves, overhangs and waterfalls can't be drawn | Finer ground near famous spots, or separate models for them |
 | Outside the US, bridge road heights are estimated from the water they cross and a typical slope | Read them from other countries' scans |
-| Railway bridges, elevated trains and walkways aren't raised | Extend `builder/bridges.mjs` to tracks and paths |
+| Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
+| Freeways in trenches are drawn at street level | Cut the ground open along them |
 | Contributed buildings are stacked sections with five roof shapes, so curves and tapers are only approximate | Let people contribute a small 3D model, with a license and a size limit |
 | A place loads all at once. It is limited to 12 MB, 26,000 buildings and 6 km from the center, or 18 MB, about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km) | Split places into tiles that load as you move, with less detail far away |
 | Trees share a few typical shapes and keep their leaves all year | Local species and seasons |
