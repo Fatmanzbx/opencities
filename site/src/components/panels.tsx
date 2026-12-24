@@ -40,7 +40,7 @@ export function AddPanel({ place }: { place: Listed }) {
 
 const Steps = () => (
   <ol className="grid list-decimal gap-1.5 pl-6 marker:font-extrabold">
-    <li>Paste it into Claude Code, Codex, Cursor or any coding agent.</li>
+    <li>Paste it into Claude Code, Codex, Antigravity, Grok Build or any coding agent.</li>
     <li>Your AI sets everything up, builds and checks its work.</li>
     <li>Look at the result, then let it open a pull request.</li>
   </ol>
@@ -52,7 +52,7 @@ export function UsePanel({ place }: { place: Listed }) {
   return (
     <>
       <H>Use {place.name} in your project</H>
-      <Tabs label="How to use it" all={[{ id: "ai", name: "Ask your AI" }, { id: "embed", name: "Embed" }, { id: "data", name: "Data" }, { id: "mcp", name: "MCP" }]} now={way} pick={setWay} />
+      <Tabs label="How to use it" all={[{ id: "ai", name: "Prompt" }, { id: "mcp", name: "MCP" }, { id: "embed", name: "Code" }, { id: "data", name: "Data" }]} now={way} pick={setWay} />
       {way === "ai" && (
         <>
           <label className="grid gap-1.5 font-bold">What are you building?
@@ -61,7 +61,7 @@ export function UsePanel({ place }: { place: Listed }) {
           <Copy label="Copy the prompt" text={usePrompt(place, idea)} />
         </>
       )}
-      {way === "embed" && <><p>Paste this into any web page. No key and no sign-up.</p><Copy label="Copy the code" text={embedCode(place.id)} /></>}
+      {way === "embed" && <><p>Your agent can drop this into any web page. No key and no sign-up.</p><Copy label="Copy the code" text={embedCode(place.id)} /></>}
       {way === "data" && (
         <>
           <ul className="grid gap-2">
@@ -74,10 +74,9 @@ export function UsePanel({ place }: { place: Listed }) {
       )}
       {way === "mcp" && (
         <>
-          <p>Let your AI look up cities and find things to build. It is free and read-only.</p>
-          <Copy small label="Copy for Claude Code" text={MCP.claude} />
-          <Copy small label="Copy for Codex" text={MCP.codex} />
-          <p>In Cursor or another app, add this address: <code className="font-mono text-base break-all">{MCP.url}</code></p>
+          <p>Let your agent look up cities and find things to build. It is free and read-only.</p>
+          <Copy label="Copy the prompt" text={MCP.prompt} />
+          <p>Paste it into Claude Code, Codex, Antigravity, Grok Build or any coding agent, and it connects itself.</p>
         </>
       )}
       <p className="text-muted">Free for any project, commercial too. Keep the credit line, and share improvements to the city data.</p>
@@ -127,7 +126,7 @@ export function PickedPanel({ picked, place }: { picked: Picked; place: Listed }
       {edit && <p>Improved by <Out href={`https://github.com/${encodeURIComponent(edit.by)}`}>{edit.by}</Out></p>}
       <h3 className="mt-2 text-xl font-extrabold">Improve this building</h3>
       <Copy label="Copy the prompt" text={promptFor("building", { place, building: { id, name, at: picked.at } })} />
-      <p>Paste it into Claude Code, Codex, Cursor or any coding agent.</p>
+      <p>Paste it into Claude Code, Codex, Antigravity, Grok Build or any coding agent.</p>
       <Copy small label="Copy a link to this building" text={`${SITE}/?place=${place.id}&building=${id}`} />
     </>
   );

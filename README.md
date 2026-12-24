@@ -12,7 +12,7 @@ OpenCities is an open 3D map of real cities and national parks. You can add to i
 
 ## Add to the map
 
-Paste this into Claude Code, Codex, Cursor or any coding agent:
+Paste this into Claude Code, Codex, Antigravity, Grok Build or any coding agent:
 
 ```text
 Help me contribute to OpenCities, an open-source 3D map of real cities.
@@ -40,11 +40,13 @@ You can add:
 </script>
 ```
 
-There is no key and no sign-up. You can also download the plain JSON from `https://opencities.dev/places/us/chicago/`, or let your AI search the map over MCP:
+There is no key and no sign-up. You can also download the plain JSON from `https://opencities.dev/places/us/chicago/`.
 
-```sh
-claude mcp add --transport http opencities https://opencities.dev/api/mcp
-codex mcp add opencities --url https://opencities.dev/api/mcp
+To let your agent search the map, paste this:
+
+```text
+Add the OpenCities MCP server to your own settings: https://opencities.dev/api/mcp
+It is remote, streamable HTTP, needs no key and is read-only. Then call list_places.
 ```
 
 ## Run it yourself

@@ -63,4 +63,4 @@ export async function POST(request: Request) {
   return out ? Response.json(out, { headers: cors }) : new Response(null, { status: 202, headers: cors });
 }
 export const OPTIONS = () => new Response(null, { status: 204, headers: cors });
-export const GET = () => new Response("This is an MCP server. Connect to it from Claude Code, Codex or Cursor.", { status: 405, headers: { ...cors, Allow: "POST" } });
+export const GET = () => new Response("This is an MCP server. Connect to it from Claude Code, Codex, Antigravity, Grok Build or any other agent.", { status: 405, headers: { ...cors, Allow: "POST" } });

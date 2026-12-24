@@ -69,4 +69,11 @@ export const embedCode = (id: string) => `<div id="city" style="height: 500px"><
   import { mountCity } from "${SITE}/opencities.js";
   mountCity("#city", { place: "${id}" });
 </script>`;
-export const MCP = { claude: `claude mcp add --transport http opencities ${SITE}/api/mcp`, codex: `codex mcp add opencities --url ${SITE}/api/mcp`, url: `${SITE}/api/mcp` };
+/** Works in any agent, since each one knows how to add a server to itself. */
+export const MCP = { prompt: `Connect yourself to the OpenCities MCP server, so you can look up real cities and buildings in 3D.
+
+- Name: opencities
+- Address: ${SITE}/api/mcp
+- Type: remote, streamable HTTP. No key or sign-in. Read-only.
+
+Add it to your own MCP settings for all my projects, using your built-in command if you have one. Check your current docs if you are unsure of the format, and keep my other servers as they are. Tell me if I need to restart you. Then call list_places and show me what is there.` };
