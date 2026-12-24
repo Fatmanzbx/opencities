@@ -20,6 +20,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm run new -- "Portland, Maine"` | Build a place from open map data |
 | `npm run measure -- places/us/boston` | Replace estimated heights with a public laser scan. US only, and right after `npm run new` |
 | `npm run roads -- places/us/boston` | Read a place's roads again, with overpasses and interchanges at the right heights. `npm run new` already does this |
+| `npm run street -- places/us/boston` | Read a place's shops and introductions again. `npm run new` already does this |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -33,6 +34,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `places/<country>/<place>/buildings/<map id>.json` | **Contributed buildings** |
 | `places/<country>/<place>/businesses/<name>.json` | **Contributed businesses** |
 | `places/<country>/<place>/bridges/<name>.json` | **Contributed bridges** |
+| `places/<country>/<place>/street.json`, `intros.json` | Shops, raised buildings and short introductions for street level. Made by a command, so never edit them by hand |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
 | `packages/opencities/src/builder` | Turns open map data into a place |
 | `packages/opencities/src/check.mjs` | The checks |
@@ -133,7 +135,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - Set the opening view so people see the best-known landmark first: `"view": { "at": [lat, lon], "facing": 90, "distance": 1500, "rise": 0.3 }`. `facing` is a compass direction in degrees, and `rise` is how far the camera looks down, from 0.07 to 1.45.
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - Improve two or three landmarks before opening the pull request.
-- A place can be at most 12 MB, or 18 MB when its reach is above 6000.
+- A place can be at most 12 MB, or 18 MB when its reach is above 6000. `street.json` and `intros.json` load only at street level, so they don't count, but can be at most 6 MB together.
 
 ## Improve the look
 
@@ -146,6 +148,6 @@ Read `STYLE.md` first. A change to the engine affects every city, so show before
 3. The person you are helping has seen it and agrees.
 4. The pull request has a picture and lists the sources.
 5. If you learned something the next person should know, it is in `BUILDING.md`.
-6. Your person's GitHub username is in `by` on each building, bridge and business, and in `maintainers` in `place.json` for a new place. https://opencities.dev/contributors credits them from these and from the merged pull request, so there is no list to edit.
+6. Your person's GitHub username is in `by` on each building, bridge and business, and in `maintainers` in `place.json` for a new place. https://opencities.dev/contributors credits them from these and from the merged pull request, so there is no list to edit. Each person also gets a certificate there to share, one for each place they add.
 
 Keep one pull request to one topic. A city, or a group of buildings in one area, is fine.

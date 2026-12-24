@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { type CityView, mountCity, type Picked } from "opencities/engine";
+import { type CityView, mountCity, type Picked, type Time } from "opencities/engine";
 import { Music } from "./music";
 import { type Listed, TAGLINE, where } from "@/lib/brand";
 import { Divider, WIDTH } from "./divider";
@@ -9,7 +9,7 @@ import { Footer, Header } from "./header";
 import { ContributePanel, PickedPanel, UsePanel } from "./panels";
 import { Search } from "./search";
 import { Handle, type Height, HEIGHTS } from "./sheet";
-import { type Sky, Weather } from "./weather";
+import { type Sky, TimeOfDay, Weather } from "./weather";
 
 const Explore = dynamic(() => import("./explore").then((m) => m.Explore), { ssr: false });
 /** Pages with their own address, so people can share them. */
@@ -23,12 +23,14 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
   const [state, setState] = useState<"loading" | "ready" | string>("loading");
   const box = useRef<HTMLDivElement>(null), side = useRef<HTMLDivElement>(null), city = useRef<CityView | null>(null), wanted = useRef(building), changed = useRef(onGo), had = useRef(false);
   const [full, setFull] = useState(false), [height, setHeight] = useState<Height>("open"), [rising, setRising] = useState(false), [width, setWidth] = useState(WIDTH), [open, setOpen] = useState(true);
-  // The weather stays the same from one city to the next.
+  // The weather and time of day stay the same from one city to the next.
   const [sky, setSky] = useState<Sky>(null), skyNow = useRef<Sky>(null);
   const change = (to: Sky) => { skyNow.current = to; setSky(to); city.current?.weather(to); };
   // Shown once, the first time someone touches the map.
   const [hint, setHint] = useState<"new" | "shown" | "done">("new");
   useEffect(() => { if (hint !== "shown") return; const t = setTimeout(() => setHint("done"), 5000); return () => clearTimeout(t); }, [hint]);
+  const [time, setTime] = useState<Time>("afternoon"), timeNow = useRef<Time>("afternoon");
+  const pass = (to: Time) => { timeNow.current = to; setTime(to); city.current?.time(to); };
   const settle = useCallback((h: Height) => setHeight((was) => { setRising(was === "closed" && h !== "closed"); return h; }), []);
   const place = places.find((p) => p.id === id)!;
 
@@ -57,7 +59,7 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
     setState("loading");
     const remove = mountCity(box.current!, {
       place: id, base: "/places",
-      onReady: (c) => { city.current = c; setState("ready"); if (skyNow.current) c.weather(skyNow.current); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
+      onReady: (c) => { city.current = c; setState("ready"); if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
       onError: (e) => setState(e.message),
       onPick: (p) => {
         setPicked(p);
@@ -136,6 +138,7 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
             <Tool name="Turn" d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" onClick={() => city.current?.turn()} wide />
             <Tool name="Tilt" d="M4 17l8 4 8-4M4 12l8 4 8-4-8-4z" onClick={() => city.current?.tilt()} />
             <Tool name="Back to the start" d="M4 11l8-7 8 7M6 10v9h12v-9" onClick={() => city.current?.reset()} />
+            <TimeOfDay time={time} onChange={pass} />
             <Weather sky={sky} onChange={change} />
             <Music />
           </div>

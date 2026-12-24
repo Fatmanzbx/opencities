@@ -16,6 +16,7 @@
     "opencities": "*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "^0.34.0",
     "three": "0.188.0"
   },
   "devDependencies": {

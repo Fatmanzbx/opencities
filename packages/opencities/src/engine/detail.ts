@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Ground } from "./hills.ts";
-import { SUN, treeFragment, treeShadowVertex, treeVertex } from "./shaders.ts";
+import { treeFragment, treeShadowVertex, treeVertex } from "./shaders.ts";
 
 /** Where a place's photos and trees are, and half the width of each photo in meters. Null means the place has no photos. */
 export type Extras = { base: string; photos: [near: number, mid: number, far: number] | null };
@@ -59,12 +59,14 @@ export function buildDetail({ base, photos }: Extras, scene: THREE.Scene, blocks
   const owned: { dispose: () => void }[] = [blank], cells: Cell[] = [];
   let loaded = false, gone = false;
 
-  /** Draws every building once from the sun's side. Nothing moves, so this never runs again. */
+  const maps = new Map<string, THREE.WebGLRenderTarget>();
+  let drawer: THREE.WebGLRenderer | null = null;
+  /** Draws every building from the sun's side. Nothing else moves, so this runs again only when the time of day changes. */
   const castShadows = (renderer: THREE.WebGLRenderer, reach: number, mapName: string, viewName: string) => {
     const size = Math.min(small ? 2048 : 4096, renderer.capabilities.maxTextureSize), back = reach * 2;
-    const target = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType) });
+    const target = maps.get(mapName) ?? new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType) });
     const camera = new THREE.OrthographicCamera(-reach, reach, reach, -reach, 10, back * 2), only = new THREE.Scene();
-    camera.position.set(...SUN).normalize().multiplyScalar(back);
+    camera.position.copy(light.uSun.value).multiplyScalar(back);
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
     const plain = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
@@ -78,7 +80,13 @@ export function buildDetail({ base, photos }: Extras, scene: THREE.Scene, blocks
     uniforms[mapName].value = target.depthTexture;
     uniforms[viewName].value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     shaded.value = 1;
-    owned.push(target);
+    if (!maps.has(mapName)) { maps.set(mapName, target); owned.push(target); }
+  };
+
+  const shade = () => {
+    if (!drawer || gone) return;
+    castShadows(drawer, hilly ? 1100 : SHADED, "uSunMap", "uSunView");
+    if (hilly) castShadows(drawer, WIDE, "uWideMap", "uWideView");
   };
 
   const plant = (list: Int16Array) => {
@@ -122,9 +130,10 @@ export function buildDetail({ base, photos }: Extras, scene: THREE.Scene, blocks
     uniforms,
     defines,
     small,
+    shade,
     load(renderer: THREE.WebGLRenderer, done: () => void) {
-      castShadows(renderer, hilly ? 1100 : SHADED, "uSunMap", "uSunView");
-      if (hilly) castShadows(renderer, WIDE, "uWideMap", "uWideView");
+      drawer = renderer;
+      shade();
       const loader = new THREE.TextureLoader();
       const photo = (name: "near" | "mid" | "far") => loader.loadAsync(`${base}/${name}${small ? "-small" : ""}.webp`).then((t) => {
         t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
