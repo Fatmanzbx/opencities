@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkSights, checkWild } from "../src/check.mjs";
+import { checkNamed, checkSights, checkWild } from "../src/check.mjs";
 import { labelled, match } from "../src/builder/sights.mjs";
 import { downhill, dropOn, fallsFrom, streamThrough } from "../src/builder/falls.mjs";
 import { inside, insideOf } from "../src/builder/geo.mjs";
@@ -131,4 +131,9 @@ test("satellite photos cover Everest, not Kathmandu, and keep the light on the s
 
 test("every style has at least the six wall and three roof colors the viewer draws with", () => {
   for (const [name, look] of Object.entries(STYLES)) assert.ok(look.walls.length >= 6 && look.roofs.length >= 3, name);
+});
+test("a spot named by hand needs a node, a name and a kind", () => {
+  assert.deepEqual(checkNamed([{ id: "n1", kind: "camp", name: "Base Camp" }, { id: "n2", kind: "icefall", name: "Khumbu Icefall" }]), []);
+  for (const bad of [{ id: "w1", kind: "camp", name: "Base Camp" }, { id: "n1", kind: "hotel", name: "Base Camp" }, { id: "n1", kind: "camp" }]) assert.equal(checkNamed([bad]).length, 1);
+  assert.equal(checkNamed({}).length, 1);
 });

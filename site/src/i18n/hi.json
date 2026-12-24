@@ -18,6 +18,8 @@
   "search.building": "{place} की इमारत",
   "sight.peak": "चोटी",
   "sight.fall": "झरना",
+  "sight.camp": "शिविर",
+  "sight.icefall": "हिमप्रपात",
   "search.add": "{name} को नक्शे में जोड़ें",
   "search.build": "इसे बनाएँ",
   "map.loading": "{place} लोड हो रहा है...",

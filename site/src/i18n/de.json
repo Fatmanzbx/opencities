@@ -18,6 +18,8 @@
   "search.building": "Gebäude in {place}",
   "sight.peak": "Gipfel",
   "sight.fall": "Wasserfall",
+  "sight.camp": "Lager",
+  "sight.icefall": "Gletscherbruch",
   "search.add": "{name} zur Karte hinzufügen",
   "search.build": "Jetzt bauen",
   "map.loading": "{place} wird geladen...",

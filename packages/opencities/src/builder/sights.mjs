@@ -1,4 +1,4 @@
-// The page behind each peak and waterfall named on a park's map: what it is, how tall and what it is called in other languages.
+// The page behind each peak, waterfall and other spot named on a park's map: what it is, how tall and what it is called in other languages.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLOSED } from "../sources.mjs";
@@ -35,9 +35,19 @@ export function match(labels, elements, [lat0, lon0]) {
 /** Writes `sights.json` for a park. */
 export async function addSights(folder, say) {
   const json = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = json("place.json"), scene = json("scene.json"), labels = labelled(scene);
-  if (place.kind !== "park" || !labels.length) return say(`${folder} has no named peaks or waterfalls.`);
+  const extra = place.named ?? [];
+  if (place.kind !== "park" || !(labels.length || extra.length)) return say(`${folder} has no named peaks or waterfalls.`);
   const [lat, lon] = place.center, half = (scene.reach * 1.05) / 111320, wide = half / Math.cos((lat * Math.PI) / 180), box = [lat - half, lon - wide, lat + half, lon + wide].map((n) => n.toFixed(5)).join(",");
   const marks = match(labels, await overpass(`[out:json][timeout:90];(node["natural"="peak"]["name"](${box});node["waterway"="waterfall"]["name"](${box}););out;`, { maxAge: RECENT }), place.center);
+  // Spots someone chose by hand in place.json, such as a famous camp. The map says where they are and how high.
+  if (extra.length) {
+    const nodes = new Map((await overpass(`[out:json][timeout:60];node(id:${extra.map((x) => x.id.slice(1)).join(",")});out;`, { maxAge: RECENT })).map((e) => [`n${e.id}`, e]));
+    for (const { id, kind, name } of extra) {
+      const e = nodes.get(id), l = { kind, name, elevation: Math.round(number(e?.tags?.ele) ?? 0) || undefined };
+      labels.push(l);
+      if (e) marks.set(l, { ...e, tags: e.tags ?? {} });
+    }
+  }
   const ids = [...new Set([...marks.values()].map((e) => e.tags.wikidata))].filter((q) => /^Q\d+$/.test(q ?? "")), entries = new Map(), sights = {};
   for (const some of chunks(ids.sort(), 50)) {
     const { entities } = await ask("www.wikidata.org", { action: "wbgetentities", ids: some.join("|"), props: "claims|labels", languages: ["en", "zh-cn", "zh-hans", ...LANGUAGES].join("|") });
@@ -49,11 +59,13 @@ export async function addSights(folder, say) {
   const apart = (w, e) => Math.hypot((w.at[1] - e.lon) * 111320 * Math.cos((lat * Math.PI) / 180), (w.at[0] - e.lat) * 111320);
   for (const [l, e] of marks) {
     const id = `n${e.id}`, w = entries.get(e.tags.wikidata), own = w && apart(w, e) <= LINKED ? w : undefined, n = own?.labels ?? {};
+    // A camp's link on the map is usually a general page about the trek, so only Wikidata's counts.
+    const site = web((l.kind === "camp" || l.kind === "icefall" ? undefined : e.tags.website) ?? claim(own, "P856"));
     const names = Object.fromEntries(LANGUAGES.map((k) => [k, k === "zh" ? (n["zh-cn"] ?? n["zh-hans"] ?? n.zh)?.value : n[k]?.value]).filter(([, v]) => v && v !== l.name));
-    sights[id] = { kind: l.kind, name: l.name, at: [e.lat, e.lon], ...(l.height && { height: l.height }), ...(l.elevation && { elevation: l.elevation }), ...(number(e.tags.height) && l.kind === "fall" && { height: Math.round(number(e.tags.height)) }), ...(own && { wikidata: own.id }), ...(web(e.tags.website ?? claim(own, "P856")) && { website: web(e.tags.website ?? claim(own, "P856")) }), ...(Object.keys(names).length && { names }) };
+    sights[id] = { kind: l.kind, name: l.name, at: [e.lat, e.lon], ...(l.height && { height: l.height }), ...(l.elevation && { elevation: l.elevation }), ...(number(e.tags.height) && l.kind === "fall" && { height: Math.round(number(e.tags.height)) }), ...(own && { wikidata: own.id }), ...(site && { website: site }), ...(Object.keys(names).length && { names }) };
   }
   const lines = Object.entries(sights).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n");
   writeFileSync(join(folder, "sights.json"), `{"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"${new Date().toISOString().slice(0, 10)}",\n"sights":{\n${lines}\n}}\n`);
   const missed = labels.filter((l) => !marks.has(l)).map((l) => l.name);
-  say(`Sights: ${Object.keys(sights).length} peaks and waterfalls with a page.${missed.length ? ` Not found on the map: ${missed.join(", ")}.` : ""}`);
+  say(`Sights: ${Object.keys(sights).length} places with a page.${missed.length ? ` Not found on the map: ${missed.join(", ")}.` : ""}`);
 }

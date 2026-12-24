@@ -18,6 +18,8 @@
   "search.building": "{place}的建筑",
   "sight.peak": "山峰",
   "sight.fall": "瀑布",
+  "sight.camp": "营地",
+  "sight.icefall": "冰瀑",
   "search.add": "把 {name} 加到地图上",
   "search.build": "开始建造",
   "map.loading": "正在加载{place}...",
