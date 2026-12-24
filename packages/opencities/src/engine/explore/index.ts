@@ -9,7 +9,7 @@ import { loadRide, type Ride } from "./rides/index.ts";
 import { worldOf } from "./collide.ts";
 import { roofsNear } from "./roofs.ts";
 import { driveOf } from "./drive.ts";
-import { diveOf, FALL, hoverOf, launch } from "./jump.ts";
+import { ceilingOf, diveOf, FALL, hoverOf, launch } from "./jump.ts";
 import { postsOf } from "./posts.ts";
 import { FLYING, heldFor, ON_FOOT, rushOf } from "./rush.ts";
 import { roadsOf } from "./roads.ts";
@@ -25,7 +25,7 @@ export type StreetLoading = {
   solids(x: number, z: number): Solid[];
   placed(): void;
 };
-type Setting = { street?: StreetLoading; cancelled?: () => boolean; city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** People drive on the left here. */ left: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
+type Setting = { street?: StreetLoading; cancelled?: () => boolean; city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** The highest ground on the map, in meters. */ highest: number; /** People drive on the left here. */ left: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
 /** Where someone starts, in the scene's meters. */
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean; /** How far they look down at first. */ rise?: number };
 const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
@@ -33,7 +33,7 @@ const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
 export type Doing = { driving: boolean; hovering: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean };
 
 /** Someone in the city, on foot or on something to ride, seen from behind. */
-export async function explorer({ city, renderer, solids, decks, green, roads, reach, shops: file, spot, left, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
+export async function explorer({ city, renderer, solids, decks, green, roads, reach, highest, shops: file, spot, left, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name, renderer, city.light);
   if (cancelled()) { avatar.dispose(); return null; }
   const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces())), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
@@ -87,7 +87,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
     if (!air) { from = at.y; jumps = 0; }
     jumps++;
     diving = false;
-    rising = speed = launch(at.y - from, jumps);
+    rising = speed = launch(at.y - from, jumps, ceilingOf(highest, from));
     air = true;
     if (driving) car!.jump(jumps > 1 ? 1 : 0);
     else if (jumps > 1) avatar.flip();
@@ -231,7 +231,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
         floor = driving ? drive.floor(at, turn) : world.floor(at.x, at.y, at.z);
         // Small drops, such as a slope, are walked down instead of fallen.
         if (!air && at.y > floor + 0.5) { air = true; from = at.y; jumps = 0; speed = 1; }
-        if (air) { if (diving) rising = diveOf(rising, dt); else if (!hovering) rising -= FALL * dt; at.y += rising * dt; if (rising <= 0 && at.y <= floor) { at.y = floor; air = false; if (driving) car!.land(-rising); else if (!going) avatar.land(); if (pack) { pack = false; say(); } } } else at.y = floor;
+        if (air) { if (diving) rising = diveOf(rising, dt, ceilingOf(highest, from)); else if (!hovering) rising -= FALL * dt; at.y += rising * dt; if (rising <= 0 && at.y <= floor) { at.y = floor; air = false; if (driving) car!.land(-rising); else if (!going) avatar.land(); if (pack) { pack = false; say(); } } } else at.y = floor;
         if (!air) rising = 0;
         const up = air && (high || at.y - floor > 8);
         if (up !== high || (diving && !air)) { high = up; diving &&= air; say(); }

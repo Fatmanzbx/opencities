@@ -16,6 +16,7 @@ import { streetDemand, streetKeys, streetReady, STREET_MARGIN } from "./explore/
 import type { explorer, StreetLoading } from "./explore/index.ts";
 import type { ShopFile } from "./explore/shops.ts";
 import type { SmallMap } from "./explore/map.ts";
+import { highestOf } from "./hills.ts";
 
 export type Picked = { type: "building"; id: string; known: number; facts: Facts; edit?: Edits["buildings"][string]; at: [lat: number, lon: number] } | { type: "business"; business: Business } | { type: "sight"; id: string; sight: Sight };
 export type CameraPose = {
@@ -305,7 +306,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     return true;
   };
   /** The named sight under a tap or the mouse, with some room around it for fingers. */
-  const nameUnder = (e: PointerEvent, room: number) => tags.find((t) => { if (!t.sight || t.node.style.visibility === "hidden") return false; const r = t.node.getBoundingClientRect(); return e.clientX > r.left - room && e.clientX < r.right + room && e.clientY > r.top - room && e.clientY < r.bottom + room; })?.sight;
+  const nameUnder = (e: { clientX: number; clientY: number }, room: number) => tags.find((t) => { if (!t.sight || t.node.style.visibility === "hidden") return false; const r = t.node.getBoundingClientRect(); return e.clientX > r.left - room && e.clientX < r.right + room && e.clientY > r.top - room && e.clientY < r.bottom + room; })?.sight;
   /** The side to look from: open country far below, and not much of a turn. A cliff shows its face there, and a fall its whole drop. */
   const facing = (x: number, z: number, distance: number) => {
     const at = new THREE.Vector3(x, city.ground(x, z) + 12, z), eye = new THREE.Vector3();
@@ -931,6 +932,17 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     goTo(at: [lat: number, lon: number], distance = 800) { const [x, y] = flat(at); Object.assign(goal, { x: x / 2, z: -y / 2, distance }); nudge(); },
     /** Highlights a building, or a peak or waterfall with a page, by its map id and moves to it. */
     select: (building: string | null) => select(building, true),
+    /** Chooses whatever is at a spot on the screen, from -1 to 1 each way, while someone walks. It leaves them where they are. */
+    tap(x: number, y: number) {
+      const px = ((x + 1) / 2) * width, py = ((1 - y) / 2) * height, r = box.getBoundingClientRect();
+      const name = nameUnder({ clientX: r.left + px, clientY: r.top + py }, 6);
+      if (name) return select(name);
+      const caster = new THREE.Raycaster();
+      caster.setFromCamera(new THREE.Vector2(x, y), camera);
+      // Buildings without a map id have nothing to tell, but they still stand in front of others.
+      const hit = pick(caster.ray, [...solids(), ...walls()], city.ground);
+      select(hit?.id || null);
+    },
     /** Tints every building by how much is known about it. */
     needsHelp(show: boolean) { city.setHelp(show); wake(); },
     /** Moves the sun, or brings out the moon and the city's lights. Places open in the afternoon. */
@@ -1022,7 +1034,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         if (cancelled()) return null;
         const own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
         select(null);
-        const next = await explorer({ city, renderer, solids: streaming ? [] : walls(), street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
+        const next = await explorer({ city, renderer, solids: streaming ? [] : walls(), street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
         if (cancelled()) { next?.leave(); return null; }
         if (!next) return null;
         person = next;

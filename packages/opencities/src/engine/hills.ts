@@ -27,6 +27,9 @@ export function groundOf(hills?: Hills): Ground {
   };
 }
 
+/** The highest ground on the map, in meters. */
+export const highestOf = (hills?: Hills) => hills ? heightsOf(hills).reduce((a, b) => Math.max(a, b), 0) : 0;
+
 const kept = new WeakMap<Hills, Float32Array>();
 function heightsOf(hills: Hills) {
   let up = kept.get(hills);

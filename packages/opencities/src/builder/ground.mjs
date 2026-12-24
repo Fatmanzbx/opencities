@@ -51,6 +51,10 @@ export function stepsOf(up, low) {
   return Array.from(up, (v) => { const d = Math.round((v - low) * 10), s = d - before; before = d; return s; });
 }
 
+/** The most heights along one side of the grid. A wide map spaces them further apart, because twice as wide would take four times the memory. */
+const ALONG = 841;
+export const stepFor = (half, step) => Math.max(step, Math.ceil((2 * half) / (ALONG - 1)));
+
 /** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets. With `survey`, the US survey is asked first. */
 export async function hillsFor(center, half, step = 32, { survey = false, known = null, tall = null, lakes = [], say = () => {} } = {}) {
   const across = Math.round((2 * half) / step) + 1;

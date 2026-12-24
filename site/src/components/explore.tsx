@@ -5,13 +5,14 @@ import { LanguagePicker } from "./language";
 import { useText, useWhere } from "./text";
 import { PlaceCard } from "./card";
 import { Globe } from "./globe";
+import { NearButton, type OnNear } from "./near";
 
 const KINDS = ["all", "city", "park"] as const;
 
 /** Every place, on a globe and as pictures. */
-export function Explore({ places, current, onPick, onAdd, onClose }: { places: Listed[]; current: Listed; onPick: (p: Listed) => void; onAdd: (name: string) => void; onClose: () => void }) {
+export function Explore({ places, current, onPick, onNear, onAdd, onClose }: { places: Listed[]; current: Listed; onPick: (p: Listed) => void; onNear: OnNear; onAdd: (name: string) => void; onClose: () => void }) {
   const { t, count, language } = useText(), { country: named } = useWhere();
-  const [query, setQuery] = useState(""), [kind, setKind] = useState<(typeof KINDS)[number]>("all"), [country, setCountry] = useState(""), [hover, setHover] = useState<string | null>(null), [dive, setDive] = useState<Listed | null>(null);
+  const [query, setQuery] = useState(""), [kind, setKind] = useState<(typeof KINDS)[number]>("all"), [country, setCountry] = useState(""), [hover, setHover] = useState<string | null>(null), [dive, setDive] = useState<Listed | null>(null), [lost, setLost] = useState(false);
   const typed = useDeferredValue(query), box = useRef<HTMLDivElement>(null);
   const countries = useMemo(() => [...new Map(places.map((p) => [p.country, named(p)]))].sort((a, b) => a[1].localeCompare(b[1], language)), [places, named, language]);
   const shown = useMemo(() => search(places, typed).filter((p) => (kind === "all" || p.kind === kind) && (!country || p.country === country)), [places, typed, kind, country]);
@@ -36,7 +37,11 @@ export function Explore({ places, current, onPick, onAdd, onClose }: { places: L
         <div className="grid gap-3 border-b border-line p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3 max-lg:hidden"><button onClick={onClose} className="-ml-2 min-h-11 rounded-lg px-2 text-left font-medium text-link">← {t("back", { place: current.name })}</button><LanguagePicker /></div>
           <h2 className="text-[2.75rem] leading-none max-lg:hidden">{count("explore.title", places.length)}</h2>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search.hint")} aria-label={t("search")} className="min-h-12 w-full rounded-lg border border-line bg-surface px-4 placeholder:text-muted" />
+          <div className="flex gap-2">
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search.hint")} aria-label={t("search")} className="min-h-12 w-full min-w-0 rounded-lg border border-line bg-surface px-4 placeholder:text-muted" />
+          <NearButton places={places} onFound={(p, spot) => { setLost(!p); onNear(p, spot); if (p) pick(p); }} />
+          </div>
+          {lost && <p role="alert" className="text-base">{t("near.failed")}</p>}
           <div className="flex flex-wrap items-center gap-2">
             {KINDS.map((id) => <button key={id} aria-pressed={kind === id} onClick={() => setKind(id)} className={`min-h-10 rounded-lg border px-3 font-medium ${kind === id ? "border-ink bg-ink text-page" : "border-line hover:border-ink"}`}>{t(`kind.${id}`)}</button>)}
             {countries.length > 1 && (

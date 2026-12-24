@@ -14,7 +14,7 @@ const HELP = `OpenCities: build our cities in 3D, together.
   opencities new "Portland, Maine"       Build a city, town or national park from open map data
       --at "Yosemite Village"             Center the map on a spot, or on "lat, lon"
       --name London                       Call it this, if the map's name isn't the usual one
-      --reach 3000                        Meters from the center to the edge (1000 to 8000)
+      --reach 3000                        Meters from the center to the edge (1000 to 15000)
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
       --most 40000                        Draw up to this many buildings, for a dense city (at most 44200)
       --photo-year 2021                   Use an older aerial photo (France only)
@@ -42,9 +42,9 @@ const { values, positionals: [command, target, file] } = parseArgs({ allowPositi
 const say = (...m) => console.log(...m);
 
 async function create(query) {
-  const { fameOf, lookUp, namesOf, qualifies, reachOf, slug, spot } = await import("../src/builder/places.mjs");
+  const { fameOf, FURTHEST, lookUp, namesOf, qualifies, reachOf, slug, spot } = await import("../src/builder/places.mjs");
   const { buildScene, collegesIn, halfOf, leaveOut, mostFor, parksIn, readMap } = await import("../src/builder/scene.mjs");
-  const { beyondFor, hillsFor, photosAt, photosFor } = await import("../src/builder/ground.mjs");
+  const { beyondFor, hillsFor, photosAt, photosFor, stepFor } = await import("../src/builder/ground.mjs");
   const { tallSpots, wideWater } = await import("../src/builder/bare.mjs");
   const { insideOf } = await import("../src/builder/geo.mjs");
   const { canopyFor } = await import("../src/builder/canopy.mjs");
@@ -58,8 +58,8 @@ async function create(query) {
   // Only places made by this command have a "built" date. The first four hold laser scan detail it can't make again.
   if (old && !old.built) throw new Error(`${place.name} was made with laser scans, and rebuilding it here would replace them with estimates. Improve its buildings instead, as described in AGENTS.md.`);
   const center = (values.at ? await spot(values.at) : place.center).map((n) => Math.round(n * 1e5) / 1e5);
-  const reach = Math.min(8000, Math.max(1000, Number(values.reach) || reachOf(place)));
-  const most = Math.min(mostFor(8000), Number(values.most) || old?.most || mostFor(reach));
+  const reach = Math.min(FURTHEST, Math.max(1000, Number(values.reach) || reachOf(place)));
+  const most = Math.min(mostFor(FURTHEST), Number(values.most) || old?.most || mostFor(reach));
   let rule = qualifies(place);
   // A small town may still be a college town, which only the map can say.
   const maybe = place.kind === "city" && !rule.ok;
@@ -83,7 +83,7 @@ async function create(query) {
   const bridges = contributed("bridges"), models = contributed("models");
   const park = place.kind === "park", mountains = park || hasMountains(center), aerial = photosAt(place.code, center);
   const known = await cityGround(center, box, say, map.ground.filter((e) => e.tags?.highway)).catch((e) => (say(`The country's own ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)), surveyor = known && groundCredit(center);
-  const { hills, relief, survey } = await hillsFor(center, halfOf(reach), mountains ? 20 : 32, { survey: park && place.code === "us", say, known, tall: needsBare(center) ? tallSpots([...map.buildings, ...map.parts]) : null, lakes: needsBare(center) ? wideWater(map.ground, center) : [] });
+  const { hills, relief, survey } = await hillsFor(center, halfOf(reach), stepFor(halfOf(reach), mountains ? 20 : 32), { survey: park && place.code === "us", say, known, tall: needsBare(center) ? tallSpots([...map.buildings, ...map.parts]) : null, lakes: needsBare(center) ? wideWater(map.ground, center) : [] });
   // Mountains don't stop at the map's edge, so the country around a park, or a city like Rio de Janeiro, is drawn too.
   const beyond = mountains && hills && relief > 250 ? await beyondFor(center, hills).catch((e) => (say(`The country beyond the map couldn't be read: ${e.message}`), null)) : null;
   // No photo reaches past the city that took it.

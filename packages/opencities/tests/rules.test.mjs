@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { qualifies, reachOf, slug } from "../src/builder/places.mjs";
+import { FURTHEST, qualifies, reachOf, slug } from "../src/builder/places.mjs";
+import { stepFor } from "../src/builder/ground.mjs";
+import { halfOf } from "../src/builder/scene.mjs";
 import { clip, join, landFrom } from "../src/builder/shapes.mjs";
 import { area, project, tidy } from "../src/builder/geo.mjs";
 import { treetops } from "../src/builder/canopy.mjs";
@@ -131,4 +133,11 @@ test("a place's size is what a visitor downloads", () => {
   assert.equal(downloadOf("far.webp", same), 100_000);
   assert.equal(downloadOf("far-small.webp", same), 0);
   assert.equal(downloadOf("preview.jpg", same), 0);
+});
+
+test("the widest map keeps its trees in place and its ground light, and smaller maps stay as sharp as before", () => {
+  assert.ok(halfOf(FURTHEST) * 2 <= 32767);
+  assert.ok((2 * halfOf(FURTHEST)) / stepFor(halfOf(FURTHEST), 20) <= 840);
+  assert.equal(stepFor(halfOf(8000), 20), 20);
+  assert.equal(stepFor(halfOf(12000), 32), 32);
 });

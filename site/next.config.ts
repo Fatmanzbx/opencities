@@ -22,7 +22,7 @@ const config: NextConfig = {
           { key: "Content-Security-Policy", value: ["default-src 'self'", `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self' blob:", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'"].join("; ") },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "microphone=(), camera=(), geolocation=()" },
+          { key: "Permissions-Policy", value: "microphone=(), camera=(), geolocation=(self)" },
         ],
       },
       // Anyone may load the cities and the viewer from their own site.
@@ -33,7 +33,7 @@ const config: NextConfig = {
     ];
   },
   // The music and avatars are kept outside the repository, because their licenses don't let others reuse them.
-  rewrites: async () => ["/music/:file", "/avatars/:path*"].map((source) => ({ source, destination: `https://3aab9avraqevzutu.public.blob.vercel-storage.com${source}` })),
+  rewrites: async () => ["/music/:path*", "/avatars/:path*"].map((source) => ({ source, destination: `https://3aab9avraqevzutu.public.blob.vercel-storage.com${source}` })),
   turbopack: { root: join(import.meta.dirname, ".."), rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
 };
 
