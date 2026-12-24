@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { Footer, Header } from "@/components/header";
-import { REPO, where } from "@/lib/brand";
-import { allPlaces } from "@/lib/places";
+import { REPO } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "About" };
 const a = "font-medium text-link underline";
@@ -41,8 +39,7 @@ const Part = ({ icon, tone, title, wide, children }: { icon: Mark; tone: keyof t
 );
 const Point = ({ icon, children }: { icon: Mark; children: React.ReactNode }) => <li className="flex gap-3.5"><span className="mt-0.5 text-muted"><Icon name={icon} size={24} /></span><span>{children}</span></li>;
 
-export default async function About() {
-  const places = (await allPlaces()).filter((p) => p.picture).slice(0, 4);
+export default function About() {
   return (
     <>
       <Header />
@@ -54,17 +51,6 @@ export default async function About() {
           </div>
           <Image src="/brand/logo.png" alt="The OpenCities beaver, in a hard hat, holding the earth" width={230} height={230} priority unoptimized className="max-md:-order-1 max-md:size-28" />
         </div>
-        <ul className="grid grid-cols-2 gap-3 pb-3 md:grid-cols-4">
-          {places.map((p) => (
-            <li key={p.id}>
-              <Link href={`/${p.id}`} aria-label={`${p.name}, ${where(p)}`} className="group relative block aspect-[8/5] overflow-hidden rounded-lg">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/places/${p.id}/preview-small.webp`} alt="" className="size-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
-                <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-3.5 pt-8 pb-2.5 leading-tight font-medium text-white">{p.name}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
         <div className="grid gap-5 md:grid-cols-2">
           <Part icon="open" tone="blue" title="What open source means here">
             <ul className="grid gap-3.5">
