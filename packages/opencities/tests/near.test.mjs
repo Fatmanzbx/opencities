@@ -27,6 +27,6 @@ test("each detailed landmark needs a full file and a small one, and nothing else
 });
 test("a hidden model is left out, and the others stay", () => {
   const m = { foot: 0, corners: [0, 0, 0, 10, 0, 0, 0, 10, 0], faces: [["", "plain", 0, 1, 2]] }, g = modelGeometry([m, m, m], () => 0);
-  hideModels(g, new Set()); assert.deepEqual(g.groups.map((x) => [x.start, x.count]), [[0, 9]].map(() => [0, g.attributes.position.count]));
+  hideModels(g, new Set()); assert.deepEqual(g.groups.map((x) => [x.start, x.count]), [[0, 9]].map(() => [0, g.index.count]));
   hideModels(g, new Set([1])); assert.deepEqual(g.groups.map((x) => [x.start, x.count]), [[0, 3], [6, 3]]);
 });

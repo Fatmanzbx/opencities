@@ -102,7 +102,7 @@ What we have learned so far about building cities, towns and national parks, and
 - Save three photo sizes by distance, with smaller copies for phones.
 - Leave out small, unnamed buildings far from the center before you leave out anything people would notice.
 - **Memory matters as much as the download.** Paris downloads about as much as London, but its sloped roofs and courtyards filled about 400 MB of memory, against 53 MB for London's. Phones have little to spare. When you add geometry for a whole city, count its corners first.
-- **Share corners, and fill typed arrays.** `cornersOf` in `engine/corners.ts` reuses the corners that two triangles of a wall have in common, and writes numbers straight into a `Float32Array`. Every building goes through it. That took about a quarter off the memory in every city, and the shapes stayed the same. Use it for any new geometry, and read shapes through `shapes()`, which handles shared corners.
+- **Share corners, and fill typed arrays.** `cornersOf` in `engine/corners.ts` reuses the corners that two triangles of a wall have in common, and writes numbers straight into a `Float32Array`. Every building, bridge, overpass and light landmark goes through it. That took about a quarter off the memory in every city, and the shapes stayed the same. Use it for any new geometry, and read shapes through `shapes()`, which handles shared corners.
 - **A very long landmark is simplified until it fits.** `npm run landmark` removes more small detail from the light shape of a palace such as the Louvre, and keeps the detail up close.
 
 ## By kind of place

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { cornersOf } from "./corners.ts";
 import { beyondFragment, LIGHT, terrainFragment, terrainVertex } from "./shaders.ts";
 
 /** Real ground heights on a square grid, in decimeters above the sea. Each number is the change from the one before it, row by row from the north, which keeps the file small. */
@@ -139,9 +140,9 @@ type Raised = { ground?: (x: number, z: number) => number; /** Which decks are e
 
 /** Bridges and raised roads: a road on top, a side you can see, and a soffit. Ramps reach the ground, and edges have a low wall except where another road joins. */
 export function deckGeometry(decks: Deck[], road: string, colors?: string[], { ground = () => 0, banks, posts = [] }: Raised = {}) {
-  const position: number[] = [], normal: number[] = [], wall: number[] = [], build: number[] = [], paint: number[] = [];
+  const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4, aPaint: 3 });
   const top = new THREE.Color(road).toArray(), solid = new Set(banks), concrete = new THREE.Color("#a3a29d").toArray();
-  const face = (p: THREE.Vector3[], n: THREE.Vector3, color: number[], isTop = false) => { for (const i of [0, 1, 2, 0, 2, 3]) { position.push(p[i].x, p[i].y, p[i].z); normal.push(n.x, n.y, n.z); wall.push(0, isTop ? -1 : 20); build.push(5, 0, 5, 20); paint.push(...color); } };
+  const face = (p: THREE.Vector3[], n: THREE.Vector3, color: number[], isTop = false) => { for (const i of [0, 1, 2, 0, 2, 3]) { all.start(); all.add(p[i].x, p[i].y, p[i].z); all.add(n.x, n.y, n.z); all.add(0, isTop ? -1 : 20); all.add(5, 0, 5, 20); all.add(color[0], color[1], color[2]); all.end(); } };
   const CELL = 30, squares = new Map<string, { index: number; a: THREE.Vector3; b: THREE.Vector3; half: number }[]>();
   /** Whether another raised road carries on past this edge. */
   const joined = (index: number, x: number, y: number, z: number) => (squares.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []).some((s) => {
@@ -193,7 +194,5 @@ export function deckGeometry(decks: Deck[], road: string, colors?: string[], { g
     box(0, 0.7, width / 2 - 0.4, high - 1.1, high);
     for (const side of width > 9 ? [-width / 4, width / 4] : [0]) box(side, 0.55, 0.55, foot, high - 1);
   }
-  const g = new THREE.BufferGeometry();
-  for (const [name, list, size] of [["position", position, 3], ["normal", normal, 3], ["aWall", wall, 2], ["aBuild", build, 4], ["aPaint", paint, 3]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
-  return g;
+  return all.done();
 }

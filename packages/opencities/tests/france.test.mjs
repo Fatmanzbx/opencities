@@ -7,6 +7,9 @@ import { area, boxOf, project } from "../src/builder/geo.mjs";
 import { cut, piecesOf, roofRow, sharedWalls } from "../src/builder/mansard.mjs";
 import { levels } from "../src/builder/roads.mjs";
 import { bridgesIn } from "../src/builder/scene.mjs";
+import { deckGeometry } from "../src/engine/hills.ts";
+import { landmarkGeometry } from "../src/engine/landmarks.ts";
+import { modelGeometry } from "../src/engine/models.ts";
 import { partGeometry, setBack } from "../src/engine/parts.ts";
 
 const square = (x, y, w, h = w) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
@@ -71,4 +74,14 @@ test("walls and roofs share their corners, so big cities fit in memory", () => {
     assert.ok(g.attributes.position.count <= g.index.count * 0.8, `roof ${roof}: ${g.attributes.position.count} corners for ${g.index.count / 3} triangles`);
     assert.ok(g.index.array.every((i) => i < g.attributes.position.count));
   }
+});
+
+test("bridges, measured towers and light landmarks share their corners too", () => {
+  const box = { foot: 0, corners: [0, 0, 0, 100, 0, 0, 0, 100, 0, -100, 0, 0], faces: [["#d9ccb0", "plain", 0, 1, 2, 0, 2, 3]] };
+  const shapes = {
+    bridge: deckGeometry([[12, 0, 0, 20, 200, 0, 20, 400, 40, 20]], "#777777"),
+    tower: landmarkGeometry([{ color: "#cccccc", levels: [[0, ...square(0, 0, 40).flat()], [200, ...square(10, 10, 20).flat()]] }], [["#cccccc", 1, 0, 0, 0, 0, 0, 90]], () => 0),
+    landmark: modelGeometry([box], () => 0),
+  };
+  for (const [name, g] of Object.entries(shapes)) assert.ok(g.index && g.attributes.position.count < g.index.count, name);
 });

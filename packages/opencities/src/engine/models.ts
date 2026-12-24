@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { cornersOf } from "./corners.ts";
 import { BAY } from "./facades.ts";
 import { FACADE } from "./shaders.ts";
 
@@ -10,9 +11,7 @@ const KINDS = { plain: FACADE.plain, windows: FACADE.punched, glass: FACADE.glas
 const GENTLE = Math.cos((38 * Math.PI) / 180);
 
 export function modelGeometry(models: Model[], known: (id: string | 0) => number) {
-  let count = 0;
-  for (const m of models) for (const f of m.faces) count += f.length - 2;
-  const position = new Float32Array(count * 3), normal = new Float32Array(count * 3), wall = new Float32Array(count * 2), build = new Float32Array(count * 4), paint = new Float32Array(count * 3);
+  const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4, aPaint: 3 }, 24);
   const from: number[] = [];
   let k = 0;
   models.forEach(({ id, foot, corners, faces }, index) => {
@@ -37,19 +36,22 @@ export function modelGeometry(models: Model[], known: (id: string | 0) => number
       c.forEach((v, i) => {
         const own = flat[g][Math.floor(i / 3)], n = own.clone().normalize(), p = at[v], up = n.y;
         const soft = around[v].reduce((s, o) => (o.dot(n) > GENTLE * o.length() ? s.add(o) : s), new THREE.Vector3()).normalize();
-        position.set([p.x, p.y, p.z], k * 3);
-        normal.set([soft.x, soft.y, soft.z], k * 3);
+        all.start();
+        all.add(p.x, p.y, p.z);
+        all.add(soft.x, soft.y, soft.z);
         // Windows are counted along the wall. Anything that faces the sky is a roof.
-        wall.set(up > 0.25 ? [0, -1] : [(p.x * n.z - p.z * n.x) / Math.max(0.2, Math.hypot(n.x, n.z)) / (BAY[facade] ?? 3), Math.max(0, p.y - street)], k * 2);
-        build.set([11 + (index % 89), known(id ?? 0), facade, tall], k * 4);
+        if (up > 0.25) all.add(0, -1);
+        else all.add((p.x * n.z - p.z * n.x) / Math.max(0.2, Math.hypot(n.x, n.z)) / (BAY[facade] ?? 3), Math.max(0, p.y - street));
+        all.add(11 + (index % 89), known(id ?? 0), facade, tall);
         // A flat roof over windows shows the aerial photo.
-        paint.set(up > 0.95 && facade !== FACADE.plain ? [-1, -1, -1] : tint, k * 3);
+        const color = up > 0.95 && facade !== FACADE.plain ? [-1, -1, -1] : tint;
+        all.add(color[0], color[1], color[2]);
+        all.end();
         k++;
       });
     });
   });
-  const g = new THREE.BufferGeometry();
-  for (const [name, list, size] of [["position", position, 3], ["normal", normal, 3], ["aWall", wall, 2], ["aBuild", build, 4], ["aPaint", paint, 3]] as const) g.setAttribute(name, new THREE.BufferAttribute(list, size));
+  const g = all.done();
   /** Where each model starts, so one can be left out while its detailed version shows. */
   g.userData.from = [...from, k];
   return g;
