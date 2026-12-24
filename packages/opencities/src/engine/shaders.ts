@@ -3,7 +3,7 @@ export const LIGHT = { sky: "#4a80b4", mid: "#9dbfd6", horizon: "#ecdcc6", storm
 /** Where the sun is: east, up, south. Shadows on the ground use the same direction. */
 export const SUN = [-0.62, 0.6, 0.5] as const;
 
-export type Look = { walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number };
+export type Look = { walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number };
 
 /** The time of day. See light.ts. */
 const day = /* glsl */ `
@@ -292,15 +292,47 @@ export const terrainFragment = /* glsl */ `
   ${sunlight}
   uniform sampler2D uPaint; uniform vec3 uWaterColor; uniform vec3 uRoadColor; uniform float uHalf; uniform float uStorm;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
+  #ifdef CLIFFS
+  float dots(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dots(i), dots(i + vec2(1.0, 0.0)), f.x), mix(dots(i + vec2(0.0, 1.0)), dots(i + vec2(1.0, 1.0)), f.x), f.y); }
+  float rough(vec2 p) { return soft(p) * 0.5 + soft(p * 2.1 + 5.0) * 0.27 + soft(p * 4.3 + 11.0) * 0.15 + soft(p * 8.9 + 17.0) * 0.08; }
+  /** Granite seen from the side, at a spot along the wall and up it: broad stains, streaks that water left, and ledges. */
+  float granite(vec2 p, float d) {
+    // Bent a little everywhere, so no line is ever straight.
+    vec2 q = p + 26.0 * (vec2(rough(p / 90.0), rough(p / 90.0 + 40.0)) - 0.5);
+    float broad = rough(q / vec2(150.0, 230.0)), streak = rough(q / vec2(17.0, 330.0) + 31.0), slab = rough(q / vec2(60.0, 38.0) + 3.0);
+    float near = 1.0 - smoothstep(500.0, 2600.0, d), fine = rough(q / vec2(5.0, 11.0)) - 0.5;
+    return 0.66 + 0.56 * broad - 0.30 * smoothstep(0.52, 0.72, streak) * smoothstep(0.35, 0.6, broad) + 0.26 * (slab - 0.5) + 0.34 * fine * near;
+  }
+  #endif
   void main() {
     vec4 plain = texture2D(uPaint, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5);
     if (plain.a < 0.5) discard;
     vec3 n = normalize(vNormal2), c = plain.rgb;
     vec3 real = fromAbove(vPos.xz);
     float grain = fract(sin(dot(floor(vPos.xz * 2.5), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    #ifndef CLIFFS
     real *= 1.0 + 0.07 * grain * (1.0 - smoothstep(150.0, 420.0, vDist));
+    #else
+    // Blades and clumps of grass, close up.
+    real *= 1.0 + (0.55 * (rough(vPos.xz * 3.0) - 0.5) + 0.3 * (rough(vPos.xz * 0.7) - 0.5)) * (1.0 - smoothstep(20.0, 160.0, vDist));
+    // A photo from above is only a smear on a wall, so steep rock is drawn, in the color the photo has around it.
+    float wall = 1.0 - smoothstep(0.42, 0.66, n.y);
+    // Brush, stones and grass, where the photo runs out of detail.
+    real *= 1.0 + (0.42 * (rough(vPos.xz / 3.5) - 0.5) + 0.34 * (rough(vPos.xz / 16.0 + 9.0) - 0.5)) * (1.0 - smoothstep(700.0, 3200.0, vDist));
+    if (wall > 0.0) {
+      vec3 around = texture2D(uPhotoFar, vec2(vPos.x, -vPos.z) / (2.0 * uWidth.z) + 0.5, 4.0).rgb;
+      vec2 side = abs(n.xz) / max(0.001, abs(n.x) + abs(n.z));
+      float rock = granite(vPos.zy, vDist) * side.x + granite(vPos.xy, vDist) * side.y;
+      real = mix(real, mix(vec3(0.74, 0.71, 0.66), around, 0.3) * rock, wall * 0.9);
+    }
+    #endif
     // Rivers and lakes are painted in one color, which tells them apart. A photo of one is often murky, so it keeps only some of it.
     float dry = smoothstep(0.02, 0.07, distance(plain.rgb, uWaterColor));
+    #ifdef CLIFFS
+    // Water on a wall is a waterfall, which is drawn on its own.
+    dry = max(dry, wall);
+    #endif
     c = mix(c, mix(mix(real, uWaterColor, 0.6), real, dry), uPhoto);
     // Snow settles on land.
     c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8 * dry);
@@ -308,7 +340,22 @@ export const terrainFragment = /* glsl */ `
     float facing = dot(n, uSun) / uSun.y;
     c *= mix(1.0, clamp(facing, 0.45, 1.4), 0.55 * (1.0 - uStorm * 0.6));
     c = mix(c, vec3(0.13, 0.16, 0.24), uDark * (1.0 - uStorm * 0.8) * (1.0 - reached(vPos, n))) * uGround;
+    #ifndef COUNTRY
     c += (1.0 - smoothstep(0.015, 0.05, distance(plain.rgb, uRoadColor))) * uNight * vec3(0.30, 0.17, 0.07);
+    #endif
+    gl_FragColor = vec4(haze(c, vDist), 1.0);
+  }
+`;
+
+/** The country beyond a mountain map's edge, seen only from far away. */
+export const beyondFragment = /* glsl */ `
+  ${fog}
+  uniform sampler2D uBeyond; uniform float uSeen; uniform vec3 uWild; uniform float uHalf; uniform float uStorm;
+  varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
+  void main() {
+    vec3 c = mix(uWild, texture2D(uBeyond, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5).rgb, uSeen);
+    c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8);
+    c *= mix(1.0, clamp(dot(normalize(vNormal2), uSun) / uSun.y, 0.45, 1.4), 0.55 * (1.0 - uStorm * 0.6)) * uGround;
     gl_FragColor = vec4(haze(c, vDist), 1.0);
   }
 `;

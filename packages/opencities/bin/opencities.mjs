@@ -37,9 +37,9 @@ const { values, positionals: [command, target, file] } = parseArgs({ allowPositi
 const say = (...m) => console.log(...m);
 
 async function create(query) {
-  const { lookUp, namesOf, qualifies, reachOf, slug, spot } = await import("../src/builder/places.mjs");
+  const { fameOf, lookUp, namesOf, qualifies, reachOf, slug, spot } = await import("../src/builder/places.mjs");
   const { buildScene, collegesIn, halfOf, parksIn, readMap } = await import("../src/builder/scene.mjs");
-  const { hillsFor, photosFor } = await import("../src/builder/ground.mjs");
+  const { beyondFor, hillsFor, photosFor } = await import("../src/builder/ground.mjs");
   const { canopyFor } = await import("../src/builder/canopy.mjs");
   const { addRecords, cityTrees } = await import("../src/builder/records.mjs");
   const place = await lookUp(query);
@@ -68,17 +68,23 @@ async function create(query) {
   if (records) say(`Added ${records.added} heights from the city's own records.`);
   const contributed = (kind) => { const from = join(folder, kind); return existsSync(from) ? readdirSync(from).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(from, f), "utf8"))) : []; };
   const bridges = contributed("bridges"), models = contributed("models");
-  const { hills, relief } = await hillsFor(center, halfOf(reach), place.kind === "park" ? 24 : 32);
+  const park = place.kind === "park";
+  const { hills, relief, survey } = await hillsFor(center, halfOf(reach), park ? 20 : 32, { survey: park && place.code === "us", say });
+  // Mountains don't stop at the map's edge, so the country around a park is drawn too.
+  const beyond = park && hills && relief > 250 ? await beyondFor(center, hills).catch((e) => (say(`The country beyond the map couldn't be read: ${e.message}`), null)) : null;
   const canopy = place.code === "us" ? await canopyFor(center, halfOf(reach), parksIn(map, center)).catch((e) => (say(`Treetops couldn't be read from the aerial photo: ${e.message}`), null)) : null;
-  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, models, planted: own?.list, canopy });
+  // Without the counts, every peak and fall that Wikidata has is taken as equally known.
+  const sights = park ? map.ground.filter((e) => e.type === "node" && (e.tags?.natural === "peak" || e.tags?.waterway === "waterfall") && e.tags.wikidata).map((e) => e.tags.wikidata) : [];
+  const fame = await fameOf(sights).catch((e) => (say(`How well known each peak is couldn't be read, so they all count the same: ${e.message}`), Object.fromEntries(sights.map((q) => [q, 2]))));
+  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, models, planted: own?.list, canopy, beyond, fame });
   if (hills) {
     // Hills are drawn only where there is land.
     if (!scene.land.length) { const h = half * 2; scene.inland = true; scene.land = [[-h, -h, h, -h, h, h, -h, h]]; }
   }
   // Photos from last time still fit when the map covers the same ground. Delete far.webp to get new ones.
-  const same = old?.photos && old.reach === reach && String(old.center) === String(center) && ["near", "mid", "far"].every((n) => existsSync(join(folder, `${n}.webp`)));
+  const same = old?.photos && old.reach === reach && String(old.center) === String(center) && ["near", "mid", "far", ...(beyond ? ["beyond"] : [])].every((n) => existsSync(join(folder, `${n}.webp`)));
   let photos = same ? old.photos : null;
-  if (!same && place.code === "us") photos = await photosFor(center, reach, folder).catch((e) => (say(`No aerial photo: ${e.message}`), null));
+  if (!same && place.code === "us") photos = await photosFor(center, reach, folder, beyond).catch((e) => (say(`No aerial photo: ${e.message}`), null));
   const names = old?.names ?? (await namesOf(place.osm).catch(() => null));
   const today = new Date().toISOString().slice(0, 10);
   const about = {
@@ -87,7 +93,8 @@ async function create(query) {
     osm: place.osm, wikidata: place.wikidata, style: old?.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old?.maintainers ?? [], photos, counts, relief: Math.round(relief), built: today, added: old ? old.added : today, ...(old?.view && { view: old.view }), ...(old?.walk && { walk: old.walk }),
     sources: [
       { name: "OpenStreetMap contributors", license: "ODbL-1.0", url: "https://www.openstreetmap.org/copyright", used: "Buildings, streets, water, parks" },
-      { name: "Terrain Tiles (Mapzen, hosted by AWS)", license: "Various open licenses", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", used: "Ground heights" },
+      { name: "Terrain Tiles (Mapzen, hosted by AWS)", license: "Various open licenses", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", used: survey ? "The mountains beyond the map" : "Ground heights" },
+      ...(survey ? [{ name: "US Geological Survey 3DEP", license: "Public domain", url: "https://www.usgs.gov/3d-elevation-program", used: "Ground heights" }] : []),
       ...(records ? [records.source] : []),
       ...(own ? [own.source] : []),
       // Projects that contributed models came from stay credited.
