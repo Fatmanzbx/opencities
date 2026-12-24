@@ -8,7 +8,7 @@ OpenCities is a **100% open-source** 3D map of real cities and national parks. A
 
 **See it live: [opencities.dev](https://opencities.dev)**
 
-![Downtown San Francisco on OpenCities](docs/san-francisco.jpg)
+![The OpenCities home page, with Midtown Manhattan in 3D](docs/home.jpg)
 
 ## Contribute to the map
 
