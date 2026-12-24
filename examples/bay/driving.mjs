@@ -97,6 +97,10 @@ export function startDrive(region, road, carUrl, map) {
     if (!shown?.vehicle.ready()) return false;
     if (state.finished) return true;
     const next = Math.min(route.total, state.meters + state.speed * dt + 24 * dt * dt);
+    // A map can extend beyond the drivable surface. Keep braking room on the
+    // modeled road even when only the next area's manifest is unavailable.
+    const end = road.end(shown.area.center);
+    if (end < route.total && next >= end - EDGE_MARGIN) return false;
     if (shown.id === SF && next >= BRIDGE_ENTRY) return false;
     return covers({ ...shown.area, reach: shown.area.reach - EDGE_MARGIN }, route.at(next));
   }

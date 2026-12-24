@@ -237,5 +237,5 @@ export function createRoad(route, profile) {
     };
   }
 
-  return { height, localHeight, tunnel, mount };
+  return { height, localHeight, tunnel, mount, end: center => areaOf(center).to };
 }

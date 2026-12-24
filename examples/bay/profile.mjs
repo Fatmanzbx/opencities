@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { simplify } from "../../packages/opencities/src/builder/geo.mjs";
 import { flatten } from "../../packages/opencities/src/engine/data.ts";
 import { groundOf } from "../../packages/opencities/src/engine/hills.ts";
-import { makeRoute } from "./trip.mjs";
+import { makeRoute } from "./journey.mjs";
 
 const files = ["../../places/us/san-francisco/", "./bridge/", "../../places/us/oakland/"];
 const PORTALS = [[37.8089273, -122.3663349], [37.8101361, -122.3650432]];
