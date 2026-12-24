@@ -1,6 +1,6 @@
 // Copies the places into the site, gathers contributors' files, and bundles the viewer other sites can load.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { build } from "esbuild";
@@ -10,9 +10,22 @@ import { STREAMED } from "../../packages/opencities/src/streamed.mjs";
 import { PHOTO_BANDS } from "../../packages/opencities/src/engine/scenery-format.mjs";
 import { prepareScenery } from "./scenery.mjs";
 
-const site = join(dirname(fileURLToPath(import.meta.url)), ".."), from = join(site, "../places"), to = join(site, "public/places");
+const site = join(dirname(fileURLToPath(import.meta.url)), ".."), root = join(site, ".."), from = join(root, "places");
+const preview = process.argv.includes("--bay"), example = join(root, "examples/bay");
+const output = preview ? join(root, ".cache/bay-preview") : join(site, "public"), to = join(output, "places");
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
-rmSync(to, { recursive: true, force: true });
+const bay = [
+  ["us/san-francisco", join(from, "us/san-francisco")],
+  ["connector/bay-bridge", join(example, "bridge")],
+  ["us/oakland", join(from, "us/oakland")],
+];
+const dirs = (path) => readdirSync(path, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+const source = preview ? bay : dirs(from).flatMap((country) => dirs(join(from, country)).map((name) => [`${country}/${name}`, join(from, country, name)]));
+const route = preview ? json(join(example, "route.json")) : null, areas = [];
+if (preview) for (const file of [join(example, "index.html"), join(example, "trip.mjs"), ...bay.map(([, folder]) => join(folder, "place.json"))]) {
+  if (!existsSync(file)) throw new Error(`Missing Bay preview input: ${file}`);
+}
+rmSync(preview ? output : to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
 // The viewer's own code divides a map into squares, so the site and the viewer always agree.
 const { outputFiles: [engine] } = await build({ stdin: { contents: 'export { cut } from "./squares.ts"; export { applyEdits, howKnown } from "./data.ts"; export { STYLES } from "./styles.ts";', resolveDir: join(site, "../packages/opencities/src/engine"), loader: "ts" }, bundle: true, format: "esm", platform: "node", write: false });
@@ -21,20 +34,20 @@ const integrity = (data) => `sha256-${createHash("sha256").update(data).digest("
 const list = [], credits = {}, works = {};
 // GitHub usernames ignore capitals, so the same person always lands on one line.
 const credit = (user, place, kind) => { const u = (credits[user.toLowerCase()] ??= { user, places: {} }), p = (u.places[place] ??= {}); p[kind] = (p[kind] ?? 0) + 1; return p; };
-for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d.isDirectory())) for (const d of readdirSync(join(from, country.name), { withFileTypes: true }).filter((d) => d.isDirectory())) {
-  const folder = join(from, country.name, d.name);
+for (const [id, folder] of source) {
   // A place that is still being built has no place.json yet.
   if (!existsSync(join(folder, "place.json"))) continue;
-  const place = json(join(folder, "place.json"));
-  cpSync(folder, join(to, relative(from, folder)), { recursive: true, filter: (f) => !/\/(buildings|businesses|bridges|models|about\.json)$/.test(f) });
+  const place = json(join(folder, "place.json")), target = join(to, id);
+  if (preview && place.id !== id) throw new Error(`Expected Bay preview place ${id}, found ${place.id}`);
+  cpSync(folder, target, { recursive: true, filter: (f) => !/\/(buildings|businesses|bridges|models|about\.json)$/.test(f) });
   const read = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))) : []);
   // What each contributed file is called, so a pull request's certificate can name what it changed.
   for (const kind of ["buildings", "bridges", "businesses", "models"]) if (existsSync(join(folder, kind))) for (const f of readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json"))) { const x = json(join(folder, kind, f)); works[`${place.id}/${kind}/${f.slice(0, -5)}`] = { name: x.name, id: kind === "models" ? x.building : x.id ?? f, size: x.faces?.reduce((n, q) => n + q.length, 0) ?? x.sections?.length ?? 0 }; }
   const edits = { buildings: Object.fromEntries(read("buildings").map((b) => [b.id, b])), businesses: read("businesses") };
-  writeFileSync(join(to, relative(from, folder), "edits.json"), JSON.stringify(edits));
+  writeFileSync(join(target, "edits.json"), JSON.stringify(edits));
   // The map in squares, so the first view opens before the rest arrives.
   const facts = existsSync(join(folder, "facts.json")) ? json(join(folder, "facts.json")) : {};
-  const stream = STREAMED.has(place.id), scene = readFileSync(join(folder, "scene.json"));
+  const stream = preview || STREAMED.has(place.id), scene = readFileSync(join(folder, "scene.json"));
   const { base, spots, rows } = cut(applyEdits(JSON.parse(scene.toString("utf8")), edits, place.center), STYLES[place.style]?.tiles, (id) => howKnown(id, facts, edits), stream);
   const baseText = JSON.stringify(base), hash = createHash("sha256");
   const files = [["base", baseText], ...spots.map((spot) => {
@@ -44,20 +57,21 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
   })];
   for (const [name, text] of files) hash.update(name).update(text);
   // The folder is named after what is in it, so browsers can keep the files for good.
-  const made = hash.digest("hex").slice(0, 12), into = join(to, relative(from, folder), "squares", made);
+  const made = hash.digest("hex").slice(0, 12), into = join(target, "squares", made);
   mkdirSync(into, { recursive: true });
   for (const [name, text] of files) writeFileSync(join(into, `${name}.json`), text);
   // Tiny photos to look at while the real ones load.
-  if (place.photos) await Promise.all(["near", "mid", "far"].map((n) => sharp(join(folder, `${n}-small.webp`)).resize(512).webp({ quality: 60 }).toFile(join(to, relative(from, folder), `${n}-first.webp`))));
+  if (place.photos) await Promise.all(["near", "mid", "far"].map((n) => sharp(join(folder, `${n}-small.webp`)).resize(512).webp({ quality: 60 }).toFile(join(target, `${n}-first.webp`))));
   // The map needs only the names and heights of a park's sights.
-  if (existsSync(join(folder, "sights.json"))) writeFileSync(join(to, relative(from, folder), "sights.json"), JSON.stringify({ sights: Object.fromEntries(Object.entries(json(join(folder, "sights.json")).sights).map(([k, { kind, name, at, height, elevation, names }]) => [k, { kind, name, at, height, elevation, names }])) }));
-  const scenery = stream ? await prepareScenery(join(to, relative(from, folder)), existsSync(join(folder, "trees.bin")) ? readFileSync(join(folder, "trees.bin")) : null,
+  if (existsSync(join(folder, "sights.json"))) writeFileSync(join(target, "sights.json"), JSON.stringify({ sights: Object.fromEntries(Object.entries(json(join(folder, "sights.json")).sights).map(([k, { kind, name, at, height, elevation, names }]) => [k, { kind, name, at, height, elevation, names }])) }));
+  const scenery = stream ? await prepareScenery(target, existsSync(join(folder, "trees.bin")) ? readFileSync(join(folder, "trees.bin")) : null,
     place.photos ? PHOTO_BANDS.map((n) => join(folder, `${n}.webp`)) : null) : undefined;
   const squares = { made, spots, ...(stream && { stream, baseIntegrity: integrity(baseText), sceneIntegrity: integrity(scene), scenery }) };
-  writeFileSync(join(to, relative(from, folder), "place.json"), JSON.stringify({ ...place, squares }));
+  writeFileSync(join(target, "place.json"), JSON.stringify({ ...place, squares }));
   // The building panel downloads one small piece of what is known, and never the whole file.
-  mkdirSync(join(to, relative(from, folder), "about"), { recursive: true });
-  piecesOf(folder).forEach((p, i) => writeFileSync(join(to, relative(from, folder), "about", `${i}.json`), JSON.stringify(p)));
+  mkdirSync(join(target, "about"), { recursive: true });
+  piecesOf(folder).forEach((p, i) => writeFileSync(join(target, "about", `${i}.json`), JSON.stringify(p)));
+  if (preview) { areas.push({ id, center: place.center, reach: place.reach, name: place.name, spots: spots.length }); continue; }
   for (const who of place.maintainers ?? []) credit(who, place.id, "added");
   for (const kind of ["buildings", "bridges", "businesses"]) for (const x of read(kind)) {
     const p = credit(x.by, place.id, kind), sections = x.sections?.length ?? 0;
@@ -69,11 +83,18 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
   list.push({ id: place.id, name: place.name, region: place.region, country: place.country, names: place.names, kind: place.kind, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, added: place.added, buildings: place.counts?.drawn ?? null, edits: Object.keys(edits.buildings).length + edits.businesses.length });
 }
 const first = ["us/new-york", "us/chicago", "us/san-francisco", "us/washington", "us/scottsdale"], rank = (p) => { const i = first.indexOf(p.id); return i < 0 ? 99 : i; };
-list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
-writeFileSync(join(to, "index.json"), JSON.stringify(list));
-writeFileSync(join(to, "credits.json"), JSON.stringify(Object.values(credits)));
-writeFileSync(join(to, "works.json"), JSON.stringify(works));
+if (!preview) {
+  list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  writeFileSync(join(to, "index.json"), JSON.stringify(list));
+  writeFileSync(join(to, "credits.json"), JSON.stringify(Object.values(credits)));
+  writeFileSync(join(to, "works.json"), JSON.stringify(works));
+}
 // Walking is in files of its own, so a site that only shows a map never downloads it.
-rmSync(join(site, "public/viewer"), { recursive: true, force: true });
-await build({ entryPoints: { opencities: join(site, "../packages/opencities/src/engine/index.ts") }, bundle: true, splitting: true, minify: true, format: "esm", target: "es2022", outdir: join(site, "public"), chunkNames: "viewer/[name]-[hash]", logLevel: "warning" });
-console.log(`${list.length} places ready`);
+if (!preview) rmSync(join(output, "viewer"), { recursive: true, force: true });
+const entryPoints = { opencities: join(root, "packages/opencities/src/engine/index.ts"), ...(preview && { trip: join(example, "trip.mjs") }) };
+await build({ entryPoints, bundle: true, splitting: true, minify: true, format: "esm", target: "es2022", outdir: output, chunkNames: "viewer/[name]-[hash]", logLevel: "warning" });
+if (preview) {
+  cpSync(join(example, "index.html"), join(output, "index.html"));
+  writeFileSync(join(output, "region.json"), JSON.stringify({ areas, route }));
+  console.log(`${areas.length} Bay preview areas ready in ${output}`);
+} else console.log(`${list.length} places ready`);
