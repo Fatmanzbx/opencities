@@ -14,7 +14,7 @@ export default function About() {
         <p>The best 3D maps belong to companies, and developers can only rent them. OpenCities is open source, so you can download it, change it and use it in your own product. Anyone can improve it with the AI they already use.</p>
         <h2>What open source means here</h2>
         <ul>
-          <li>All of the code and city data is public <a className={a} href={REPO}>on GitHub</a>.</li>
+          <li>All of the code and city data is public <a className={a} href={REPO} target="_blank" rel="noopener noreferrer">on GitHub</a>.</li>
           <li>It is free, including for commercial projects.</li>
           <li>Anyone can suggest a change, and every change is public.</li>
         </ul>
@@ -30,7 +30,7 @@ export default function About() {
         <h2>Who checks the work</h2>
         <p>Every contribution passes automatic checks for its format, position, size and sources. Then a person reviews it on GitHub. New places stay marked as drafts until that review.</p>
         <h2>Licenses</h2>
-        <p>The code is MIT. City data built from OpenStreetMap is ODbL. Some places include data under other open licenses, and <a className={a} href={`${REPO}/blob/main/DATA-LICENSE.md`}>the data license page</a> lists all of them.</p>
+        <p>The code is MIT. City data built from OpenStreetMap is ODbL. Some places include data under other open licenses, and <a className={a} href={`${REPO}/blob/main/DATA-LICENSE.md`} target="_blank" rel="noopener noreferrer">the data license page</a> lists all of them.</p>
         <Footer />
       </main>
     </>

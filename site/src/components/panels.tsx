@@ -69,7 +69,7 @@ export function UsePanel({ place }: { place: Listed }) {
               <li key={f}><a href={`${base}/${f}`} download className="block rounded-xl bg-surface px-4 py-3 hover:brightness-95"><b className="block font-extrabold text-link underline">{f}</b>{what}</a></li>
             ))}
           </ul>
-          <p>Or take everything: <a href={REPO} className="font-bold text-link underline">clone the repo</a>.</p>
+          <p>Or take everything: <a href={REPO} target="_blank" rel="noopener noreferrer" className="font-bold text-link underline">clone the repo</a>.</p>
         </>
       )}
       {way === "mcp" && (
