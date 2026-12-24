@@ -37,13 +37,13 @@ export function readNear(file: ArrayBuffer) {
   return { head, index, place, normal, color, picture, image: head.picture ? all.slice(at) : null };
 }
 
-/** Swaps a landmark's plain shape for its detailed one while the view is close, one download at a time. */
+/** Swaps a landmark's plain shape for its detailed one while the view is close, one download at a time. `spots` may grow as more of the map arrives. */
 export function nearby(spots: Spot[], folder: string, host: Host, wake: () => void) {
   const shown = new Map<number, Shown>(), failed = new Set<number>(), eye = new THREE.Vector3(), most = host.small ? 3 : 5, view = new THREE.Frustum();
   let loading: { spot: Spot; stop: AbortController } | null = null, gone = false;
   const away = (s: Spot) => s.box.distanceToPoint(eye);
   // A long building fills more of the screen, so its detail shows from farther away.
-  const reach = new Map(spots.map((s) => [s, NEAR + Math.max(...s.box.getSize(new THREE.Vector3()).toArray()) * 0.25]));
+  const reach = (s: Spot) => NEAR + Math.max(...s.box.getSize(new THREE.Vector3()).toArray()) * 0.25;
   /** What is on the screen comes first, then what is closest. */
   const order = (s: Spot) => away(s) + (view.intersectsBox(s.box) ? 0 : 2000);
 
@@ -122,7 +122,7 @@ export function nearby(spots: Spot[], folder: string, host: Host, wake: () => vo
       for (const s of [...shown.values()]) if (away(s.spot) > GONE) drop(s);
       if (loading && away(loading.spot) > GONE) { loading.stop.abort(); loading = null; }
       if (!loading) {
-        const next = spots.filter((s) => !shown.has(s.index) && !failed.has(s.index) && away(s) < reach.get(s)!).sort((a, b) => order(a) - order(b))[0];
+        const next = spots.filter((s) => !shown.has(s.index) && !failed.has(s.index) && away(s) < reach(s)).sort((a, b) => order(a) - order(b))[0];
         if (next) {
           // When enough are open, a closer one takes the place of the farthest.
           const farthest = [...shown.values()].sort((a, b) => away(b.spot) - away(a.spot))[0];

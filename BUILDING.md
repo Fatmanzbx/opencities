@@ -116,17 +116,20 @@ Every place must stay within these limits, measured by `npm run speed -- fr/pari
 | Page memory | 150 MB | 384 MB | 29 MB |
 | Map data before it opens | 2.5 MB | 3.5 MB | 1.6 MB |
 
-Times depend on the computer, so compare with Paris on the same one. The other three don't. Paris and Yosemite load by squares today. The other places still load whole, and some are over these limits until they switch.
+Times depend on the computer, so compare with Paris on the same one. The other three don't. `npm run check` also works out the graphics memory without a browser, so a new place that is too heavy can't be merged by accident.
+
+Every place loads by squares, and a new one does too without any extra work. On the same test, London went from 3.0 to 1.0 s, New York to 1.0 s and Tokyo to 1.1 s. The smaller cities open in about half a second.
 
 How Paris got there, and what to keep doing:
 
-- **Cut the map into squares.** `cut` in `engine/squares.ts` divides buildings, sections and raised roads into squares of 500 m to 4 km, smaller where it is dense. `site/scripts/prepare.mjs` makes the files, so `scene.json` never changes and nobody does this by hand. `SQUARES` there lists the places that use them.
+- **Cut the map into squares.** `cut` in `engine/squares.ts` divides buildings, sections, landmarks and raised roads into squares of 500 m to 4 km, smaller where it is dense. `site/scripts/prepare.mjs` makes the files, so `scene.json` never changes and nobody does this by hand. The viewer cuts `scene.json` the same way when a site serves a place without those files.
 - **First view first.** The place opens when the squares in view are built. The rest follow, nearest first. If a file can't be loaded, the viewer takes that square from `scene.json`.
+- **Nothing waits for what isn't on the screen.** London's landmarks and the facts about its buildings were almost half of what it downloaded before opening. Landmarks now come with their square, and `facts.json` comes after the first view.
 - **Work in short steps.** Anything longer than about 50 ms on a slow phone freezes the page. Give new work to `bringIn` as steps. Pausing after every tiny step is slow too: it took up almost half of Paris's opening time, so steps under 30 ms run together.
 - **Keep shapes once.** After a shape is on the graphics chip, `letGo` drops the page's copy. Whoever needs its corners later, such as someone walking on a roof, makes that one square again with `pieces()`.
 - **Use small numbers.** `compact` stores a corner in 36 to 40 bytes instead of 48 to 60. Positions stay exact.
 - **Unpack photos in the background,** and show a tiny one first. `picture` in `engine/detail.ts` does the first, and `prepare.mjs` makes the tiny ones.
-- **Prove that it looks the same.** Compare pictures of the opening view, from above, at street level, at sunset and at night. In Paris at most 0.007% of the pixels changed, and in Yosemite none.
+- **Prove that it looks the same.** Compare pictures of the opening view, from above, at street level, at sunset and at night. Across all 13 places at most 0.05% of the pixels changed.
 
 Older lessons that still hold:
 

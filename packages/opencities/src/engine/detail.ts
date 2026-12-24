@@ -3,7 +3,7 @@ import type { Ground } from "./hills.ts";
 import { treeFragment, treeShadowVertex, treeVertex } from "./shaders.ts";
 
 /** Where a place's photos and trees are, and half the width of each photo in meters. Null means the place has no photos. */
-export type Extras = { /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Traffic drives on the left. */ left?: boolean; /** The place loads a square at a time. */ squares?: boolean; base: string; photos: [near: number, mid: number, far: number] | null };
+export type Extras = { /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Traffic drives on the left. */ left?: boolean; /** Tiny photos to show first, which opencities.dev makes for each place. */ first?: boolean; base: string; photos: [near: number, mid: number, far: number] | null };
 /** How far around the center shadows also fall on other buildings, in meters. */
 const SHADED = 1750;
 /** The same for the wider map that hilly cities use. */
@@ -58,8 +58,8 @@ function treeGeometry(fine: boolean, conifer = false) {
 }
 
 /** Loads a photo, unpacked away from the page's own work where the browser can. */
-export async function picture(url: string, unpack = true): Promise<THREE.Texture> {
-  if (!unpack || !UNPACKS()) return new THREE.TextureLoader().loadAsync(url);
+export async function picture(url: string): Promise<THREE.Texture> {
+  if (!UNPACKS()) return new THREE.TextureLoader().loadAsync(url);
   const t = new THREE.Texture<ImageBitmap>(await new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" }).loadAsync(url));
   t.flipY = false;
   t.needsUpdate = true;
@@ -73,7 +73,7 @@ const UNPACKS = () => {
   return typeof createImageBitmap === "function" && safari >= 17 && firefox >= 98;
 };
 
-export function buildDetail({ base, photos, conifers, squares, town = 1 }: Extras & { town?: number }, scene: THREE.Scene, blocks: () => THREE.BufferGeometry[], light: Uniforms, ground: Ground, hilly: boolean, shadowOf: (vertexShader: string, geometry: THREE.BufferGeometry) => THREE.Mesh) {
+export function buildDetail({ base, photos, conifers, first, town = 1 }: Extras & { town?: number }, scene: THREE.Scene, blocks: () => THREE.BufferGeometry[], light: Uniforms, ground: Ground, hilly: boolean, shadowOf: (vertexShader: string, geometry: THREE.BufferGeometry) => THREE.Mesh) {
   const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
   blank.needsUpdate = true;
   const small = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
@@ -109,11 +109,11 @@ export function buildDetail({ base, photos, conifers, squares, town = 1 }: Extra
 
   /** Which photos are the sharp ones by now, so a small one that comes late never takes their place. */
   const sharp = new Set<string>();
-  const photosFrom = (renderer: THREE.WebGLRenderer, first = false) => (photos ? (["far", "mid", "near"] as const) : []).map(async (name) => {
-    const t = await picture(`${base}/${name}${first ? "-first" : small ? "-small" : ""}.webp`, squares), own = `uPhoto${name[0].toUpperCase()}${name.slice(1)}`, before = uniforms[own].value;
+  const photosFrom = (renderer: THREE.WebGLRenderer, tiny = false) => (photos ? (["far", "mid", "near"] as const) : []).map(async (name) => {
+    const t = await picture(`${base}/${name}${tiny ? "-first" : small ? "-small" : ""}.webp`), own = `uPhoto${name[0].toUpperCase()}${name.slice(1)}`, before = uniforms[own].value;
     t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    if (gone || (first && sharp.has(name))) return t.dispose();
-    if (!first) sharp.add(name);
+    if (gone || (tiny && sharp.has(name))) return t.dispose();
+    if (!tiny) sharp.add(name);
     renderer.initTexture(t);
     // The graphics chip has it now, and the unpacked picture is large.
     if (typeof ImageBitmap === "function" && t.image instanceof ImageBitmap) t.image.close();
@@ -176,15 +176,12 @@ export function buildDetail({ base, photos, conifers, squares, town = 1 }: Extra
       shade();
       const forest = fetch(`${base}/trees.bin`).then((r) => { if (!r.ok) throw new Error(`Trees: ${r.status}`); return r.arrayBuffer(); });
       const grow = (list: ArrayBuffer) => { if (gone) return; plant((planted = new Int16Array(list))); grown = true; done(); };
-      if (!squares) {
-        Promise.all([forest, ...photosFrom(renderer)]).then(([list]) => { grow(list as ArrayBuffer); loaded = true; }, () => {}); // Without them the plain city stays.
-        return;
-      }
+      // Without these the plain city stays.
       forest.then(grow).catch(() => {});
       if (!photos) return;
       // Small photos show within moments, and turn sharp when the full ones arrive.
       const seen = () => { if (gone) return; loaded = true; done(); };
-      Promise.all(photosFrom(renderer, true)).then(seen, () => {});
+      if (first) Promise.all(photosFrom(renderer, true)).then(seen, () => {});
       Promise.all(photosFrom(renderer)).then(seen, () => {});
     },
     /** Gets the photos again after the graphics chip lost them. */

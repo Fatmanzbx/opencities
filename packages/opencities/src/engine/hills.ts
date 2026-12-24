@@ -133,7 +133,7 @@ export function buildBeyond(beyond: Beyond, hills: Hills, ground: Ground, wild: 
   let gone = false;
   return {
     mesh,
-    load(url: string, done: () => void, unpack = false) { picture(url, unpack).then((t) => { if (gone) return t.dispose(); photo.value?.dispose(); photo.value = t; done(); }, () => {}); },
+    load(url: string, done: () => void) { picture(url).then((t) => { if (gone) return t.dispose(); photo.value?.dispose(); photo.value = t; done(); }, () => {}); },
     settle(step: number) { if (photo.value) seen.value += (1 - seen.value) * step; },
     dispose() { gone = true; photo.value?.dispose(); },
   };

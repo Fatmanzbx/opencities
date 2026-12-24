@@ -60,20 +60,26 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (!r.ok) { if (fallback !== undefined) return fallback; throw new Error(`${id} could not be loaded (${r.status}).`); }
     return r.json() as Promise<T>;
   };
-  const rest = Promise.all([get<Record<string, Facts>>("facts.json", {}), get<Edits>("edits.json", { buildings: {}, businesses: [] })]);
-  // Whoever closes the map early never waits for these.
-  rest.catch(() => {});
-  const place = await get<Place>("place.json"), plan = place.squares, within = `squares/${plan?.made}`;
+  const editsHere = get<Edits>("edits.json", { buildings: {}, businesses: [] });
+  // Whoever closes the map early never waits for this.
+  editsHere.catch(() => {});
+  const place = await get<Place>("place.json"), within = `squares/${place.squares?.made}`, tiles = STYLES[place.style]?.tiles;
+  const facts: Record<string, Facts> = {};
+  let factsAsked: Promise<unknown> | null = null, factsHere = false;
+  /** What the map says about each building. Nothing on the screen needs it, so it comes after the first view. */
+  const factsLoaded = () => (factsAsked ??= get<Record<string, Facts>>("facts.json", {}).then((f) => { Object.assign(facts, f); }, () => {}).then(() => { factsHere = true; }));
   // The files of the first view are asked for along with the streets and the ground, not after them.
   const early = new Map<string, Promise<Rows>>();
-  if (plan) for (const { key } of plan.spots.filter((s) => turnOf(s, eyeOf(homeOf(place), Math.max(1, el.clientWidth), Math.max(1, el.clientHeight))) < 0)) { const file = get<Rows>(`${within}/${key}.json`); file.catch(() => {}); early.set(key, file); }
-  /** The whole map in one file, which every place has. It also stands in for a square that can't be loaded. */
-  const everything = async () => applyEdits(await get<SceneData>("scene.json"), (await rest)[1], place.center);
-  let spots: Spot[] | null = plan?.spots ?? null;
-  const data = plan ? await get<SceneData>(`${within}/base.json`).catch(() => { spots = null; return everything(); }) : await everything(), [facts, edits] = await rest;
+  if (place.squares) for (const { key } of place.squares.spots.filter((s) => turnOf(s, eyeOf(homeOf(place), Math.max(1, el.clientWidth), Math.max(1, el.clientHeight))) < 0)) { const file = get<Rows>(`${within}/${key}.json`); file.catch(() => {}); early.set(key, file); }
+  let whole: Promise<ReturnType<typeof cut>> | null = null;
+  /** The whole map in one file, which every place has, cut up here. It is for sites that serve a place without squares, and for a square that can't be loaded. */
+  const fromWhole = () => (whole ??= Promise.all([get<SceneData>("scene.json"), editsHere, factsLoaded()]).then(([scene, edits]) => cut(applyEdits(scene, edits, place.center), tiles, (b) => howKnown(b, facts, edits))));
+  let spots = place.squares?.spots;
+  const data = await (spots ? get<SceneData>(`${within}/base.json`) : Promise.reject()).catch(async () => { const all = await fromWhole(); spots = all.spots; early.clear(); return all.base; }), edits = await editsHere;
+  if (gone()) throw new Error("Closed before it opened.");
   /** Lets the page answer before the next piece of work. */
   const breath = () => new Promise<void>((r) => setTimeout(r, 0));
-  if (spots) await breath();
+  await breath();
   if (gone()) throw new Error("Closed before it opened.");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -106,14 +112,15 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   }
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   THREE.ColorManagement.enabled = false;
-  if (spots) await breath();
-  const city = buildCity(data, STYLES[place.style] ?? STYLES.city, { base: folder, photos: place.photos, left: drivesLeft(place.id), squares: Boolean(spots) }, (b) => howKnown(b, facts, edits));
-  const flat = flatten(place.center), here: Rows[] = [], solidIn = (rows: Rows, all = false) => solidsOf({ ...data, models: [], ...listed(rows) }, city.ground, all);
-  let counted = 0, known: Solid[] | null = null, every: Solid[] | null = null;
+  await breath();
+  const city = await buildCity(data, STYLES[place.style] ?? STYLES.city, { base: folder, photos: place.photos, left: drivesLeft(place.id), first: Boolean(place.squares) }, breath);
+  const flat = flatten(place.center), here: Rows[] = [], solidIn = (rows: Rows, all = false) => solidsOf({ ...data, ...listed(rows) }, city.ground, all);
+  const known: Solid[] = [];
+  let counted = 0, every: Solid[] | null = null;
   /** What can be tapped so far. Worked out when someone taps. */
-  const solids = () => { known ??= solidsOf(data, city.ground); while (counted < here.length) known.push(...solidIn(here[counted++])); return known; };
+  const solids = () => { while (counted < here.length) known.push(...solidIn(here[counted++])); return known; };
   /** Everything people can bump into, once the whole map is here. */
-  const walls = () => (every ??= [...solidsOf(data, city.ground, true), ...here.flatMap((r) => solidIn(r, true))]);
+  const walls = () => (every ??= here.flatMap((r) => solidIn(r, true)));
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
   const up = place.view?.lookUp ?? 40, park = place.kind === "park";
   const home = homeOf(place);
@@ -160,8 +167,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   let chosen: Tag | null = null, wanted: string | null = null;
   const select = (b: string | null, fly = false) => {
     wanted = b;
-    // Its square is still on the way.
-    if (b && coming?.busy() && !solids().some((s) => s.id === b)) return void coming.whole.then(() => { if (wanted === b && !gone()) select(b, fly); });
+    // Its facts, or its square, are still on the way.
+    if (b && !factsHere) return void factsLoaded().then(() => { if (wanted === b && !gone()) select(b, fly); });
+    if (b && coming.busy() && !solids().some((s) => s.id === b)) return void coming.whole.then(() => { if (wanted === b && !gone()) select(b, fly); });
     if (chosen) { chosen.node.remove(); tags.splice(tags.indexOf(chosen), 1); chosen = null; }
     const mine = b ? solids().filter((s) => s.id === b) : [];
     glow.visible = mine.length > 0;
@@ -233,19 +241,22 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       t.node.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
     }
   };
-  let coming: ReturnType<typeof bringIn> | null = null, person: Awaited<ReturnType<typeof explorer>> | null = null, shops: Promise<ShopFile | null> | null = null;
+  let person: Awaited<ReturnType<typeof explorer>> | null = null, shops: Promise<ShopFile | null> | null = null;
   // Landmarks with a detailed version show it when the view comes close. Places without any never load this.
   let close: ReturnType<typeof import("./near.ts").nearby> | null = null;
-  const closeUp = async () => {
-    const spots = (data.models ?? []).flatMap((m, index) => {
-      if (!m.near || !m.name) return [];
+  const sights: import("./near.ts").Spot[] = [];
+  let looking = false;
+  const closeUp = (rows: Rows) => {
+    for (const [index, m] of rows.m ?? []) {
+      if (!m.near || !m.name) continue;
       const box = new THREE.Box3(), sum = [0, 0, 0];
       for (let i = 0; i < m.corners.length; i += 3) { for (const j of [0, 1, 2]) sum[j] += m.corners[i + j]; box.expandByPoint(new THREE.Vector3(sum[0] / 10, sum[1] / 10, -sum[2] / 10)); }
-      return [{ index, name: m.name, at: new THREE.Vector3(m.near[0] / 10, m.foot / 10, -m.near[1] / 10), box }];
-    });
-    if (!spots.length) return;
-    const { nearby } = await import("./near.ts");
-    if (!gone()) { close = nearby(spots, `${folder}/near`, city.closeUp, wake); wake(); }
+      sights.push({ index, name: m.name, at: new THREE.Vector3(m.near[0] / 10, m.foot / 10, -m.near[1] / 10), box });
+    }
+    if (!sights.length || !opened || looking) return;
+    looking = true;
+    // The city comes first.
+    import("./near.ts").then(({ nearby }) => { if (!gone()) { close = nearby(sights, `${folder}/near`, city.closeUp, wake); wake(); } }, () => {});
   };
   const draw = (now: number) => {
     const dt = Math.max(0, Math.min(0.05, (now - before) / 1000 || 0)), follow = still ? 1 : Math.min(1, dt * 9);
@@ -341,47 +352,46 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); else cancelAnimationFrame(frame); });
   watch.observe(box);
   resize();
-  if (spots) {
-    let shown = false, shadedAt = 0, missed: Promise<Map<string, Rows>> | null = null;
-    const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    const load = async (key: string) => {
-      const first = early.get(key);
-      early.delete(key);
-      for (const wait of [0, 1000, 3000]) {
-        await pause(wait);
-        try { return await (wait || !first ? get<Rows>(`${within}/${key}.json`) : first); } catch { /* Tried again, and then taken from the whole map. */ }
-      }
-      const rows = (await (missed ??= everything().then((all) => cut(all, STYLES[place.style]?.tiles).rows))).get(key);
-      if (!rows) throw new Error(`${key} is missing.`);
-      return rows;
-    };
-    const steps = (spot: Spot, rows: Rows) => [...city.square(spot, rows, shown && !still), () => {
-      here.push(rows);
-      if (!shown) return;
-      if (performance.now() - shadedAt > 2500) { city.shade(); shadedAt = performance.now(); }
-      wake();
-    }];
-    await breath();
-    coming = bringIn({ spots, load, steps, first: [city.landmarks], eye: () => eyeOf(goal, width, height), gone });
-    await coming.opening;
-    shown = true;
-    shadedAt = performance.now();
-    void coming.whole.then(() => { if (gone()) return; city.shade(); nameBusinesses(); wake(); });
-  } else nameBusinesses();
-  if (gone()) { coming?.stop(); sizes.disconnect(); watch.disconnect(); city.dispose(); renderer.dispose(); box.remove(); throw new Error("Closed before it opened."); }
+  let shown = false, shadedAt = 0;
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const load = async (key: string) => {
+    const first = early.get(key);
+    early.delete(key);
+    if (!whole) for (const wait of [0, 1000, 3000]) {
+      await pause(wait);
+      try { return await (wait || !first ? get<Rows>(`${within}/${key}.json`) : first); } catch { /* Tried again, and then taken from the whole map. */ }
+    }
+    const rows = (await fromWhole()).rows.get(key);
+    if (!rows) throw new Error(`${key} is missing.`);
+    return rows;
+  };
+  const steps = (spot: Spot, rows: Rows) => [...city.square(spot, rows, shown && !still), () => {
+    here.push(rows);
+    closeUp(rows);
+    if (!shown) return;
+    if (performance.now() - shadedAt > 2500) { city.shade(); shadedAt = performance.now(); }
+    wake();
+  }];
+  await breath();
+  const coming = bringIn({ spots: spots!, load, steps, first: city.first(), eye: () => eyeOf(goal, width, height), gone });
+  await coming.opening;
+  shown = true;
+  shadedAt = performance.now();
+  void coming.whole.then(() => { if (gone()) return; city.shade(); nameBusinesses(); wake(); });
+  if (gone()) { coming.stop(); sizes.disconnect(); watch.disconnect(); city.dispose(); renderer.dispose(); box.remove(); throw new Error("Closed before it opened."); }
   view.addEventListener("webglcontextrestored", () => { city.restore(renderer, wake); wake(); });
-  const loading = city.load(renderer, wake, spots ? breath : undefined);
-  if (spots) { await loading; await breath(); }
+  await city.load(renderer, wake, breath);
+  await breath();
   opened = true;
-  // The city comes first.
-  void closeUp().catch(() => {});
+  closeUp({ b: [], p: [], t: [] });
+  void factsLoaded();
   wake();
   view.style.opacity = "1";
 
   return {
     place, facts, edits,
     /** Settles when every part of the map is here, not only what is in view. */
-    async complete() { await coming?.whole; },
+    async complete() { await coming.whole; },
     zoom(by: number) { goal.distance *= by; nudge(); },
     turn() { goal.angle += Math.PI / 4; nudge(); },
     tilt() { goal.rise = goal.rise > 0.9 ? home.rise : goal.rise > 0.5 ? 1.3 : 0.7; nudge(); },
@@ -397,7 +407,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     weather(w: "rain" | "snow" | null) { city.setWeather(w); wake(); },
     /** Puts a person in the city, on the street nearest to a spot, to the place's own starting spot, or to the middle of the view if someone has moved it. Facing is a compass direction in degrees. */
     async explore(folder: string, avatar: string, at?: [lat: number, lon: number], facing = 0) {
-      const [{ explorer }] = await Promise.all([import("./explore/index.ts"), coming?.whole]), own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
+      const [{ explorer }] = await Promise.all([import("./explore/index.ts"), coming.whole]), own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
       select(null);
       const next = await explorer({ city, renderer, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
       // The map was closed while the person loaded.
@@ -431,7 +441,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       resize(); wake();
     },
     remove() {
-      coming?.stop();
+      coming.stop();
       person?.leave();
       cancelAnimationFrame(frame);
       sizes.disconnect();

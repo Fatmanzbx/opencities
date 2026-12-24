@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import type { SceneData } from "./build.ts";
+import type { Model } from "./models.ts";
 import type { Part } from "./parts.ts";
 import { pitched } from "./parts.ts";
 
 /** What one square of the map holds. A building's number decides its colors and windows, so it stays the same whichever square it is in. */
-export type Rows = { b: [number: number, id: string | 0, height: number, ...ring: number[]][]; p: Part[]; /** Buildings that were given a pitched roof. */ t: Part[] };
+export type Rows = { b: [number: number, id: string | 0, height: number, ...ring: number[]][]; p: Part[]; /** Buildings that were given a pitched roof. */ t: Part[]; /** Light landmarks, each with its place in the whole list. */ m?: [number: number, model: Model][]; /** How much is known about each building, where that is more than nothing. */ k?: Record<string, number> };
 /** Where a square is: its name, then west, south, east and north in half meters, then how high it reaches in meters. `d` and `o` list its raised roads and their posts. */
 export type Spot = { key: string; box: [number, number, number, number]; high: number; d?: number[]; o?: number[] };
 export type Squares = { /** Changes whenever the map does, so an old and a new file are never mixed. */ made: string; spots: Spot[] };
@@ -23,7 +24,7 @@ export function numbersOf(count: number, gone: number[] = []) {
 }
 
 /** Divides a map into squares, so the ones in view can load first. Busy areas get smaller squares. What is left over, such as streets and water, stays in `base`. */
-export function cut(data: SceneData, tiles?: string[]): { base: SceneData; spots: Spot[]; rows: Map<string, Rows> } {
+export function cut(data: SceneData, tiles?: string[], known: (id: string | 0) => number = () => 0): { base: SceneData; spots: Spot[]; rows: Map<string, Rows> } {
   const { flat, tiled } = tiles ? pitched(data.buildings, tiles) : { flat: data.buildings, tiled: [] as Part[] }, numbers = numbersOf(flat.length, data.gone);
   type Thing = { x: number; y: number; size: number; box: [number, number, number, number]; high: number; put: (rows: Rows, spot: Spot) => void };
   const things: Thing[] = [];
@@ -42,6 +43,13 @@ export function cut(data: SceneData, tiles?: string[]): { base: SceneData; spots
   (data.decks ?? []).forEach(([, ...line], i) => add(line, 3, Math.max(0, ...line.filter((_, k) => k % 3 === 2)) / 2, line.length * 2, (_, s) => (s.d ??= []).push(i)));
   (data.posts ?? []).forEach((post, i) => add(post.slice(0, 2), 2, post[2] / 2, 12, (_, s) => (s.o ??= []).push(i)));
 
+  (data.models ?? []).forEach((m, i) => {
+    // Its corners are changes from the one before, in decimeters.
+    const line: number[] = [], sum = [0, 0, 0];
+    for (let k = 0; k < m.corners.length; k += 3) { for (const j of [0, 1, 2]) sum[j] += m.corners[k + j]; line.push(sum[0] / 5, sum[2] / 5, sum[1] / 5); }
+    add(line, 3, Math.max(0, ...line.filter((_, k) => k % 3 === 2)) / 2, m.corners.length + m.faces.reduce((n, f) => n + f.length, 0), (r) => (r.m ??= []).push([i, m]));
+  });
+
   const spots: Spot[] = [], rows = new Map<string, Rows>();
   const divide = (list: Thing[], size: number, x: number, y: number) => {
     if (!list.length) return;
@@ -56,6 +64,7 @@ export function cut(data: SceneData, tiles?: string[]): { base: SceneData; spots
       spot.box = [Math.min(spot.box[0], t.box[0]), Math.min(spot.box[1], t.box[1]), Math.max(spot.box[2], t.box[2]), Math.max(spot.box[3], t.box[3])];
       spot.high = Math.ceil(Math.max(spot.high, t.high));
     }
+    for (const id of [...own.b.map((r) => r[1]), ...own.p.map((r) => r[9]), ...own.t.map((r) => r[9]), ...(own.m ?? []).map(([, m]) => m.id ?? 0)]) { const k = known(id); if (k) (own.k ??= {})[id] = k; }
     spots.push(spot);
     rows.set(spot.key, own);
   };
@@ -63,13 +72,14 @@ export function cut(data: SceneData, tiles?: string[]): { base: SceneData; spots
   for (const t of things) { const k = `${Math.floor(t.x / WIDEST)},${Math.floor(t.y / WIDEST)}`, l = wide.get(k); if (l) l.push(t); else wide.set(k, [t]); }
   for (const [k, list] of wide) { const [x, y] = k.split(",").map(Number); divide(list, WIDEST, x, y); }
   const { gone: _, ...rest } = data;
-  return { base: { ...rest, buildings: [], parts: [] }, spots, rows };
+  return { base: { ...rest, buildings: [], parts: [], models: [] }, spots, rows };
 }
 
 /** The buildings of a square as the whole map lists them, for finding what someone tapped. */
-export const listed = ({ b, p, t }: Rows): Pick<SceneData, "buildings" | "parts"> => ({
+export const listed = ({ b, p, t, m }: Rows): Pick<SceneData, "buildings" | "parts" | "models"> => ({
   buildings: [...b.map(([, ...rest]) => rest as SceneData["buildings"][number]), ...t.map((r) => [r[9], r[0] - r[3], ...(r.slice(10) as number[])] as SceneData["buildings"][number])],
   parts: p,
+  models: m?.map(([, own]) => own),
 });
 
 type Eye = { /** Where the camera is and which way it looks, in the scene's meters and radians. */ x: number; z: number; angle: number; /** Half of how wide it sees, in radians. */ half: number };

@@ -271,10 +271,12 @@ export function checkPlace(folder) {
   return { bad, edits };
 }
 
-export function check(target) {
+export async function check(target) {
+  const { MOST, weightOfPlace } = await import("./weight.mjs");
   let ok = true;
   for (const folder of target ? [target.replace(/\/$/, "")] : placeFolders()) {
     const { bad, edits } = checkPlace(folder);
+    if (!bad.length) { const size = weightOfPlace(folder); if (size > MOST) bad.push(`size: its shapes take ${Math.round(size / 1e6)} MB of graphics memory, over the ${MOST / 1e6} MB limit. Draw fewer buildings, or simplify the heaviest. See "Speed" in BUILDING.md`); }
     console.log(`${bad.length ? "✗" : "✓"} ${folder}${edits ? ` (${edits} contributed)` : ""}`);
     for (const m of bad) console.log(`    ${m}`);
     if (bad.length) ok = false;

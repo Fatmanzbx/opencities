@@ -10,12 +10,9 @@ const KINDS = { plain: FACADE.plain, windows: FACADE.punched, glass: FACADE.glas
 /** Faces that meet more gently than this share their light, so domes look round. */
 const GENTLE = Math.cos((38 * Math.PI) / 180);
 
-export function modelGeometry(models: Model[], known: (id: string | 0) => number) {
+export function modelGeometry(models: Model[], known: (id: string | 0) => number, numbers = models.map((_, i) => i)) {
   const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4, aPaint: 3 }, 24);
-  const from: number[] = [];
-  let k = 0;
   models.forEach(({ id, foot, corners, faces }, index) => {
-    from.push(k);
     const at: THREE.Vector3[] = [], sum = [0, 0, 0];
     for (let i = 0; i < corners.length; i += 3) {
       for (const j of [0, 1, 2]) sum[j] += corners[i + j];
@@ -42,30 +39,13 @@ export function modelGeometry(models: Model[], known: (id: string | 0) => number
         // Windows are counted along the wall. Anything that faces the sky is a roof.
         if (up > 0.25) all.add(0, -1);
         else all.add((p.x * n.z - p.z * n.x) / Math.max(0.2, Math.hypot(n.x, n.z)) / (BAY[facade] ?? 3), Math.max(0, p.y - street));
-        all.add(11 + (index % 89), known(id ?? 0), facade, tall);
+        all.add(11 + (numbers[index] % 89), known(id ?? 0), facade, tall);
         // A flat roof over windows shows the aerial photo.
         const color = up > 0.95 && facade < FACADE.plain ? [-1, -1, -1] : tint;
         all.add(color[0], color[1], color[2]);
         all.end();
-        k++;
       });
     });
   });
-  const g = all.done();
-  /** Where each model starts, so one can be left out while its detailed version shows. */
-  g.userData.from = [...from, k];
-  return g;
-}
-
-/** Draws every model except the hidden ones. */
-export function hideModels(g: THREE.BufferGeometry, hidden: Set<number>) {
-  const from = g.userData.from as number[];
-  g.clearGroups();
-  for (let i = 0; i + 1 < from.length; i++) {
-    if (hidden.has(i)) continue;
-    let j = i;
-    while (j + 2 < from.length && !hidden.has(j + 1)) j++;
-    g.addGroup(from[i], from[j + 1] - from[i], 0);
-    i = j;
-  }
+  return all.done();
 }

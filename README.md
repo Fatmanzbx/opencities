@@ -85,8 +85,8 @@ npm test
 
 Every city and park uses the same viewer, so these rules apply to all of them:
 
-- **Show the first view first.** A map is cut into squares. The ones in view load first, the rest follow, and nothing off screen is drawn. Paris and Yosemite work this way today, and the other places are next.
-- **Stay within the limits.** On a phone, a place opens in about 2 seconds without freezing, and takes at most 250 MB of graphics memory and 150 MB of page memory. `npm run speed -- fr/paris` measures it.
+- **Show the first view first.** A map is cut into squares. The ones in view load first, the rest follow, and nothing off screen is drawn. This happens by itself for every place.
+- **Stay within the limits.** On a phone, a place opens in about 2 seconds without freezing, and takes at most 250 MB of graphics memory and 150 MB of page memory. `npm run speed -- fr/paris` measures it, and `npm run check` refuses a place that takes too much graphics memory.
 - **Never trade looks for speed.** Pictures before and after a speed change must match.
 - **Keep the whole place light.** Its map, photos and trees add up to at most 10 MB. `npm run check` measures it.
 - **Load detail only up close.** Add a landmark with `npm run landmark`, which makes a light shape for the map and a detailed one that waits until someone comes near.
