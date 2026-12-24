@@ -18,6 +18,8 @@
   "search.building": "Edificio a {place}",
   "sight.peak": "Cima",
   "sight.fall": "Cascata",
+  "sight.camp": "Campo",
+  "sight.icefall": "Seraccata",
   "search.add": "Aggiungi {name} alla mappa",
   "search.build": "Costruisci",
   "map.loading": "Caricamento di {place}...",

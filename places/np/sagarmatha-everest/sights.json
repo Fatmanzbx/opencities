@@ -14,5 +14,11 @@
 "n2950781582":{"kind":"peak","name":"Pokalde","at":[27.9247682,86.8331902],"elevation":5806,"wikidata":"Q968606"},
 "n2687648806":{"kind":"peak","name":"Lhotse Middle I","at":[27.9606819,86.9375894],"elevation":8410},
 "n9727634315":{"kind":"peak","name":"Kongma Tse","at":[27.9439338,86.8383086],"elevation":5849,"wikidata":"Q20190945"},
-"n2119333527":{"kind":"peak","name":"Khangri East","at":[28.0197274,86.8150773],"elevation":6792,"wikidata":"Q20757625","names":{"de":"Khangri Shar"}}
+"n2119333527":{"kind":"peak","name":"Khangri East","at":[28.0197274,86.8150773],"elevation":6792,"wikidata":"Q20757625","names":{"de":"Khangri Shar"}},
+"n5225912921":{"kind":"camp","name":"Everest Base Camp","at":[27.9996646,86.8487946],"elevation":5364,"wikidata":"Q99671286","names":{"de":"Everest-Basislager Süd","it":"campo base sud dell'Everest","ko":"에베레스트 베이스캠프 (남쪽 네팔 방면)"}},
+"n4880806687":{"kind":"icefall","name":"Khumbu Icefall","at":[28.0021978,86.869508],"elevation":5486,"wikidata":"Q7876005","names":{"zh":"昆布冰瀑","fr":"cascade de glace du Khumbu","ja":"クンブ氷瀑","de":"Khumbu-Eisbruch","pt":"Cascata de Khumbu","it":"cascate Khumbu"}},
+"n4880806686":{"kind":"camp","name":"Camp 1","at":[27.9864173,86.8765224],"elevation":6060},
+"n4880806685":{"kind":"camp","name":"Camp 2","at":[27.9815643,86.8991408],"elevation":6400},
+"n5058632244":{"kind":"camp","name":"Camp 3","at":[27.9688883,86.9178104],"elevation":7100},
+"n576713400":{"kind":"camp","name":"Camp 4 (South Col)","at":[27.9733654,86.9302508],"elevation":7920}
 }}

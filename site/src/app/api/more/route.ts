@@ -4,7 +4,7 @@ import { getCache } from "@vercel/functions";
 import { type About, pieceOf } from "@/lib/about";
 import type { Listed } from "@/lib/brand";
 import { LANGUAGES } from "@/lib/language";
-import { askAgain, type Asked, canTell, checked, type Found, questionFor, type Reply } from "@/lib/more";
+import { askAgain, type Asked, canTell, checked, type Found, questionFor, type Reply, type Wild } from "@/lib/more";
 
 // Asks Exa about one building when someone opens it. Only a building on the map can be asked about, so nobody can use this to search for anything else.
 // It needs EXA_API_KEY. Without it, the rest of the site works as before.
@@ -25,7 +25,7 @@ async function namesFor(id: string | undefined, country: string, had?: string) {
   } catch { return []; }
 }
 const said = (f: Found) => Boolean(f.about || f.surprise || f.story);
-type Known = { name?: string; kind?: "peak" | "fall"; wikidata?: string; website?: string };
+type Known = { name?: string; kind?: Wild; wikidata?: string; website?: string };
 const read = async <T>(path: string) => JSON.parse(await readFile(join(process.cwd(), "public/places", path), "utf8")) as T;
 const no = (status: number) => new Response(null, { status, headers: { "Cache-Control": "no-store" } });
 

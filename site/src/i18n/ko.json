@@ -18,6 +18,8 @@
   "search.building": "{place}의 건물",
   "sight.peak": "봉우리",
   "sight.fall": "폭포",
+  "sight.camp": "캠프",
+  "sight.icefall": "아이스폴(빙폭)",
   "search.add": "지도에 추가하기: {name}",
   "search.build": "만들기",
   "map.loading": "{place} 불러오는 중...",

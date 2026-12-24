@@ -2,7 +2,7 @@
 type Sourced = { url: string };
 /** What the building is, one surprising fact, one short story, and what is worth seeing inside. Any of them can be missing. */
 export type Found = { about?: Sourced & { text: string }; surprise?: Sourced & { text: string }; story?: Sourced & { title: string; text: string }; inside: (Sourced & { name: string; text: string })[] };
-export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; /** Its neighborhood, by each of its names, where streets have none. */ area?: string[]; city: string; language: string; /** What the city is called there, such as 東京. */ town?: string; /** Other names of the building, from Wikidata. */ also?: string[]; /** Wikidata or its own website knows it. */ known?: boolean; /** A mountain or a waterfall, not a building. */ sight?: "peak" | "fall" };
+export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; /** Its neighborhood, by each of its names, where streets have none. */ area?: string[]; city: string; language: string; /** What the city is called there, such as 東京. */ town?: string; /** Other names of the building, from Wikidata. */ also?: string[]; /** Wikidata or its own website knows it. */ known?: boolean; /** A mountain or a waterfall, not a building. */ sight?: Wild };
 type Content = { about?: string; surprise?: string; story?: { title?: string; text?: string }; inside?: { name?: string; text?: string }[] };
 export type Reply = { results?: { url: string; text?: string }[]; output?: { content?: Content; grounding?: { field: string; citations?: { url: string }[] }[] } };
 
@@ -14,6 +14,9 @@ const PAST: Record<string, string> = { fr: "histoire du bâtiment architecture",
 const fresh = () => `Today is ${new Date().toISOString().slice(0, 10)}. When pages disagree, believe the newest, and never describe something as there now if a page says it closed or if only old pages mention it.`;
 const LANGUAGE: Record<string, string> = { en: "English", zh: "Simplified Chinese", es: "Spanish", fr: "French", ja: "Japanese", de: "German", pt: "Brazilian Portuguese", it: "Italian", ko: "Korean", hi: "Hindi" };
 
+/** What each kind of spot in a park is called in a question. */
+const WILD = { peak: "mountain or rock", fall: "waterfall", camp: "mountaineering camp", icefall: "icefall on a glacier" };
+export type Wild = keyof typeof WILD;
 const says = (description: string) => ({ type: "string", description });
 
 /** Asked when the first question found nothing: plainly, by every name, and in the language of the country. */
@@ -41,9 +44,9 @@ export function questionFor({ name, address, near, area, city, language, sight }
   };
 }
 
-/** The same about a park's mountain or waterfall. */
-function aboutSight(it: string, where: string, sight: "peak" | "fall", language: string) {
-  const kind = sight === "fall" ? "waterfall" : "mountain or rock";
+/** The same about a park's mountain, waterfall or other named spot. */
+function aboutSight(it: string, where: string, sight: Wild, language: string) {
+  const kind = WILD[sight];
   return {
     query: `surprising stories, history, geology and names of ${it}, ${where}, and how to see it`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
     systemPrompt: `You write short, lively national park signs about the ${kind} "${it}" (${where}) only. Skip pages about other places with a similar name. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards or travel tips. Say each thing only once. Never mention deaths, accidents, crimes, living private people, reviews, prices, tours or lodging. No advertising words. ${fresh()} Write everything in ${LANGUAGE[language] ?? "English"}, whatever language the pages are in.`,
