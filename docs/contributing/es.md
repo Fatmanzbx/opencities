@@ -1,0 +1,28 @@
+# Cómo contribuir
+
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | Español | [Français](fr.md) | [日本語](ja.md)
+
+Lo más fácil es dejar que tu IA lo prepare todo. Copia un prompt de [opencities.dev](https://opencities.dev), o dile a tu agente de programación que lea [AGENTS.md](../../AGENTS.md). Ese archivo está en inglés, pero tu agente puede hablar contigo en español.
+
+## Qué pasa con tu pull request
+
+1. **Los controles automáticos** revisan el formato, la posición, el tamaño y las fuentes.
+2. **Una persona** compara los datos con sus fuentes y mira el resultado en 3D.
+3. Cuando se acepta, aparece en opencities.dev con tu nombre de usuario de GitHub al lado.
+
+## Buenas primeras contribuciones
+
+- Haz clic en un edificio que conozcas en el sitio y elige «Mejorar este edificio».
+- Añade tu ciudad.
+- Corrige una altura o un tejado que no parezca correcto.
+- Corrige una traducción, o añade un idioma, en [`site/src/i18n`](../../site/src/i18n).
+
+## Mantener una ciudad
+
+Si conoces bien una ciudad, puedes encargarte de ella y revisar sus cambios. Abre un issue para pedirlo.
+
+## Tu trabajo y las licencias
+
+Al contribuir, aceptas que tu código se comparta con la [licencia MIT](../../LICENSE) y tus datos de ciudades con la [ODbL](../../DATA-LICENSE.md). Añade solo lo que tengas derecho a compartir.
+
+Sé amable y da por hecho que los demás tienen buenas intenciones.

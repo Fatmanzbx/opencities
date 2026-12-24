@@ -1,5 +1,7 @@
 # Contributing
 
+English | [简体中文](docs/contributing/zh.md) | [Español](docs/contributing/es.md) | [Français](docs/contributing/fr.md) | [日本語](docs/contributing/ja.md)
+
 The easiest way is to let your AI do the setup. Copy a prompt from [opencities.dev](https://opencities.dev), or tell your coding agent to read [AGENTS.md](AGENTS.md).
 
 ## What happens to your pull request
@@ -13,6 +15,7 @@ The easiest way is to let your AI do the setup. Copy a prompt from [opencities.d
 - Click a building you know on the site, then "Improve this building".
 - Add your hometown.
 - Fix a height or a roof that looks wrong.
+- Fix a translation, or add a language, in [`site/src/i18n`](site/src/i18n).
 
 ## Maintaining a city
 

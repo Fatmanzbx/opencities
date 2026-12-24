@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useText, useWhere } from "./text";
 import type { Facts } from "opencities/engine";
-import { type Listed, plain, search, where } from "@/lib/brand";
+import { type Listed, plain, search } from "@/lib/brand";
 
 type Row = { key: string; name: string; note: string; go: () => void; build?: boolean };
 type Props = { places: Listed[]; place: Listed; /** Named buildings of the city on screen. */ buildings: () => Record<string, Facts>; onPlace: (p: Listed) => void; onBuilding: (id: string) => void; onAdd: (name: string) => void; className?: string };
 
 export function Search({ places, place, buildings, onPlace, onBuilding, onAdd, className = "" }: Props) {
+  const { t } = useText(), { where } = useWhere();
   const [query, setQuery] = useState(""), [open, setOpen] = useState(false), [at, setAt] = useState(0), input = useRef<HTMLInputElement>(null), list = useId();
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey) && input.current?.offsetParent) { e.preventDefault(); input.current.focus(); input.current.select(); } };
@@ -19,11 +21,11 @@ export function Search({ places, place, buildings, onPlace, onBuilding, onAdd, c
     const found = search(places, q), title = query.trim().replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase());
     const near = Object.entries(buildings()).filter(([, f]) => f.name && ` ${plain(f.name)}`.includes(` ${q}`)).sort(([, a], [, b]) => Number(plain(b.name!).startsWith(q)) - Number(plain(a.name!).startsWith(q)) || (b.height ?? 0) - (a.height ?? 0));
     return [
-      ...found.slice(0, 5).map((p) => ({ key: p.id, name: p.name, note: p.kind === "park" ? `Park, ${where(p)}` : where(p), go: () => onPlace(p) })),
-      ...near.slice(0, 4).map(([id, f]) => ({ key: id, name: f.name!, note: `Building in ${place.name}`, go: () => onBuilding(id) })),
-      ...(found.some((p) => plain(p.name) === q || plain(`${p.name} ${p.region}`) === q) || near.some(([, f]) => plain(f.name!) === q) || q.length < 3 ? [] : [{ key: "build", name: `Add ${title} to the map`, note: "Build it", go: () => onAdd(title), build: true }]),
+      ...found.slice(0, 5).map((p) => ({ key: p.id, name: p.name, note: p.kind === "park" ? t("search.park", { where: where(p) }) : where(p), go: () => onPlace(p) })),
+      ...near.slice(0, 4).map(([id, f]) => ({ key: id, name: f.name!, note: t("search.building", { place: place.name }), go: () => onBuilding(id) })),
+      ...(found.some((p) => plain(p.name) === q || plain(`${p.name} ${p.region}`) === q) || near.some(([, f]) => plain(f.name!) === q) || q.length < 3 ? [] : [{ key: "build", name: t("search.add", { name: title }), note: t("search.build"), go: () => onAdd(title), build: true }]),
     ];
-  }, [query, places, place, buildings, onPlace, onBuilding, onAdd]);
+  }, [t, where, query, places, place, buildings, onPlace, onBuilding, onAdd]);
   const choose = (r?: Row) => { if (!r) return; setQuery(""); setOpen(false); input.current?.blur(); r.go(); };
   const show = open && rows.length > 0;
 
@@ -31,8 +33,8 @@ export function Search({ places, place, buildings, onPlace, onBuilding, onAdd, c
     <div className={`relative ${className}`} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
       <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
       <input
-        ref={input} type="text" role="combobox" aria-expanded={show} aria-controls={list} aria-activedescendant={show ? `${list}-${at}` : undefined} aria-label="Search a city, park or building" autoComplete="off" spellCheck={false}
-        value={query} placeholder="Is your city here?" onFocus={() => setOpen(true)}
+        ref={input} type="text" role="combobox" aria-expanded={show} aria-controls={list} aria-activedescendant={show ? `${list}-${at}` : undefined} aria-label={t("search.all")} autoComplete="off" spellCheck={false}
+        value={query} placeholder={t("search.hint")} onFocus={() => setOpen(true)}
         onChange={(e) => { setQuery(e.target.value); setAt(0); setOpen(true); }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAt((n) => (n + (e.key === "ArrowDown" ? 1 : rows.length - 1)) % Math.max(1, rows.length)); }

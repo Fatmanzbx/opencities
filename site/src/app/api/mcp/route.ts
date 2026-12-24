@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SITE, type Listed } from "@/lib/brand";
+import { english } from "@/lib/language";
 import { contributePrompt } from "@/lib/prompts";
 
 // A read-only MCP server. It answers from the files in this repo, so it needs no keys and stores nothing.
@@ -20,7 +21,7 @@ const TOOLS = [
 async function call(name: string, a: Record<string, unknown>) {
   if (name === "list_places") return (await places()).map((p) => ({ ...p, data: `${SITE}/places/${p.id}/`, view: `${SITE}/${p.id}` }));
   if (name === "how_to_contribute") {
-    return contributePrompt({ place: a.place ? await find(a.place) : undefined, subject: typeof a.subject === "string" ? a.subject.slice(0, 200) : undefined });
+    return contributePrompt(english, { place: a.place ? await find(a.place) : undefined, subject: typeof a.subject === "string" ? a.subject.slice(0, 200) : undefined });
   }
   if (name !== "find_buildings" && name !== "find_work") throw new Error(`No tool called ${name}.`);
   const p = await find(a.place), facts = await read<Facts>(`${p.id}/facts.json`), edits = await read<{ buildings: Record<string, unknown> }>(`${p.id}/edits.json`);

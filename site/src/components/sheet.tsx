@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import { useText } from "./text";
 
 export type Height = "closed" | "open" | "tall";
 /** Panel heights on a phone. The map fills whatever is left. */
@@ -8,6 +9,7 @@ const ORDER: Height[] = ["closed", "open", "tall"];
 
 /** The bar on top of the phone's panel. Tap it to open or close the panel, or drag it to any of three heights. */
 export function Handle({ title, height, onHeight }: { title: string; height: Height; onHeight: (h: Height) => void }) {
+  const { t } = useText();
   const bar = useRef<HTMLButtonElement>(null), drag = useRef<{ y: number; from: number; last: number; at: number; speed: number } | null>(null), dragged = useRef(false);
   const panel = () => bar.current!.parentElement!, room = () => panel().parentElement!.clientHeight;
   const end = () => {
@@ -22,7 +24,7 @@ export function Handle({ title, height, onHeight }: { title: string; height: Hei
   };
   return (
     <button
-      ref={bar} aria-expanded={height !== "closed"} aria-label={height === "closed" ? `Open the panel: ${title}` : "Close the panel"}
+      ref={bar} aria-expanded={height !== "closed"} aria-label={height === "closed" ? `${t("panel.open")}: ${title}` : t("panel.close")}
       onClick={() => { if (dragged.current) dragged.current = false; else onHeight(height === "closed" ? "open" : "closed"); }}
       onPointerDown={(e) => { dragged.current = false; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, from: panel().offsetHeight, last: e.clientY, at: e.timeStamp, speed: 0 }; }}
       onPointerMove={(e) => {

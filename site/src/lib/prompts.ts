@@ -1,28 +1,21 @@
 import { REPO } from "./brand";
+import type { Text } from "./language";
 
-type About = { place?: { id: string; name: string }; /** What someone wants to do, such as "add Boston". */ subject?: string; building?: { id: string; name?: string; at: [number, number] } };
+type About = { /** A missing place someone searched for, such as "Boston". */ missing?: string; /** What an agent says its person wants to do, in English, such as "add Boston". */ subject?: string; place?: { name: string }; building?: { id: string; name?: string; at: [number, number] } };
+/** Asks the agent to talk in the visitor's language. In English it goes without saying. */
+const end = ({ t, language }: Text, last: string) => (language === "en" ? last : `${last}\n\n${t("prompt.speak")}`);
 
 /** One short message that takes any coding agent from nothing to a pull request. AGENTS.md holds the details. */
-export function contributePrompt({ place, subject, building }: About = {}) {
-  const near = place ? ` in ${place.name}` : "";
-  const goal = building ? `I want to improve ${building.name ?? "an unnamed building"}${near}. Its map id is ${building.id}, at ${building.at.join(", ")}.`
+export function contributePrompt(text: Text, { place, missing, subject, building }: About = {}) {
+  const { t } = text;
+  const goal = building && place ? t("prompt.building", { name: building.name ?? t("prompt.unnamed"), place: place.name, id: building.id, at: building.at.join(", ") })
+    : missing?.trim() ? t("prompt.add", { name: missing.trim() })
+    // Only the MCP server, which speaks English, asks for these two.
     : subject?.trim() ? `I want to ${subject.trim()}.`
-    : place ? `Ask me what I want to add or fix${near}. Suggest a few buildings or attractions that need help.`
-    : `Ask me which one I want to do, and suggest a few ideas for each:
-1. Add a new place: major cities or national parks missing from the map.
-2. Improve a place already on the map: buildings or attractions that need help.`;
-  return `Help me contribute to OpenCities, an open-source 3D map of real cities.
-
-Fork and clone ${REPO}, then read AGENTS.md and follow it.
-
-${goal}
-
-Show me the result before you open a pull request.`;
+    : place ? `Ask me what I want to add or fix in ${place.name}. Suggest a few buildings or attractions that need help.`
+    : `${t("prompt.ask")}\n${t("prompt.new")}\n${t("prompt.better")}`;
+  return end(text, [t("prompt.help"), t("prompt.clone", { repo: REPO }), goal, t("prompt.show")].join("\n\n"));
 }
 
 /** One short message that puts a city into someone's own project. The README holds the details. */
-export const usePrompt = (place: { id: string; name: string }) => `Help me use the 3D map of ${place.name} from OpenCities in my project. It's free and open source.
-
-Read ${REPO} to learn how.
-
-Look at my project and ask me what I want to build. Then suggest the simplest way and build it.`;
+export const usePrompt = (text: Text, place: { name: string }) => end(text, [text.t("prompt.use", { place: place.name }), text.t("prompt.learn", { repo: REPO }), text.t("prompt.look")].join("\n\n"));

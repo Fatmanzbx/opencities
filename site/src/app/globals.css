@@ -23,6 +23,12 @@ h1, h2 { font-family: var(--font-geist-serif-regular), serif; font-weight: 400; 
 @utility glass { background: rgb(10 10 10 / .74); color: #fff; border: 1px solid rgb(255 255 255 / .16); backdrop-filter: blur(16px) saturate(1.4);
   button&:hover, & button:hover { background: rgb(38 38 38 / .9); }
 }
+/* The page waits a moment for its language, so it never flashes English first. */
+html[data-wait] body { visibility: hidden; }
+/* Geist has no Chinese or Japanese letters. */
+:root:lang(zh) { --cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC"; --cjk-serif: "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", "SimSun"; }
+:root:lang(ja) { --cjk: "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP"; --cjk-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP"; }
+:is(:root:lang(zh), :root:lang(ja)) { & body { font-family: var(--font-geist-sans), var(--cjk), sans-serif; } & :is(h1, h2) { font-family: var(--font-geist-serif-regular), var(--cjk-serif), serif; letter-spacing: 0; word-break: auto-phrase; } & .label { font-family: var(--font-geist-mono), var(--cjk), monospace; } }
 button, summary, select { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; border-radius: 6px; }
 input, select { font: inherit; }

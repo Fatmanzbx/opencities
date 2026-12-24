@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Footer, Header } from "@/components/header";
+import { T } from "@/components/text";
+import type { Key } from "@/lib/language";
 import { BUILDERS, REPO } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "About" };
-const a = "font-medium text-link underline";
 
 // Thin-line icons on a 24 by 24 grid.
 const ICONS = {
@@ -31,10 +32,10 @@ const Icon = ({ name, size }: { name: Mark; size: number }) => name in LOGOS
 
 // Colors come from the globe: ocean, land and city lights.
 const TONES = { blue: "bg-[#0b5cad] text-white", green: "bg-[#1d6b4c] text-white", gold: "bg-[#f3c56b] text-black" };
-const Part = ({ icon, tone, title, wide, children }: { icon: Mark; tone: keyof typeof TONES; title: string; wide?: boolean; children: React.ReactNode }) => (
+const Part = ({ icon, tone, title, wide, children }: { icon: Mark; tone: keyof typeof TONES; title: Key; wide?: boolean; children: React.ReactNode }) => (
   <section className={`grid content-start gap-4 rounded-lg border border-line p-6 sm:p-7 ${wide ? "md:col-span-2" : ""}`}>
     <span className={`grid size-13 place-items-center rounded-lg ${TONES[tone]}`}><Icon name={icon} size={28} /></span>
-    <h2 className="text-[2rem] leading-tight">{title}</h2>
+    <h2 className="text-[2rem] leading-tight"><T k={title} /></h2>
     {children}
   </section>
 );
@@ -47,38 +48,38 @@ export default function About() {
       <main className="mx-auto grid max-w-5xl gap-5 px-5 py-10 text-lg sm:py-14">
         <div className="grid items-center gap-8 pb-4 md:grid-cols-[1fr_auto] md:gap-12">
           <div className="grid gap-5">
-            <h1 className="text-[clamp(2.75rem,6vw,4.25rem)] leading-none">An open-source 3D map that everyone can build</h1>
-            <p className="max-w-2xl text-xl">The best 3D maps belong to companies, and developers can only rent them. OpenCities is open source, so you can download it, change it and use it in your own product. Anyone can improve it with the AI they already use.</p>
+            <h1 className="text-[clamp(2.75rem,6vw,4.25rem)] leading-none"><T k="about.title" /></h1>
+            <p className="max-w-2xl text-xl"><T k="about.intro" /></p>
           </div>
-          <Image src="/brand/logo-large.webp" alt="The OpenCities logo, a tower of the Brooklyn Bridge against a clear sky" width={230} height={230} priority unoptimized className="max-md:-order-1 max-md:size-28" />
+          <Image src="/brand/logo-large.webp" alt="" width={230} height={230} priority unoptimized className="max-md:-order-1 max-md:size-28" />
         </div>
         <div className="grid gap-5 md:grid-cols-2">
-          <Part icon="open" tone="blue" title="What open source means here">
+          <Part icon="open" tone="blue" title="about.open">
             <ul className="grid gap-3.5">
-              <Point icon="github">All of the code and city data is public <a className={a} href={REPO} target="_blank" rel="noopener noreferrer">on GitHub</a>.</Point>
-              <Point icon="free">It is free, including for commercial projects.</Point>
-              <Point icon="people">Anyone can suggest a change, and every change is public.</Point>
+              <Point icon="github"><T k="about.open.code" links={{ a: REPO }} /></Point>
+              <Point icon="free"><T k="about.open.free" /></Point>
+              <Point icon="people"><T k="about.open.change" /></Point>
             </ul>
           </Part>
-          <Part icon="real" tone="green" title="What is real">
+          <Part icon="real" tone="green" title="about.real">
             <ul className="grid gap-3.5">
-              <Point icon="openstreetmap">Building outlines, streets and water come from OpenStreetMap.</Point>
-              <Point icon="scan">Many heights in the first four cities were measured by public laser scans. The rest come from the map or are estimated.</Point>
-              <Point icon="window">Window patterns, and most wall colors, are typical of the place. They are not a record of each building.</Point>
-              <Point icon="checked">Facts marked as checked have a source and a date from a contributor.</Point>
+              <Point icon="openstreetmap"><T k="about.real.map" /></Point>
+              <Point icon="scan"><T k="about.real.scan" /></Point>
+              <Point icon="window"><T k="about.real.windows" /></Point>
+              <Point icon="checked"><T k="about.real.checked" /></Point>
             </ul>
           </Part>
-          <Part icon="place" tone="gold" title="Which places belong here">
-            <p>Towns of 5,000 people or more, college towns, and national or major protected parks, in any country.</p>
+          <Part icon="place" tone="gold" title="about.places">
+            <p><T k="about.places.text" /></p>
           </Part>
-          <Part icon="shield" tone="blue" title="Who checks the work">
-            <p>Every contribution passes automatic checks for its format, position, size and sources. Then a person reviews it on GitHub.</p>
+          <Part icon="shield" tone="blue" title="about.review">
+            <p><T k="about.review.text" /></p>
           </Part>
-          <Part wide icon="linkedin" tone="gold" title="Feedback">
-            <p>Have an idea, or something you don't like? Share it on LinkedIn with <a className={a} href={BUILDERS[0].linkedin} target="_blank" rel="noopener noreferrer">{BUILDERS[0].name}</a> or <a className={a} href={BUILDERS[1].linkedin} target="_blank" rel="noopener noreferrer">{BUILDERS[1].name}</a>.</p>
+          <Part wide icon="linkedin" tone="gold" title="about.feedback">
+            <p><T k="about.feedback.text" values={{ a: BUILDERS[0].name, b: BUILDERS[1].name }} links={{ a: BUILDERS[0].linkedin, b: BUILDERS[1].linkedin }} /></p>
           </Part>
-          <Part wide icon="license" tone="green" title="Licenses">
-            <p className="max-w-3xl">The code is MIT. City data built from OpenStreetMap is ODbL. Some places include data under other open licenses, and <a className={a} href={`${REPO}/blob/main/DATA-LICENSE.md`} target="_blank" rel="noopener noreferrer">the data license page</a> lists all of them. The globe uses NASA's Blue Marble pictures and Natural Earth borders, both public domain.</p>
+          <Part wide icon="license" tone="green" title="about.licenses">
+            <p className="max-w-3xl"><T k="about.licenses.text" links={{ a: `${REPO}/blob/main/DATA-LICENSE.md` }} /></p>
           </Part>
         </div>
         <Footer credit />

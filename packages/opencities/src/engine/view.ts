@@ -12,6 +12,8 @@ export type Options = {
   place: string;
   /** Where the place folders are served. */
   base?: string;
+  /** What screen readers call the map. */
+  label?: string;
   onPick?: (picked: Picked | null) => void;
   onReady?: (city: CityView) => void;
   onError?: (error: Error) => void;
@@ -34,7 +36,7 @@ export function mountCity(target: string | HTMLElement, options: Options) {
   return () => { gone = true; stop(); };
 }
 
-async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", onPick }: Options, gone: () => boolean) {
+async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick }: Options, gone: () => boolean) {
   const folder = `${base}/${id}`;
   const get = async <T>(name: string, fallback?: T): Promise<T> => {
     const r = await fetch(`${folder}/${name}`);
@@ -51,7 +53,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const view = document.createElement("canvas");
   view.tabIndex = 0;
   view.setAttribute("role", "application");
-  view.setAttribute("aria-label", `3D map of ${place.name}. Arrow keys move, Shift with arrows turns and tilts, plus and minus zoom.`);
+  view.setAttribute("aria-label", label ?? `3D map of ${place.name}. Arrow keys move, Shift with arrows turns and tilts, plus and minus zoom.`);
   view.style.cssText = "display:block;width:100%;height:100%;cursor:grab;touch-action:none;opacity:0;transition:opacity .7s;outline-offset:-3px";
   const credit = document.createElement("div");
   // The map licenses require this credit wherever the city is shown.

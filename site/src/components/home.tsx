@@ -4,11 +4,12 @@ import dynamic from "next/dynamic";
 import { type CityView, mountCity, type Picked, type Time } from "opencities/engine";
 import { Banner } from "./challenge";
 import { Music } from "./music";
-import { type Listed, TAGLINE, where } from "@/lib/brand";
+import { type Listed } from "@/lib/brand";
 import { Divider, WIDTH } from "./divider";
 import { Footer, Header } from "./header";
 import { ContributePanel, PickedPanel, UsePanel } from "./panels";
 import { Search } from "./search";
+import { useText, useWhere } from "./text";
 import { Handle, type Height, HEIGHTS } from "./sheet";
 import { type Sky, TimeOfDay, Weather } from "./weather";
 
@@ -18,6 +19,8 @@ export type Page = "contribute" | "use" | "explore";
 export type To = { page?: Page; building?: string };
 
 export function Home({ places, id, page, building, onGo }: { places: Listed[]; id: string; page?: Page; building?: string; onGo: (id: string, to?: To) => void }) {
+  const { t } = useText(), { where } = useWhere(), said = useRef(t);
+  said.current = t;
   const [picked, setPicked] = useState<Picked | null>(null), exploring = page === "explore", panel = page === "contribute" ? "add" : page === "use" ? "use" : picked ? "picked" : "home";
   // What someone searched for stays out of the address. A crafted link could otherwise put words into the prompt people copy.
   const [subject, setSubject] = useState("");
@@ -59,7 +62,7 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
     if (!seen) return;
     setState("loading");
     const remove = mountCity(box.current!, {
-      place: id, base: "/places",
+      place: id, base: "/places", label: said.current("map.label", { place: places.find((p) => p.id === id)!.name }),
       onReady: (c) => { city.current = c; setState("ready"); if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
       onError: (e) => setState(e.message),
       onPick: (p) => {
@@ -71,7 +74,7 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
       },
     });
     return () => { city.current = null; remove(); };
-  }, [id, seen, reveal]);
+  }, [id, places, seen, reveal]);
 
   /** Opens a page, or the city itself. */
   const show = useCallback((to?: Page) => { city.current?.select(null); side.current?.scrollTo(0, 0); onGo(id, { page: to }); }, [id, onGo]);
@@ -91,26 +94,26 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
       {!full && (
         <Header middle={<>
           {find("mx-auto hidden w-full max-w-lg md:block")}
-          <button onClick={() => show("explore")} aria-label="Search places" className="-mr-2 ml-auto grid size-11 place-items-center md:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg></button>
+          <button onClick={() => show("explore")} aria-label={t("search")} className="-mr-2 ml-auto grid size-11 place-items-center md:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg></button>
         </>} />
       )}
       <div className="relative flex min-h-0 flex-1 flex-row" style={{ "--side": `${width}px`, "--panel": HEIGHTS[height], "--map": full ? "0px" : HEIGHTS[height === "tall" ? "open" : height] } as React.CSSProperties}>
         <div hidden={full} className={`z-10 flex-col bg-page max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:h-(--panel) max-lg:border-t max-lg:border-line max-lg:transition-[height] max-lg:duration-250 motion-reduce:transition-none lg:w-(--side) lg:flex-none lg:border-r lg:border-line ${full ? "" : open ? "flex" : "flex lg:hidden"}`}>
-        <Handle title={panel === "home" ? TAGLINE : panel === "picked" ? (picked?.type === "business" ? picked.business.name : picked?.edit?.name ?? picked?.facts.name ?? "Unnamed building") : panel === "add" ? "Contribute to the map" : "Use in my project"} height={height} onHeight={settle} />
+        <Handle title={panel === "home" ? t("tagline") : panel === "picked" ? (picked?.type === "business" ? picked.business.name : picked?.edit?.name ?? picked?.facts.name ?? t("unnamed")) : panel === "add" ? t("contribute") : t("use")} height={height} onHeight={settle} />
         <main ref={side} className={`min-h-0 flex-1 overflow-y-auto ${height === "closed" ? "max-lg:invisible" : ""} px-4 pt-1 pb-4 [scrollbar-width:thin] sm:px-5 sm:pb-5 lg:pt-5`}>
           <div className="@container mx-auto grid max-w-xl gap-4 max-sm:gap-3">
-            {panel !== "home" && <button onClick={() => show()} className="-my-1 -ml-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">← Back to {place.name}</button>}
+            {panel !== "home" && <button onClick={() => show()} className="-my-1 -ml-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">← {t("back", { place: place.name })}</button>}
             {panel === "home" && (
               <>
-                <h1 className="text-[2.3rem] leading-[1.04] lg:text-[clamp(1.8rem,9.4cqi,3rem)] max-sm:text-[clamp(1.15rem,5.9vw,1.6rem)]">{TAGLINE}</h1>
+                <h1 className="text-[2.3rem] leading-[1.04] lg:text-[clamp(1.8rem,9.4cqi,3rem)] max-sm:text-[clamp(1.15rem,5.9vw,1.6rem)]">{t("tagline")}</h1>
                 <div className="grid gap-1.5">
-                  <p className="label">100% open source</p>
-                  <p className="text-[1.3rem] leading-snug font-bold lg:text-[clamp(1rem,5.3cqi,1.6rem)] max-sm:text-[1.12rem] tracking-tight">Anyone can contribute.<br />Anyone can use it in their own project.</p>
+                  <p className="label">{t("home.open")}</p>
+                  <p className="text-[1.3rem] leading-snug font-bold lg:text-[clamp(1rem,5.3cqi,1.6rem)] max-sm:text-[1.12rem] tracking-tight">{t("home.anyone")}<br />{t("home.use")}</p>
                 </div>
                 <div className="grid gap-2.5 pt-1 max-sm:pt-0">
-                  <Action icon="M4 20V9l6-3.5V20M10 20v-9h6v9M2.5 20h15M19 3v6M16 6h6" color="bg-[#0b5cad] text-white" onClick={() => add("")}>Contribute to the map</Action>
-                  <Action icon="M8 6.5 2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5M13.5 4.5l-3 15" color="bg-[#1d6b4c] text-white" onClick={() => show("use")}>Use in my project</Action>
-                  <Action icon="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19ZM2.5 12h19M12 2.5c2.8 2.6 4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5s1.4-6.9 4.2-9.5Z" color="bg-[#f3c56b] text-black" onClick={() => show("explore")}>Explore other cities</Action>
+                  <Action icon="M4 20V9l6-3.5V20M10 20v-9h6v9M2.5 20h15M19 3v6M16 6h6" color="bg-[#0b5cad] text-white" onClick={() => add("")}>{t("contribute")}</Action>
+                  <Action icon="M8 6.5 2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5M13.5 4.5l-3 15" color="bg-[#1d6b4c] text-white" onClick={() => show("use")}>{t("use")}</Action>
+                  <Action icon="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19ZM2.5 12h19M12 2.5c2.8 2.6 4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5s1.4-6.9 4.2-9.5Z" color="bg-[#f3c56b] text-black" onClick={() => show("explore")}>{t("explore")}</Action>
                 </div>
               </>
             )}
@@ -125,21 +128,21 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
         <div className={`relative bg-[#0a0a0a] max-lg:absolute max-lg:inset-x-0 max-lg:top-0 max-lg:bottom-(--map) lg:flex-1 ${rising ? "max-lg:[transition:bottom_0s_.25s]" : ""} ${exploring ? "invisible" : ""}`}>
           {/* Hidden while exploring, so only one 3D view runs at a time. */}
           <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={exploring ? "hidden" : "absolute inset-0"} />
-          {hint === "shown" && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">Drag two fingers up or down to tilt.<br />Twist them to turn.</p>}
-          {state !== "ready" && <p role="status" className="absolute inset-x-6 top-1/2 label text-center text-white">{state === "loading" ? `Loading ${place.name}...` : state}</p>}
+          {hint === "shown" && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
+          {state !== "ready" && <p role="status" className="absolute inset-x-6 top-1/2 label text-center text-white">{state === "loading" ? t("map.loading", { place: place.name }) : /3D/.test(state) ? t("map.no3d") : t("map.failed", { place: place.name })}</p>}
           {!full && <Banner places={places} onAdd={() => add("")} />}
-          <button onClick={() => show("explore")} aria-label={`${place.name}, ${where(place)}. Choose another place`} className="absolute top-3 left-3 flex max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
+          <button onClick={() => show("explore")} aria-label={t("map.choose", { place: place.name, where: where(place) })} className="absolute top-3 left-3 flex max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
             <span className="max-lg:hidden"><Ball /></span>
             <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>
             <svg className="shrink-0 max-lg:size-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
           </button>
           <div className="absolute top-3 right-3 glass grid rounded-lg short:grid-cols-2 [&>button:first-child]:rounded-t-lg [&>button:last-child]:rounded-b-lg">
-            <Tool name={full ? "Leave full screen" : "Full screen"} d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} onClick={() => fill(!full)} />
-            <Tool name="Zoom in" d="M12 5v14M5 12h14" onClick={() => city.current?.zoom(0.7)} />
-            <Tool name="Zoom out" d="M5 12h14" onClick={() => city.current?.zoom(1.4)} />
-            <Tool name="Turn" d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" onClick={() => city.current?.turn()} wide />
-            <Tool name="Tilt" d="M4 17l8 4 8-4M4 12l8 4 8-4-8-4z" onClick={() => city.current?.tilt()} />
-            <Tool name="Back to the start" d="M4 11l8-7 8 7M6 10v9h12v-9" onClick={() => city.current?.reset()} />
+            <Tool name={t(full ? "tool.leave" : "tool.full")} d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} onClick={() => fill(!full)} />
+            <Tool name={t("tool.in")} d="M12 5v14M5 12h14" onClick={() => city.current?.zoom(0.7)} />
+            <Tool name={t("tool.out")} d="M5 12h14" onClick={() => city.current?.zoom(1.4)} />
+            <Tool name={t("tool.turn")} d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" onClick={() => city.current?.turn()} wide />
+            <Tool name={t("tool.tilt")} d="M4 17l8 4 8-4M4 12l8 4 8-4-8-4z" onClick={() => city.current?.tilt()} />
+            <Tool name={t("tool.reset")} d="M4 11l8-7 8 7M6 10v9h12v-9" onClick={() => city.current?.reset()} />
             <TimeOfDay time={time} onChange={pass} />
             <Weather sky={sky} onChange={change} />
             <Music />

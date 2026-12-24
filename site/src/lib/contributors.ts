@@ -5,10 +5,12 @@ import { allPlaces } from "./places";
 
 type Kind = "added" | "buildings" | "bridges" | "businesses";
 type Credit = { user: string; places: Record<string, Partial<Record<Kind, number>> & { /** The building they shaped in the most detail. */ best?: { name: string } }> };
+/** What someone did for one place. */
+export type Did = Partial<Record<Kind, number>>;
 type Pull = { number: number; title: string; merged_at: string | null; user: { login: string; type: string } | null };
-export type Contributor = { user: string; founder: boolean; places: { id: string; name: string; did: string }[]; pulls: { number: number; title: string }[]; certificates: Certificate[] };
+export type Contributor = { user: string; founder: boolean; places: { id: string; name: string; kind: "city" | "park"; did: Did }[]; pulls: { number: number; title: string }[]; certificates: Certificate[] };
 /** One for each place a person put on the map. Someone who improved places has one, and so does the founder. */
-export type Certificate = { user: string; /** Its address after /contributors/ and /certificates/. */ path: string; name: string; title: string; /** What they made, in one short line. */ made: string; /** The same thing said for posts. */ told: string; /** The place it leads to. */ link: string; open: string; /** The place whose 3D picture it shows. */ picture: string | null };
+export type Certificate = { user: string; /** Its address after /contributors/ and /certificates/. */ path: string; name: string; title: string; /** What they made, in one short line. */ made: string; /** The same thing said for posts. */ told: string; /** The place it leads to. */ link: string; /** The name of that place, if there is one. */ place: string | null; /** The place whose 3D picture it shows. */ picture: string | null };
 
 const FOUNDER = REPO.split("/")[3], USER = /^[a-z\d][a-z\d-]{0,38}$/i;
 
@@ -42,8 +44,7 @@ export async function contributors(): Promise<Contributor[]> {
   for (const c of credits) if (USER.test(c.user)) for (const p of places) {
     const did = c.places[p.id];
     if (!did) continue;
-    const made = [...count(did.buildings, "building", "buildings"), ...count(did.bridges, "bridge", "bridges"), ...count(did.businesses, "business", "businesses")].join(", ").replace(/, ([^,]*)$/, " and $1");
-    person(c.user).places.push({ id: p.id, name: p.name, did: did.added ? `Added the ${p.kind}${made && ` and improved ${made}`}` : `Improved ${made}` });
+    person(c.user).places.push({ id: p.id, name: p.name, kind: p.kind, did });
   }
   for (const c of people.values()) {
     const work = credits.filter((x) => x.user.toLowerCase() === c.user.toLowerCase()).flatMap((x) => Object.entries(x.places)), sum = (kind: Kind) => work.reduce((n, [, did]) => n + (did[kind] ?? 0), 0), size = (did: Credit["places"][string]) => (did.added ?? 0) * 1000 + (did.buildings ?? 0) + (did.bridges ?? 0) + (did.businesses ?? 0);
@@ -57,7 +58,7 @@ export async function contributors(): Promise<Contributor[]> {
       return {
         // The first place keeps the short address, so links already shared never change.
         user: c.user, path: i && main ? `${c.user}/${main.id}` : c.user, name: main?.name ?? "OpenCities",
-        link: main ? `/${main.id}` : "/", open: main ? `See ${main.name} in 3D` : "Open the map", picture: main?.picture ? main.id : null,
+        link: main ? `/${main.id}` : "/", place: main?.name ?? null, picture: main?.picture ? main.id : null,
         title: `${c.user} ${c.founder ? "started OpenCities" : !main ? "helped build OpenCities" : put ? `put ${main.name} on the map` : `improved ${main.name}`}`,
         made: best ? `${best.name}${rest > 0 ? ` and ${rest} more ${rest === 1 ? "building" : "buildings"}` : ""}, in 3D` : other ? `${other}, in 3D` : "The open-source 3D map",
         told: `${c.user} ${c.founder ? "started" : !main ? "helped build" : put ? `put ${main.name} on` : `improved ${main.name} on`} OpenCities, the open-source 3D map.`,

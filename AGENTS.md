@@ -39,6 +39,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `packages/opencities/src/builder` | Turns open map data into a place |
 | `packages/opencities/src/check.mjs` | The checks |
 | `site/` | opencities.dev (Next.js) |
+| `site/src/i18n/` | Every word on the site, one file per language |
 
 ## Rules on sources
 
@@ -140,6 +141,12 @@ npm run new -- "Kyoto, Japan" --reach 3000
 ## Improve the look
 
 Read `STYLE.md` first. A change to the engine affects every city, so show before and after pictures of three cities. `node site/scripts/shots.mjs OUT_FOLDER` takes them while the site is running. It needs a browser, so run `npx playwright-core install chromium` once, or set `CHANNEL=chrome` to use your own Chrome.
+
+## Change words, or add a language
+
+- All text on the site lives in `site/src/i18n`. Change English first, then the same line in every other file. `npm test` checks that none is missing.
+- To add a language, copy `en.json`, translate it, and add it to `LANGUAGES` in `site/src/lib/language.ts` and `FILES` in `site/src/components/text.tsx`. A fluent person should read it before you open a pull request.
+- Keep `{gaps}` and `<a>links</a>` as they are. Names of places and buildings are never translated.
 
 ## Before you open a pull request
 

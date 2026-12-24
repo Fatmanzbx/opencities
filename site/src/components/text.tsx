@@ -1,0 +1,58 @@
+"use client";
+import Link from "next/link";
+import { Fragment, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { type Listed, where } from "@/lib/brand";
+import { choose, english, fill, KEY, type Key, type Language, type Text, textIn, type Values, type Words } from "@/lib/language";
+
+const FILES: Record<Exclude<Language, "en">, () => Promise<{ default: Words }>> = {
+  zh: () => import("@/i18n/zh.json"), es: () => import("@/i18n/es.json"), fr: () => import("@/i18n/fr.json"), ja: () => import("@/i18n/ja.json"),
+};
+let now: Text = english, asked: Language = "en";
+const listeners = new Set<() => void>();
+const listen = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+
+async function load(language: Language) {
+  asked = language;
+  let next = english;
+  // Without its file, the page stays in English.
+  if (language !== "en") try { next = textIn((await FILES[language]()).default, language); } catch { /* offline */ }
+  if (asked !== language) return;
+  now = next;
+  document.documentElement.lang = next.language;
+  listeners.forEach((f) => f());
+}
+export function setLanguage(language: Language) {
+  try { localStorage.setItem(KEY, language); } catch { /* storage is blocked */ }
+  void load(language);
+}
+export const useText = () => useSyncExternalStore(listen, () => now, () => english);
+
+/** Loads the visitor's language, then shows the page. */
+export function LanguageLoader() {
+  useEffect(() => {
+    const show = () => requestAnimationFrame(() => document.documentElement.removeAttribute("data-wait"));
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(KEY); } catch { /* storage is blocked */ }
+    if (now === english) void load(choose([saved, ...navigator.languages])).then(show); else show();
+  }, []);
+  return null;
+}
+
+const a = "font-medium text-link underline";
+/** A sentence with links in it. `<a>words</a>` in the language file leads to `links.a`. */
+export function T({ k, values, links = {}, className = a }: { k: Key; values?: Values; links?: Record<string, string>; className?: string }) {
+  const { t } = useText();
+  return t(k).split(/(<\w+>.*?<\/\w+>)/).map((part, i) => {
+    const [, name, words] = part.match(/^<(\w+)>(.*)<\/\w+>$/) ?? [], says = fill(words ?? part, values);
+    if (!name || !links[name]) return <Fragment key={i}>{says}</Fragment>;
+    return links[name].startsWith("/") ? <Link key={i} className={className} href={links[name]}>{says}</Link> : <a key={i} className={className} href={links[name]} target="_blank" rel="noopener noreferrer">{says}</a>;
+  });
+}
+
+/** Names a place's country in the visitor's language. Names of places stay as they are on the map. */
+export function useWhere() {
+  const { language } = useText();
+  const names = useMemo(() => (language === "en" ? null : new Intl.DisplayNames(language, { type: "region" })), [language]);
+  const country = useCallback((p: Listed) => { try { return names?.of(p.id.split("/")[0].toUpperCase()) ?? p.country; } catch { return p.country; } }, [names]);
+  return { country, where: useCallback((p: Listed) => (where(p) === p.country ? country(p) : where(p)), [country]) };
+}
