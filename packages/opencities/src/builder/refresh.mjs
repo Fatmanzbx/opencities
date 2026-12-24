@@ -3,13 +3,13 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groundFrom, knownBridges } from "./bridges.mjs";
 import { boxOf, inside, project, simplify } from "./geo.mjs";
-import { overpass } from "./net.mjs";
+import { overpass, RECENT } from "./net.mjs";
 import { layOut, levels, ROADS } from "./roads.mjs";
 import { clipLine } from "./shapes.mjs";
 
 const pairs = (f) => Array.from({ length: f.length / 2 }, (_, i) => [f[i * 2], f[i * 2 + 1]]);
 
-export async function refreshRoads(folder, say = () => {}, read = overpass) {
+export async function refreshRoads(folder, say = () => {}, read = (q) => overpass(q, { maxAge: RECENT })) {
   const place = JSON.parse(readFileSync(join(folder, "place.json"), "utf8")), scene = JSON.parse(readFileSync(join(folder, "scene.json"), "utf8"));
   if (place.kind !== "city") throw new Error("Only a city's roads can be read again.");
   const p = project(place.center), k = place.reach * 2.2, a = p.from([-k, -k]), b = p.from([k, k]);
@@ -30,11 +30,11 @@ export function roadsOf(ways, scene, p, { known = [], seen } = {}) {
   const h = Math.round(scene.reach * 1.05) * 2, areas = (list) => (list ?? []).map((f) => { const r = pairs(f); return [boxOf(r), r]; }), within = (list, q) => list.some(([b, r]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && inside(q, r));
   const water = areas(scene.water), land = scene.inland ? [] : areas(scene.land), islands = areas(scene.islands), ground = groundFrom(scene.hills);
   const wet = ([x, y]) => { const q = [x * 2, y * 2]; return !within(islands, q) && (within(water, q) || (land.length > 0 && !within(land, q))); };
-  const solved = levels(ways, { to: (q) => p.to(q).map((v) => v / 2), ground: ([x, y]) => ground([x * 2, y * 2]), wet, known, seen });
+  const solved = levels(ways, { to: (q) => p.to(q).map((v) => v / 2), ground: ([x, y]) => ground([x * 2, y * 2]), wet, known, seen: seen && ((x, y, expected) => (Math.max(Math.abs(x), Math.abs(y)) * 2 > h ? undefined : seen(x, y, expected))) });
   return { ...layOut(solved, { wet, h, clip: clipLine, simplify }), counts: solved.counts };
 }
 /** Looks up the height of some raised roads at a point, picking the closest to what was expected where there are several. */
-function heightsOf(decks) {
+export function heightsOf(decks) {
   const squares = new Map(), size = 60;
   for (const [w, ...f] of decks) if (w >= 2) for (let i = 0; i + 5 < f.length; i += 3) { const s = f.slice(i, i + 6); for (let x = Math.floor((Math.min(s[0], s[3]) - 8) / size); x <= Math.floor((Math.max(s[0], s[3]) + 8) / size); x++) for (let y = Math.floor((Math.min(s[1], s[4]) - 8) / size); y <= Math.floor((Math.max(s[1], s[4]) + 8) / size); y++) { const k = `${x},${y}`; squares.has(k) ? squares.get(k).push(s) : squares.set(k, [s]); } }
   return (east, north, expected) => {

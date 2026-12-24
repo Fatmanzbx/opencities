@@ -62,7 +62,8 @@ What we have learned so far about building cities, towns and national parks, and
 - **`layer` only compares two roads where they cross.** It isn't a height, and it isn't a floor number.
 - **Join roads by the map's node ids,** never by position. Two roads can cross at the same spot on different levels.
 - **Approaches aren't tagged as bridges.** A 60 m overpass that starts from the ground at its own ends only gets about a meter high, so the road before it has to rise too.
-- **Heights are the lowest that work,** so real ones are often higher: about 4 m typically, around Interstate 93 in Boston. `npm run measure` starts from the scanned heights instead, and applies the same rules to them.
+- **Heights are the lowest that work,** so real ones are often higher: about 4 m typically, around Interstate 93 in Boston. Where there is a laser scan, a bridge stays at the height the scan saw, even when that is lower than a typical one, and only the roads around it move.
+- **A scan sees only the top road.** Where two raised roads cross, the lower one's scanned height is really the upper one's, so it is worked out from the road on either side instead.
 - **A post never stands on another road,** and a ramp's solid sides leave room for the roads beside it.
 - **A freeway in a trench stays on the ground,** and the streets over it go up, because the ground can't be cut open yet.
 

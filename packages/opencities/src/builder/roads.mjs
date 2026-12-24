@@ -57,7 +57,7 @@ function crossingsOf(segs) {
 
 /**
  * Heights for a map's roads. `ways` are OpenStreetMap ways with their `nodes`, `to` turns a position into meters east and north, `ground` and `wet` answer for such a point,
- * and `known` lists bridges whose height over the water somebody has written down. `seen` gives a measured height near a point, or null, and is told what was expected.
+ * and `known` lists bridges whose height over the water somebody has written down. `seen` gives a measured height near a point, null where there is none, or undefined outside the map, and is told what was expected.
  */
 export function levels(ways, { to, ground = () => 0, wet = () => false, known = [], seen }) {
   const V = [], ids = new Map(), all = [];
@@ -130,7 +130,7 @@ export function levels(ways, { to, ground = () => 0, wet = () => false, known = 
     }
   }
 
-  const base = floors(V, here, { wet, known }), above = new Map(), h = new Float64Array(N), from = new Array(N);
+  const base = floors(V, here, { wet, known }), above = new Map(), h = new Float64Array(N), from = new Array(N), fixed = new Uint8Array(N);
   for (const c of rules) push(above, c.lo, c);
   // Near the top a road falls away slowly.
   const crest = new Map();
@@ -151,7 +151,7 @@ export function levels(ways, { to, ground = () => 0, wet = () => false, known = 
   const settle = () => {
     from.fill(null);
     h.set(base);
-    const set = (b, v, a, why) => { if (v <= h[b] + 0.02) return false; h[b] = v; from[b] = [a, why]; return true; };
+    const set = (b, v, a, why) => { if (fixed[b] || v <= h[b] + 0.02) return false; h[b] = v; from[b] = [a, why]; return true; };
     let edge = new Set([...h.keys()].filter((v) => here[v].length && (h[v] > V[v].g + 0.01 || above.has(v))));
     for (let n = 1; edge.size; n++) {
       const next = new Set();
@@ -187,17 +187,63 @@ export function levels(ways, { to, ground = () => 0, wet = () => false, known = 
   };
   solve();
   if (seen) {
-    // Bridges go up to where they were measured, and everything that joins or crosses them follows by the same rules.
+    // A measured road stays exactly where it was seen, even below what is typical, and everything that joins or crosses it follows by the same rules.
+    const scan = new Map(), upper = new Set(rules.map((c) => c.hi)), lower = new Set(rules.map((c) => c.lo));
+    // Where two raised roads cross, the higher answer belongs to the upper one, whatever was worked out so far.
+    const expect = (v) => (upper.has(v) === lower.has(v) ? h[v] : upper.has(v) ? 1e4 : -1e4);
     for (const l of lines) if (l.bridge) {
-      const found = l.path.map((v) => (h[v] > V[v].g + 0.3 ? seen(V[v].x, V[v].y, h[v]) : null)), known = found.filter((v) => v !== null).length;
-      if (known < 2 || known < found.length * 0.4) continue;
+      const found = l.path.map((v) => (h[v] > V[v].g + 0.3 ? seen(V[v].x, V[v].y, expect(v)) : null)), known = found.flatMap((v, i) => (v == null ? [] : [i])), asked = found.filter((v) => v !== undefined).length;
+      if (known.length < 2 || known.length < asked * 0.4) continue;
       // A sign or a lamp over the road stands out from what is around it.
-      found.forEach((up, i) => { const near = found.slice(Math.max(0, i - 2), i + 3).filter((v) => v !== null).sort((a, b) => a - b); if (up !== null && near.length > 1) base[l.path[i]] = Math.max(base[l.path[i]], Math.min(up, near[near.length >> 1], h[l.path[i]] + 40)); });
+      const even = found.map((up, i) => { const near = found.slice(Math.max(0, i - 2), i + 3).filter((v) => v != null).sort((a, b) => a - b); return up != null && near.length > 1 ? Math.min(up, near[near.length >> 1]) : up; });
+      const far = [0];
+      for (let i = 1; i < l.path.length; i++) far.push(far[i - 1] + Math.hypot(V[l.path[i]].x - V[l.path[i - 1]].x, V[l.path[i]].y - V[l.path[i - 1]].y));
+      l.path.forEach((v, i) => {
+        const a = known.findLast((k) => k <= i), b = known.find((k) => k >= i);
+        // Past the last measured point the road only has to join up, so nothing typical is assumed.
+        if (a === undefined || b === undefined) { base[v] = V[v].g; return; }
+        const up = a === b ? even[a] : even[a] + ((even[b] - even[a]) * (far[i] - far[a])) / (far[b] - far[a] || 1);
+        if (!scan.has(v)) scan.set(v, Math.max(up, V[v].g));
+      });
     }
+    // A scan from the air sees only the upper road where two cross, so the lower one's height there isn't its own.
+    const under = new Map();
+    for (const c of rules) if (scan.has(c.hi) && scan.has(c.lo) && scan.get(c.hi) - scan.get(c.lo) < LEAST) for (const v of walk(V, [c.lo], wide[c.hi] / 2 + 12).keys()) if (scan.has(v) && scan.get(c.hi) - scan.get(v) < LEAST) under.set(v, Math.min(under.get(v) ?? Infinity, Math.max(V[v].g, scan.get(c.hi) - CLEAR)));
+    for (const v of under.keys()) scan.delete(v);
+    for (const [v, up] of passing(V, under, scan)) base[v] = up;
+    for (const [v, up] of scan) { base[v] = up; fixed[v] = 1; }
     solve();
   }
   const real = rules.filter((c) => !c.extra);
   return { V, h, lines, flat, here, counts: { crossings: real.length, cleared: real.filter((c) => h[c.hi] - h[c.lo] >= LEAST - 0.05).length, gaveUp } };
+}
+
+/**
+ * Heights for stretches of road hidden beneath another. `under` gives the most each point can be. A short stretch passes straight between
+ * the points on either side of it. A long one, such as the lower deck of a double bridge, follows the road above.
+ */
+function passing(V, under, scan) {
+  const out = new Map(), seen = new Set();
+  for (const start of under.keys()) {
+    if (seen.has(start)) continue;
+    const g = [start];
+    seen.add(start);
+    for (let n = 0; n < g.length; n++) for (const [o] of V[g[n]].out) if (under.has(o) && !seen.has(o)) { seen.add(o); g.push(o); }
+    const xs = g.map((v) => V[v].x), ys = g.map((v) => V[v].y), low = (l) => l.reduce((a, b) => Math.min(a, b)), top = (l) => l.reduce((a, b) => Math.max(a, b)), sides = new Set(g.flatMap((v) => V[v].out.map(([o]) => o).filter((o) => scan.has(o))));
+    for (const v of g) out.set(v, under.get(v));
+    if (sides.size < 2 || Math.hypot(top(xs) - low(xs), top(ys) - low(ys)) >= LONG) continue;
+    for (let turn = 0, most = 1; turn < 400 && most > 0.01; turn++) {
+      most = 0;
+      for (const v of g) {
+        let sum = 0, all = 0;
+        for (const [o, d] of V[v].out) { const up = scan.get(o) ?? out.get(o); if (up !== undefined) { sum += up / d; all += 1 / d; } }
+        const up = Math.min(under.get(v), Math.max(V[v].g, sum / all));
+        most = Math.max(most, Math.abs(up - out.get(v)));
+        out.set(v, up);
+      }
+    }
+  }
+  return out;
 }
 
 /** Heights that depend on themselves can never settle. Each loop comes back as its points and the rules in it. */

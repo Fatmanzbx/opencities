@@ -1,4 +1,5 @@
 // Replaces a place's estimated heights with measured ones, and finds its real ground and trees.
+import { heightsOf } from "./refresh.mjs";
 import { settle } from "./roads.mjs";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -213,6 +214,8 @@ export async function measure(folder, say = console.log) {
   scene.parts = [...sections, ...rows];
 
   counts.bridges = liftDecks(scan, scene.decks ?? [], at);
+  // Supports move with the road they hold up.
+  if (scene.posts) { const up = heightsOf(scene.decks); for (const q of scene.posts) q[2] = Math.round((up(q[0] / 2, q[1] / 2, q[2] / 2) ?? q[2] / 2) * 20) / 10; }
   const trees = treesOf(scan, label, drawn, at, scene, spans);
   return { place, scene, trees, counts, newer, scanned: found, city, homes, pairsSeen, save: () => {
     place.measured = new Date().toISOString().slice(0, 10);

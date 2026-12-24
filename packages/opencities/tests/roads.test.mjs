@@ -68,6 +68,19 @@ test("a long bridge is high over wide water, and as high as somebody wrote down"
   assert.ok(Math.abs(heightNear(solve(line, { wet, known: [{ height: 45, near: () => true }] }), 0, 0) - 45) < 1);
 });
 
+test("a scan that is lower than a typical bridge wins", () => {
+  const line = [bridge("motorway", [[-600, 0], [600, 0]])], wet = ([x]) => Math.abs(x) < 300;
+  assert.ok(heightNear(solve(line, { wet }), 0, 0) > 20);
+  assert.ok(Math.abs(heightNear(solve(line, { wet, seen: () => 9 }), 0, 0) - 9) < 0.1);
+});
+
+test("where a scan sees only the upper of two bridges, the upper one stays and the lower one passes beneath", () => {
+  const ways = [bridge("motorway", [[-400, 0], [400, 0]], 2), bridge("primary", [[0, -400], [0, 400]], 1)];
+  const r = solve(ways, { seen: (x, y) => (Math.abs(y) < 10 ? 16 : 8) }), at = (n) => r.lines[n].path.map((v) => [Math.hypot(r.V[v].x, r.V[v].y), r.h[v]]).sort((a, b) => a[0] - b[0])[0][1];
+  assert.ok(Math.abs(at(0) - 16) < 0.1, `${at(0)}`);
+  assert.ok(Math.abs(at(1) - 8) < 0.5, `${at(1)}`);
+});
+
 test("measured heights move a bridge, and its ramps follow", () => {
   const decks = [[10, 0, 0, 0, 100, 0, 10], [10, 100, 0, 10, 200, 0, 12, 300, 0, 12], [10, 300, 0, 12, 500, 0, 0]];
   assert.equal(settle(decks, () => 0, (x) => (x >= 100 && x <= 300 ? 9 : null)), 1);
