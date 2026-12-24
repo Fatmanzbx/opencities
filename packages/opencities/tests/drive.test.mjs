@@ -45,3 +45,13 @@ test("a car starts in the lane, not on the sidewalk", () => {
   assert.equal(Math.abs(streetNear(roads, [], 9, 0, true).x), 2.5);
   assert.ok(Math.abs(streetNear(roads, [], 9, 0).x) > 5);
 });
+test("a railing keeps a car on a bridge, and a jump goes over it", () => {
+  // Half meters: a road 10 meters wide and 10 meters up, going south.
+  const world = worldOf([], () => 0, [[10, 0, 1000, 20, 0, -4000, 20]]), car = driveOf(world), at = { x: 0, y: 10, z: -300 };
+  car.set(40, 0.5);
+  let heading = 0.5;
+  for (let i = 0; i < 300; i++) { heading = car.step(at, heading, 1 / 60, { gas: 1, steer: -0.3, boost: true, air: false }); assert.ok(Math.abs(at.x) < 5.8, `${at.x}`); assert.equal(car.floor(at, heading), 10); }
+  assert.ok(at.z > -100, `${at.z}`);
+  go(car, at, 0.8, 1, { air: true });
+  assert.ok(Math.abs(at.x) > 6);
+});

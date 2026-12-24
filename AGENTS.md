@@ -37,7 +37,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `places/<country>/<place>/models/<name>.json` | **Contributed 3D models** |
 | `places/<country>/<place>/street.json`, `intros.json` | Shops, raised buildings and short introductions for street level. Made by a command, so never edit them by hand |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
-| `packages/opencities/src/engine/explore` | Walking around a city: the avatar, collisions, streets up close and the small map. Loaded only when someone walks |
+| `packages/opencities/src/engine/explore` | Walking, driving and gliding around a city: the avatar, the car, collisions, streets up close and the small map. Loaded only when someone walks |
 | `packages/opencities/src/builder` | Turns open map data into a place |
 | `packages/opencities/src/check.mjs` | The checks |
 | `site/` | opencities.dev (Next.js) |

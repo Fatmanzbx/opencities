@@ -122,7 +122,7 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
         onPointerUp={(e) => { if (from.current?.id === e.pointerId) from.current = null; }} onPointerCancel={() => { from.current = null; }} />
       <button onClick={() => onStep(null)} className="absolute top-3 left-3 min-h-11 glass rounded-lg px-4 text-[15px] font-medium">← {t("walk.leave")}</button>
       {help && <p role="note" className="pointer-events-none absolute inset-x-3 top-3 mx-auto w-fit max-w-[calc(100%-30rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t(driving ? "walk.keys.drive" : "walk.keys")}</p>}
-      {help && !big && <p role="note" className="pointer-events-none absolute inset-x-6 top-52 mx-auto hidden w-fit glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t(driving ? "walk.touch.drive" : "walk.touch")}</p>}
+      {help && !big && <p role="note" className="pointer-events-none absolute inset-x-6 top-52 mx-auto hidden w-fit landscape:top-3 landscape:max-w-[calc(100%-25rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t(driving ? "walk.touch.drive" : "walk.touch")}</p>}
       <SmallMap city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
       {!big && <Stick onMove={(x, y) => me.current?.push(x, y)} />}
       {!big && <div role="group" aria-label={t("walk.moves")} className="absolute right-3 bottom-12 grid grid-cols-[repeat(3,auto)] gap-2 pointer-coarse:right-4 pointer-coarse:bottom-14 pointer-coarse:grid-cols-2">

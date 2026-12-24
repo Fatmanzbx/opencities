@@ -32,6 +32,13 @@ export function driveOf(world: World) {
     }
     return !ENDS.some((o) => { Object.assign(spot, { x: at.x + Math.sin(heading) * o, y: at.y, z: at.z + Math.cos(heading) * o }); return world.push(spot, WIDE * 0.5, TALL); });
   };
+  /** Whether the car would hang over the side of a raised road. */
+  const over = (x: number, y: number, z: number, way: number) => [-1, 1].some((s) => { const px = x + Math.sin(way) * 2 + Math.cos(way) * s * WIDE, pz = z + Math.cos(way) * 2 - Math.sin(way) * s * WIDE; return y - world.floor(px, y, pz) > 1.5; });
+  /** Along the railing of a raised road, the way to go on without driving over the side. Null at a dead end. */
+  const rail = (at: Spot, way: number) => {
+    for (let a = 0.02; a < 1.3; a += 0.04) for (const s of [1, -1]) if (!over(at.x + Math.sin(way + a * s) * 0.5, at.y, at.z + Math.cos(way + a * s) * 0.5, way + a * s)) return a * s;
+    return null;
+  };
   return {
     settle,
     /** Speed along a heading, in meters per second. */
@@ -59,11 +66,15 @@ export function driveOf(world: World) {
       wheel += (-steer * 0.5 - wheel) * Math.min(1, dt * 7);
       // The wheels turn less at speed, so the car stays easy to hold. In the air, side jets turn it.
       const turn = air ? wheel * 2.6 : Math.max(-1.5, Math.min(1.5, (ahead * Math.tan(wheel / (1 + Math.abs(ahead) * 0.05))) / BASE));
-      const to = heading + turn * dt;
+      let to = heading + turn * dt;
       vx = sin * ahead + cos * side; vz = cos * ahead - sin * side;
       const n = Math.max(1, Math.ceil((Math.hypot(vx, vz) * dt) / 0.4));
       for (let i = 0; i < n; i++) {
         const { x, z } = at;
+        if (!air && ahead > 1 && at.y - world.ground(x, z) > 1.5 && world.bridge(x, at.y, z) > at.y - 0.8 && over(x, at.y, z, to)) {
+          const off = rail(at, to);
+          if (off !== null) { to += off; const fast = Math.hypot(vx, vz) * (1 - Math.min(0.5, Math.abs(off) * 0.6)); vx = Math.sin(to) * fast; vz = Math.cos(to) * fast; }
+        }
         at.x += (vx * dt) / n; at.z += (vz * dt) / n;
         if (!settle(at, to)) { at.x = x; at.z = z; vx *= -0.2; vz *= -0.2; return settle(at, to) ? to : heading; }
       }

@@ -95,7 +95,7 @@ function coupe(parts: Parts, env: THREE.Texture) {
 
 /** Two soft beams on the road ahead of the car, seen after dark. */
 function headlights(light: Record<string, THREE.IUniform>) {
-  const m = new THREE.ShaderMaterial({ uniforms: { uNight: light.uNight }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -40, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: "varying vec2 vAt; void main() { vAt = vec2(position.x, position.z - 2.2); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "uniform float uNight; varying vec2 vAt; float beam(float x) { float w = 0.35 + vAt.y * 0.17; return exp(-pow((vAt.x - x) / w, 2.0)) / (0.6 + w); } void main() { float f = smoothstep(0.0, 1.5, vAt.y) * exp(-vAt.y / 9.0) * (1.0 - smoothstep(20.0, 27.0, vAt.y)); gl_FragColor = vec4(1.0, 0.94, 0.8, uNight * 0.6 * f * (beam(-0.62) + beam(0.62))); }" });
+  const m = new THREE.ShaderMaterial({ uniforms: { uNight: light.uNight }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -40, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: "varying vec2 vAt; void main() { vAt = vec2(position.x, position.z - 2.2); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "uniform float uNight; varying vec2 vAt; float beam(float x) { float w = 0.35 + vAt.y * 0.17; return exp(-pow((vAt.x - x) / w, 2.0)) / (0.6 + w); } void main() { float f = smoothstep(0.0, 1.5, vAt.y) * exp(-vAt.y / 15.0) * (1.0 - smoothstep(20.0, 27.0, vAt.y)); gl_FragColor = vec4(1.0, 0.94, 0.8, uNight * 0.95 * f * (beam(-0.62) + beam(0.62))); }" });
   const o = new THREE.Mesh(new THREE.PlaneGeometry(16, 27).rotateX(-Math.PI / 2).translate(0, 0, 15.7), m);
   o.renderOrder = 7;
   return o;
@@ -133,7 +133,7 @@ export async function loadCar(url: string, renderer: THREE.WebGLRenderer, light:
       group.rotation.y = heading;
       spin += (speed / WHEEL) * dt;
       wheels.forEach((w, i) => { w.turn.rotation.y = i < 2 ? wheel * 0.9 : 0; w.spin.rotation.x = spin * w.way; });
-      tail.color.set(speed < was - 9 * dt && !air ? "#ff4030" : "#8c1712");
+      tail.color.set(speed < was - 9 * dt && !air ? "#ff4030" : light.uNight.value > 0.5 ? "#d8281c" : "#8c1712");
       was = speed;
       left -= Math.sign(left) * Math.min(Math.abs(left), dt * (4.5 + Math.abs(left) * 0.9));
       const ease = Math.min(1, dt * 6);
@@ -151,7 +151,7 @@ export async function loadCar(url: string, renderer: THREE.WebGLRenderer, light:
       burst = Math.max(0, burst - dt);
       const lift = burst > 0 ? 5 : gliding ? 2 : 0;
       for (const [nx, nz] of UNDER) for (let i = 0; i < lift; i++) blow(nx, 0.2, nz, nx * 0.25, -1, 0, burst > 0 ? 1.25 : 0.8);
-      if (boost) for (const nx of BACK) for (let i = 0; i < 2; i++) blow(nx, 0.38, -2.35, 0, 0, -1, 0.6);
+      if (boost) for (const nx of BACK) for (let i = 0; i < 4; i++) blow(nx, 0.38, -2.35, 0, 0, -1, 0.6);
       jets.step(dt, group.position, high);
       // New reflections when the light has changed.
       since += dt;
