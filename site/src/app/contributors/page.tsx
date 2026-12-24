@@ -27,7 +27,9 @@ export default async function Contributors() {
                   {c.places.map((p) => <li key={p.id}><Link className={a} href={`/${p.id}`}>{p.name}</Link>: {p.did}</li>)}
                   {c.pulls.map((p) => <li key={p.number} className="break-words text-muted">Pull request <a className={a} href={`${REPO}/pull/${p.number}`} target="_blank" rel="noopener noreferrer">#{p.number}</a>: {p.title}</li>)}
                 </ul>
-                <Link href={`/contributors/${c.user}`} className="mt-1.5 flex min-h-11 items-center justify-self-start rounded-lg border border-line px-4 font-medium hover:border-ink">Share certificate</Link>
+                <div className="mt-1.5 flex flex-wrap gap-2.5">
+                  {c.certificates.map((w) => <Link key={w.path} href={`/contributors/${w.path}`} className="flex min-h-11 items-center rounded-lg border border-line px-4 font-medium hover:border-ink">Share {c.certificates.length > 1 && `${w.name} `}certificate</Link>)}
+                </div>
               </div>
             </li>
           ))}
