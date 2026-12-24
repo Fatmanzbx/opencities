@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { bareGround, levelWater } from "./bare.mjs";
 import { METERS } from "./geo.mjs";
 import { getBytes } from "./net.mjs";
+import { MILFORD, milfordPhoto, PHOTO } from "./newzealand.mjs";
 
 /** The US survey's elevation service. It answers with the best it has, which is a 1 meter laser scan in many parks. */
 const SURVEY = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage";
@@ -97,7 +98,7 @@ export function toneOf(small, n) {
   };
 }
 
-/** Where open aerial photos come from, by country. `box` is for a photo of one city only, `[south, west, north, east]`, and `leaves` for photos with infrared light, which shows treetops. Each answers with the address of one square photo between two corners, [west, south, east, north]. */
+/** Where open aerial photos come from, by country. `box` is for a photo of one city only, `[south, west, north, east]`, and `leaves` for photos with infrared light, which shows treetops. Each answers with the address of one square photo between two corners, [west, south, east, north], or makes the photo itself with `read`, which also covers the country past the map's edge. */
 export const PHOTOS = {
   us: {
     leaves: true,
@@ -116,7 +117,14 @@ export const PHOTOS = {
     at: (box, size) => `https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Imagens/Mosaico_2024/ImageServer/exportImage?${new URLSearchParams({ bbox: box.join(","), bboxSR: "4326", imageSR: "4326", size: `${size},${size}`, adjustAspectRatio: "false", format: "png32", noData: "255,255,255", noDataInterpretation: "esriNoDataMatchAll", interpolation: "RSP_BilinearInterpolation", f: "image" })}`,
     source: { name: "Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro, Mosaico 2024", license: "CC BY 4.0", url: "https://www.arcgis.com/home/item.html?id=64ca106e893945ce9657af09cc7c34f5" },
   },
+  // Around Milford Sound.
+  nz: { box: MILFORD, leaves: true, read: milfordPhoto, source: PHOTO },
 };
+
+/** Gets one square photo. */
+const photoOf = (country, box, size, options, net) => (PHOTOS[country].read ? PHOTOS[country].read(box, size) : getBytes(PHOTOS[country].at(box, size, options), net));
+/** Whether the photos are one city's own, which end at its border and have gaps to fill. */
+export const endsAtBorder = (from) => Boolean(from?.box && !from.read);
 
 /** The open photos that cover a spot, or null. */
 export function photosAt(country, [lat, lon]) {
@@ -158,15 +166,15 @@ export async function photosFor([lat0, lon0], reach, folder, { country = "us", y
     // The widest photo of a large map needs more detail.
     const wide = (name === "far" && (reach > 6000 || country === "fr")) || (name === "mid" && Boolean(beyond)), size = wide ? 4096 : 2048;
     // x and y count pieces from the left and the top, when the photo is asked for in several.
-    const w = widths[k], ask = (size, across = 1, x = 0, y = 0) => PHOTOS[country].at([lon0 + (-w + (2 * w * x) / across) / kx, lat0 + (w - (2 * w * (y + 1)) / across) / METERS, lon0 + (-w + (2 * w * (x + 1)) / across) / kx, lat0 + (w - (2 * w * y) / across) / METERS], size, { year });
-    const get = (tries, ...what) => getBytes(ask(...what), { timeout: 45_000, tries });
+    const w = widths[k], ask = (net, size, across = 1, x = 0, y = 0) => photoOf(country, [lon0 + (-w + (2 * w * x) / across) / kx, lat0 + (w - (2 * w * (y + 1)) / across) / METERS, lon0 + (-w + (2 * w * (x + 1)) / across) / kx, lat0 + (w - (2 * w * y) / across) / METERS], size, { year }, net);
+    const get = (tries, ...what) => ask({ timeout: 45_000, tries }, ...what);
     // A large photo can be slow, so it is asked for again in quarters, and then at half the size.
     const quarters = async () => {
       const at = [[0, 0], [1, 0], [0, 1], [1, 1]], pieces = [];
       for (const [x, y] of at) pieces.push({ input: await get(3, size / 2, 2, x, y), left: (x * size) / 2, top: (y * size) / 2 });
       return sharp({ create: { width: size, height: size, channels: 4, background: "#0000" } }).composite(pieces).png().toBuffer();
     };
-    const got = await (wide ? quarters() : get(1, size).catch(quarters).catch(() => get(2, size))).catch(() => get(3, size / 2)), own = Boolean(PHOTOS[country].box), photo = sharp(own ? await fillGaps(got, { onLand: onLand && ((u, v) => onLand([(u * 2 - 1) * w * 2, (1 - v * 2) * w * 2])), wooded: wooded && ((u, v) => wooded([(u * 2 - 1) * w * 2, (1 - v * 2) * w * 2])) }) : got);
+    const got = await (wide ? quarters() : get(1, size).catch(quarters).catch(() => get(2, size))).catch(() => get(3, size / 2)), own = endsAtBorder(PHOTOS[country]), photo = sharp(own ? await fillGaps(got, { onLand: onLand && ((u, v) => onLand([(u * 2 - 1) * w * 2, (1 - v * 2) * w * 2])), wooded: wooded && ((u, v) => wooded([(u * 2 - 1) * w * 2, (1 - v * 2) * w * 2])) }) : got);
     const { channels } = await photo.stats();
     if (channels[0].stdev < 3) throw new Error("The photo came back blank.");
     // Photos are darker and bluer than the scene's afternoon light.
@@ -182,10 +190,10 @@ export async function photosFor([lat0, lon0], reach, folder, { country = "us", y
     const lit = tone ? await toned(png, widths[k] / widths[2], tone) : sharp(png);
     return [name, await lit.clone().resize({ width: 3584, withoutEnlargement: true }).webp({ quality: wide ? 60 : 68 }).toBuffer(), await lit.clone().resize({ width: wide ? 2048 : 1024, withoutEnlargement: true }).webp({ quality: 66 }).toBuffer()];
   }));
-  if (beyond && !PHOTOS[country].box) {
+  if (beyond && !endsAtBorder(PHOTOS[country])) {
     // As bright as the far photo, so the map's edge doesn't show.
     const w = beyond.half, box = [lon0 - w / kx, lat0 - w / METERS, lon0 + w / kx, lat0 + w / METERS];
-    const plain = await sharp(await getBytes(PHOTOS[country].at(box, 2048, { year }), { timeout: 90_000 })).linear([brighter * 1.03, brighter, brighter * 0.95], [4, 3, 0]).png().toBuffer(), wide = await (await toned(plain, 1, toneOf((await raw(plain, EVEN)).data, EVEN))).png().toBuffer();
+    const plain = await sharp(await photoOf(country, box, 2048, { year }, { timeout: 90_000 })).linear([brighter * 1.03, brighter, brighter * 0.95], [4, 3, 0]).png().toBuffer(), wide = await (await toned(plain, 1, toneOf((await raw(plain, EVEN)).data, EVEN))).png().toBuffer();
     writeFileSync(`${folder}/beyond.webp`, await sharp(wide).webp({ quality: 60 }).toBuffer());
     writeFileSync(`${folder}/beyond-small.webp`, await sharp(wide).resize(1024).webp({ quality: 60 }).toBuffer());
   }

@@ -1,0 +1,56 @@
+{
+  "id": "w492540978",
+  "name": "Mitre Peak Lodge, main block",
+  "by": "william-wei-zhu",
+  "facts": {
+    "year": {
+      "value": "1950s",
+      "source": "https://www.doc.govt.nz/globalassets/documents/our-work/milford-opportunities-project/technical-reports/mop-heritage-origin-report.pdf",
+      "checked": "2026-12-24"
+    },
+    "style": {
+      "value": "Modernist",
+      "source": "https://www.doc.govt.nz/globalassets/documents/our-work/milford-opportunities-project/technical-reports/mop-heritage-origin-report.pdf",
+      "checked": "2026-12-24"
+    },
+    "use": {
+      "value": "Hotel",
+      "source": "https://www.doc.govt.nz/globalassets/documents/our-work/milford-opportunities-project/technical-reports/mop-heritage-origin-report.pdf",
+      "checked": "2026-12-24"
+    }
+  },
+  "shapeSources": [
+    "https://github.com/linz/elevation",
+    "https://www.doc.govt.nz/globalassets/documents/our-work/milford-opportunities-project/technical-reports/mop-heritage-origin-report.pdf",
+    "https://www.openstreetmap.org/way/492540978"
+  ],
+  "notes": "The roof was measured from New Zealand's 1 m laser scan. The ground rises about 2 m under the building, and heights are from its average. Colors are from photos in the heritage report, which dates the later hotel buildings to about the 1950s.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -44.672183,
+          167.926123
+        ],
+        [
+          -44.672421,
+          167.925659
+        ],
+        [
+          -44.672514,
+          167.925753
+        ],
+        [
+          -44.672276,
+          167.926217
+        ]
+      ],
+      "top": 9.1,
+      "roof": "gable",
+      "roofHeight": 1.7,
+      "wall": "#e6e7df",
+      "roofColor": "#b7c9ab",
+      "windows": "bands"
+    }
+  ]
+}
