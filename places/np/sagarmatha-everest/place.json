@@ -1,0 +1,124 @@
+{
+  "id": "np/sagarmatha-everest",
+  "name": "Sagarmatha (Everest)",
+  "region": "Koshi Province",
+  "country": "Nepal",
+  "names": {
+    "zh": {
+      "name": "萨加玛塔（珠穆朗玛峰）",
+      "region": "科西省"
+    },
+    "es": {
+      "name": "Sagarmatha (Everest)",
+      "region": "Provincia de Koshi"
+    },
+    "fr": {
+      "name": "Sagarmatha (Everest)",
+      "region": "Province de Koshi"
+    },
+    "ja": {
+      "name": "サガルマータ（エベレスト）",
+      "region": "コシ州"
+    },
+    "de": {
+      "name": "Sagarmatha (Everest)",
+      "region": "Provinz Koshi"
+    },
+    "pt": {
+      "name": "Sagarmatha (Everest)",
+      "region": "Província de Koshi"
+    },
+    "it": {
+      "name": "Sagarmatha (Everest)",
+      "region": "Provincia di Koshi"
+    },
+    "ko": {
+      "name": "사가르마타(에베레스트)",
+      "region": "코시주"
+    },
+    "hi": {
+      "name": "सगरमाथा (एवरेस्ट)",
+      "region": "कोशी प्रदेश"
+    }
+  },
+  "kind": "park",
+  "center": [
+    27.985,
+    86.885
+  ],
+  "reach": 8000,
+  "population": null,
+  "populationSource": null,
+  "qualifies": "Sagarmatha National Park is a protected national park.",
+  "osm": "relation/3531450",
+  "wikidata": "Q2211959",
+  "style": "himalaya",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    1600,
+    3680,
+    8400
+  ],
+  "counts": {
+    "mapped": 56,
+    "drawn": 56,
+    "recorded": 0,
+    "floors": 0,
+    "guessed": 56,
+    "sections": 0,
+    "bridges": 0,
+    "trees": 0,
+    "mappedTrees": 0
+  },
+  "relief": 3011,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "view": {
+    "at": [
+      27.985,
+      86.895
+    ],
+    "facing": 93,
+    "distance": 6800,
+    "rise": 0.14,
+    "lookUp": 900
+  },
+  "walk": {
+    "at": [
+      27.9958,
+      86.8284
+    ],
+    "facing": 95,
+    "rise": -0.12
+  },
+  "named": [
+    { "id": "n5225912921", "kind": "camp", "name": "Everest Base Camp" },
+    { "id": "n4880806687", "kind": "icefall", "name": "Khumbu Icefall" },
+    { "id": "n4880806686", "kind": "camp", "name": "Camp 1" },
+    { "id": "n4880806685", "kind": "camp", "name": "Camp 2" },
+    { "id": "n5058632244", "kind": "camp", "name": "Camp 3" },
+    { "id": "n576713400", "kind": "camp", "name": "Camp 4 (South Col)" }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2022",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Satellite photo of March 18, 2022"
+    }
+  ]
+}

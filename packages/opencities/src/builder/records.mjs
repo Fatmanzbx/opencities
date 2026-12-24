@@ -3,6 +3,7 @@ import { AUSTRALIA, australiaGround } from "./australia.mjs";
 import { addFrance } from "./france.mjs";
 import { boxOf, inside, METERS, middle } from "./geo.mjs";
 import { GEDTM, townGround } from "./gedtm.mjs";
+import { COUNTRY, MILFORD, milfordGround, milfordRoofs, SCAN } from "./newzealand.mjs";
 import { getJson } from "./net.mjs";
 import { plateau, plateauGround } from "./plateau.mjs";
 import { rioGround, rioPieces, setbacks, unmapped } from "./rio.mjs";
@@ -75,6 +76,8 @@ export const CITIES = [
       },
     },
   },
+  // Milford Sound, in New Zealand's Fiordland. The laser scan covers the village and the valleys to the east.
+  { box: MILFORD, ground: milfordGround, groundSource: COUNTRY, whole: true, roofs: milfordRoofs, source: SCAN },
   // Singapore shares no bare ground heights or building heights that fit this project's license, so tall buildings are taken out of the world's.
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
 ];
@@ -94,6 +97,8 @@ export async function cityGround(center, box, say, ways) { return (await cityAt(
 
 /** Whom to credit for the bare ground, where that isn't already the source of the building heights. */
 export const groundCredit = (center) => cityAt(center)?.groundSource ?? null;
+/** Whether that ground covers the whole map, so the world's heights are used only beyond it. */
+export const wholeGround = (center) => Boolean(cityAt(center)?.whole);
 /** Whether tall buildings must be taken out of the world's ground heights here. */
 export const needsBare = (center) => Boolean(cityAt(center)?.bare);
 
@@ -133,6 +138,8 @@ export async function addRecords(buildings, center, box, country, say) {
   if (country === "fr") return addFrance(buildings, center, box);
   const city = cityAt(center);
   if (!city) return null;
+  // Heights measured inside each outline on the map.
+  if (city.roofs) return { added: await city.roofs(buildings, box), source: city.source };
   if (city.outlines) {
     const pieces = await city.outlines(box, say), heightAt = heightsFrom(pieces), differ = [];
     let added = 0;

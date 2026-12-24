@@ -7,8 +7,8 @@ export type Source = { name: string; license: string; url: string; used: string 
 export type Place = { id: string; name: string; region: string | null; country: string; kind: "city" | "park"; center: [lat: number, lon: number]; reach: number; style: string; maintainers: string[]; photos: [number, number, number] | null; /** Where the sharper photos were taken, if not at the center. */ photoSpots?: { near?: [lat: number, lon: number]; mid?: [lat: number, lon: number] }; sources: Source[]; /** Set by the site when the place loads a square at a time. */ squares?: Squares; view?: { /** Where the view opens, if not at the center. */ at?: [lat: number, lon: number]; /** Degrees clockwise from north that the view faces. */ facing?: number; distance?: number; rise?: number; lookUp?: number }; /** Where people start walking, if not in the middle of the view. */ walk?: { at: [lat: number, lon: number]; /** Degrees clockwise from north that they face. */ facing?: number; /** How far they look down, as in the view. Below 0 they look up. */ rise?: number }; heights?: string };
 /** What the open map says about a building. */
 export type Facts = { name?: string; height?: number; floors?: number; year?: string; architect?: string; use?: string; website?: string; wikidata?: string };
-/** A peak or a waterfall with a page of its own, in a park. Meters. */
-export type Sight = { kind: "peak" | "fall"; name: string; at: [lat: number, lon: number]; height?: number; /** Above the sea. */ elevation?: number; names?: Record<string, string> };
+/** A peak, a waterfall or another named spot with a page of its own, in a park. Meters. */
+export type Sight = { kind: "peak" | "fall" | "camp" | "icefall"; name: string; at: [lat: number, lon: number]; height?: number; /** Above the sea. */ elevation?: number; names?: Record<string, string> };
 /** One fact a contributor added, with where it came from and when they looked. */
 export type Checked = { value: string | number; source: string; checked: string };
 /** One piece of a building's shape. Meters, and corners as [latitude, longitude]. */

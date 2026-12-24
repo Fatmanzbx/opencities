@@ -269,14 +269,14 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     mesh.frustumCulled = false;
     scene.add(mesh);
   };
-  const coastal = !data.inland && data.land.length > 0, faded = look.clear && data.beyond ? data.beyond.half.toFixed(1) : undefined;
+  const coastal = !data.inland && data.land.length > 0, faded = look.fades && data.beyond ? data.beyond.half.toFixed(1) : undefined;
   flat(new THREE.PlaneGeometry(120_000, 120_000).rotateX(-Math.PI / 2), coastal ? LIGHT.water : (data.inland && look.wild) || look.ground, 0, coastal ? 1 : 0, 0, faded);
   if (coastal) flat(flatGeometry(data.land.map(pairs)), look.ground, 1);
   await rest();
   let hills: ReturnType<typeof buildHills> | null = null;
   if (data.hills) {
     const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
-    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country));
+    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country), look.rock);
     scene.add(hills.mesh);
   } else {
     flat(flatGeometry(data.green.map(pairs)), look.green, 2);
@@ -471,7 +471,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   const seat = new THREE.Object3D();
   let real = false;
   const near = { body: carGeometry(), paint: new THREE.ShaderMaterial({ defines: { CLOSE: 1 }, vertexShader: carVertex, fragmentShader: carFragment, uniforms: { ...light.uniforms, uFar } }) }, far = { body, paint: traffic.material };
-  scene.add(traffic);
+  // High in the mountains there may be no road at all, and an empty list of cars can't be drawn.
+  if (cars.length) scene.add(traffic);
 
   // Weather: streaks for rain, flakes for snow.
   const fall = (count: number, streak: boolean) => {
@@ -532,8 +533,6 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     scale,
     ballpark,
     far: uFar,
-    /** How far the air is clear, where the style says so. */
-    clear: look.clear,
     light: light.uniforms,
     /** Brings in the photos and trees, where a city has them. */
     async load(renderer: THREE.WebGLRenderer, done: () => void, rest: () => Promise<void>) {
@@ -564,6 +563,8 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     },
     spots,
     country: Boolean(look.country),
+    /** How far the air is clear, where the style says so. */
+    clear: look.clear,
     /** The main streets in one piece each, as traffic follows them, and then all other streets. */
     streets: () => [...streets, ...data.roads.filter((r) => !busy(r))],
     /** Where each car is while someone roams, and which way it goes. */

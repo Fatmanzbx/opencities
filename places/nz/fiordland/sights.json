@@ -1,0 +1,22 @@
+{"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"2026-12-24",
+"sights":{
+"n1063576107":{"kind":"fall","name":"Hineteawa / Bowen Falls","at":[-44.665108,167.9262033],"height":162,"wikidata":"Q15091803","names":{"fr":"chutes Bowen","de":"Bowen Falls"}},
+"n1063574574":{"kind":"fall","name":"Waimānu / Stirling Falls","at":[-44.609207,167.8711845],"height":151,"wikidata":"Q16507472","names":{"fr":"chutes Stirling","de":"Stirling Falls"}},
+"n1063574173":{"kind":"fall","name":"Wairereata Falls","at":[-44.5914117,167.909684],"height":25,"wikidata":"Q34854701"},
+"n4338974413":{"kind":"peak","name":"Mitre Peak","at":[-44.632577,167.8548891],"elevation":1683,"wikidata":"Q1049584","names":{"zh":"主教冠峰","ja":"マイターピーク","ko":"마이터봉"}},
+"n10651187241":{"kind":"peak","name":"Mills Peak","at":[-44.612227,167.928329],"elevation":1825,"wikidata":"Q31645111"},
+"n10651187248":{"kind":"peak","name":"Odyssey Peak","at":[-44.715482,167.89818],"elevation":1821,"wikidata":"Q31645186"},
+"n4936309231":{"kind":"peak","name":"Mount Philipps","at":[-44.6668518,167.882381],"elevation":1446,"wikidata":"Q31482491"},
+"n4949958468":{"kind":"peak","name":"Mount Grave","at":[-44.5923037,167.9534821],"elevation":2225,"wikidata":"Q31645085"},
+"n10677305489":{"kind":"peak","name":"Sheerdown Peak","at":[-44.699325,167.939058],"elevation":1878,"wikidata":"Q31645232"},
+"n10651187242":{"kind":"peak","name":"Pomaroa / Benton Peak","at":[-44.608444,167.927028],"elevation":1823,"wikidata":"Q31645098"},
+"n5344147687":{"kind":"peak","name":"Terror Peak","at":[-44.6732354,167.8144371],"elevation":1786,"wikidata":"Q31644916"},
+"n4028916838":{"kind":"peak","name":"Te Nohoaka-o-Tū / Devils Armchair","at":[-44.6795181,167.8625112],"elevation":1627,"wikidata":"Q31645162"},
+"n4949958470":{"kind":"peak","name":"Barren Peak","at":[-44.6615088,167.9506991],"elevation":1561,"wikidata":"Q31645175"},
+"n4949967336":{"kind":"peak","name":"The Elephant","at":[-44.5907145,167.8599396],"elevation":1508,"wikidata":"Q31645050"},
+"n4949914978":{"kind":"peak","name":"The Lion","at":[-44.6099643,167.8842053],"elevation":1302,"wikidata":"Q31687985"},
+"n4949967282":{"kind":"peak","name":"Hupokeka","at":[-44.5921509,167.8797665],"elevation":1259,"wikidata":"Q31645062"},
+"n10651187240":{"kind":"peak","name":"Cascade Peak","at":[-44.639241,167.926791],"elevation":1209,"wikidata":"Q31645119"},
+"n4936309232":{"kind":"peak","name":"Footstool","at":[-44.6445056,167.8746519],"elevation":835,"wikidata":"Q31645150"},
+"n10677305488":{"kind":"peak","name":"Bowen Hill","at":[-44.665,167.933361],"wikidata":"Q31706733"}
+}}

@@ -1,0 +1,9 @@
+{
+"w99468373":{"name":"Milford Sound Visitor Terminal","height":7.3,"year":"1992"},
+"w153506648":{"name":"Discover Milford Sound Information Centre & Café","height":5.2,"use":"information"},
+"w666960924":{"name":"Harbour Control Office"},
+"w762588868":{"name":"Milford Sound Airport Air Traffic Control","height":7.2,"floors":2},
+"w1243617758":{"name":"Milford Sound Fire Station","height":4.8,"floors":1,"use":"fire_station","website":"https://www.fireandemergency.nz/stations/show/milford-sound-volunteer-fire-brigade"},
+"w1360316344":{"name":"Sandfly Point Shelter","height":5.5,"use":"shelter"},
+"w1360316347":{"name":"Giant Gate Shelter","use":"shelter"}
+}
