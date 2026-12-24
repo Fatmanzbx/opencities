@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { buildLight } from "../light.ts";
-import { wingsOf } from "./wings.ts";
+import { jetpackOf } from "./jetpack.ts";
+import { jetsOf } from "./jets.ts";
 
 export type Clip = "idle" | "run" | "jump";
 const CLIPS: Clip[] = ["idle", "run", "jump"];
@@ -20,7 +21,7 @@ function wear(outfit: THREE.Object3D, head: THREE.Object3D) {
 }
 
 /** A person, about 1.7 meters tall. Every avatar has the same skeleton, so one set of movements fits all of them. A name such as "a+astronaut" puts person "a" in another outfit. */
-export async function loadAvatar(folder: string, name: string) {
+export async function loadAvatar(folder: string, name: string, renderer: THREE.WebGLRenderer, lights: Light) {
   const loader = new GLTFLoader(), [person, outfit] = name.split("+");
   const [{ scene: body }, head, ...clips] = await Promise.all([loader.loadAsync(`${folder}/${outfit ? `outfits/${outfit}` : person}.glb`), outfit ? loader.loadAsync(`${folder}/heads/${person}.glb`) : null, ...CLIPS.map((c) => loader.loadAsync(`${folder}/clips/${c}.glb`))]);
   if (head) wear(body, head.scene);
@@ -45,18 +46,15 @@ export async function loadAvatar(folder: string, name: string) {
   const middle = new THREE.Group();
   middle.position.y = 0.9;
   body.updateMatrixWorld(true);
-  const glider = wingsOf(body);
-  // A cape and wings in two colors would fight.
-  if (outfit === "hero") glider.wings.material.color.setHex(0xf0605a, THREE.LinearSRGBColorSpace);
-  glider.wings.position.y = -0.9;
+  const jetpack = jetpackOf(body), jets = jetsOf(renderer, lights);
   body.position.y -= 0.9;
-  middle.add(body, glider.wings);
-  // Leaning into a turn comes after lying flat.
+  middle.add(body);
+  // Leaning into a turn comes after leaning forward.
   middle.rotation.order = "ZXY";
-  owned.push(glider.wings.geometry, glider.wings.material);
+  owned.push(jetpack, jets);
   group.add(middle, dot, sky, sun, sun.target);
   const mixer = new THREE.AnimationMixer(body), actions = Object.fromEntries(CLIPS.map((c, i) => [c, mixer.clipAction(clips[i].animations[0])])) as Record<Clip, THREE.AnimationAction>;
-  let now: Clip = "idle", landing = 0, left = 0, open = 0, tilt = 0, gliding = false, lean = 0, bend = 0, bent = 0;
+  let now: Clip = "idle", landing = 0, left = 0, open = 0, tilt = 0, hovering = false, wearing = false, worn = 0, power = 0, burn = 0, nose = 0, tip = 0, lean = 0, bend = 0, bent = 0;
   actions.idle.play();
   const change = (clip: Clip) => {
     if (clip === now) return;
@@ -66,7 +64,7 @@ export async function loadAvatar(folder: string, name: string) {
     now = clip;
   };
   return {
-    group,
+    group, jets: jets.points,
     /** `forward` leans the whole body, in radians. */
     play(clip: Clip, speed = 1, forward = 0) {
       bend = forward;
@@ -88,23 +86,30 @@ export async function loadAvatar(folder: string, name: string) {
       actions.jump.time = rise > 0 ? TOP - (TOP - OFF) * Math.min(1, rise) : DOWN - (DOWN - TOP) * Math.min(1, high / 5);
     },
     land() { landing = (UP - DOWN) / 1.3; change("jump"); actions.jump.time = DOWN; actions.jump.timeScale = 1.3; },
-    /** Opens or closes the wings. `turn` leans from -1 to 1. */
-    glide(on: boolean, turn = 0) { gliding = on; lean = turn; },
+    /** `on` while the jetpack holds someone up, and `pack` while they wear it. `turn` leans from -1 to 1, `ahead` is how fast they fly, up to 1, and `push` is how hard it burns. */
+    hover(on: boolean, pack: boolean, turn: number, ahead: number, push: number) { hovering = on; wearing = pack; lean = turn; nose = ahead; power = push; },
     /** A somersault. Quick jumps add up to more turns. */
     flip() { left += Math.PI * 2; },
     step(dt: number, light: Light) {
       landing = Math.max(0, landing - dt);
       if (now !== "jump" || landing) { dot.position.y = 0.04; dot.scale.setScalar(1); }
       left = Math.max(0, left - dt * (4 + left * 1.2));
-      open += (Number(gliding) - open) * Math.min(1, dt * 7);
-      if (!gliding && open < 0.01) open = 0;
-      tilt += ((gliding ? lean : 0) - tilt) * Math.min(1, dt * 4);
+      open += (Number(hovering) - open) * Math.min(1, dt * 7);
+      if (!hovering && open < 0.01) open = 0;
+      worn += (Number(wearing) - worn) * Math.min(1, dt * 9);
+      if (!wearing && worn < 0.01) worn = 0;
+      burn += ((wearing ? power : 0) - burn) * Math.min(1, dt * 10);
+      tip += (nose - tip) * Math.min(1, dt * 5);
+      tilt += ((hovering ? lean : 0) - tilt) * Math.min(1, dt * 4);
       bent += (bend - bent) * Math.min(1, dt * 8);
-      middle.rotation.x = -left + open * 1.3 + bent;
+      middle.rotation.x = -left + open * (0.06 + 0.8 * tip) + bent;
       middle.rotation.z = tilt * 0.6;
-      glider.before();
+      jetpack.before();
       mixer.update(dt);
-      glider.after(open);
+      jetpack.after(open, worn, burn, dt);
+      jets.follow(group.position, dt);
+      if (burn > 0.15 && worn > 0.5) jetpack.nozzles((at, way) => { for (let i = 0; i < (burn > 0.8 ? 2 : 1); i++) jets.puff(at, way, 0.34); });
+      jets.step(dt, group.position, 0.04 - dot.position.y);
       const n = light.uNight.value, s = light.uShade.value, b = light.uBeam.value;
       sky.color.setRGB(s.x * 0.68 + n * 0.3, s.y * 0.71 + n * 0.24, s.z * 0.77 + n * 0.12);
       // After dark, the light from streets and shops comes from below.
@@ -115,6 +120,6 @@ export async function loadAvatar(folder: string, name: string) {
       // The lights turn with the person, so undo that.
       sun.position.copy(light.uSun.value).applyAxisAngle(new THREE.Vector3(0, 1, 0), -group.rotation.y);
     },
-    dispose() { mixer.stopAllAction(); group.removeFromParent(); owned.forEach((o) => o.dispose()); },
+    dispose() { mixer.stopAllAction(); group.removeFromParent(); jets.points.removeFromParent(); owned.forEach((o) => o.dispose()); },
   };
 }

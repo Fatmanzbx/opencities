@@ -29,7 +29,7 @@ export const WalkButton = ({ place, onClick }: { place: string; onClick: () => v
 /** Choosing a person and an outfit, then walking around the city as them. */
 export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; onStep: (to: "walk" | null) => void }) {
   const { t } = useText(), [person, setPerson] = useState("a"), [outfit, setOutfit] = useState<Outfit>("hoodie"), [state, setState] = useState<"idle" | "loading" | "failed">("idle"), [help, setHelp] = useState(true);
-  const [driving, setDriving] = useState(false), [gliding, setGliding] = useState(false), [high, setHigh] = useState(false), [diving, setDiving] = useState(false), [car, setCar] = useState<"idle" | "loading" | "failed">("idle");
+  const [driving, setDriving] = useState(false), [hovering, setHovering] = useState(false), [high, setHigh] = useState(false), [diving, setDiving] = useState(false), [car, setCar] = useState<"idle" | "loading" | "failed">("idle");
   const [big, setBig] = useState(false), bigNow = useRef(big);
   const [shop, setShop] = useState<ShopCard | null>(null), shopNow = useRef(shop);
   bigNow.current = big; shopNow.current = shop;
@@ -51,7 +51,7 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
       const walker = await city.current?.explore(FOLDER, a);
       if (!walker) return setState("failed");
       me.current = walker;
-      walker.watch((now) => { setDriving(now.driving); setGliding(now.gliding); setHigh(now.high); setDiving(now.diving); });
+      walker.watch((now) => { setDriving(now.driving); setHovering(now.hovering); setHigh(now.high); setDiving(now.diving); });
       done.current("walk");
     } catch { setState("failed"); }
   };
@@ -72,7 +72,7 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       // Space still presses a button someone has moved to.
       if (e.code === "Space" && e.target instanceof HTMLButtonElement) return;
-      const once = { Space: () => me.current?.jump(), KeyG: () => me.current?.glide(), KeyF: () => void swapNow.current() }[e.code];
+      const once = { Space: () => me.current?.jump(), KeyH: () => me.current?.hover(), /* Its key before it was called Hover. */ KeyG: () => me.current?.hover(), KeyF: () => void swapNow.current() }[e.code];
       if (once) { e.preventDefault(); if (!e.repeat) once(); }
       if (KEYS[e.code]) { e.preventDefault(); me.current?.held.add(KEYS[e.code]); if (KEYS[e.code] === "fast" && !e.repeat) me.current?.dive(true); setHelp(false); }
     };
@@ -134,7 +134,7 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
         {/* First, so the other buttons stay where they are when it comes and goes. */}
         {high && <Move name={t("walk.down")} hint={t("walk.shift")} wide on={diving} onPress={() => me.current?.dive(true)} onRelease={() => me.current?.dive(false)} icon="M12 5v14M5.500 12.500 12 19l6.500-6.500" />}
         <Move name={t(driving ? "walk.roam" : "walk.drive")} hint="F" busy={car === "loading"} onPress={swap} icon={driving ? PERSON : CAR} />
-        <Move name={t("walk.glide")} hint="G" on={gliding} onPress={() => me.current?.glide()} icon="M2 15c2.500-6.500 7.500-7.500 10-1.500 2.500-6 7.500-5 10 1.500-2.700-2.300-6-2.500-10 1-4-3.500-7.300-3.300-10-1Z" />
+        <Move name={t("walk.hover")} hint="H" on={hovering} onPress={() => me.current?.hover()} icon="M6.500 6a2 2 0 0 1 4 0v8h-4ZM13.500 6a2 2 0 0 1 4 0v8h-4ZM10.500 9h3M8.500 17v3.500M15.500 17v3.500" />
         <Move name={t("walk.jump")} hint={t("walk.space")} wide onPress={() => me.current?.jump()} icon="M12 19V5M5.500 11.500 12 5l6.500 6.500" />
       </div>}
       {car === "failed" && <p role="alert" className="absolute inset-x-6 top-1/3 mx-auto w-fit glass rounded-lg px-4 py-2 text-[15px]">{t("walk.failed")}</p>}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CEILING, DIVE, diveOf, FALL, glideOf, HIGH, JUMPS, launch, reachOf } from "../src/engine/explore/jump.ts";
+import { CEILING, DIVE, diveOf, FALL, hoverOf, HIGH, JUMPS, launch, reachOf } from "../src/engine/explore/jump.ts";
 
 test("every jump reaches its full height, whenever it is pressed", () => {
   for (const wait of [0.2, 1, 1.9, 3]) {
@@ -18,11 +18,11 @@ test("two and three jumps go two and three times as high, and later ones add mor
   for (let n = 4; n <= JUMPS; n++) assert.ok(reachOf(n) - reachOf(n - 1) > reachOf(n - 1) - reachOf(n - 2));
   assert.ok(reachOf(JUMPS) > 500);
 });
-test("gliding stays still in midair until someone leans forward, and hardly falls", () => {
-  assert.equal(glideOf(0).ahead, 0);
-  assert.equal(glideOf(0).sink, 0);
-  for (const nose of [0.25, 0.5, 1]) { const { ahead, sink } = glideOf(nose); assert.ok(ahead > 0 && sink > 0 && sink < 1.5 && ahead / sink > 50); }
-  assert.ok(glideOf(1).ahead > glideOf(0.5).ahead && glideOf(-1).ahead < 0 && glideOf(-1).ahead > -20);
+test("hovering stays still in midair until someone leans forward, and hardly falls", () => {
+  assert.equal(hoverOf(0).ahead, 0);
+  assert.equal(hoverOf(0).sink, 0);
+  for (const nose of [0.25, 0.5, 1]) { const { ahead, sink } = hoverOf(nose); assert.ok(ahead > 0 && sink > 0 && sink < 1.5 && ahead / sink > 50); }
+  assert.ok(hoverOf(1).ahead > hoverOf(0.5).ahead && hoverOf(-1).ahead < 0 && hoverOf(-1).ahead > -20);
 });
 test("jumps never run out, even for someone who has fallen a long way, and stop at the ceiling", () => {
   const top = (up, n) => up + launch(up, n) ** 2 / (2 * FALL);

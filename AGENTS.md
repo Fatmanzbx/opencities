@@ -40,7 +40,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `places/<country>/<place>/street.json` | Shops and raised buildings for street level. Made by a command, so never edit it by hand |
 | `places/<country>/<place>/intros.json`, `about.json` | What the building panel says: Wikipedia introductions, and architects, styles, addresses and heritage records from OpenStreetMap and Wikidata. Made by a command. To correct a fact, write a `buildings/<map id>.json`, which is shown instead |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
-| `packages/opencities/src/engine/explore` | Walking, driving and gliding around a city: the avatar, the car, collisions, streets up close, shop signs and the small map. Loaded only when someone walks |
+| `packages/opencities/src/engine/explore` | Walking, driving and hovering around a city: the avatar, the car, collisions, streets up close, shop signs and the small map. Loaded only when someone walks |
 | `packages/opencities/src/builder` | Turns open map data into a place |
 | `packages/opencities/src/check.mjs` | The checks |
 | `site/` | opencities.dev (Next.js) |

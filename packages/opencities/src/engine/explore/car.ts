@@ -128,7 +128,7 @@ export async function loadCar(url: string, renderer: THREE.WebGLRenderer, light:
     jump(roll: number) { burst = 0.4; if (roll) left += Math.PI * 2 * roll; },
     land(speed: number) { dip = Math.min(0.16, speed * 0.004); if (speed > 12) burst = Math.max(burst, 0.12); },
     /** `slope` is how much the road rises toward the front, in radians, and `high` is how far below the road is. */
-    pose(dt: number, { x, y, z, heading, speed, wheel, slope, high, air, gliding, boost, rising }: { x: number; y: number; z: number; heading: number; speed: number; wheel: number; slope: number; high: number; air: boolean; /** Held up by its jets. */ gliding: boolean; boost: boolean; rising: number }) {
+    pose(dt: number, { x, y, z, heading, speed, wheel, slope, high, air, hovering, boost, rising }: { x: number; y: number; z: number; heading: number; speed: number; wheel: number; slope: number; high: number; air: boolean; /** Held up by its jets. */ hovering: boolean; boost: boolean; rising: number }) {
       group.position.set(x, y, z);
       group.rotation.y = heading;
       spin += (speed / WHEEL) * dt;
@@ -137,7 +137,7 @@ export async function loadCar(url: string, renderer: THREE.WebGLRenderer, light:
       was = speed;
       left -= Math.sign(left) * Math.min(Math.abs(left), dt * (4.5 + Math.abs(left) * 0.9));
       const ease = Math.min(1, dt * 6);
-      lean += ((air ? -wheel * (gliding ? 1 : 0.7) : THREE.MathUtils.clamp(wheel * speed * 0.003, -0.06, 0.06)) - lean) * ease;
+      lean += ((air ? -wheel * (hovering ? 1 : 0.7) : THREE.MathUtils.clamp(wheel * speed * 0.003, -0.06, 0.06)) - lean) * ease;
       nose += ((air ? THREE.MathUtils.clamp(-rising * 0.009, -0.25, 0.2) : -slope) - nose) * Math.min(1, dt * (air ? 4 : 14));
       dip *= Math.exp(-dt * 7);
       pivot.position.y = 0.62 - dip;
@@ -149,7 +149,7 @@ export async function loadCar(url: string, renderer: THREE.WebGLRenderer, light:
       group.updateMatrixWorld(true);
       jets.follow(group.position, dt);
       burst = Math.max(0, burst - dt);
-      const lift = burst > 0 ? 5 : gliding ? 2 : 0;
+      const lift = burst > 0 ? 5 : hovering ? 2 : 0;
       for (const [nx, nz] of UNDER) for (let i = 0; i < lift; i++) blow(nx, 0.2, nz, nx * 0.25, -1, 0, burst > 0 ? 1.25 : 0.8);
       if (boost) for (const nx of BACK) for (let i = 0; i < 4; i++) blow(nx, 0.38, -2.35, 0, 0, -1, 0.6);
       jets.step(dt, group.position, high);
