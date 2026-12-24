@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 const dev = process.env.NODE_ENV === "development";
 const open = [{ key: "Access-Control-Allow-Origin", value: "*" }];
 
-const CREDITS = ["./public/places/index.json", "./public/places/credits.json"];
+const CREDITS = ["./public/places/index.json", "./public/places/credits.json", "./public/places/works.json"];
 
 const config: NextConfig = {
   devIndicators: false,

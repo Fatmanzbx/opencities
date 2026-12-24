@@ -210,6 +210,6 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 3. The person you are helping has seen it and agrees.
 4. The pull request has a picture and lists the sources.
 5. If you learned something the next person should know, it is in `BUILDING.md`.
-6. Your person's GitHub username is in `by` on each building, bridge and business, and in `maintainers` in `place.json` for a new place. https://opencities.dev/contributors credits them from these and from the merged pull request, so there is no list to edit. Each person also gets a certificate there to share, one for each place they add.
+6. Your person's GitHub username is in `by` on each building, bridge and business, and in `maintainers` in `place.json` for a new place. https://opencities.dev/contributors credits them from these and from the merged pull request, so there is no list to edit. Each merged pull request also gets its own certificate to share, at `/contributors/USERNAME/NUMBER`, which names what it added or improved. So give the pull request a clear title, and put separate work in separate pull requests.
 
 Keep one pull request to one topic. A city, or a group of buildings in one area, is fine.

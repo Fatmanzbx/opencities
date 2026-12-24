@@ -98,7 +98,7 @@ Every city and park uses the same viewer, so these rules apply to all of them:
 
 ## Contributors
 
-[Everyone who has built OpenCities, and what they added](https://opencities.dev/contributors). The page updates itself when a pull request is merged, and each person gets a certificate to share for each place they add.
+[Everyone who has built OpenCities, and what they added](https://opencities.dev/contributors). The page updates itself when a pull request is merged, and each pull request gets its own certificate to share.
 
 ## Licenses
 
