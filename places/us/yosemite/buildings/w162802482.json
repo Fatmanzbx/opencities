@@ -1,0 +1,198 @@
+{
+  "id": "w162802482",
+  "name": "Yosemite Valley Chapel",
+  "by": "william-wei-zhu",
+  "facts": {
+    "year": {
+      "value": "1879",
+      "source": "https://www.nps.gov/places/000/yosemite-chapel.htm",
+      "checked": "2026-12-24"
+    },
+    "architect": {
+      "value": "Charles Geddes",
+      "source": "https://www.nps.gov/yose/learn/historyculture/chapel.htm",
+      "checked": "2026-12-24"
+    },
+    "style": {
+      "value": "New England style",
+      "source": "https://www.nps.gov/yose/learn/historyculture/chapel.htm",
+      "checked": "2026-12-24"
+    },
+    "material": {
+      "value": "Wood board and batten",
+      "source": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/73000256_text",
+      "checked": "2026-12-24"
+    },
+    "use": {
+      "value": "Chapel",
+      "source": "https://www.nps.gov/places/000/yosemite-chapel.htm",
+      "checked": "2026-12-24"
+    }
+  },
+  "shapeSources": [
+    "https://www.nps.gov/yose/learn/historyculture/chapel.htm",
+    "https://www.nps.gov/places/000/yosemite-chapel.htm",
+    "https://www.openstreetmap.org/way/162802482"
+  ],
+  "notes": "The main room is 26 by 50 feet, from the Park Service. The ridge, porch and steeple were measured from a Park Service photo with the 26-foot front as the ruler, so they may be off by a meter. The front is taken to face the road. The rear rooms are estimated from the outline.",
+  "sections": [
+    {
+      "outline": [
+        [
+          37.7410363,
+          -119.5917149
+        ],
+        [
+          37.7410873,
+          -119.5916523
+        ],
+        [
+          37.7409921,
+          -119.5915283
+        ],
+        [
+          37.7409411,
+          -119.591591
+        ]
+      ],
+      "top": 11.7,
+      "wall": "#7a4632",
+      "roofColor": "#8b8a86",
+      "windows": "separate",
+      "roof": "gable",
+      "roofHeight": 6.2,
+      "ridge": "long"
+    },
+    {
+      "outline": [
+        [
+          37.7410634,
+          -119.5917101
+        ],
+        [
+          37.7410828,
+          -119.5916864
+        ],
+        [
+          37.7410709,
+          -119.5916709
+        ],
+        [
+          37.7410515,
+          -119.5916946
+        ]
+      ],
+      "top": 6.6,
+      "wall": "#7a4632",
+      "roofColor": "#8b8a86",
+      "windows": "none",
+      "roof": "gable",
+      "roofHeight": 2.4,
+      "ridge": "short"
+    },
+    {
+      "outline": [
+        [
+          37.7410496,
+          -119.5916922
+        ],
+        [
+          37.741069,
+          -119.5916685
+        ],
+        [
+          37.7410502,
+          -119.591644
+        ],
+        [
+          37.7410308,
+          -119.5916677
+        ]
+      ],
+      "top": 13.2,
+      "wall": "#8b8a86",
+      "roofColor": "#8b8a86",
+      "windows": "none",
+      "base": 9
+    },
+    {
+      "outline": [
+        [
+          37.7410494,
+          -119.5916814
+        ],
+        [
+          37.7410604,
+          -119.5916679
+        ],
+        [
+          37.7410498,
+          -119.591654
+        ],
+        [
+          37.7410388,
+          -119.5916675
+        ]
+      ],
+      "top": 15.1,
+      "wall": "#b07a4a",
+      "roofColor": "#8b8a86",
+      "windows": "none",
+      "base": 13.2
+    },
+    {
+      "outline": [
+        [
+          37.7410494,
+          -119.5916846
+        ],
+        [
+          37.7410629,
+          -119.591668
+        ],
+        [
+          37.7410498,
+          -119.5916508
+        ],
+        [
+          37.7410363,
+          -119.5916674
+        ]
+      ],
+      "top": 18.7,
+      "wall": "#7a4632",
+      "roofColor": "#8b8a86",
+      "windows": "separate",
+      "base": 15.1,
+      "roof": "pointed",
+      "roofHeight": 3.5
+    },
+    {
+      "outline": [
+        [
+          37.7409384,
+          -119.5915942
+        ],
+        [
+          37.7409945,
+          -119.5915254
+        ],
+        [
+          37.7409795,
+          -119.5915058
+        ],
+        [
+          37.7409234,
+          -119.5915746
+        ]
+      ],
+      "top": 5,
+      "wall": "#7a4632",
+      "roofColor": "#8b8a86",
+      "windows": "separate",
+      "roof": "slope",
+      "roofHeight": 1.5,
+      "slopeToward": 134
+    }
+  ]
+}

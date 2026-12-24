@@ -106,7 +106,15 @@ What we have learned so far about building cities, towns and national parks, and
 
 - **Big cities:** the skyline and the waterfront carry the view. Expect the map to have many recorded heights and real sections downtown, and few farther out. Around New York there are about 97,000 buildings within 6 km, so most of them can't be drawn. When water divides the city, the shore the map is centered on is kept fullest.
 - **Towns:** expect almost no recorded heights. Pitched roofs, trees and the main street matter most. Fix the town hall, the church, the library and the campus by hand.
-- **National parks:** nobody has added one yet, so this comes from the code and not from experience. Center the map with `--at` on a valley or a famous viewpoint, because the middle of a park is often empty. Ground is sampled every 24 m instead of 32 m, and trails and streams are drawn. Please write down what you find.
+- **National parks:** Yosemite was the first. What it taught us:
+  - **Center the map on the sights,** not on the park. The middle of a park is often empty, and most parks are far larger than one map. `--at "37.737,-119.603" --reach 7000` holds Yosemite Valley from Tunnel View to Half Dome.
+  - **Cliffs need the survey's own heights.** In US parks, the builder reads ground from USGS 3DEP every 20 m, and falls back to the open terrain tiles, which blur a wall into a hill. At El Capitan, Half Dome and Glacier Point the map is within about 3 m of USGS.
+  - **A photo from above is a smear on a wall.** Where the ground is steeper than about 50 degrees, the viewer draws granite in the photo's color instead (`granite` in `engine/shaders.ts`). Its stains and cracks are made up.
+  - **Mountains can't stop at the edge.** `beyond` in `scene.json` holds coarse ground out to 20 km, with its own photo, `beyond.webp`. Nobody can walk there.
+  - **Waterfalls** come from `waterway=waterfall` points that have a name and a height of 20 m or more. The map marks some at the top and others at the foot, so `builder/falls.mjs` finds the steepest piece of the stream nearby that drops as far. Widths are typical, and every fall is drawn with spring water, even those that are dry by late summer.
+  - **Labels** show the peaks and falls that the most Wikipedias write about, up to eight at once, and falls without an article by their height, and never through a hill.
+  - **Trees** stand nearest the roads and lowest in the valley first, because a park has more than can be drawn. They are conifers when the style says `conifers`.
+  - **Building heights** are nearly all estimates. `npm run measure` relies on a list of scans that leaves Yosemite out, though USGS has the 2019 scan as separate files.
 - **Places outside the US:** the builder uses the style's ground colors where it has no aerial photos. In Vancouver, we subtracted [LidarBC](https://lidar.gov.bc.ca/) ground heights from surface heights inside each footprint to estimate roofs. The City's [2009 survey](https://opendata.vancouver.ca/explore/dataset/building-footprints-2009/) separates wings of older landmarks. Check newer construction against the scan.
 - **Bridges:** sample the road along its center line and remove returns from towers and overhead signs. Check both ends against the viewer's ground grid. At Lions Gate, the north approach needed about 7 m of adjustment to meet the coarser ground. Leave the raised road out of the ground streets so cars only cross on the deck.
 
@@ -118,7 +126,7 @@ What we have learned so far about building cities, towns and national parks, and
 | Buildings newer than the scan keep their map height, which can be wrong | Official records, or a newer scan |
 | Window patterns, and most wall colors, are typical and not real | Read them from openly licensed photos, and record which ones are real |
 | Aerial photos cover only the lower 48 US states and France | Add a country to `PHOTOS` in `builder/ground.mjs` |
-| Ground heights are 24 to 32 m apart, so cliffs look soft. Arches, caves, overhangs and waterfalls can't be drawn | Finer ground near famous spots, or separate models for them |
+| Ground heights are 20 to 32 m apart, and outside US parks cliffs look soft. Arches, caves and overhangs can't be drawn | Finer ground near famous spots, separate models for them, and other countries' elevation surveys |
 | Outside the US, bridge road heights are estimated from the water they cross and a typical slope | Read them from other countries' scans |
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
 | Freeways in trenches are drawn at street level | Cut the ground open along them |

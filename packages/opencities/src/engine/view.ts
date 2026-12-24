@@ -24,6 +24,8 @@ export type Options = {
 };
 export type CityView = Awaited<ReturnType<typeof start>>;
 const NEAREST = 90;
+/** How far people see at least in a park, where the mountains are the point. */
+const CLEAR = 11_000;
 /** How far the haze sits, so the city stays clear however far out the view is. */
 const hazeAt = (distance: number) => 1500 + distance * 4.5;
 
@@ -86,7 +88,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   let every: typeof solids | null = null;
   const walls = () => (every ??= solidsOf(data, city.ground, true));
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
-  const up = place.view?.lookUp ?? 40;
+  const up = place.view?.lookUp ?? 40, park = place.kind === "park";
   const [homeX, homeY] = place.view?.at ? flat(place.view.at) : [0, 0];
   const home = { angle: (-(place.view?.facing ?? 0) * Math.PI) / 180, rise: place.view?.rise ?? 0.34, distance: place.view?.distance ?? Math.min(2400, place.reach * 0.55), x: homeX / 2, z: -homeY / 2 };
   const goal = { ...home }, cam = { ...home };
@@ -101,7 +103,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   glow.renderOrder = 22;
   glow.visible = false;
   city.scene.add(glow);
-  type Tag = { node: HTMLElement; at: THREE.Vector3 };
+  type Tag = { node: HTMLElement; at: THREE.Vector3; /** A peak or a waterfall, named from this many meters away unless a hill is in front. */ from?: number; fame?: number };
   const tags: Tag[] = [], tagAt = (text: string, at: THREE.Vector3, color: string, tap?: () => void) => {
     const node = document.createElement(tap ? "button" : "span");
     node.textContent = text;
@@ -111,6 +113,23 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     const tag = { node, at };
     tags.push(tag);
     return tag;
+  };
+  // Peaks and waterfalls people know, with the falls first because they are smaller.
+  const wild = "rgba(10,10,10,.55)";
+  for (const [name, , fame, ...path] of data.falls ?? []) if (fame > 1) sight(name, path[0] / 2, -path[1] / 2, 6500, fame + 3);
+  for (const [name, x, y, , known] of data.peaks ?? []) if (known) sight(name, x / 2, -y / 2, 3000 + known * 1500, known);
+  function sight(name: string, x: number, z: number, from: number, fame: number) {
+    const tag: Tag = tagAt(name, new THREE.Vector3(x, city.ground(x, z) + 12, z), wild);
+    Object.assign(tag.node.style, { color: "#fff", fontWeight: "500", fontSize: "13px", padding: "3px 8px" });
+    tag.from = from;
+    tag.fame = fame;
+  }
+  /** Whether the ground leaves a spot in view. */
+  const inView = (at: THREE.Vector3) => {
+    const eye = camera.position, long = eye.distanceTo(at), n = Math.min(60, Math.ceil(long / 80));
+    // The rock right around a peak or a fall doesn't count.
+    for (let i = 1; i < n && long * (1 - i / n) > 160; i++) { const t = i / n, x = eye.x + (at.x - eye.x) * t, z = eye.z + (at.z - eye.z) * t; if (city.ground(x, z) > eye.y + (at.y - eye.y) * t + 8) return false; }
+    return true;
   };
   let chosen: Tag | null = null;
   const select = (b: string | null, fly = false) => {
@@ -157,9 +176,11 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     city.scale.value = (height * ratio) / (2 * Math.tan((camera.fov * Math.PI) / 360));
   };
   /** The ground's height around a spot, averaged so the view glides over hills instead of bouncing. */
-  const level = (x: number, z: number) => [[0, 0], [250, 0], [-250, 0], [0, 250], [0, -250], [180, 180], [-180, 180], [180, -180], [-180, -180]].reduce((sum, [a, b]) => sum + city.ground(x + a, z + b), 0) / 9;
+  const level = (x: number, z: number, wide = 1) => [[0, 0], [250, 0], [-250, 0], [0, 250], [0, -250], [180, 180], [-180, 180], [180, -180], [-180, -180]].reduce((sum, [a, b]) => sum + city.ground(x + a * wide, z + b * wide), 0) / 9;
   const aim = () => {
-    look.set(cam.x, up + level(cam.x, cam.z), cam.z);
+    // Between mountains, someone who comes close looks at the spot itself, not at the peaks above it or the slope behind.
+    const near = park ? Math.min(1, cam.distance / home.distance) : 1;
+    look.set(cam.x, up * near + level(cam.x, cam.z, near), cam.z);
     const across = Math.cos(cam.rise) * cam.distance;
     camera.position.set(cam.x + Math.sin(cam.angle) * across, look.y + Math.sin(cam.rise) * cam.distance, cam.z + Math.cos(cam.angle) * across);
     // Never inside a hill.
@@ -170,13 +191,15 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     camera.updateMatrixWorld();
   };
   const placeTags = () => {
+    let named = 0;
     const v = new THREE.Vector3(), used: [number, number, number][] = [];
-    for (const t of [...tags].sort((a, b) => Number(b === chosen) - Number(a === chosen))) {
+    for (const t of [...tags].sort((a, b) => Number(b === chosen) - Number(a === chosen) || (b.fame ?? 99) - (a.fame ?? 99))) {
       v.copy(t.at).project(camera);
       const x = (v.x * 0.5 + 0.5) * width, y = (-v.y * 0.5 + 0.5) * height, w = t.node.offsetWidth;
-      const show = v.z < 1 && x > 0 && x < width && y > 30 && y < height && (t === chosen || cam.distance < 1400) && !used.some(([a, b, c]) => Math.abs(a - x) < (c + w) / 2 + 6 && Math.abs(b - y) < 34);
+      const show = v.z < 1 && x > 0 && x < width && y > 30 && y < height && (t === chosen || (t.from ? camera.position.distanceTo(t.at) < t.from : cam.distance < 1400)) && !used.some(([a, b, c]) => Math.abs(a - x) < (c + w) / 2 + 6 && Math.abs(b - y) < 34) && (!t.from || (named < (width < 640 ? 4 : 8) && inView(t.at)));
       t.node.style.visibility = show ? "visible" : "hidden";
       if (!show) continue;
+      if (t.from) named++;
       used.push([x, y, w]);
       t.node.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
     }
@@ -199,8 +222,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     const dt = Math.max(0, Math.min(0.05, (now - before) / 1000 || 0)), follow = still ? 1 : Math.min(1, dt * 9);
     before = now;
     for (const k of ["angle", "rise", "distance", "x", "z"] as const) cam[k] += (goal[k] - cam[k]) * follow;
-    if (person) { look.copy(person.step(dt, camera)); city.far.value = 3200; city.follow(camera.position, look, 60); }
-    else { aim(); city.far.value = hazeAt(cam.distance); city.follow(camera.position, look, cam.distance); }
+    if (person) { look.copy(person.step(dt, camera)); city.far.value = park ? CLEAR : 3200; city.follow(camera.position, look, 60); }
+    else { aim(); city.far.value = Math.max(hazeAt(cam.distance), park ? CLEAR : 0); city.follow(camera.position, look, cam.distance); }
     city.settle(still ? 1 : Math.min(1, dt * 2.6));
     city.update(still ? 0 : dt);
     // The highlight fades to an outline, so the building's own colors show.
@@ -312,7 +335,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     async explore(folder: string, avatar: string, at?: [lat: number, lon: number], facing = 0) {
       const { explorer } = await import("./explore/index.ts"), own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
       select(null);
-      const next = await explorer({ city, renderer, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own) } : { x: goal.x, z: goal.z, facing: goal.angle });
+      const next = await explorer({ city, renderer, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
       // The map was closed while the person loaded.
       if (gone()) { next.leave(); return null; }
       person?.leave();

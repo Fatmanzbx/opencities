@@ -1,0 +1,208 @@
+{
+  "id": "w164018048",
+  "name": "Rangers' Club",
+  "by": "william-wei-zhu",
+  "facts": {
+    "year": {
+      "value": "1920",
+      "source": "https://www.nps.gov/yose/learn/historyculture/upload/Rangers-Club-HSR-2011.pdf",
+      "checked": "2026-12-24"
+    },
+    "architect": {
+      "value": "Charles Sumner",
+      "source": "https://www.nps.gov/yose/learn/historyculture/upload/Rangers-Club-HSR-2011.pdf",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 2,
+      "source": "https://www.nps.gov/yose/learn/historyculture/upload/Rangers-Club-HSR-2011.pdf",
+      "checked": "2026-12-24"
+    },
+    "material": {
+      "value": "Redwood shingles, board and batten, and granite",
+      "source": "https://www.nps.gov/yose/learn/historyculture/upload/Rangers-Club-HSR-2011.pdf",
+      "checked": "2026-12-24"
+    }
+  },
+  "shapeSources": [
+    "https://www.nps.gov/yose/learn/historyculture/upload/Rangers-Club-HSR-2011.pdf",
+    "https://www.openstreetmap.org/way/164018048"
+  ],
+  "notes": "The U shape is from OpenStreetMap, and the 20-in-12 roof pitch and lower wing ridges are from the Park Service's Historic Structure Report. Heights are worked out from that pitch and two floors. Colors are typical for brown-painted redwood and cedar shingles.",
+  "sections": [
+    {
+      "outline": [
+        [
+          37.7473106,
+          -119.588425
+        ],
+        [
+          37.7473106,
+          -119.5881137
+        ],
+        [
+          37.7473968,
+          -119.5881137
+        ],
+        [
+          37.7473968,
+          -119.588425
+        ]
+      ],
+      "top": 11.5,
+      "wall": "#6a4a36",
+      "roofColor": "#6f6459",
+      "windows": "separate",
+      "roof": "gable",
+      "roofHeight": 8
+    },
+    {
+      "outline": [
+        [
+          37.7473932,
+          -119.588417
+        ],
+        [
+          37.7473932,
+          -119.5883397
+        ],
+        [
+          37.747519,
+          -119.5883397
+        ],
+        [
+          37.747519,
+          -119.588417
+        ]
+      ],
+      "top": 9.4,
+      "wall": "#6a4a36",
+      "roofColor": "#6f6459",
+      "windows": "separate",
+      "roof": "gable",
+      "roofHeight": 5.7
+    },
+    {
+      "outline": [
+        [
+          37.7473843,
+          -119.5881932
+        ],
+        [
+          37.7473843,
+          -119.5881159
+        ],
+        [
+          37.7475064,
+          -119.5881159
+        ],
+        [
+          37.7475064,
+          -119.5881932
+        ]
+      ],
+      "top": 9.4,
+      "wall": "#6a4a36",
+      "roofColor": "#6f6459",
+      "windows": "separate",
+      "roof": "gable",
+      "roofHeight": 5.7
+    },
+    {
+      "outline": [
+        [
+          37.7473852,
+          -119.5883125
+        ],
+        [
+          37.7473852,
+          -119.5882159
+        ],
+        [
+          37.7473977,
+          -119.5882159
+        ],
+        [
+          37.7473977,
+          -119.5883125
+        ]
+      ],
+      "top": 6,
+      "wall": "#6a4a36",
+      "roofColor": "#6f6459",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          37.7473124,
+          -119.5883647
+        ],
+        [
+          37.7472953,
+          -119.5883432
+        ],
+        [
+          37.7472962,
+          -119.5883216
+        ],
+        [
+          37.7473124,
+          -119.5883102
+        ]
+      ],
+      "top": 6,
+      "wall": "#6a4a36",
+      "roofColor": "#6f6459",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          37.7473124,
+          -119.5882216
+        ],
+        [
+          37.7472944,
+          -119.5882091
+        ],
+        [
+          37.7472944,
+          -119.5881864
+        ],
+        [
+          37.7473124,
+          -119.5881637
+        ]
+      ],
+      "top": 6,
+      "wall": "#6a4a36",
+      "roofColor": "#6f6459",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          37.7473214,
+          -119.5882784
+        ],
+        [
+          37.7473214,
+          -119.5882557
+        ],
+        [
+          37.7473348,
+          -119.5882557
+        ],
+        [
+          37.7473348,
+          -119.5882784
+        ]
+      ],
+      "top": 12.6,
+      "wall": "#8f8a7f",
+      "roofColor": "#6f6459",
+      "windows": "none"
+    }
+  ]
+}

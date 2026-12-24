@@ -1,7 +1,8 @@
 // Turns open map data into one scene file: buildings with their permanent map IDs, streets, water, parks and trees.
-import { area, boxOf, inside, middle, project, simplify, tidy } from "./geo.mjs";
+import { area, boxOf, inside, insideOf, middle, project, simplify, tidy } from "./geo.mjs";
 import { groundFrom, knownBridges, shapeBridge } from "./bridges.mjs";
 import { readExtract } from "./extract.mjs";
+import { fallsFrom } from "./falls.mjs";
 import { overpass } from "./net.mjs";
 import { layOut, levels, ROADS } from "./roads.mjs";
 import { heightOf, number, ROOFS, rowOf, solemn, STONE } from "./sections.mjs";
@@ -15,6 +16,8 @@ const PATHS = { path: 1.6, footway: 1.6, track: 2.6, cycleway: 2 };
 export const MOST = 26000;
 /** The most trees added from the photo. */
 const CANOPY = 60000;
+/** A mountain park has far more, on slopes that would look bare without them. */
+const FOREST = 90000;
 /** Maps that reach further than most may draw more, because they were asked for on purpose. */
 export const mostFor = (reach) => Math.round(MOST * Math.min(1.7, Math.max(1, (reach / 6000) ** 2)));
 
@@ -33,7 +36,7 @@ export async function readMap(center, reach, kind, { trees = true, extract } = {
     ['way["building"]', 'relation["building"]'],
     ['way["building:part"]', 'relation["building:part"]'],
     [`way["highway"~"^(${roads})$"]`, 'way["highway"~"^(service|footway|cycleway)$"]["bridge"]["name"]', 'way["man_made"="bridge"]["name"]'],
-    ['way["natural"~"^(water|wood|coastline)$"]', 'relation["natural"~"^(water|wood)$"]', 'way["landuse"~"^(forest|grass|recreation_ground|cemetery|meadow)$"]', 'relation["landuse"="forest"]', 'way["leisure"~"^(park|golf_course|garden|pitch|stadium)$"]', 'relation["leisure"~"^(park|golf_course|stadium)$"]', 'way["man_made"="pier"]', 'way["waterway"~"^(river|stream)$"]'],
+    ['way["natural"~"^(water|wood|coastline)$"]', 'relation["natural"~"^(water|wood)$"]', 'way["landuse"~"^(forest|grass|recreation_ground|cemetery|meadow)$"]', 'relation["landuse"="forest"]', 'way["leisure"~"^(park|golf_course|garden|pitch|stadium)$"]', 'relation["leisure"~"^(park|golf_course|stadium)$"]', 'way["man_made"="pier"]', 'way["waterway"~"^(river|stream)$"]', ...(kind === "park" ? ['node["waterway"="waterfall"]'] : [])],
     // Skipped where the city's own list of trees is used.
     ...(trees ? [['node["natural"~"^(tree|peak)$"]', 'way["amenity"~"^(university|college)$"]', 'relation["amenity"~"^(university|college)$"]', 'node["amenity"~"^(university|college)$"]']] : []),
   ];
@@ -96,8 +99,20 @@ export function parksIn(map, center) {
 }
 const isGreen = (t) => t.natural === "wood" || (t.leisure !== "stadium" && Boolean(t.leisure || t.landuse));
 
+/** Whether the ground at a spot is a rock wall, steeper than about 48 degrees, where no tree stands. `up` takes half meters and gives meters. */
+export const tooSteep = ([x, y], up) => Math.hypot(up([x + 20, y]) - up([x - 20, y]), up([x, y + 20]) - up([x, y - 20])) > 22;
+
+/** Meters from the nearest road, plus two for each meter above the lowest ground. */
+export function nearRoads(roads, up) {
+  const CELL = 200, FAR = 15, seen = new Map(), queue = [];
+  const key = (i, j) => i * 100003 + j;
+  for (const l of roads) for (let i = 0; i + 1 < l.length; i++) { const [a, b] = [l[i], l[i + 1]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / CELL)); for (let k = 0; k <= n; k++) { const c = Math.round((a[0] + ((b[0] - a[0]) * k) / n) / CELL), r = Math.round((a[1] + ((b[1] - a[1]) * k) / n) / CELL); if (!seen.has(key(c, r))) { seen.set(key(c, r), 0); queue.push([c, r]); } } }
+  for (let q = 0; q < queue.length; q++) { const [i, j] = queue[q], d = seen.get(key(i, j)); if (d >= FAR) continue; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!seen.has(key(i + x, j + y))) { seen.set(key(i + x, j + y), d + 1); queue.push([i + x, j + y]); } }
+  return ([x, y]) => ((seen.get(key(Math.round(x / CELL), Math.round(y / CELL))) ?? FAR * 2) * CELL) / 2 + 2 * up([x, y]);
+}
+
 /** `canopy` says whether a spot is under a treetop in the aerial photo. Without one, trees fill the mapped woods evenly. */
-export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null, most = mostFor(reach) }) {
+export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null, most = mostFor(reach), beyond = null, fame = {} }) {
   const p = project(center), half = halfOf(reach), h = half * 2, far = reach * 2, known = knownBridges([...bridges, ...roadsOver(models)], p);
   const line = (g) => (g ?? []).filter(Boolean).map(p.to);
   const outers = (e) => (e.type === "way" ? [line(e.geometry)] : join(e.members.filter((m) => m.type === "way" && m.role !== "inner").map((m) => line(m.geometry)))).filter((c) => c.length > 3 && c[0][0] === c.at(-1)[0] && c[0][1] === c.at(-1)[1]).map((c) => c.slice(0, -1));
@@ -215,7 +230,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   }
 
   // Ground.
-  const roads = [], green = [], woods = [], water = [], islands = [], piers = [], drivable = [], mappedTrees = [], peaks = [], streams = [];
+  const roads = [], green = [], woods = [], water = [], islands = [], piers = [], drivable = [], mappedTrees = [], peaks = [], streams = [], flows = [];
   const put = (list, e, least) => { for (const r of outers(e)) { const c = clip(simplify(tidy(r) ?? [], 1.5), h); if (c && area(c) > least) list.push(c); } };
   for (const e of map.ground) {
     const t = e.tags ?? {};
@@ -223,14 +238,14 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
       const at = p.to(e);
       if (Math.max(...at.map(Math.abs)) > h) continue;
       if (t.natural === "tree") mappedTrees.push([...at, Math.min(30, Math.max(3, number(t.height) ?? 6 + 5 * roll(e.id, 2)))]);
-      else if (t.natural === "peak" && t.name) peaks.push([t["name:en"] ?? t.name, ...at, Math.round(number(t.ele) ?? 0)]);
+      else if (t.natural === "peak" && t.name) peaks.push([t["name:en"] ?? t.name, ...at, Math.round(number(t.ele) ?? 0), fame[t.wikidata] ?? 0]);
     } else if (t.natural === "coastline") continue;
     else if (t.natural === "water") { if (t.intermittent !== "yes") { put(water, e, 60); for (const r of holes(e)) { const c = clip(tidy(r) ?? [], h); if (c && area(c) > 300) islands.push(c); } } }
     else if (t.natural === "wood" || t.landuse === "forest") put(woods, e, 200);
     else if (t.leisure === "stadium") continue;
     else if (t.leisure || t.landuse) put(green, e, 80);
     else if (t.man_made === "pier") put(piers, e, 20);
-    else if (t.waterway) { if (t.tunnel) continue; const w = number(t.width) ?? (t.waterway === "river" ? 12 : 2.5); if (w > 5 || kind === "park") for (const l of clipLine(line(e.geometry), h)) streams.push([w, ...simplify(l, 2).flat()]); }
+    else if (t.waterway) { if (t.tunnel) continue; if (kind === "park") flows.push(line(e.geometry)); const w = number(t.width) ?? (t.waterway === "river" ? 12 : 2.5); if (w > 5 || kind === "park") for (const l of clipLine(line(e.geometry), h)) streams.push([w, ...simplify(l, 2).flat()]); }
     else if (t.highway && isOpen(e, known, p) && t.area !== "yes") { const w = ROADS[t.highway] ?? PATHS[t.highway]; if (ROADS[t.highway]) { drivable.push(e); continue; } for (const l of clipLine(line(e.geometry), h)) roads.push([w, ...simplify(l, 1.2).flat()]); }
   }
   // Where a river meets the sea the map often draws it twice. The sea already shows outside the land, so only water inside the land is kept.
@@ -244,7 +259,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     }
   }
   // A river drawn as an area, or one that is part of the sea, doesn't also need its center line.
-  const wet = water.map((r) => [boxOf(r), r]), isWet = (q) => wet.some(([b, r]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && inside(q, r)), wetAt = (q) => isWet(q) || !onLand(q);
+  const wet = water.map((r) => [boxOf(r), insideOf(r)]), isWet = (q) => wet.some(([b, r]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && r(q)), wetAt = (q) => isWet(q) || !onLand(q);
   const rivers = streams.filter(([, ...l]) => { const m = Math.floor(l.length / 4) * 2; return !wetAt([l[m], l[m + 1]]); });
 
   // Every road's height, worked out from what it crosses.
@@ -262,6 +277,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   }
 
   const shapes = models.map((m) => placeModel(m, center, up));
+  const falls = hills && kind === "park" ? fallsFrom(map.ground.filter((e) => e.type === "node" && e.tags?.waterway === "waterfall"), flows.filter((f) => f.length > 1), { to: p.to, ground: up, h, fame }) : [];
 
   // The map often names only one part of a landmark, or gives the height of its lowest roof.
   for (const m of models) {
@@ -281,7 +297,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   // The city's list and the map often hold the same tree.
   if (planted.length) { const seen = new Set(); for (let i = mappedTrees.length - 1; i >= 0; i--) { const k = spot(mappedTrees[i][0], mappedTrees[i][1]); if (i < fromMap && seen.has(k)) mappedTrees.splice(i, 1); else seen.add(k); } }
   if (planted.length) mappedTrees.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
-  const trees = mappedTrees.slice(0, 40000);
+  const trees = (kind === "park" && hills ? mappedTrees.filter((q) => !tooSteep(q, up)) : mappedTrees).slice(0, 40000);
   for (const [x, y] of trees) taken.add(spot(x, y));
   const spread = (rings, apart, tall, room) => {
     const total = rings.reduce((s, r) => s + area(r), 0), step = Math.max(apart, Math.sqrt(total / Math.max(1, room))) * 2;
@@ -301,16 +317,23 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     // Under every treetop in the photo, so lawns, ballfields and paths stay open.
     const APART = 15, spots = new Map();
     for (const r of [...woods, ...green]) {
-      const [x0, y0, x1, y1] = boxOf(r).map((v) => Math.floor(v / APART));
+      const [x0, y0, x1, y1] = boxOf(r).map((v) => Math.floor(v / APART)), holds = insideOf(r);
       for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
         const n = i * 7919 + j, q = [Math.round((i + 0.15 + 0.7 * roll(n, 3)) * APART), Math.round((j + 0.15 + 0.7 * roll(n, 4)) * APART)];
-        if (!spots.has(n) && canopy(q) && !taken.has(spot(...q)) && inside(q, r) && !isWet(q)) spots.set(n, [...q, (kind === "park" ? 19 : 13) * (0.65 + 0.6 * roll(n, 5))]);
+        if (!spots.has(n) && canopy(q) && !taken.has(spot(...q)) && holds(q) && !isWet(q)) spots.set(n, [...q, (kind === "park" ? 19 : 13) * (0.65 + 0.6 * roll(n, 5))]);
       }
     }
     // When there are too many to draw, the parks nearest the center stay full, and the rest are thinned evenly.
-    const all = [...spots.values()].sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1])), full = all.length > CANOPY ? Math.round(CANOPY * 0.75) : all.length, every = (all.length - full) / (CANOPY - full);
+    // A park's own order is by how far a tree is from a road, and how far above the valley, because that is where people look from.
+    const rank = kind === "park" && drivable.length ? nearRoads(drivable.map((e) => line(e.geometry)), up) : null;
+    if (rank) {
+      const all = [...spots.values()].filter((q) => !tooSteep(q, up)).map((q) => [rank(q), q]).sort((a, b) => a[0] - b[0]);
+      for (const [, q] of all.slice(0, FOREST)) trees.push(q);
+      counts.canopy = spots.size;
+    }
+    const all = rank ? [] : [...spots.values()].sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1])), full = all.length > CANOPY ? Math.round(CANOPY * 0.75) : all.length, every = (all.length - full) / (CANOPY - full);
     for (let i = 0; i < all.length; i++) if (i < full || Math.floor((i - full) / every) !== Math.floor((i - full - 1) / every)) trees.push(all[i]);
-    counts.canopy = spots.size;
+    counts.canopy ??= spots.size;
   } else {
     spread(woods, 7, kind === "park" ? 19 : 12, 45000);
     if (kind !== "park") spread(green, 22, 9, 9000);
@@ -320,7 +343,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
 
   const flat = (rings) => rings.map((r) => r.flat());
   return {
-    scene: { reach, buildings, parts, stadiums, roads, green: flat([...woods, ...green]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks }) },
+    scene: { reach, buildings, parts, stadiums, roads, green: flat([...woods, ...green]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
     half,
     facts,
     trees: Buffer.from(list.buffer),
