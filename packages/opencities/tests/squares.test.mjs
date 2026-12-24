@@ -2,13 +2,16 @@ import assert from "node:assert/strict";
 import * as THREE from "three";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { buildingGeometry } from "../src/engine/build.ts";
 import { compact } from "../src/engine/corners.ts";
 import { decksOf, groundOf } from "../src/engine/hills.ts";
+import { modelGeometry } from "../src/engine/models.ts";
 import { partGeometry, pitched } from "../src/engine/parts.ts";
 import { solidsOf } from "../src/engine/pick.ts";
 import { bringIn, cut, listed, numbersOf, turnOf } from "../src/engine/squares.ts";
 import { STYLES } from "../src/engine/styles.ts";
+import { weightOfPlace } from "../src/weight.mjs";
 
 THREE.ColorManagement.enabled = false;
 const read = (id) => JSON.parse(readFileSync(new URL(`../../../places/${id}/scene.json`, import.meta.url), "utf8"));
@@ -55,6 +58,17 @@ test("smaller numbers keep positions and what picks a wall's look exact", () => 
 
 test("buildings keep their numbers when others are taken out", () => assert.deepEqual(numbersOf(4, [0, 2, 3]), [1, 4, 5, 6]));
 
+test("squares of London hold every landmark once, just as the whole map draws it", () => {
+  const { models } = read("gb/london"), { base, spots, rows } = cut({ ...bare(read("gb/london")), models }, undefined, (id) => (id === models[0].id ? 2 : 0)), all = [...rows.values()], known = () => 0;
+  assert.deepEqual(base.models, []);
+  assert.deepEqual(all.flatMap((r) => (r.m ?? []).map(([n]) => n)).sort((a, b) => a - b), models.map((_, i) => i));
+  assert.deepEqual(triangles(all.flatMap((r) => (r.m ?? []).map(([n, m]) => modelGeometry([m], known, [n])))), triangles([modelGeometry(models, known)]));
+  // The square's own box holds the landmark, so it is never skipped while in view.
+  for (const s of spots) for (const [, m] of rows.get(s.key).m ?? []) { const [h] = [Math.max(...solidsOf({ buildings: [], models: [m] }, known, true).map((x) => x.high))]; assert.ok(!Number.isFinite(h) || s.high >= h - 1); }
+  // What is known about a building travels with its square.
+  if (models[0].id) assert.equal(rows.get(spots.find((s) => rows.get(s.key).m?.some(([n]) => n === 0)).key).k[models[0].id], 2);
+});
+
 test("squares in view come first, and one that fails doesn't stop the others", async () => {
   // Looking north from the center.
   const eye = { x: 0, z: 0, angle: 0, half: 0.4 }, spot = (key, x, y) => ({ key, box: [x - 100, y - 100, x + 100, y + 100], high: 10 });
@@ -67,4 +81,9 @@ test("squares in view come first, and one that fails doesn't stop the others", a
   assert.deepEqual(order, ["ahead", "ahead far", "behind"]);
   assert.deepEqual(missed.map((s) => s.key), ["lost"]);
   assert.equal(stream.busy(), false);
+});
+
+test("the check knows how much graphics memory a place takes", () => {
+  const mb = weightOfPlace(fileURLToPath(new URL("../../../places/us/hanover", import.meta.url))) / 1e6;
+  assert.ok(mb > 3 && mb < 6, `${mb} MB`);
 });

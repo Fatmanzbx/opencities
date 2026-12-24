@@ -1,0 +1,126 @@
+{
+  "id": "us/seattle",
+  "name": "Seattle",
+  "region": "Washington",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "西雅图",
+      "region": "华盛顿州"
+    },
+    "es": {
+      "name": "Seattle",
+      "region": "Washington"
+    },
+    "fr": {
+      "name": "Seattle",
+      "region": "Washington"
+    },
+    "ja": {
+      "name": "シアトル",
+      "region": "ワシントン州"
+    },
+    "de": {
+      "name": "Seattle",
+      "region": "Washington"
+    },
+    "pt": {
+      "name": "Seattle",
+      "region": "Washington"
+    },
+    "it": {
+      "name": "Seattle",
+      "region": "Washington"
+    },
+    "ko": {
+      "name": "시애틀",
+      "region": "워싱턴주"
+    },
+    "hi": {
+      "name": "सिएटल",
+      "region": "वॉशिंगटन"
+    }
+  },
+  "kind": "city",
+  "center": [
+    47.613,
+    -122.34
+  ],
+  "reach": 6000,
+  "population": 737015,
+  "populationSource": "https://www.openstreetmap.org/relation/237385",
+  "qualifies": "Seattle has about 737,015 people.",
+  "osm": "relation/237385",
+  "wikidata": "Q5083",
+  "style": "seattle",
+  "maintainers": [
+    "Fatmanzbx"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "counts": {
+    "mapped": 88214,
+    "drawn": 26000,
+    "recorded": 175,
+    "floors": 2604,
+    "guessed": 23221,
+    "sections": 5501,
+    "bridges": 1461,
+    "trees": 74752,
+    "mappedTrees": 14752,
+    "canopy": 146039,
+    "measured": 25845,
+    "notMeasured": 146
+  },
+  "relief": 120,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and ground heights from the 2021 laser scan"
+    }
+  ],
+  "measured": "2026-12-24",
+  "heights": "Measured by the 2021 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "view": {
+    "at": [
+      47.6178,
+      -122.3462
+    ],
+    "facing": 150,
+    "distance": 1250,
+    "rise": 0.15
+  },
+  "walk": {
+    "at": [
+      47.6226,
+      -122.352
+    ],
+    "facing": 139,
+    "rise": -0.2
+  }
+}

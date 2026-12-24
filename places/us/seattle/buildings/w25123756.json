@@ -1,0 +1,190 @@
+{
+ "id": "w25123756",
+ "name": "Climate Pledge Arena",
+ "by": "william-wei-zhu",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/25123756",
+  "https://www.openstreetmap.org/way/411521517",
+  "https://www.openstreetmap.org/way/411521531",
+  "https://www.openstreetmap.org/way/1352666108",
+  "https://www.openstreetmap.org/way/1352666109",
+  "https://www.openstreetmap.org/way/1352666110",
+  "https://www.openstreetmap.org/way/1352666111",
+  "https://www.openstreetmap.org/way/1352666989",
+  "https://www.openstreetmap.org/way/1352666990",
+  "https://www.openstreetmap.org/way/1352666991",
+  "https://www.openstreetmap.org/way/1352647812"
+ ],
+ "notes": "Outlines, heights and roof colors are the map's own building parts: a pyramid roof from 8 m to 33 m, the cap at 35 m, and the four beams that run down from it. The signs on the roof are left out. That the walls are glass is an estimate.",
+ "sections": [
+  {
+   "outline": [
+    [47.6226248,-122.3547521],
+    [47.6226195,-122.3532148],
+    [47.6215714,-122.3532227],
+    [47.6215767,-122.35476]
+   ],
+   "top": 8,
+   "wall": "#eeeeee",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [47.621539,-122.3531766],
+    [47.6217021,-122.353176],
+    [47.6220741,-122.3531705],
+    [47.6221146,-122.35317],
+    [47.6223498,-122.353166],
+    [47.6226526,-122.3531638],
+    [47.6226569,-122.3539593],
+    [47.6226572,-122.3540194],
+    [47.6226592,-122.3547323],
+    [47.6226594,-122.3548004],
+    [47.622355,-122.3548027],
+    [47.6222809,-122.3548033],
+    [47.6221237,-122.3548065],
+    [47.6220826,-122.3548068],
+    [47.6217297,-122.354809],
+    [47.6215458,-122.3548133],
+    [47.6215455,-122.3547198],
+    [47.6215426,-122.3539934],
+    [47.6215421,-122.3539115],
+    [47.621541,-122.353642],
+    [47.6215395,-122.3532736]
+   ],
+   "base": 8,
+   "top": 33,
+   "roof": "pointed",
+   "roofHeight": 25,
+   "wall": "#eeeeee",
+   "windows": "none",
+   "roofColor": "#dddddd"
+  },
+  {
+   "outline": [
+    [47.6221193,-122.354023],
+    [47.6221196,-122.3540773],
+    [47.6220788,-122.3540777],
+    [47.6220785,-122.3540232],
+    [47.6220417,-122.3540241],
+    [47.6220414,-122.3539635],
+    [47.6220785,-122.3539631],
+    [47.6220779,-122.3539058],
+    [47.6221187,-122.3539062],
+    [47.6221188,-122.3539629],
+    [47.6221574,-122.3539626],
+    [47.6221577,-122.3540224]
+   ],
+   "base": 30,
+   "top": 35,
+   "wall": "#eeeeee",
+   "windows": "none",
+   "roofColor": "#dddddd"
+  },
+  {
+   "outline": [
+    [47.6221193,-122.354023],
+    [47.6220785,-122.3540232],
+    [47.6220842,-122.3546897],
+    [47.622125,-122.3546894]
+   ],
+   "top": 33,
+   "roof": "slope",
+   "roofHeight": 21,
+   "slopeToward": 270,
+   "wall": "#959ea7",
+   "windows": "none",
+   "roofColor": "#959ea7"
+  },
+  {
+   "outline": [
+    [47.6220785,-122.3539631],
+    [47.6220785,-122.3540232],
+    [47.6216365,-122.3540268],
+    [47.6216362,-122.3539657]
+   ],
+   "top": 33,
+   "roof": "slope",
+   "roofHeight": 21,
+   "slopeToward": 180,
+   "wall": "#959ea7",
+   "windows": "none",
+   "roofColor": "#959ea7"
+  },
+  {
+   "outline": [
+    [47.6221188,-122.3539629],
+    [47.6221152,-122.3533041],
+    [47.6220744,-122.3533034],
+    [47.6220785,-122.3539631]
+   ],
+   "top": 33,
+   "roof": "slope",
+   "roofHeight": 21,
+   "slopeToward": 90,
+   "wall": "#959ea7",
+   "windows": "none",
+   "roofColor": "#959ea7"
+  },
+  {
+   "outline": [
+    [47.6221188,-122.3539629],
+    [47.6225724,-122.3539599],
+    [47.6225719,-122.3540212],
+    [47.6221193,-122.354023]
+   ],
+   "top": 33,
+   "roof": "slope",
+   "roofHeight": 21,
+   "slopeToward": 0,
+   "wall": "#959ea7",
+   "windows": "none",
+   "roofColor": "#959ea7"
+  },
+  {
+   "outline": [
+    [47.622125,-122.3546894],
+    [47.6221242,-122.3549896],
+    [47.6220837,-122.35499],
+    [47.6220842,-122.3546897]
+   ],
+   "top": 11,
+   "roof": "slope",
+   "roofHeight": 11,
+   "slopeToward": 270,
+   "wall": "#eeeeee",
+   "windows": "none",
+   "roofColor": "#eeeeee"
+  },
+  {
+   "outline": [
+    [47.6221152,-122.3533041],
+    [47.6221135,-122.352964],
+    [47.6220731,-122.3529644],
+    [47.6220744,-122.3533034]
+   ],
+   "top": 11,
+   "roof": "slope",
+   "roofHeight": 11,
+   "slopeToward": 90,
+   "wall": "#eeeeee",
+   "windows": "none",
+   "roofColor": "#eeeeee"
+  },
+  {
+   "outline": [
+    [47.6225724,-122.3539599],
+    [47.6227952,-122.3539581],
+    [47.6227955,-122.3540182],
+    [47.6225719,-122.3540212]
+   ],
+   "top": 11,
+   "roof": "slope",
+   "roofHeight": 11,
+   "slopeToward": 0,
+   "wall": "#eeeeee",
+   "windows": "none",
+   "roofColor": "#eeeeee"
+  }
+ ]
+}

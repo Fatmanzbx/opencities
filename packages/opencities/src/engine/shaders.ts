@@ -69,34 +69,17 @@ export const sunlight = /* glsl */ `
 
 export const buildingVertex = /* glsl */ `
   attribute vec2 aWall; // window bays along the wall, meters up (up is -1 on roofs)
-  #ifdef COMPACT
-  attribute vec4 aTurn; attribute vec2 aLow; // which way it faces, with what is known and the facade in one number, then seed and height
-  #else
-  attribute vec4 aBuild; // seed, how much is known (0 to 3), facade, height in meters
-  #endif
+  attribute vec4 aTurn; attribute vec2 aLow; // which way it faces, with what is known (0 to 3) and the facade in one number, then seed and height in meters
   #ifdef PAINT
-  #ifdef COMPACT
-  attribute vec4 aPaint;
-  #else
-  attribute vec3 aPaint;
-  #endif
-  flat varying vec3 vPaint; // its real color, or below 0 when nobody recorded one
+  attribute vec4 aPaint; flat varying vec3 vPaint; // its real color, or below 0 when nobody recorded one, which the fourth number of aPaint says
   #endif
   varying vec2 vWall; flat varying vec4 vBuild; varying vec3 vNormal2; varying vec3 vPos; varying float vDist;
   void main() {
     vWall = aWall; vPos = position;
-    #ifdef COMPACT
     float both = floor(aTurn.w * 32767.0 + 0.5), known = floor(both / 8.0);
     vBuild = vec4(aLow.x, known, both - known * 8.0, aLow.y); vNormal2 = aTurn.xyz;
-    #else
-    vBuild = aBuild; vNormal2 = normal;
-    #endif
     #ifdef PAINT
-    #ifdef COMPACT
     vPaint = aPaint.a > 0.5 ? aPaint.rgb : vec3(-1.0);
-    #else
-    vPaint = aPaint;
-    #endif
     #endif
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vDist = -mv.z;

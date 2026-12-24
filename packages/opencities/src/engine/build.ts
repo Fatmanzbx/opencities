@@ -3,11 +3,11 @@ import { type Car, clearAhead, joined, lanesOf, moveCars, type Road, type Rules 
 import { buildLight, type Time } from "./light.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { compact, cornersOf, letGo } from "./corners.ts";
-import { type Part, partGeometry, pitched } from "./parts.ts";
+import { type Part, partGeometry } from "./parts.ts";
 import { buildDetail, type Extras } from "./detail.ts";
 import type { Piece } from "./explore/roofs.ts";
 import { numbersOf, type Rows, type Spot } from "./squares.ts";
-import { hideModels, type Model, modelGeometry } from "./models.ts";
+import { type Model, modelGeometry } from "./models.ts";
 import { type Beam3, landmarkGeometry, type Taper } from "./landmarks.ts";
 import { buildFalls, type Fall } from "./falls.ts";
 import { type Beyond, buildBeyond, buildHills, type Deck, decksOf, footing, type Ground, groundOf, type Hills } from "./hills.ts";
@@ -212,8 +212,8 @@ function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUnif
   return p;
 }
 
-/** With `squares`, the buildings and raised roads come later, a square at a time, in less memory. */
-export function buildCity(data: SceneData, look: Look, extras: Extras & { squares?: boolean }, known: Known) {
+/** The ground, the sky, the streets and the traffic. Buildings, landmarks and raised roads come after, a square at a time. `rest` lets the page answer between the longer steps. */
+export async function buildCity(data: SceneData, look: Look, extras: Extras, rest: () => Promise<void>) {
   const scene = new THREE.Scene();
   const time = { value: 0 }, scale = { value: 1 }, ballpark = { value: 0.04 };
   const light = buildLight();
@@ -238,8 +238,8 @@ export function buildCity(data: SceneData, look: Look, extras: Extras & { square
     return shadow;
   };
   /** Everything built: its shape, how to make it again, and what shows it. */
-  type Standing = { make: () => THREE.BufferGeometry; solid: THREE.Mesh; shadow?: THREE.Mesh; box?: THREE.Box3 };
-  const standing: Standing[] = [], squares = Boolean(extras.squares);
+  type Standing = { make: () => THREE.BufferGeometry; solid: THREE.Mesh; shadow?: THREE.Mesh; box: THREE.Box3 };
+  const standing: Standing[] = [];
   const ground = groundOf(data.hills), decks = data.decks ?? [];
   const detail = buildDetail({ ...extras, town: look.photo, conifers: look.conifers }, scene, () => standing.map((s) => s.solid.geometry), sun, ground, Boolean(data.hills), shadowOf);
   const extra = { defines: detail.defines, uniforms: detail.uniforms };
@@ -257,6 +257,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras & { square
   const coastal = !data.inland && data.land.length > 0;
   flat(new THREE.PlaneGeometry(120_000, 120_000).rotateX(-Math.PI / 2), coastal ? LIGHT.water : (data.inland && look.wild) || look.ground, 0, coastal ? 1 : 0);
   if (coastal) flat(flatGeometry(data.land.map(pairs)), look.ground, 1);
+  await rest();
   let hills: ReturnType<typeof buildHills> | null = null;
   if (data.hills) {
     const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
@@ -264,34 +265,33 @@ export function buildCity(data: SceneData, look: Look, extras: Extras & { square
     scene.add(hills.mesh);
   } else {
     flat(flatGeometry(data.green.map(pairs)), look.green, 2);
+    await rest();
     if (data.water.length) flat(flatGeometry(data.water.map(pairs)), LIGHT.water, 3, 1);
     if (data.islands.length) flat(flatGeometry(data.islands.map(pairs)), look.green, 3.2);
     if (data.piers.length) flat(flatGeometry(data.piers.map(pairs)), look.ground, 3.5);
     flat(roadGeometry(data.roads), look.road, 4, 0, 1);
   }
+  await rest();
 
   const past = data.beyond && data.hills ? buildBeyond(data.beyond, data.hills, ground, look.wild ?? look.green, sun) : null;
   if (past) scene.add(past.mesh);
   if (data.falls?.length) scene.add(buildFalls(data.falls, ground, sun, time, scale));
 
   const colors = (list: string[]) => ({ value: list.map((c) => new THREE.Color(c)) });
-  const { flat: plain, tiled } = look.tiles && !squares ? pitched(data.buildings, look.tiles) : { flat: data.buildings, tiled: [] };
-  const parts = [...(data.parts ?? []), ...tiled];
   const lit = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm, uTone: tones, uHelp: helping, uWalls: colors(look.walls), uRoofs: colors(look.roofs) };
   type Defines = { PAINT?: number; MODEL?: number };
-  const paintOf = (defines: Defines, show = { value: 1 }) => new THREE.ShaderMaterial({ defines: { ...defines, ...(squares && { COMPACT: 1 }), ...extra.defines }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...lit, ...extra.uniforms, uShow: show }, side: THREE.DoubleSide, transparent: show.value < 1 });
+  const paintOf = (defines: Defines, show = { value: 1 }) => new THREE.ShaderMaterial({ defines: { ...defines, ...extra.defines }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...lit, ...extra.uniforms, uShow: show }, side: THREE.DoubleSide, transparent: show.value < 1 });
   const skins = new Map<string, THREE.ShaderMaterial>(), paintFor = (defines: Defines) => { const key = Object.keys(defines).join(), p = skins.get(key) ?? paintOf(defines); skins.set(key, p); return p; };
   /** Squares that just arrived, on their way to fully visible. */
   const arriving: { solid: THREE.Mesh; show: { value: number }; settled: THREE.ShaderMaterial }[] = [];
-  const ready = (make: () => THREE.BufferGeometry) => { const g = make(); if (!squares) return g; g.computeBoundingBox(); return letGo(compact(g)); };
+  const ready = (make: () => THREE.BufferGeometry) => { const g = make(); g.computeBoundingBox(); return letGo(compact(g)); };
   const stand = (make: () => THREE.BufferGeometry, defines: Defines, fresh = false) => {
     const geometry = ready(make), show = { value: 0 }, settled = paintFor(defines);
     const solid = new THREE.Mesh(geometry, fresh ? paintOf(defines, show) : settled);
     if (fresh) arriving.push({ solid, show, settled });
     solid.renderOrder = 10;
     scene.add(solid);
-    const own: Standing = { make, solid };
-    if (squares) own.box = geometry.boundingBox!.clone();
+    const own: Standing = { make, solid, box: geometry.boundingBox!.clone() };
     if (!hills) { own.shadow = shadowOf(shadowVertex, geometry); own.shadow.frustumCulled = false; }
     standing.push(own);
     return solid;
@@ -300,33 +300,21 @@ export function buildCity(data: SceneData, look: Look, extras: Extras & { square
   const castTo = new THREE.Vector3();
   const reachShadows = () => {
     const sun = light.uniforms.uSun.value as THREE.Vector3;
-    if (!squares || hills || castTo.equals(sun)) return;
+    if (hills || castTo.equals(sun)) return;
     castTo.copy(sun);
     for (const s of standing) spread(s);
   };
   const spread = ({ shadow, box }: Standing) => {
-    if (!shadow || !box) return;
+    if (!shadow) return;
     const all = box.clone(), k = box.max.y / castTo.y;
     all.min.y = 0;
     for (const x of [box.min.x, box.max.x]) for (const z of [box.min.z, box.max.z]) all.expandByPoint(new THREE.Vector3(x - castTo.x * k, 0, z - castTo.z * k));
     (shadow as THREE.Mesh & { boundingSphere?: THREE.Sphere }).boundingSphere = all.getBoundingSphere(new THREE.Sphere());
     shadow.frustumCulled = castTo.y > 0.01;
   };
-  if (!squares || data.stadiums.some(isBowl)) stand(() => buildingGeometry({ ...data, buildings: plain }, ground, known, look.glass), {});
-  if (parts.length) stand(() => partGeometry(parts, known, ground, look.glass), { PAINT: 1 });
-  if (data.tapers || data.beams) stand(() => landmarkGeometry(data.tapers ?? [], data.beams ?? [], ground), { PAINT: 1 });
-  let shapes: THREE.Mesh | null = null;
-  const hidden = new Set<number>();
-  // With a list of materials, only the listed parts are drawn. Shadows still use the whole shape.
-  const standModels = () => {
-    if (!data.models?.length) return;
-    shapes = stand(() => modelGeometry(data.models!, known), { PAINT: 1, MODEL: 1 });
-    hideModels(shapes.geometry, hidden);
-    shapes.material = [shapes.material as THREE.Material];
-  };
-  if (!squares) standModels();
+  /** The landmarks whose light shape stands on the map, by their place in the list. */
+  const landmarks = new Map<number, THREE.Mesh>(), hidden = new Set<number>();
   const deckShapes = decks.length ? decksOf(decks, look.road, data.deckColors, { ground, banks: data.banks ?? (data.posts && []), posts: data.posts }) : null;
-  if (deckShapes && !squares) stand(() => deckShapes(), { PAINT: 1 });
 
   // Stadiums: an open bowl, a field and floodlights.
   if (data.stadiums.length) {
@@ -379,6 +367,8 @@ export function buildCity(data: SceneData, look: Look, extras: Extras & { square
     lamps.geometry.attributes.aSize.setX(i, wide >= 11 ? 17 : 13);
   });
   scene.add(lamps);
+
+  await rest();
 
   // Traffic on the main roads.
   const busy = (r: Road) => r[0] >= 9 && Math.hypot(r[1], r[2]) < 5000, streets = joined(data.roads.filter(busy)), routes = streets.map(([, ...r]) => pairs(r));
@@ -474,7 +464,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras & { square
     far: uFar,
     light: light.uniforms,
     /** Brings in the photos and trees, where a city has them. */
-    async load(renderer: THREE.WebGLRenderer, done: () => void, rest = async () => {}) {
+    async load(renderer: THREE.WebGLRenderer, done: () => void, rest: () => Promise<void>) {
       hills?.draw(renderer, detail.small);
       await rest();
       detail.load(renderer, done);
@@ -498,7 +488,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras & { square
     /** What a landmark's detailed version needs from the city. */
     closeUp: {
       scene, small: detail.small, skin: { defines: extra.defines, uniforms: { ...lit, ...extra.uniforms } },
-      swap(index: number, detailed: boolean) { if (detailed) hidden.add(index); else hidden.delete(index); if (shapes) hideModels(shapes.geometry, hidden); },
+      swap(index: number, detailed: boolean) { if (detailed) hidden.add(index); else hidden.delete(index); const m = landmarks.get(index); if (m) m.visible = !detailed; },
     },
     spots,
     country: Boolean(look.country),
@@ -513,39 +503,47 @@ export function buildCity(data: SceneData, look: Look, extras: Extras & { square
     /** Hides the lights of the lamps in this list far below the ground, and shows all others. */
     dim(which: Set<number>) { const at = lamps.geometry.attributes.position as THREE.BufferAttribute; spots.forEach(([, y], i) => at.setY(i, which.has(i) ? -900 : y)); at.needsUpdate = true; },
     /** Everything built, in pieces that give their triangle corners when asked. */
-    pieces: (): Piece[] => standing.map(({ make, solid, box }) => {
-      if (!box) solid.geometry.computeBoundingBox();
-      const { min, max } = box ?? solid.geometry.boundingBox!;
+    pieces: (): Piece[] => standing.map(({ make, box }) => {
+      const { min, max } = box;
       return { x0: min.x, z0: min.z, x1: max.x, z1: max.z, corners: () => {
-        const g = squares ? make() : solid.geometry, at = g.getAttribute("position").array, order = g.index!.array, all = new Float32Array(order.length * 3);
+        const g = make(), at = g.getAttribute("position").array, order = g.index!.array, all = new Float32Array(order.length * 3);
         for (let i = 0; i < order.length; i++) for (let k = 0; k < 3; k++) all[i * 3 + k] = at[order[i] * 3 + k];
         return all;
       } };
     }),
-    /** Builds the light landmarks, which don't belong to a square. */
-    landmarks: standModels,
+    /** Steps that build what doesn't belong to a square: open stadiums, and towers measured in a laser scan. */
+    first(): (() => void)[] {
+      return [
+        ...(data.stadiums.some(isBowl) ? [() => void stand(() => buildingGeometry({ stadiums: data.stadiums, buildings: [] }, ground, () => 0, look.glass), {})] : []),
+        ...(data.tapers || data.beams ? [() => void stand(() => landmarkGeometry(data.tapers ?? [], data.beams ?? [], ground), { PAINT: 1 })] : []),
+      ];
+    },
     /** Steps that build one square. Each is short, so the page can answer in between. */
-    square(spot: Spot, { b, p, t }: Rows, fresh: boolean) {
+    square(spot: Spot, { b, p, t, m = [], k = {} }: Rows, fresh: boolean) {
+      const known = (id: string | 0) => k[id] ?? 0;
       const steps: (() => void)[] = [], put = (make: () => THREE.BufferGeometry, defines: Defines) => steps.push(() => { stand(make, defines, fresh); if (castTo.y) spread(standing.at(-1)!); });
       const own = { ...data, stadiums: [], buildings: b.map(([, ...rest]) => rest as SceneData["buildings"][number]) }, numbers = b.map(([n]) => n), sections = [...p, ...t];
       if (b.length) put(() => buildingGeometry(own, ground, known, look.glass, numbers), {});
       if (sections.length) put(() => partGeometry(sections, known, ground, look.glass), { PAINT: 1 });
       if (deckShapes && (spot.d || spot.o)) put(() => deckShapes(spot.d ?? [], spot.o ?? []), { PAINT: 1 });
+      for (const [index, model] of m) {
+        put(() => modelGeometry([model], known, [index]), { PAINT: 1, MODEL: 1 });
+        steps.push(() => { const { solid } = standing.at(-1)!; landmarks.set(index, solid); solid.visible = !hidden.has(index); });
+      }
       return steps;
     },
     /** Draws the shadows that buildings cast on each other again, after more of them have arrived. */
     shade: detail.shade,
     /** Makes everything again that the graphics chip lost, as when a phone took its memory back. */
     restore(renderer: THREE.WebGLRenderer, done: () => void) {
-      if (squares) for (const s of standing) {
+      for (const s of standing) {
         s.solid.geometry.dispose();
         s.solid.geometry = ready(s.make);
         if (s.shadow) s.shadow.geometry = s.solid.geometry;
       }
-      if (shapes) hideModels(shapes.geometry, hidden);
       hills?.draw(renderer, detail.small);
       detail.shade();
-      if (squares) detail.again(renderer, done);
+      detail.again(renderer, done);
     },
     /** Tints every building by how much is known about it, for people looking for something to improve. */
     setHelp(on: boolean) {
