@@ -1,0 +1,111 @@
+{
+  "id": "hk/hong-kong",
+  "name": "Hong Kong",
+  "region": null,
+  "country": "Hong Kong SAR, China",
+  "names": {
+    "zh": {
+      "name": "香港",
+      "region": null
+    },
+    "es": {
+      "name": "Hong Kong",
+      "region": null
+    },
+    "fr": {
+      "name": "Hong Kong",
+      "region": null
+    },
+    "ja": {
+      "name": "香港",
+      "region": null
+    },
+    "de": {
+      "name": "Hongkong",
+      "region": null
+    },
+    "pt": {
+      "name": "Hong Kong",
+      "region": null
+    },
+    "it": {
+      "name": "Hong Kong",
+      "region": null
+    },
+    "ko": {
+      "name": "홍콩",
+      "region": null
+    },
+    "hi": {
+      "name": "हांगकांग",
+      "region": null
+    }
+  },
+  "kind": "city",
+  "center": [
+    22.288,
+    114.168
+  ],
+  "reach": 6000,
+  "population": 7534200,
+  "populationSource": "https://www.openstreetmap.org/relation/20044132",
+  "qualifies": "Hong Kong has about 7,534,200 people.",
+  "osm": "relation/20044132",
+  "wikidata": "Q8646",
+  "style": "hong-kong",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 28449,
+    "drawn": 26000,
+    "recorded": 1221,
+    "floors": 14389,
+    "guessed": 10390,
+    "sections": 2605,
+    "bridges": 5793,
+    "trees": 52195,
+    "mappedTrees": 2650
+  },
+  "relief": 383,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "view": {
+    "at": [
+      22.2822,
+      114.1592
+    ],
+    "facing": 205,
+    "distance": 1500,
+    "rise": 0.14,
+    "lookUp": 150
+  },
+  "walk": {
+    "at": [
+      22.2932,
+      114.1712
+    ],
+    "facing": 225
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://zenodo.org/records/18887460",
+      "used": "Ground heights"
+    }
+  ]
+}

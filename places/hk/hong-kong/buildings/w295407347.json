@@ -1,0 +1,33 @@
+{
+ "id": "w295407347",
+ "name": "HSBC Main Building",
+ "by": "william-wei-zhu",
+ "facts": {
+  "height": {
+   "value": 178.8,
+   "source": "https://en.wikipedia.org/wiki/HSBC_Building_(Hong_Kong)",
+   "checked": "2026-12-24"
+  },
+  "floors": {
+   "value": 47,
+   "source": "https://en.wikipedia.org/wiki/HSBC_Building_(Hong_Kong)",
+   "checked": "2026-12-24"
+  },
+  "year": {
+   "value": "1985",
+   "source": "https://en.wikipedia.org/wiki/HSBC_Building_(Hong_Kong)",
+   "checked": "2026-12-24"
+  },
+  "architect": {
+   "value": "Foster and Partners",
+   "source": "https://en.wikipedia.org/wiki/HSBC_Building_(Hong_Kong)",
+   "checked": "2026-12-24"
+  },
+  "material": {
+   "value": "Steel",
+   "source": "https://en.wikipedia.org/wiki/HSBC_Building_(Hong_Kong)",
+   "checked": "2026-12-24"
+  }
+ },
+ "notes": "The shape is the open map's own."
+}

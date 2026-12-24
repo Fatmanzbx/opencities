@@ -1,0 +1,41 @@
+{
+  "id": "w610783122",
+  "name": "Victoria Cross Tower",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 170,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 40,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2025",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8369837, 151.2074246],
+        [-33.8376978, 151.2072785],
+        [-33.8377876, 151.2079384],
+        [-33.8375406, 151.2079871],
+        [-33.8375047, 151.2077058],
+        [-33.8370151, 151.2078086],
+        [-33.8369567, 151.20743]
+      ],
+      "top": 170
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/610783122",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. Its height was 143.5 m on our map, mostly from the number of floors, and is now the published one."
+}

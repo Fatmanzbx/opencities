@@ -23,6 +23,9 @@ const isTown = (r) => (TOWNS.has(r.addresstype) || /^(city|town)$/.test(r.extrat
 const people = (r) => parseInt((r.extratags?.population ?? "").replace(/[ ,.]/g, ""), 10) || null;
 const search = (q) => getJson(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q, format: "jsonv2", limit: "8", extratags: "1", addressdetails: "1", "accept-language": "en" })}`);
 
+/** Hong Kong has a country code of its own, which the map leaves out. The code decides the folder, the side of the road and the name in each language. */
+export const countryOf = (a) => (a["ISO3166-2-lvl3"] === "CN-HK" ? { code: "hk", country: "Hong Kong SAR, China", region: null } : { code: a.country_code ?? "xx", country: a.country ?? null, region: a.state ?? a.province ?? a.region ?? null });
+
 /** Finds a place by name in OpenStreetMap, with its people count from OpenStreetMap or Wikidata. */
 export async function lookUp(query) {
   const found = await search(query), towns = found.filter(isTown);
@@ -39,7 +42,7 @@ export async function lookUp(query) {
     if (best) [population, populationSource] = [Math.round(Number(best.mainsnak.datavalue.value.amount)), `https://www.wikidata.org/wiki/${wikidata}`];
   }
   const a = hit.address ?? {};
-  return { name: hit.name, region: a.state ?? a.province ?? a.region ?? null, country: a.country ?? null, code: a.country_code ?? "xx", center: [Number(hit.lat), Number(hit.lon)], kind, population, populationSource, wikidata, osm: `${hit.osm_type}/${hit.osm_id}` };
+  return { name: hit.name, ...countryOf(a), center: [Number(hit.lat), Number(hit.lon)], kind, population, populationSource, wikidata, osm: `${hit.osm_type}/${hit.osm_id}` };
 }
 
 /** What other languages call a place and its region, from OpenStreetMap. The site has a file for each of these languages. */
@@ -49,7 +52,7 @@ export async function namesOf(osm, languages = LANGUAGES) {
     const [hit] = await getJson(`https://nominatim.openstreetmap.org/lookup?${new URLSearchParams({ osm_ids: `${type[0].toUpperCase()}${id}`, format: "jsonv2", addressdetails: "1", "accept-language": l === "zh" ? "zh-Hans,zh-CN,zh" : l })}`), a = hit?.address ?? {};
     // The free service takes one question a second.
     await new Promise((r) => setTimeout(r, 1100));
-    if (hit?.name) names[l] = { name: hit.name, region: a.state ?? a.province ?? a.region ?? null };
+    if (hit?.name) names[l] = { name: hit.name, region: countryOf(a).region };
   }
   return names;
 }

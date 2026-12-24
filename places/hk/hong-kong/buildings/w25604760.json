@@ -1,0 +1,28 @@
+{
+ "id": "w25604760",
+ "name": "Bank of China Tower",
+ "by": "william-wei-zhu",
+ "facts": {
+  "height": {
+   "value": 367.4,
+   "source": "https://en.wikipedia.org/wiki/Bank_of_China_Tower_(Hong_Kong)",
+   "checked": "2026-12-24"
+  },
+  "floors": {
+   "value": 72,
+   "source": "https://en.wikipedia.org/wiki/Bank_of_China_Tower_(Hong_Kong)",
+   "checked": "2026-12-24"
+  },
+  "year": {
+   "value": "1990",
+   "source": "https://en.wikipedia.org/wiki/Bank_of_China_Tower_(Hong_Kong)",
+   "checked": "2026-12-24"
+  },
+  "architect": {
+   "value": "I. M. Pei and Partners",
+   "source": "https://en.wikipedia.org/wiki/Bank_of_China_Tower_(Hong_Kong)",
+   "checked": "2026-12-24"
+  }
+ },
+ "notes": "The height includes two masts. The roof is 315 m up. The shape is the open map's own."
+}

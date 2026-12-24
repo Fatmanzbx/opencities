@@ -1,0 +1,32 @@
+{
+  "id": "sydney-harbour-bridge",
+  "name": "Sydney Harbour Bridge",
+  "by": "william-wei-zhu",
+  "type": "arch",
+  "facts": {
+    "height": { "value": 134, "source": "https://en.wikipedia.org/wiki/Sydney_Harbour_Bridge", "checked": "2026-12-24" },
+    "year": { "value": "1932", "source": "https://en.wikipedia.org/wiki/Sydney_Harbour_Bridge", "checked": "2026-12-24" },
+    "material": { "value": "Steel, with concrete pylons faced in granite", "source": "https://en.wikipedia.org/wiki/Sydney_Harbour_Bridge", "checked": "2026-12-24" }
+  },
+  "deck": 52,
+  "width": 48.8,
+  "color": "#70777b",
+  "towerColor": "#b5a78f",
+  "legThickness": 7,
+  "towerWidth": 47,
+  "arch": { "top": 134, "foot": 8, "thick": 18, "endThick": 57, "apart": 30, "panels": 28 },
+  "towers": [
+    { "at": [-33.85454, 151.20926], "top": 89 },
+    { "at": [-33.85003, 151.21209], "top": 89 }
+  ],
+  "ends": [
+    [-33.854293, 151.209416],
+    [-33.850277, 151.211934]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/382401361",
+    "https://www.openstreetmap.org/way/1169740768",
+    "https://en.wikipedia.org/wiki/Sydney_Harbour_Bridge"
+  ],
+  "notes": "The arch's height, truss depths, 28 panels, width and pylon height are as published. The pylons stand where the map has them. The road's height is estimated from the published 49 m clearance. The height of the arch's feet, the distance between its two sides, the thickness of the steel and the colors are estimated. The railway tracks are not drawn on the bridge."
+}
