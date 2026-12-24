@@ -29,10 +29,16 @@ export async function hillsFor([lat0, lon0], half, step = 32) {
 export async function photosFor([lat0, lon0], reach, folder) {
   const kx = METERS * Math.cos((lat0 * Math.PI) / 180), widths = [reach * 0.2, reach * 0.46, reach * 1.05].map(Math.round), size = 2048;
   const shots = await Promise.all(["near", "mid", "far"].map(async (name, k) => {
-    const w = widths[k], ask = (size) => new URLSearchParams({ bbox: [lon0 - w / kx, lat0 - w / METERS, lon0 + w / kx, lat0 + w / METERS].join(","), bboxSR: "4326", imageSR: "4326", size: `${size},${size}`, adjustAspectRatio: "false", format: "jpg", compressionQuality: "92", interpolation: "RSP_BilinearInterpolation", f: "image" });
-    const get = (size, tries) => getBytes(`https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?${ask(size)}`, { timeout: 45_000, tries });
-    // The wide photo can be slow, so it falls back to a smaller one.
-    const photo = sharp(await get(size, 2).catch(() => get(size / 2, 3)));
+    // x and y count pieces from the left and the top, when the photo is asked for in several.
+    const w = widths[k], ask = (size, across = 1, x = 0, y = 0) => new URLSearchParams({ bbox: [lon0 + (-w + (2 * w * x) / across) / kx, lat0 + (w - (2 * w * (y + 1)) / across) / METERS, lon0 + (-w + (2 * w * (x + 1)) / across) / kx, lat0 + (w - (2 * w * y) / across) / METERS].join(","), bboxSR: "4326", imageSR: "4326", size: `${size},${size}`, adjustAspectRatio: "false", format: "jpg", compressionQuality: "92", interpolation: "RSP_BilinearInterpolation", f: "image" });
+    const get = (tries, ...what) => getBytes(`https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?${ask(...what)}`, { timeout: 45_000, tries });
+    // A large photo can be slow, so it is asked for again in quarters, and then at half the size.
+    const quarters = async () => {
+      const at = [[0, 0], [1, 0], [0, 1], [1, 1]], pieces = [];
+      for (const [x, y] of at) pieces.push({ input: await get(3, size / 2, 2, x, y), left: (x * size) / 2, top: (y * size) / 2 });
+      return sharp({ create: { width: size, height: size, channels: 3, background: "#000" } }).composite(pieces).png().toBuffer();
+    };
+    const photo = sharp(await get(1, size).catch(quarters).catch(() => get(3, size / 2)));
     const { channels } = await photo.stats();
     if (channels[0].stdev < 3) throw new Error("The photo came back blank.");
     // Photos are darker and bluer than the scene's afternoon light.

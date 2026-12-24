@@ -28,6 +28,8 @@ export type SceneData = {
   hills?: Hills;
   /** Bridges and raised freeways, for cities with hills. */
   decks?: Deck[];
+  /** One color for the sides of each deck, or "" for concrete. */
+  deckColors?: string[];
   /** Landmarks redrawn from a laser scan. */
   tapers?: Taper[];
   beams?: Beam3[];
@@ -55,7 +57,7 @@ const UNITS_WITHIN = 1600;
 
 export type Known = (id: string | 0) => number;
 
-function buildingGeometry(data: SceneData, ground: Ground, known: Known) {
+function buildingGeometry(data: SceneData, ground: Ground, known: Known, glass?: number) {
   let foot = 0;
   const position: number[] = [], normal: number[] = [], wall: number[] = [], build: number[] = [];
   type About = readonly [seed: number, kind: number, facade: number, height: number];
@@ -85,7 +87,7 @@ function buildingGeometry(data: SceneData, ground: Ground, known: Known) {
     foot = under.foot;
     const k = known(id);
     const s = (index * 7.31) % 97;
-    const facade = facadeOf(height / 2, rollOf(index, 1)), about = [s, k, facade, h] as const;
+    const facade = facadeOf(height / 2, rollOf(index, 1), glass), about = [s, k, facade, h] as const;
     // Each long wall holds a whole number of windows. Short pieces of a curve share them.
     let bays = 0;
     ring.forEach((a, i) => {
@@ -239,7 +241,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
 
   const colors = (list: string[]) => ({ value: list.map((c) => new THREE.Color(c)) });
   const { flat: plain, tiled } = look.tiles ? pitched(data.buildings, look.tiles) : { flat: data.buildings, tiled: [] };
-  const blocks = buildingGeometry({ ...data, buildings: plain }, ground, known), parts = [...(data.parts ?? []), ...tiled];
+  const blocks = buildingGeometry({ ...data, buildings: plain }, ground, known, look.glass), parts = [...(data.parts ?? []), ...tiled];
   const lit = { uHorizon: horizon, uFar, uSnow: snow, uStorm: storm, uSky: { value: new THREE.Color(LIGHT.sky) }, uMid: { value: new THREE.Color(LIGHT.mid) }, uTone: tones, uHelp: helping, uWalls: colors(look.walls), uRoofs: colors(look.roofs) };
   const stand = (geometry: THREE.BufferGeometry, defines: Record<string, number>) => {
     standing.push(geometry);
@@ -249,10 +251,10 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     scene.add(solid);
   };
   stand(blocks, {});
-  if (parts.length) stand(partGeometry(parts, known, ground), { PAINT: 1 });
+  if (parts.length) stand(partGeometry(parts, known, ground, look.glass), { PAINT: 1 });
   if (data.tapers || data.beams) stand(landmarkGeometry(data.tapers ?? [], data.beams ?? [], ground), { PAINT: 1 });
   if (data.models) stand(modelGeometry(data.models, known), { PAINT: 1, MODEL: 1 });
-  if (decks.length) stand(deckGeometry(decks, look.road), { PAINT: 1 });
+  if (decks.length) stand(deckGeometry(decks, look.road, data.deckColors), { PAINT: 1 });
 
   // Stadiums: an open bowl, a field and floodlights.
   if (data.stadiums.length) {

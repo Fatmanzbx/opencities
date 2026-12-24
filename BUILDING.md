@@ -8,11 +8,12 @@ What we have learned so far about building cities, towns and national parks, and
 
 1. **Build the base** with `npm run new`. It brings outlines, streets, water, parks, trees, ground heights and, in most of the US, aerial photos.
 2. **Read the summary it prints.** It says how many heights were recorded, worked out from floors, or estimated. In Hanover, 1,402 of 1,437 were estimated, so a skyline can look believable and still be wrong.
-3. **Pick a style** that matches the local materials. Color does more than detail to make a place feel like itself.
-4. **Set the opening view** on the landmark people know best.
-5. **Fix the skyline first.** The tallest and best-known buildings matter more than a hundred ordinary ones.
-6. **Get each shape right in this order:** height, setbacks, roof, wall color, windows.
-7. **Compare it with openly licensed photos**, from far away, up close and from four sides. Then look at it on a phone.
+3. **Measure it.** In the US, `npm run measure -- places/us/<place>` reads a public laser scan and corrects building heights, the ground, trees and raised roads. Boston's scan took about two and a half minutes to read the first time, and is kept for later runs.
+4. **Pick a style** that matches the local materials. Color does more than detail to make a place feel like itself.
+5. **Set the opening view** on the landmark people know best.
+6. **Fix the skyline first.** The tallest and best-known buildings matter more than a hundred ordinary ones.
+7. **Get each shape right in this order:** height, setbacks, roof, wall color, windows.
+8. **Compare it with openly licensed photos**, from far away, up close and from four sides. Then look at it on a phone.
 
 ## Heights
 
@@ -24,7 +25,12 @@ What we have learned so far about building cities, towns and national parks, and
   - A tower on a wide base shows up as two groups of heights. Split them into two sections.
   - Compare the scan's date with the building's. A newer building isn't in it, or shows up as a construction site.
   - Very tall, thin points are often cranes or masts.
+  - The scan can miss the thin top of a spire. Old North Church reads 45 m and is really 58 m, so use the published height there.
+  - A small, low roof beside a tower can pick up the tower's height. Compare the highest points with the middle ones.
+  - Boats, bridge cables and the sides of raised highways are sometimes marked as plants, which puts trees in the harbor and on the road.
   - Some areas are left out on purpose. Washington's scan has gaps around the White House and the Capitol.
+
+- **Compare two sources before you trust either.** Boston publishes its own roof heights, and 95% of them are within 1 m of the scan. Where they differ by a lot, one of them is usually older than the building.
 
 ## Shapes
 
@@ -57,8 +63,8 @@ What we have learned so far about building cities, towns and national parks, and
 
 | Limit | Ideas |
 | --- | --- |
-| Most heights in new places are estimates | A builder step that reads public laser scans, starting with the USGS 3D Elevation Program |
-| The scripts that added scans, real trees and scanned bridges to the first four cities aren't in this repo | Rebuild them as one command that works for any place |
+| `npm run measure` reads only US scans | Add other countries' public scans to `builder/scan.mjs` |
+| Buildings newer than the scan keep their map height, which can be wrong | Official records, or a newer scan |
 | Window patterns, and most wall colors, are typical and not real | Read them from openly licensed photos, and record which ones are real |
 | Aerial photos cover only the lower 48 US states | A list of open photo sources by country |
 | Ground heights are 24 to 32 m apart, so cliffs look soft. Arches, caves, overhangs and waterfalls can't be drawn | Finer ground near famous spots, or separate models for them |

@@ -11,8 +11,10 @@ export const pairs = (flat: number[]) => {
 /** Meters between windows on each kind of facade. */
 export const BAY = [3.4, 1.9, 4.2, 2.8, 3, 3];
 /** Picks a likely facade. Towers are mostly glass or tall piers, small buildings mostly separate windows. */
-export function facadeOf(height: number, roll: number) {
+export function facadeOf(height: number, roll: number, share = 1) {
   const [glass, piers, ribbon] = height > 60 ? [0.42, 0.74, 0.9] : height > 18 ? [0.14, 0.32, 0.55] : [0.03, 0.08, 0.2];
+  // `share` is how common glass is in this city, where 1 is typical. The rest is split among the other facades as usual.
+  if (share !== 1) roll = roll < glass * share ? 0 : glass + ((roll - glass * share) / (1 - glass * share)) * (1 - glass);
   return roll < glass ? FACADE.glass : roll < piers ? FACADE.piers : roll < ribbon ? FACADE.ribbon : FACADE.punched;
 }
 /** The same number from 0 to 1 every time for one building. */

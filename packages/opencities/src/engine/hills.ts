@@ -101,14 +101,14 @@ export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry
 }
 
 /** Bridges and raised freeways at their scanned heights: a road on top, a side you can see, and a soffit. */
-export function deckGeometry(decks: Deck[], road: string) {
+export function deckGeometry(decks: Deck[], road: string, colors?: string[]) {
   const position: number[] = [], normal: number[] = [], wall: number[] = [], build: number[] = [], paint: number[] = [];
   const top = new THREE.Color(road).toArray();
-  for (const [width, ...flat] of decks) {
+  for (const [index, [width, ...flat]] of decks.entries()) {
     const line: THREE.Vector3[] = [];
     for (let i = 0; i < flat.length; i += 3) line.push(new THREE.Vector3(flat[i] / 2, flat[i + 2] / 2, -flat[i + 1] / 2));
     // The Golden Gate Bridge is orange. Everything else here is concrete or steel.
-    const side = new THREE.Color(line.some((p) => p.x < -4400 && p.z < -1300 && p.z > -2700) ? "#b5452f" : "#a3a29d").toArray();
+    const side = new THREE.Color(colors ? colors[index] || "#a3a29d" : line.some((p) => p.x < -4400 && p.z < -1300 && p.z > -2700) ? "#b5452f" : "#a3a29d").toArray();
     const cable = width < 2;
     const across = line.map((_, i) => {
       const d = line[Math.min(line.length - 1, i + 1)].clone().sub(line[Math.max(0, i - 1)]);

@@ -79,8 +79,9 @@
         ]
       ],
       "top": 8.5,
-      "wall": "#8c5a49",
-      "roofColor": "#a39c90"
+      "wall": "#94553f",
+      "roofColor": "#aba08c",
+      "windows": "none"
     },
     {
       "outline": [
@@ -134,8 +135,9 @@
         ]
       ],
       "top": 9.5,
-      "wall": "#8c5a49",
-      "roofColor": "#a39c90"
+      "wall": "#94553f",
+      "roofColor": "#aba08c",
+      "windows": "none"
     },
     {
       "outline": [
@@ -189,8 +191,9 @@
         ]
       ],
       "top": 10,
-      "wall": "#8c5a49",
-      "roofColor": "#a39c90"
+      "wall": "#94553f",
+      "roofColor": "#aba08c",
+      "windows": "none"
     },
     {
       "outline": [
@@ -220,8 +223,9 @@
         ]
       ],
       "top": 13.5,
-      "wall": "#8c5a49",
-      "roofColor": "#a39c90"
+      "wall": "#94553f",
+      "roofColor": "#aba08c",
+      "windows": "none"
     },
     {
       "outline": [
@@ -384,8 +388,8 @@
       ],
       "base": 17.5,
       "top": 21,
-      "wall": "#b7ae9f",
-      "roofColor": "#a39c90"
+      "wall": "#c2b296",
+      "roofColor": "#aba08c"
     },
     {
       "outline": [
@@ -408,8 +412,8 @@
       ],
       "base": 37.5,
       "top": 44,
-      "wall": "#b7ae9f",
-      "roofColor": "#a39c90"
+      "wall": "#c2b296",
+      "roofColor": "#aba08c"
     },
     {
       "outline": [
@@ -432,8 +436,8 @@
       ],
       "base": 37.5,
       "top": 48.5,
-      "wall": "#b7ae9f",
-      "roofColor": "#a39c90"
+      "wall": "#c2b296",
+      "roofColor": "#aba08c"
     },
     {
       "outline": [
@@ -456,8 +460,8 @@
       ],
       "base": 37.5,
       "top": 44,
-      "wall": "#b7ae9f",
-      "roofColor": "#a39c90"
+      "wall": "#c2b296",
+      "roofColor": "#aba08c"
     },
     {
       "outline": [
@@ -480,8 +484,8 @@
       ],
       "base": 37.5,
       "top": 44,
-      "wall": "#b7ae9f",
-      "roofColor": "#a39c90"
+      "wall": "#c2b296",
+      "roofColor": "#aba08c"
     },
     {
       "outline": [
@@ -563,8 +567,9 @@
         ]
       ],
       "top": 14,
-      "wall": "#b7ae9f",
-      "roofColor": "#a39c90"
+      "wall": "#94553f",
+      "roofColor": "#aba08c",
+      "windows": "none"
     },
     {
       "outline": [
@@ -647,8 +652,8 @@
       ],
       "base": 21,
       "top": 25,
-      "wall": "#b7ae9f",
-      "roofColor": "#a39c90"
+      "wall": "#c2b296",
+      "roofColor": "#aba08c"
     },
     {
       "outline": [
@@ -671,8 +676,8 @@
       ],
       "base": 30.5,
       "top": 34.5,
-      "wall": "#b7ae9f",
-      "roofColor": "#a39c90"
+      "wall": "#c2b296",
+      "roofColor": "#aba08c"
     },
     {
       "outline": [
@@ -695,8 +700,8 @@
       ],
       "base": 26,
       "top": 30,
-      "wall": "#b7ae9f",
-      "roofColor": "#a39c90"
+      "wall": "#c2b296",
+      "roofColor": "#aba08c"
     },
     {
       "outline": [
@@ -827,8 +832,8 @@
       ],
       "base": 34.5,
       "top": 37.5,
-      "wall": "#b7ae9f",
-      "roofColor": "#a39c90"
+      "wall": "#c2b296",
+      "roofColor": "#aba08c"
     }
   ]
 }

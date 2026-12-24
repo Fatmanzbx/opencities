@@ -18,6 +18,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm install` | Set up. Needs Node 22 or later |
 | `npm run dev` | Open the site at http://localhost:3517. Run it again after changing files in `places/` |
 | `npm run new -- "Portland, Maine"` | Build a place from open map data |
+| `npm run measure -- places/us/boston` | Replace estimated heights with a public laser scan. US only, and right after `npm run new` |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -78,7 +79,7 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 - `windows` is `separate` (ordinary windows in a wall), `glass` (a glass front), `bands` (long strips), `none`, or `auto`, which picks a likely one. Choose one yourself if you know.
 - Colors are typical daylight colors. See `STYLE.md`.
 - Every section must stay within 15 meters of the building's outline on the map.
-- **Finding heights:** public laser scans are the best source for the height of each wing and tower. In the US, use the USGS 3D Elevation Program. Many cities elsewhere publish their own.
+- **Finding heights:** public laser scans are the best source for the height of each wing and tower. In the US, `npm run measure` reads the USGS 3D Elevation Program for every building at once. Many cities elsewhere publish their own.
 - **See it up close:** with the site running, `node site/scripts/shots.mjs pictures us/chicago/w123456` takes a picture from four sides. It needs a browser, as described under "Improve the look".
 
 ## Add a business

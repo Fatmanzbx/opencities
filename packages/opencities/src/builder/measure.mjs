@@ -1,7 +1,7 @@
 // Replaces a place's estimated heights with measured ones, and finds its real ground and trees.
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { area, boxOf, simplify, tidy } from "./geo.mjs";
+import { area, boxOf, project, simplify, tidy } from "./geo.mjs";
 import { cityRoofs } from "./roofs.mjs";
 import { EMPTY, newestScan, readScan } from "./scan.mjs";
 
@@ -102,6 +102,11 @@ export async function measure(folder, say = console.log) {
   const { hills, at, under } = groundOf(scan, scene.hills);
   scene.hills = hills;
 
+  // The map sometimes draws a bridge's towers as buildings too. A contributed bridge already has them.
+  const { to } = project(center), spot = ([lat, lon]) => to({ lat, lon }), kept = join(folder, "bridges");
+  const spans = (existsSync(kept) ? readdirSync(kept).filter((f) => f.endsWith(".json")) : []).map((f) => { const b = JSON.parse(readFileSync(join(kept, f), "utf8")); return { width: b.width, towers: b.towers.map((t) => spot(t.at)), line: [spot(b.ends[0]), ...b.towers.map((t) => spot(t.at)), spot(b.ends[1])] }; });
+  scene.buildings = scene.buildings.filter((b) => { const ring = pairs(b.slice(2)); return area(ring) > 400 || !spans.some((q) => q.towers.some(([x, y]) => Math.hypot(ring[0][0] - x, ring[0][1] - y) < 50)); });
+
   // Which building stands on each square meter. Small ones are drawn last, so a kiosk in a courtyard is kept.
   const groups = new Map();
   for (const p of scene.parts ?? []) groups.set(p[8], [...(groups.get(p[8]) ?? []), p]);
@@ -163,7 +168,9 @@ export async function measure(folder, say = console.log) {
     const share = towers.reduce((t, r) => t + Math.abs(area(r)), 0) / b.size;
     if (towers.length && share < 0.88) {
       const ground = under([...b.ring, ...towers.flat()]), all = b.got;
-      parts(b, [[b.ring, s.low - ground], ...towers.map((r) => { const own = []; const [x0, y0, x1, y1] = boxOf(r); for (const p of all) if (p[2] >= s.line && p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1) own.push(p[2]); return [tidy(r), ranked(own.sort((a, b) => a - b), 0.5) - ground]; })]);
+      // What the rectangles leave over can be higher than the lowest roofs.
+      const boxes = towers.map(boxOf), rest = all.filter(([x, y]) => !boxes.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)).map((p) => p[2]).sort((a, b) => a - b);
+      parts(b, [[b.ring, (rest.length > 20 ? ranked(rest, 0.5) : s.low) - ground], ...towers.map((r) => { const own = []; const [x0, y0, x1, y1] = boxOf(r); for (const p of all) if (p[2] >= s.line && p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1) own.push(p[2]); return [tidy(r), ranked(own.sort((a, b) => a - b), 0.5) - ground]; })]);
     } else set((towers.length ? s.high : s.main) - b.ground);
   }
   // Buildings the map already draws in sections keep their shapes and get measured heights.
@@ -175,6 +182,8 @@ export async function measure(folder, say = console.log) {
   for (const g of groups.values()) {
     if (single.has(g[0])) continue;
     const ground = under(g.flatMap((p) => pairs(p.slice(10)))), old = g.map((p) => [p[0] / 2, p[1] / 2]), tall = Math.max(...old.map(([t]) => t));
+    // If the scan saw the tall part, the building is older than the scan, and its low parts can be trusted too.
+    const standing = g.some((p, i) => { const { size, seen } = views[nth.get(p)]; return old[i][0] > tall * 0.8 && seen.length >= Math.max(6, size * 0.5) && ranked(seen.sort((x, y) => x - y), 0.5) - ground > old[i][0] * 0.75; });
     const fresh = g.map((p, i) => {
       const { size, seen, said } = views[nth.get(p)], q = p[2] ? 0.95 : 0.5;
       let a = seen.length >= Math.max(6, size * 0.5) ? ranked(seen.sort((x, y) => x - y), q) - ground : null;
@@ -185,8 +194,8 @@ export async function measure(folder, say = console.log) {
       // A dome or a spire tops out above the city's flat outline of it, so only the scan can correct one.
       if (p[2]) return a !== null && a > 3 && !(tall > 20 && a < top * 0.6) ? a : null;
       if (c !== null && a !== null && Math.abs(a - c) > CLOSE) return Math.max(a, c);
-      if (a !== null && a > 2 && !(c === null && top > 20 && a < top * 0.6)) return a;
-      return c !== null && c > 2 && !(top > 20 && c < top * 0.6) ? c : null;
+      if (a !== null && a > 2 && !(!standing && c === null && top > 20 && a < top * 0.6)) return a;
+      return c !== null && c > 2 && !(!standing && top > 20 && c < top * 0.6) ? c : null;
     });
     if (fresh.every((v) => v === null)) continue;
     counts.sections++;
@@ -202,7 +211,8 @@ export async function measure(folder, say = console.log) {
   scene.buildings = keep;
   scene.parts = [...sections, ...rows];
 
-  const trees = treesOf(scan, label, drawn, at, scene);
+  counts.bridges = liftDecks(scan, scene.decks ?? [], at);
+  const trees = treesOf(scan, label, drawn, at, scene, spans);
   return { place, scene, trees, counts, newer, scanned: found, city, homes, pairsSeen, save: () => {
     place.measured = new Date().toISOString().slice(0, 10);
     place.heights = `Measured by the ${found.year} laser scan${city ? " and the city's own roof records" : ""} where possible, otherwise from OpenStreetMap or estimated`;
@@ -214,8 +224,39 @@ export async function measure(folder, say = console.log) {
   } };
 }
 
+/** Gives raised roads the height the scan saw. Where it saw nothing, such as under another road, they pass straight between the points it did. */
+export function liftDecks(scan, decks, at) {
+  const { n, half, bridge } = scan;
+  let lifted = 0;
+  for (const deck of decks) {
+    // Cables are drawn as very thin decks.
+    if (deck[0] < 2) continue;
+    const spots = [], up = [];
+    for (let i = 1; i < deck.length; i += 3) {
+      const c = Math.floor(deck[i] / 2 + half), r = Math.floor(half - deck[i + 1] / 2), seen = [];
+      for (let y = Math.max(0, r - 3); y <= Math.min(n - 1, r + 3); y++) for (let x = Math.max(0, c - 3); x <= Math.min(n - 1, c + 3); x++) { const v = bridge[y * n + x]; if (v !== EMPTY) seen.push(v / 10); }
+      spots.push(i);
+      // Signs, lamps and trucks stand above the road.
+      up.push(seen.length > 5 ? ranked(seen.sort((a, b) => a - b), 0.35) : null);
+    }
+    const known = up.map((v, i) => (v === null ? -1 : i)).filter((i) => i >= 0);
+    if (known.length < 2 || known.length < up.length * 0.4) continue;
+    lifted++;
+    // How far along the road each point is.
+    const far = [0];
+    for (let k = 1; k < spots.length; k++) far.push(far[k - 1] + Math.hypot(deck[spots[k]] - deck[spots[k - 1]], deck[spots[k] + 1] - deck[spots[k - 1] + 1]));
+    const smooth = up.map((v, i) => {
+      if (v === null) { const a = known.findLast((k) => k < i), b = known.find((k) => k > i); return a === undefined ? up[b] : b === undefined ? up[a] : up[a] + ((up[b] - up[a]) * (far[i] - far[a])) / (far[b] - far[a] || 1); }
+      const near = [up[i - 1], v, up[i + 1]].filter((x) => x != null).sort((a, b) => a - b);
+      return near.length === 3 ? near[1] : v;
+    });
+    smooth.forEach((v, i) => { deck[spots[i] + 2] = Math.round(Math.max(v, at([deck[spots[i]], deck[spots[i] + 1]]) + 0.3) * 2); });
+  }
+  return lifted;
+}
+
 /** One tree at each local top of the plants in the scan, thinning out far from the center, where the photo already shows them. */
-function treesOf(scan, label, drawn, at, scene, most = 45000) {
+function treesOf(scan, label, drawn, at, scene, spans, most = 45000) {
   const { n, half, plant } = scan, tops = [];
   const roll = (k) => { const x = Math.sin((k % 100003) * 12.9898) * 43758.5453; return x - Math.floor(x); };
   // Where the sea is in view, everything outside the land is water, and what the scan calls plants there is boats.
@@ -227,6 +268,8 @@ function treesOf(scan, label, drawn, at, scene, most = 45000) {
   const pave = (w, line) => { for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = (-(b[1] - a[1]) / d) * w, y = ((b[0] - a[0]) / d) * w; cells([[a[0] + x, a[1] + y], [b[0] + x, b[1] + y], [b[0] - x, b[1] - y], [a[0] - x, a[1] - y]], half, n, (k) => { wet[k] = 1; }); } };
   for (const [w, ...l] of scene.roads) pave(w >= 14 ? w + 6 : w * 0.7, pairs(l));
   for (const [w, ...l] of scene.decks ?? []) { const line = []; for (let i = 0; i < l.length; i += 3) line.push([l[i], l[i + 1]]); if (w > 2) pave(w + 8, line); }
+  // Cables are taken for very tall plants.
+  for (const { width, line } of spans) pave(width + 30, line);
   for (let r = 3; r + 3 < n; r++) for (let c = 3; c + 3 < n; c++) {
     const k = r * n + c, v = plant[k];
     if (v === EMPTY || v < 30 || label[k] || drawn[k] || wet[k]) continue;
@@ -236,6 +279,9 @@ function treesOf(scan, label, drawn, at, scene, most = 45000) {
     if (!top || near < 6) continue;
     const x = (c + 0.5 - half) * 2, y = (half - r - 0.5) * 2, tall = v / 10 - at([x, y]);
     if (tall < 3 || tall > 38) continue;
+    // Light poles, signs and the edges of buildings are tall but narrow. A real tree's crown is wide for its height.
+    let crown = 0;
+    if (tall > 12) { for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const o = plant[k + j * n + i]; if (o !== EMPTY && o > v - tall * 5) crown++; } if (crown < tall * 1.2) continue; }
     tops.push([x, y, Math.min(28, tall), Math.hypot(x, y) / 2, roll(k)]);
   }
   const share = (away, k) => Math.min(1, Math.max(0.1, k * (1.2 - away / half)));

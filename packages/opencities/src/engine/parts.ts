@@ -29,7 +29,7 @@ export function pitched(buildings: [id: string | 0, height: number, ...ring: num
 type Spot = readonly [x: number, y: number, up: number];
 
 /** Real setbacks, tapers, domes and spires, in their real colors where someone recorded them. */
-export function partGeometry(parts: Part[], known: (id: string | 0) => number, ground: Ground) {
+export function partGeometry(parts: Part[], known: (id: string | 0) => number, ground: Ground, glass?: number) {
   const position: number[] = [], normal: number[] = [], wall: number[] = [], build: number[] = [], paint: number[] = [];
   const tops = new Map<number, number>();
   for (const p of parts) tops.set(p[8], Math.max(tops.get(p[8]) ?? 0, p[0] / 2));
@@ -45,7 +45,7 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
     const { foot, rise: lift } = feet.get(group)!;
     const ring = pairs(flat), top = top2 / 2 + lift, base = base2 ? base2 / 2 + lift : 0, rise = rise2 / 2, eaves = top - rise;
     // Nobody recorded glass, so anything short of a tower, or with a wall color, gets windows in a wall. Pyramid towers have tall piers.
-    const guess = facadeOf(tops.get(group)!, rollOf(group, 5)), likely = rise > 60 ? FACADE.piers : guess !== FACADE.glass ? guess : tops.get(group)! < 80 ? FACADE.punched : wallColor ? FACADE.piers : guess;
+    const guess = facadeOf(tops.get(group)!, rollOf(group, 5), glass), likely = rise > 60 ? FACADE.piers : guess !== FACADE.glass ? guess : tops.get(group)! < 80 ? FACADE.punched : wallColor ? FACADE.piers : guess;
     const facade = LOOKS[look] ?? likely;
     const kind = known(id);
     const about = [(group * 7.31) % 97, kind, facade, top];

@@ -2,7 +2,7 @@
 // opencities new "Portland, Maine"       build a place
 // opencities measure [folder]             measure its heights with a public laser scan
 // opencities check [folder]               check places before you open a pull request
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -20,8 +20,9 @@ const say = (...m) => console.log(...m);
 
 async function create(query) {
   const { lookUp, qualifies, reachOf, slug, spot } = await import("../src/builder/places.mjs");
-  const { buildScene, collegesIn, readMap } = await import("../src/builder/scene.mjs");
+  const { buildScene, collegesIn, halfOf, readMap } = await import("../src/builder/scene.mjs");
   const { hillsFor, photosFor } = await import("../src/builder/ground.mjs");
+  const { addRecords, cityTrees } = await import("../src/builder/records.mjs");
   const place = await lookUp(query);
   if (!place) throw new Error(`Nothing called "${query}" was found. Try adding the state or country.`);
   const id = `${place.code}/${slug(place.name)}`, folder = join("places", id);
@@ -35,16 +36,20 @@ async function create(query) {
   const maybe = place.kind === "city" && !rule.ok;
   if (!rule.ok && !maybe && !values.approved) throw new Error(rule.why);
   say(`${place.name}, ${place.country}. Reading the map, which can take a few minutes for a big city...`);
-  const map = await readMap(center, reach, place.kind);
+  const near = halfOf(reach), dLat = near / 111320, dLon = dLat / Math.cos((center[0] * Math.PI) / 180);
+  const own = await cityTrees(center, [center[0] - dLat, center[1] - dLon, center[0] + dLat, center[1] + dLon]).catch((e) => (say(`The city's list of trees couldn't be read: ${e.message}`), null));
+  const map = await readMap(center, reach, place.kind, { trees: !own });
   if (maybe) rule = qualifies({ ...place, colleges: collegesIn(map.ground) });
   if (!rule.ok && !values.approved) throw new Error(rule.why);
   say(rule.ok ? rule.why : `Approved in ${values.approved}.`);
 
   mkdirSync(folder, { recursive: true });
-  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map });
-  const { hills, relief } = await hillsFor(center, half, place.kind === "park" ? 24 : 32);
+  const records = await addRecords(map.buildings, center);
+  if (records) say(`Added ${records.added} heights from the city's own records.`);
+  const spans = join(folder, "bridges"), bridges = existsSync(spans) ? readdirSync(spans).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(spans, f), "utf8"))) : [];
+  const { hills, relief } = await hillsFor(center, halfOf(reach), place.kind === "park" ? 24 : 32);
+  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, planted: own?.list });
   if (hills) {
-    scene.hills = hills;
     // Hills are drawn only where there is land.
     if (!scene.land.length) { const h = half * 2; scene.inland = true; scene.land = [[-h, -h, h, -h, h, h, -h, h]]; }
   }
@@ -58,6 +63,8 @@ async function create(query) {
     sources: [
       { name: "OpenStreetMap contributors", license: "ODbL-1.0", url: "https://www.openstreetmap.org/copyright", used: "Buildings, streets, water, parks" },
       { name: "Terrain Tiles (Mapzen, hosted by AWS)", license: "Various open licenses", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", used: "Ground heights" },
+      ...(records ? [records.source] : []),
+      ...(own ? [own.source] : []),
       ...(photos ? [{ name: "USDA NAIP through USGS", license: "Public domain", url: "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip", used: "Aerial photos" }] : []),
     ],
   };

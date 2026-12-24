@@ -24,16 +24,17 @@
     4200
   ],
   "counts": {
-    "mapped": 36187,
+    "mapped": 36194,
     "drawn": 26000,
-    "recorded": 676,
-    "floors": 5873,
-    "guessed": 19451,
-    "sections": 7617,
-    "trees": 44924,
+    "recorded": 687,
+    "floors": 5897,
+    "guessed": 19416,
+    "sections": 7583,
+    "bridges": 260,
+    "trees": 42670,
     "mappedTrees": 11918,
-    "measured": 25627,
-    "notMeasured": 383
+    "measured": 25637,
+    "notMeasured": 371
   },
   "relief": 30,
   "built": "2026-12-24",

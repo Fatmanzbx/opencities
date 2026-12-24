@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { qualifies, reachOf, slug } from "../src/builder/places.mjs";
 import { clip, join, landFrom } from "../src/builder/shapes.mjs";
 import { area, project, tidy } from "../src/builder/geo.mjs";
-import { checkBuilding, checkBusiness } from "../src/check.mjs";
+import { raise, shapeBridge } from "../src/builder/bridges.mjs";
+import { checkBridge, checkBuilding, checkBusiness } from "../src/check.mjs";
 
 test("the size rule", () => {
   assert.ok(qualifies({ name: "A", kind: "city", population: 5000 }).ok);
@@ -53,6 +54,23 @@ test("contributed buildings", () => {
   fails({ shapeSources: undefined }, /shapeSources/);
   fails({ id: "w2" }, /isn't a building/);
   fails({ script: "x" }, /isn't a field/);
+});
+
+test("bridges rise over water and meet the ground", () => {
+  const line = [[-2000, 0], [-600, 0], [600, 0], [2000, 0]], { decks } = raise([{ width: 10, layer: 1, line }], { touching: () => false, wet: ([x]) => Math.abs(x) <= 600, ground: () => 2, h: 5000 });
+  const ups = decks[0].slice(1).filter((_, i) => i % 3 === 2).map((v) => v / 2);
+  assert.ok(ups[0] < 4 && ups.at(-1) < 4);
+  assert.ok(Math.max(...ups) > 30);
+  ups.forEach((v, i) => i && assert.ok(Math.abs(v - ups[i - 1]) <= 1.5, "too steep"));
+});
+
+test("contributed bridges", () => {
+  const b = { id: "old-bridge", name: "Old Bridge", by: "someone", type: "suspension", deck: 30, width: 20, color: "#a89b88", towers: [{ at: at(-400, 0), top: 80 }, { at: at(400, 0), top: 80 }], ends: [at(-900, 0), at(900, 0)], shapeSources: ["https://example.org/plan"] };
+  assert.deepEqual(checkBridge(b, "old-bridge.json"), []);
+  assert.match(checkBridge({ ...b, towers: [] }, "old-bridge.json").join(), /towers/);
+  const { beams, cables } = shapeBridge(b, center, () => 30);
+  assert.ok(beams.length > 50 && cables.length === 6);
+  assert.ok(beams.every((m) => m.slice(1).every(Number.isFinite)));
 });
 
 test("contributed businesses", () => {
