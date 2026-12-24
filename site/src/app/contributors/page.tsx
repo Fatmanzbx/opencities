@@ -28,7 +28,7 @@ export default async function Contributors() {
                   {c.pulls.map((p) => <li key={p.number} className="break-words text-muted">Pull request <a className={a} href={`${REPO}/pull/${p.number}`} target="_blank" rel="noopener noreferrer">#{p.number}</a>: {p.title}</li>)}
                 </ul>
                 <div className="mt-1.5 flex flex-wrap gap-2.5">
-                  {c.certificates.map((w) => <Link key={w.path} href={`/contributors/${w.path}`} className="flex min-h-11 items-center rounded-lg border border-line px-4 font-medium hover:border-ink">Share {c.certificates.length > 1 && `${w.name} `}certificate</Link>)}
+                  {c.certificates.map((w) => <Link key={w.path} href={`/contributors/${w.path}`} className="flex min-h-11 items-center rounded-lg bg-[#f3c56b] px-4 font-semibold text-black hover:brightness-105">Share {c.certificates.length > 1 && `${w.name} `}certificate</Link>)}
                 </div>
               </div>
             </li>
