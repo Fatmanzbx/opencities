@@ -30,6 +30,10 @@ export type SceneData = {
   decks?: Deck[];
   /** One color for the sides of each deck, or "" for concrete. */
   deckColors?: string[];
+  /** Which raised roads are ramps of earth, solid down to the ground. */
+  banks?: number[];
+  /** What holds up the others, each as [east, north, height of the road, direction, width of the road]. */
+  posts?: number[][];
   /** Landmarks redrawn from a laser scan. */
   tapers?: Taper[];
   beams?: Beam3[];
@@ -254,7 +258,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
   if (parts.length) stand(partGeometry(parts, known, ground, look.glass), { PAINT: 1 });
   if (data.tapers || data.beams) stand(landmarkGeometry(data.tapers ?? [], data.beams ?? [], ground), { PAINT: 1 });
   if (data.models) stand(modelGeometry(data.models, known), { PAINT: 1, MODEL: 1 });
-  if (decks.length) stand(deckGeometry(decks, look.road, data.deckColors), { PAINT: 1 });
+  if (decks.length) stand(deckGeometry(decks, look.road, data.deckColors, { ground, banks: data.banks ?? (data.posts && []), posts: data.posts }), { PAINT: 1 });
 
   // Stadiums: an open bowl, a field and floodlights.
   if (data.stadiums.length) {

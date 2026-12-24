@@ -30,16 +30,23 @@ export async function getBytes(url, { body, type = "application/x-www-form-urlen
 export const getJson = async (url, options) => JSON.parse((await getBytes(url, options)).toString("utf8"));
 
 const SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
-/** Asks OpenStreetMap's query service, moving to a second server if the first is busy. */
-export async function overpass(query) {
+/** Asks OpenStreetMap's query service, moving to a second server if the first is busy, and waiting longer each time both are. */
+export async function overpass(query, { rounds = 6 } = {}) {
   const body = new URLSearchParams({ data: query }).toString();
   let last;
-  for (const [i, server] of SERVERS.entries()) {
-    try {
-      const answer = await getJson(server, { body, tries: i ? 3 : 2 });
-      if (/runtime error/i.test(answer.remark ?? "")) throw new Error(answer.remark);
-      return answer.elements;
-    } catch (e) { last = e; }
+  for (let round = 0; round < rounds; round++) {
+    if (round) {
+      const pause = Math.min(240, 30 * 2 ** (round - 1));
+      console.log(`The free map service is busy. Trying again in ${pause} seconds...`);
+      await wait(pause * 1000);
+    }
+    for (const server of SERVERS) {
+      try {
+        const answer = await getJson(server, { body, tries: 2 });
+        if (/runtime error/i.test(answer.remark ?? "")) throw new Error(answer.remark);
+        return answer.elements;
+      } catch (e) { last = e; }
+    }
   }
   throw new Error(`OpenStreetMap's query service is busy (${last.message}). Try again in a few minutes.`);
 }

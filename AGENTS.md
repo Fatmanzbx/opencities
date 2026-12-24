@@ -19,6 +19,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm run dev` | Open the site at http://localhost:3517. Run it again after changing files in `places/` |
 | `npm run new -- "Portland, Maine"` | Build a place from open map data |
 | `npm run measure -- places/us/boston` | Replace estimated heights with a public laser scan. US only, and right after `npm run new` |
+| `npm run roads -- places/us/boston` | Read a place's roads again, with overpasses and interchanges at the right heights. `npm run new` already does this |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -85,7 +86,7 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 
 ## Add a famous bridge
 
-`npm run new` raises every long bridge off the ground with estimated heights. To give one its towers and cables, write `bridges/<name>.json` and run the same `npm run new` command again. It is drawn when the place is built, so the first four cities don't support it yet.
+`npm run new` raises every bridge off the ground with estimated heights. To give one its towers and cables, write `bridges/<name>.json` and run the same `npm run new` command again. It is drawn when the place is built, so the first four cities don't support it yet.
 
 - `type` is `suspension`, `truss` or `stayed` (straight cables from the towers to the road). For `stayed`, each tower can have its own `deck` height, `stays` is the number of cables on each side of a tower, and `backStays` is `middle` or `sides`.
 - `deck` is the road's height over the water in meters, and `width` is the distance between the outer cables.

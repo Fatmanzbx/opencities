@@ -1,12 +1,12 @@
 // Turns open map data into one scene file: buildings with their permanent map IDs, streets, water, parks and trees.
 import { area, boxOf, inside, middle, project, simplify, tidy } from "./geo.mjs";
-import { groundFrom, raise, shapeBridge } from "./bridges.mjs";
+import { groundFrom, knownBridges, shapeBridge } from "./bridges.mjs";
 import { readExtract } from "./extract.mjs";
 import { overpass } from "./net.mjs";
+import { layOut, levels, ROADS } from "./roads.mjs";
 import { heightOf, number, rowOf } from "./sections.mjs";
 import { clip, clipLine, join, landFrom } from "./shapes.mjs";
 
-const ROADS = { motorway: 16, trunk: 14, primary: 13, secondary: 11, tertiary: 9, residential: 6, unclassified: 6, living_street: 5, pedestrian: 5, motorway_link: 7, trunk_link: 7, primary_link: 7 };
 const PATHS = { path: 1.6, footway: 1.6, track: 2.6, cycleway: 2 };
 /** The most buildings a map draws. Past this, the smallest ones far from the center are left out. */
 export const MOST = 26000;
@@ -51,15 +51,6 @@ const ribbon = ([w, ...l]) => {
   const r = tidy([...right, ...left.reverse()]);
   return r ? [r.flat()] : [];
 };
-
-/** Meters of joined-up bridge that each piece is part of. */
-function joined(lines) {
-  const root = lines.map((_, i) => i), find = (i) => { while (root[i] !== i) i = root[i] = root[root[i]]; return i; }, seen = new Map();
-  lines.forEach(({ line }, i) => line.forEach((p) => { const k = String(p); seen.has(k) ? (root[find(i)] = find(seen.get(k))) : seen.set(k, i); }));
-  const total = new Map(), long = (l) => l.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) / 2 : 0), 0);
-  lines.forEach(({ line }, i) => total.set(find(i), (total.get(find(i)) ?? 0) + long(line)));
-  return new Map(lines.map((l, i) => [l, total.get(find(i))]));
-}
 
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 /** The same number from 0 to 1 every time for one building. */
@@ -175,7 +166,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   }
 
   // Ground.
-  const roads = [], green = [], woods = [], water = [], islands = [], piers = [], lifted = [], mappedTrees = [], peaks = [], streams = [];
+  const roads = [], green = [], woods = [], water = [], islands = [], piers = [], drivable = [], mappedTrees = [], peaks = [], streams = [];
   const put = (list, e, least) => { for (const r of outers(e)) { const c = clip(simplify(tidy(r) ?? [], 1.5), h); if (c && area(c) > least) list.push(c); } };
   for (const e of map.ground) {
     const t = e.tags ?? {};
@@ -191,7 +182,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     else if (t.leisure || t.landuse) put(green, e, 80);
     else if (t.man_made === "pier") put(piers, e, 20);
     else if (t.waterway) { if (t.tunnel) continue; const w = number(t.width) ?? (t.waterway === "river" ? 12 : 2.5); if (w > 5 || kind === "park") for (const l of clipLine(line(e.geometry), h)) streams.push([w, ...simplify(l, 2).flat()]); }
-    else if (t.highway && !t.tunnel && t.area !== "yes") { const w = ROADS[t.highway] ?? PATHS[t.highway]; if (t.bridge && t.bridge !== "no" && ROADS[t.highway]) { lifted.push({ width: w, layer: Math.max(1, number(t.layer) ?? 1), line: line(e.geometry) }); continue; } for (const l of clipLine(line(e.geometry), h)) roads.push([w, ...simplify(l, 1.2).flat()]); }
+    else if (t.highway && !t.tunnel && t.area !== "yes") { const w = ROADS[t.highway] ?? PATHS[t.highway]; if (ROADS[t.highway]) { drivable.push(e); continue; } for (const l of clipLine(line(e.geometry), h)) roads.push([w, ...simplify(l, 1.2).flat()]); }
   }
   // Where a river meets the sea the map often draws it twice. The sea already shows outside the land, so only water inside the land is kept.
   const dry = (land ?? []).map((r) => [boxOf(r), r]), onLand = (q) => !land || dry.some(([b, r]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && inside(q, r));
@@ -207,14 +198,14 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   const wet = water.map((r) => [boxOf(r), r]), isWet = (q) => wet.some(([b, r]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && inside(q, r)), wetAt = (q) => isWet(q) || !onLand(q);
   const rivers = streams.filter(([, ...l]) => { const m = Math.floor(l.length / 4) * 2; return !wetAt([l[m], l[m + 1]]); });
 
-  // Bridges. Short ones over land stay painted on the ground, where they look right.
+  // Every road's height, worked out from what it crosses.
   const up = groundFrom(hills);
-  const spanOf = joined(lifted), high = lifted.filter((l) => l.line.length > 1 && (spanOf.get(l) > 160 || l.line.some(wetAt)));
-  const highs = new Set(high);
-  for (const l of lifted) if (!highs.has(l)) for (const c of clipLine(l.line, h)) roads.push([l.width, ...simplify(c, 1.2).flat()]);
-  const plainRoad = new Set(map.ground.filter((e) => e.type === "way" && ROADS[e.tags?.highway] && !e.tags.tunnel && (!e.tags.bridge || e.tags.bridge === "no")).flatMap((e) => line(e.geometry).map(String)));
-  const known = bridges.map((b) => { const spots = b.towers.map((t) => p.to({ lat: t.at[0], lon: t.at[1] })), [q, r] = [spots[0], spots.at(-1)], long = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1; return { height: b.deck, near: ([x, y]) => { const t = ((x - q[0]) * (r[0] - q[0]) + (y - q[1]) * (r[1] - q[1])) / long ** 2; return t >= 0 && t <= 1 && Math.abs((x - q[0]) * (r[1] - q[1]) - (y - q[1]) * (r[0] - q[0])) / long < b.width + 20; } }; });
-  const { decks, heightAt } = raise(high, { touching: (q) => plainRoad.has(String(q)), wet: wetAt, ground: up, known, h });
+  const known = knownBridges(bridges, p);
+  const twice = (f) => ([x, y]) => f([x * 2, y * 2]), solved = levels(drivable, { to: (q) => p.to(q).map((v) => v / 2), ground: twice(up), wet: twice(wetAt), known });
+  const { roads: paved, decks, banks, posts } = layOut(solved, { wet: twice(wetAt), h, clip: clipLine, simplify });
+  roads.push(...paved);
+  /** The raised road nearest a point in half meters. */
+  const heightAt = (q, within = 60) => { let best = within, v = null; for (const [, ...f] of decks) for (let i = 0; i < f.length; i += 3) { const d = Math.hypot(q[0] - f[i], q[1] - f[i + 1]); if (d < best) [best, v] = [d, f[i + 2] / 2]; } return v; };
   const deckColors = decks.map(() => ""), beams = [];
   for (const b of bridges) {
     const made = shapeBridge(b, center, heightAt);
@@ -227,6 +218,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   const taken = new Set(), spot = (x, y) => `${Math.round(x / 12)},${Math.round(y / 12)}`;
   const mark = (x, y, r) => { for (let i = -r; i <= r; i += 10) for (let j = -r; j <= r; j += 10) taken.add(spot(x + i, y + j)); };
   for (const [w, ...l] of roads) if (w > 3) for (let i = 0; i + 3 < l.length; i += 2) { const d = Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); for (let s = 0; s <= d; s += 10) mark(l[i] + ((l[i + 2] - l[i]) * s) / (d || 1), l[i + 1] + ((l[i + 3] - l[i + 1]) * s) / (d || 1), w + 4); }
+  for (const [w, ...l] of decks) if (w > 3) for (let i = 0; i + 5 < l.length; i += 3) { const d = Math.hypot(l[i + 3] - l[i], l[i + 4] - l[i + 1]); for (let s = 0; s <= d; s += 10) mark(l[i] + ((l[i + 3] - l[i]) * s) / (d || 1), l[i + 1] + ((l[i + 4] - l[i + 1]) * s) / (d || 1), w + 4); }
   // Real trees near the center first, and never more than a phone can draw.
   const fromMap = mappedTrees.length;
   for (const t of planted) { const at = p.to(t); if (Math.max(...at.map(Math.abs)) <= h) mappedTrees.push([...at, t.tall]); }
@@ -272,7 +264,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
 
   const flat = (rings) => rings.map((r) => r.flat());
   return {
-    scene: { reach, buildings, parts, stadiums, roads, green: flat([...woods, ...green]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(decks.length && { decks, deckColors }), ...(beams.length && { beams }), ...(peaks.length && { peaks }) },
+    scene: { reach, buildings, parts, stadiums, roads, green: flat([...woods, ...green]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(peaks.length && { peaks }) },
     half,
     facts,
     trees: Buffer.from(list.buffer),

@@ -127,10 +127,10 @@ export function readExtract(file, lists, [south, west, north, east], coast = [so
         if ((!needed && !keys.length) || !refs) return 1;
         const tags = tagsOf(keys, vals, word), lists = wants("way", tags);
         if (!needed && !lists.length) return 1;
-        const line = [];
-        for (let ref = 0; refs.at < refs.end; ) line.push(find((ref += refs.signed())));
+        const line = [], nodes = [];
+        for (let ref = 0; refs.at < refs.end; ) { nodes.push((ref += refs.signed())); line.push(find(ref)); }
         if (needed) kept.set(id, line);
-        if (lists.length && touches(line, tags.natural === "coastline" ? coast : [south, west, north, east])) for (const l of lists) out[l].push({ type: "way", id, tags, geometry: line });
+        if (lists.length && touches(line, tags.natural === "coastline" ? coast : [south, west, north, east])) for (const l of lists) out[l].push({ type: "way", id, tags, nodes, geometry: line });
         return 1;
       }
     });

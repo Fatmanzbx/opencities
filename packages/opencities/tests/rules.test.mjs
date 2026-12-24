@@ -5,7 +5,7 @@ import { clip, join, landFrom } from "../src/builder/shapes.mjs";
 import { area, project, tidy } from "../src/builder/geo.mjs";
 import { treetops } from "../src/builder/canopy.mjs";
 import { matcher } from "../src/builder/extract.mjs";
-import { raise, shapeBridge } from "../src/builder/bridges.mjs";
+import { shapeBridge } from "../src/builder/bridges.mjs";
 import { meaning } from "../src/engine/gesture.ts";
 import { checkBridge, checkBuilding, checkBusiness } from "../src/check.mjs";
 
@@ -59,13 +59,6 @@ test("contributed buildings", () => {
   fails({ script: "x" }, /isn't a field/);
 });
 
-test("bridges rise over water and meet the ground", () => {
-  const line = [[-2000, 0], [-600, 0], [600, 0], [2000, 0]], { decks } = raise([{ width: 10, layer: 1, line }], { touching: () => false, wet: ([x]) => Math.abs(x) <= 600, ground: () => 2, h: 5000 });
-  const ups = decks[0].slice(1).filter((_, i) => i % 3 === 2).map((v) => v / 2);
-  assert.ok(ups[0] < 4 && ups.at(-1) < 4);
-  assert.ok(Math.max(...ups) > 30);
-  ups.forEach((v, i) => i && assert.ok(Math.abs(v - ups[i - 1]) <= 1.5, "too steep"));
-});
 
 test("treetops are told apart from lawns, water and roofs", () => {
   // Four 40-pixel squares: rough leaves, an even lawn, dark water and a rough gray roof. Each pixel is infrared, red, green.
