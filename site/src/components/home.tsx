@@ -43,14 +43,18 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   const [time, setTime] = useState<Time>("afternoon"), timeNow = useRef<Time>("afternoon");
   const pass = (to: Time) => { timeNow.current = to; setTime(to); city.current?.time(to); };
   const settle = useCallback((h: Height) => setHeight((was) => { setRising(was === "closed" && h !== "closed"); return h; }), []);
-  const place = places.find((p) => p.id === id)!;
-  said.current = t("map.label", { place: place.name });
   // Walking fills the page, and leaving goes back to the map as it was.
   const [walk, setWalk] = useState<"pick" | "walk" | null>(null), wasFull = useRef(false);
+  // While someone walks, the panel shows only when they choose a building.
+  const reading = walk === "walk" && panel === "picked", sided = !full || reading;
+  const place = places.find((p) => p.id === id)!;
+  said.current = t("map.label", { place: place.name });
   const stroll = (to: "walk" | null) => { if (to) { wasFull.current = full; setFull(true); } else if (walk === "walk") setFull(wasFull.current); setWalk(to); };
   const strollNow = useRef(stroll);
   strollNow.current = stroll;
-  useEffect(() => strollNow.current(null), [id, page]);
+  useEffect(() => strollNow.current(null), [id]);
+  // Choosing a building closes Contribute or Use, which is no reason to stop walking.
+  useEffect(() => { if (page) strollNow.current(null); }, [page]);
 
   // The map fills the page, and the whole screen where the browser allows it. iPhones only allow the first.
   const fill = (on: boolean) => {
@@ -132,11 +136,11 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
         </>} />
       )}
       <div className="relative flex min-h-0 flex-1 flex-row" style={{ "--side": `${width}px`, "--panel": HEIGHTS[height], "--map": full ? "0px" : HEIGHTS[height === "tall" ? "open" : height] } as React.CSSProperties}>
-        <div hidden={full} className={`z-10 flex-col bg-page max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:h-(--panel) max-lg:border-t max-lg:border-line max-lg:transition-[height] max-lg:duration-250 motion-reduce:transition-none lg:w-(--side) lg:flex-none lg:border-r lg:border-line ${full ? "" : open ? "flex" : "flex lg:hidden"}`}>
+        <div hidden={!sided} className={`z-10 flex-col bg-page max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:h-(--panel) max-lg:border-t max-lg:border-line max-lg:transition-[height] max-lg:duration-250 motion-reduce:transition-none lg:w-(--side) lg:flex-none lg:border-r lg:border-line ${!sided ? "" : open || reading ? "flex" : "flex lg:hidden"}`}>
         <Handle title={panel === "home" ? t("tagline") : panel === "picked" ? (picked?.type === "business" ? picked.business.name : picked?.type === "sight" ? picked.sight.name : picked?.edit?.name ?? picked?.facts.name ?? t("unnamed")) : panel === "add" ? t("contribute") : t("use")} height={height} onHeight={settle} />
         <main ref={side} className={`min-h-0 flex-1 overflow-y-auto ${height === "closed" ? "max-lg:invisible" : ""} px-4 pt-1 pb-4 [scrollbar-width:thin] sm:px-5 sm:pb-5 lg:pt-5`}>
           <div className="@container mx-auto grid max-w-xl gap-4 max-sm:gap-3">
-            {panel !== "home" && <button onClick={() => show()} className="-my-1 -ml-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">← {t("back", { place: place.name })}</button>}
+            {panel !== "home" && <button onClick={() => show()} className="-my-1 -ml-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">{reading ? `✕ ${t("walk.close")}` : `← ${t("back", { place: place.name })}`}</button>}
             {panel === "home" && (
               <>
                 <h1 className="text-[2.3rem] leading-[1.04] lg:text-[clamp(1.8rem,9.4cqi,3rem)] max-sm:text-[clamp(1.15rem,5.9vw,1.6rem)]">{t("tagline")}</h1>
@@ -164,7 +168,7 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
           {world && <World places={places} current={place} onPick={go} />}
           {/* Hidden while a globe shows, so only one 3D view runs at a time. */}
           <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0"} />
-          {walk && <Walk key={id} city={city} ready={state === "ready"} step={walk} onStep={stroll} />}
+          {walk && <Walk key={id} city={city} ready={state === "ready"} step={walk} reading={reading} onClose={() => city.current?.select(null)} onStep={stroll} />}
           {note && !walk && <p role="status" className="pointer-events-none absolute inset-x-3 bottom-10 z-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{note.place ? t("near.found", { place: note.place }) : t("near.failed")}</p>}
           {hint === "shown" && !note && !tileError && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
           {state !== "ready" && <div className="pointer-events-none absolute inset-x-6 top-1/2 grid justify-items-center gap-2 text-center text-white">
