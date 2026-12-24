@@ -1,0 +1,126 @@
+{
+  "id": "us/camden",
+  "name": "Camden",
+  "region": "New Jersey",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "Camden",
+      "region": "新泽西州"
+    },
+    "es": {
+      "name": "Camden",
+      "region": "Nueva Jersey"
+    },
+    "fr": {
+      "name": "Camden",
+      "region": "New Jersey"
+    },
+    "ja": {
+      "name": "Camden",
+      "region": "ニュージャージー州"
+    },
+    "de": {
+      "name": "Camden",
+      "region": "New Jersey"
+    },
+    "pt": {
+      "name": "Camden",
+      "region": "Nova Jérsei"
+    },
+    "it": {
+      "name": "Camden",
+      "region": "New Jersey"
+    },
+    "ko": {
+      "name": "캠던",
+      "region": "뉴저지"
+    },
+    "hi": {
+      "name": "Camden",
+      "region": "नया जर्सी"
+    }
+  },
+  "kind": "city",
+  "center": [
+    39.94471,
+    -75.11961
+  ],
+  "reach": 3200,
+  "population": 77344,
+  "populationSource": "https://www.openstreetmap.org/relation/170683",
+  "qualifies": "Camden has about 77,344 people.",
+  "osm": "relation/170683",
+  "wikidata": "Q138367",
+  "style": "washington",
+  "maintainers": [
+    "Grimnoth"
+  ],
+  "photos": [
+    640,
+    1472,
+    3360
+  ],
+  "most": 12000,
+  "counts": {
+    "mapped": 38502,
+    "drawn": 12000,
+    "recorded": 5093,
+    "floors": 921,
+    "guessed": 5986,
+    "sections": 591,
+    "bridges": 585,
+    "trees": 25417,
+    "mappedTrees": 960,
+    "measured": 0,
+    "notMeasured": 12000,
+    "canopy": 21843
+  },
+  "relief": 35,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks, mapped trees and estimated tree positions in southwestern woods"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights where laser measurements are unavailable"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.fisheries.noaa.gov/inport/item/60138",
+      "used": "Ground and bridge heights from the 2015 Delaware Valley lidar survey"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos and near-infrared tree cover across most of the map"
+    }
+  ],
+  "measured": "2026-12-24",
+  "heights": "Building heights from OpenStreetMap, floor counts or estimates. The 2015 Delaware Valley lidar survey supplied ground and bridge heights.",
+  "view": {
+    "at": [
+      39.94645,
+      -75.12285
+    ],
+    "facing": 310,
+    "distance": 1950,
+    "rise": 0.43
+  },
+  "walk": {
+    "at": [
+      39.94489,
+      -75.12094
+    ],
+    "facing": 88
+  }
+}

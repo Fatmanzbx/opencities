@@ -1,0 +1,12 @@
+{
+  "id": "r14390914",
+  "name": "Adventure Aquarium",
+  "by": "Grimnoth",
+  "facts": {
+    "address": {
+      "value": "1 Riverside Drive",
+      "source": "https://www.adventureaquarium.com/Plan/Directions",
+      "checked": "2026-12-24"
+    }
+  }
+}

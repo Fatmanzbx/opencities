@@ -1,0 +1,40 @@
+{
+  "id": "w29876173",
+  "name": "Camden City Hall",
+  "by": "Grimnoth",
+  "facts": {
+    "year": {
+      "value": "1931",
+      "source": "https://history.ci.camden.nj.us/map/",
+      "checked": "2026-12-24"
+    },
+    "architect": {
+      "value": "Alfred Green and Byron Edwards",
+      "source": "https://history.ci.camden.nj.us/map/",
+      "checked": "2026-12-24"
+    },
+    "style": {
+      "value": "Art Deco",
+      "source": "https://history.ci.camden.nj.us/map/",
+      "checked": "2026-12-24"
+    },
+    "address": {
+      "value": "520 Market Street",
+      "source": "https://history.ci.camden.nj.us/map/",
+      "checked": "2026-12-24"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/29876173",
+    "https://www.fisheries.noaa.gov/inport/item/60138",
+    "https://history.ci.camden.nj.us/map/"
+  ],
+  "notes": "The building follows its OpenStreetMap outline and the roof heights seen by the 2015 laser scan. The survey reached 96 m near the tower, while the city history lists 113 m overall. Tower setbacks and colors are approximate.",
+  "sections": [
+    {"outline":[[39.9453658,-75.1201021],[39.9451097,-75.12019],[39.9450918,-75.1200963],[39.944975,-75.1201256],[39.9449795,-75.1201548],[39.9447908,-75.1202017],[39.9447729,-75.1201783],[39.9446471,-75.1202134],[39.9446651,-75.1203072],[39.9444136,-75.1203775],[39.9443372,-75.1199029],[39.9444405,-75.1198678],[39.944445,-75.1198795],[39.9447325,-75.1197858],[39.9447325,-75.1197623],[39.9448762,-75.1197272],[39.9448852,-75.1197447],[39.9451681,-75.1196627],[39.9451636,-75.119651],[39.9452849,-75.1196217]],"top":28,"wall":"#c3bdb3","roofColor":"#6c6b65","windows":"separate"},
+    {"outline":[[39.9447385,-75.1199565],[39.9449214,-75.1199066],[39.9449594,-75.1201433],[39.9447764,-75.1201932]],"base":28,"top":72,"wall":"#c3bdb3","roofColor":"#7f7b6e","windows":"separate"},
+    {"outline":[[39.944775,-75.1199876],[39.9448983,-75.119954],[39.9449238,-75.120113],[39.9448005,-75.1201466]],"base":72,"top":83,"wall":"#c3bdb3","roofColor":"#7f7b6e","windows":"separate"},
+    {"outline":[[39.9447868,-75.1199961],[39.9448887,-75.1199683],[39.94491,-75.1201012],[39.9448081,-75.120129]],"base":83,"top":92,"wall":"#c3bdb3","roofColor":"#7f7b6e","windows":"none"},
+    {"outline":[[39.94479,-75.1199928],[39.9448489,-75.1199767],[39.9448542,-75.1200099],[39.9447953,-75.120026]],"base":92,"top":96,"wall":"#b9b3a7","roofColor":"#7f7b6e","windows":"none"}
+  ]
+}
