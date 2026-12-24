@@ -3,12 +3,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { area, inside, project } from "./builder/geo.mjs";
 import { MIN_PEOPLE } from "./builder/places.mjs";
+import { CLOSED } from "./sources.mjs";
 
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[wr]\d+$/, NAME = /^[a-z0-9-]+$/;
-const CLOSED = /(^|\.)(google\.[a-z.]+|goo\.gl|apple\.com|bing\.com|yelp\.[a-z.]+|tripadvisor\.[a-z.]+)$/i;
 const FACTS = ["height", "floors", "year", "architect", "style", "use", "address", "material", "renovated"];
 const BUSINESS = ["id", "name", "category", "at", "building", "address", "website", "hours", "source", "checked", "by"];
-const FILES = /^(place\.json|scene\.json|facts\.json|trees\.bin|(near|mid|far)(-small)?\.webp|preview\.jpg|preview-small\.webp)$/;
+const FILES = /^(place\.json|scene\.json|facts\.json|street\.json|intros\.json|trees\.bin|(near|mid|far)(-small)?\.webp|preview\.jpg|preview-small\.webp)$/;
 
 const link = (v, what) => {
   let u;
@@ -104,6 +104,29 @@ export function checkBridge(b, file) {
   return bad;
 }
 
+const SHOP = ["id", "name", "kind", "at", "cuisine", "address", "website", "hours", "level", "checked"];
+/** `street.json` and `intros.json` are made by commands, so only their shape is checked. */
+export function checkStreet({ source, read, shops, timeZone, raised, buried }, { center, reach }) {
+  if (!/OpenStreetMap/.test(source ?? "") || !DAY.test(read ?? "") || !Array.isArray(shops)) return ["must be made with npm run street"];
+  const bad = [], ids = new Set(), { to } = project(center);
+  try { new Intl.DateTimeFormat("en", { timeZone }); } catch { bad.push(`"${timeZone}" isn't a time zone`); }
+  if (![...Object.keys(raised ?? {}), ...(buried ?? [])].every((id) => ID.test(id)) || !Object.values(raised ?? {}).every((v) => v === "bridge" || v >= 0)) bad.push("raised and buried buildings need map ids");
+  for (const s of shops) {
+    const say = (m) => m && bad.push(`${s.id}: ${m}`);
+    if (!/^[nwr]\d+$/.test(s.id ?? "") || ids.has(s.id)) say("needs its own map id");
+    ids.add(s.id);
+    for (const k of Object.keys(s)) if (!SHOP.includes(k)) say(`"${k}" isn't a field we use`);
+    if (!text(s.name, 200) || !text(s.kind, 100)) say("needs a name and a kind");
+    if (!spot(s.at) || Math.max(...to({ lat: s.at[0], lon: s.at[1] }).map(Math.abs)) > reach * 2 + 200) say("is outside this map");
+    if (s.website !== undefined) say(link(s.website, "website"));
+  }
+  return bad;
+}
+export function checkIntros({ license, read, intros }) {
+  if (license !== "CC BY-SA 4.0" || !DAY.test(read ?? "") || !intros) return ["must be made with npm run street"];
+  return Object.entries(intros).filter(([id, i]) => !ID.test(id) || !text(i.title, 200) || !text(i.text, 2000) || !/^https:\/\/en\.wikipedia\.org\/wiki\//.test(i.url ?? "")).map(([id]) => `${id} needs a title, a text and its Wikipedia page`);
+}
+
 /** Every building's outline by map id, in half meters. */
 export function outlinesOf(scene) {
   const out = new Map(), pairs = (f) => { const r = []; for (let i = 0; i < f.length; i += 2) r.push([f[i], f[i + 1]]); return r; };
@@ -123,15 +146,18 @@ export const placeFolders = (root = "places") => readdirSync(root).filter((c) =>
 
 export function checkPlace(folder) {
   const bad = [], say = (where, m) => bad.push(`${where}: ${m}`), read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8"));
-  let place, scene, size = 0;
+  let place, scene, size = 0, street = 0;
   for (const f of readdirSync(folder)) {
     if (f === "buildings" || f === "businesses" || f === "bridges" || f === ".DS_Store") continue;
     if (!FILES.test(f)) say(f, "isn't a file we use. Places hold data only, never code");
+    // These two load only when someone walks the streets, so they have a limit of their own.
+    else if (f === "street.json" || f === "intros.json") street += statSync(join(folder, f)).size;
     else size += statSync(join(folder, f)).size;
   }
   try { place = read("place.json"); scene = read("scene.json"); if (existsSync(join(folder, "facts.json"))) read("facts.json"); } catch (e) { return { bad: [`${folder}: ${e.message}`], edits: 0 }; }
   const limit = place.reach > 6000 && place.built ? 18 : 12;
   if (size > limit * MB) say("size", `${(size / MB).toFixed(1)} MB is over the ${limit} MB limit for this place`);
+  if (street > 6 * MB) say("size", `street.json and intros.json are ${(street / MB).toFixed(1)} MB together, over their 6 MB limit`);
   if (place.id !== relative("places", folder).replaceAll("\\", "/") && !folder.endsWith(place.id)) say("place.json", "\"id\" must match its folder");
   if (!place.maintainers?.length || !place.maintainers.every((m) => /^[a-z\d](?:[a-z\d-]{0,38})$/i.test(m))) say("place.json", "\"maintainers\" must list the GitHub username of whoever added the place, for the contributors page");
   for (const k of ["name", "country", "style"]) if (!text(place[k], 100)) say("place.json", `needs "${k}"`);
@@ -143,6 +169,7 @@ export function checkPlace(folder) {
   if (scene.banks?.some((i) => !Number.isInteger(i) || !(scene.decks?.[i]?.[0] >= 2))) say("scene.json", "\"banks\" must be places in the list of \"decks\". Run \"npm run roads\" again");
   if (scene.posts?.some((p) => p.length !== 5 || !p.every(Number.isFinite))) say("scene.json", "each of \"posts\" needs five numbers. Run \"npm run roads\" again");
   const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) };
+  for (const [f, test] of [["street.json", checkStreet], ["intros.json", checkIntros]]) if (existsSync(join(folder, f))) try { for (const m of test(read(f), about).slice(0, 20)) say(f, m); } catch (e) { say(f, `can't be read: ${e.message}`); }
   let edits = 0;
   for (const [kind, test] of [["buildings", checkBuilding], ["businesses", checkBusiness], ["bridges", checkBridge]]) {
     if (!existsSync(join(folder, kind))) continue;

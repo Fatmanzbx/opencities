@@ -12,7 +12,7 @@ export default function Privacy() {
         <h1 className="text-5xl">Privacy</h1>
         <p>OpenCities has no accounts, no cookies, no ads and no analytics. What you search for stays in your browser, which also remembers how wide you made the side panel.</p>
         <p>The site is hosted by Vercel, which handles basic request details such as your IP address to deliver pages and keep them secure.</p>
-        <p>Contributions happen on GitHub. Your username and what you submit are public there, and your username appears beside your work on the map. The contributors page also shows your GitHub picture.</p>
+        <p>Contributions happen on GitHub. Your username and what you submit are public there, and your username appears beside your work on the map. The contributors page and the certificate made for each contributor also show your GitHub picture.</p>
         <p>To correct or remove something, <a className="font-medium text-link underline" href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer">open an issue on GitHub</a>.</p>
         <Footer credit />
       </main>
