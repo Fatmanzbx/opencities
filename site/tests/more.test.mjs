@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checked, questionFor } from "../src/lib/more.ts";
+import { askAgain, canTell, checked, questionFor } from "../src/lib/more.ts";
 
-const asked = { name: "Elizabeth Tower (Big Ben)", address: "1 Bridge Street", city: "London", language: "zh" }, A = "https://example.com/a";
+const asked = { name: "Elizabeth Tower (Big Ben)", address: "1 Bridge Street", known: true, city: "London", language: "en" }, A = "https://example.com/a";
 const reply = (content, page, url = A) => ({ results: [{ url, text: page }], output: { content, grounding: ["about", "surprise", "story.text", "inside[0].text", "inside[1].text"].map((field) => ({ field, citations: [{ url }] })) } });
 const one = (surprise, page, url) => checked(reply({ surprise }, page, url), asked).surprise;
 test("a surprise needs a source that names the building, by either name or its address", () => {
@@ -37,7 +37,7 @@ test("listings, reviews and odd links are never sources", () => {
   assert.deepEqual(checked({}, asked), { inside: [] });
 });
 test("the question names the place, the language and a sentence on what the building is", () => {
-  const q = questionFor(asked);
+  const q = questionFor({ ...asked, language: "zh" });
   assert.match(q.query, /Big Ben.*1 Bridge Street, London/);
   assert.match(q.systemPrompt, /Simplified Chinese/);
   assert.ok(q.outputSchema.required.includes("about"));
@@ -46,6 +46,47 @@ test("the question names the place, the language and a sentence on what the buil
 
 test("a waterfall isn't asked about as a building", () => {
   const q = questionFor({ name: "Vernal Fall", city: "Yosemite, California, United States", language: "hi", sight: "fall" });
-  assert.match(q.systemPrompt, /waterfall "Vernal Fall" \(Yosemite, California.*Write in Hindi/);
+  assert.match(q.systemPrompt, /waterfall "Vernal Fall" \(Yosemite, California.*Write everything in Hindi/);
   assert.doesNotMatch(JSON.stringify(q), /building/);
+});
+
+test("a Japanese page counts, though it has no spaces and writes the city its own way", () => {
+  const hall = { name: "東京国際フォーラム", known: true, city: "Tokyo, Japan", town: "東京", language: "ja" }, says = (page) => checked(reply({ about: "ガラスの建物です。" }, page), hall).about;
+  assert.ok(says("有楽町にある東京国際フォーラムは、東京の会議場です。"));
+  assert.equal(says("大阪国際会議場は大阪にあります。"), undefined);
+});
+test("agents' pages and inspection records are never sources, wherever they are", () => {
+  for (const page of ["Big Ben, London. Guide price on request.", "Big Ben, London. Book a viewing today.", "Big Ben, London: 3 HPD violations."]) assert.equal(one("It reopened.", page), undefined);
+  assert.equal(one("It reopened.", "Big Ben, London", "https://agent.com/sales/big-ben"), undefined);
+  assert.ok(one("It reopened.", "Big Ben, London", "https://en.wikipedia.org/wiki/Big_Ben"));
+});
+test("the second question uses every name and the country's language", () => {
+  const kirk = { name: "Church of Scotland", also: ["Scots Kirk"], city: "Paris, France", language: "fr" }, q = askAgain(kirk, "fr");
+  assert.match(q.query, /Church of Scotland Scots Kirk Paris, France histoire/);
+  assert.ok(checked(reply({ about: "Une église." }, "The Scots Kirk in Paris."), kirk).about);
+});
+
+test("a name alone doesn't tell one small block from another", () => {
+  const flats = { name: "高橋アパート", city: "Tokyo, Japan", town: "東京", language: "ja" };
+  assert.equal(canTell(flats), false);
+  assert.equal(checked(reply({ about: "都営住宅です。" }, "東京の都営高橋アパート。"), flats).about, undefined);
+  assert.ok(canTell({ ...flats, near: ["Some Street"] }));
+});
+test("an answer in the wrong language is dropped", () => {
+  const says = (about, language) => checked(reply({ about }, "London: Big Ben."), { ...asked, language }).about;
+  for (const language of ["ja", "ko", "hi", "zh", "de"]) assert.equal(says("This is the clock tower of the palace and its bell.", language), undefined);
+  assert.ok(says("Das ist der Uhrturm des Palastes.", "de"));
+});
+
+test("the same street in another city isn't this building", () => {
+  const house = { address: "39 Cardigan Street", city: "London, United Kingdom", language: "en" }, far = " word".repeat(100), says = (page) => checked(reply({ about: "A brick house." }, page), house).about;
+  assert.equal(says(`39 Cardigan Street, Oxford.${far} Trains to London.`), undefined);
+  assert.ok(says("39 Cardigan Street, Kennington, London."));
+  assert.ok(says(`London news. London schools.${far} It stands at 39 Cardigan Street.${far} More from London.`));
+});
+
+test("two buildings with one name are told apart by their street", () => {
+  const flats = { name: "Palmetto Gardens", address: "1706 Palmetto Street", city: "New York, NY", language: "en" }, says = (page) => checked(reply({ about: "Brick homes." }, page), flats).about;
+  assert.equal(says("Palmetto Gardens is a development on Gates Avenue in Bushwick, New York."), undefined);
+  assert.ok(says("Palmetto Gardens, on Palmetto St in Ridgewood."));
 });

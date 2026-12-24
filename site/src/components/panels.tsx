@@ -88,7 +88,7 @@ function Wild({ picked: { id, sight: s }, place }: { picked: Extract<Picked, { t
         <p className="text-muted">{[s.names?.[language], t(`sight.${s.kind}`)].filter(Boolean).join(" · ")}</p>
       </div>
       <Exa found={found} sight />
-      {story && found !== "busy" && !(found?.about || found?.surprise || found?.story) && <Story lang={told} {...story} />}
+      {story && (found === "busy" || !(found?.about || found?.surprise || found?.story)) && <Story lang={told} {...story} />}
       {rows.length > 0 && <Known rows={rows} />}
       <p className="flex flex-wrap gap-2">
         {site && <Go href={site}>{t("fact.website")}</Go>}
@@ -138,8 +138,8 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
         {about && !under && !edit && !story && !rows.length && <p className="text-muted">{t("known.0")}</p>}
       </div>
       <Exa found={found} />
-      {/* Wikipedia speaks only when nothing better was found. */}
-      {story && found !== "busy" && !(found?.about || found?.surprise || found?.story) && (
+      {/* Wikipedia speaks while Exa is looking, and afterwards only when nothing better was found. */}
+      {story && (found === "busy" || !(found?.about || found?.surprise || found?.story)) && (
         <Story lang={told} {...story} />
       )}
       {rows.length > 0 && (
