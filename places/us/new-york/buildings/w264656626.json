@@ -1,0 +1,27 @@
+{
+  "id": "w264656626",
+  "name": "30 Hudson Yards",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 387.1,
+      "source": "https://en.wikipedia.org/wiki/30_Hudson_Yards",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 73,
+      "source": "https://en.wikipedia.org/wiki/30_Hudson_Yards",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "2019",
+      "source": "https://en.wikipedia.org/wiki/30_Hudson_Yards",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "Kohn Pedersen Fox",
+      "source": "https://en.wikipedia.org/wiki/30_Hudson_Yards",
+      "checked": "2026-12-23"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "w265875648",
+  "name": "One Vanderbilt",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 427.0,
+      "source": "https://en.wikipedia.org/wiki/One_Vanderbilt",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 62,
+      "source": "https://en.wikipedia.org/wiki/One_Vanderbilt",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "2020",
+      "source": "https://en.wikipedia.org/wiki/One_Vanderbilt",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "Kohn Pedersen Fox",
+      "source": "https://en.wikipedia.org/wiki/One_Vanderbilt",
+      "checked": "2026-12-23"
+    }
+  }
+}

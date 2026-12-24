@@ -1,0 +1,27 @@
+{
+  "id": "w261509934",
+  "name": "Central Park Tower",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 472.4,
+      "source": "https://en.wikipedia.org/wiki/Central_Park_Tower",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 98,
+      "source": "https://en.wikipedia.org/wiki/Central_Park_Tower",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "2020",
+      "source": "https://en.wikipedia.org/wiki/Central_Park_Tower",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "Adrian Smith + Gordon Gill Architecture",
+      "source": "https://en.wikipedia.org/wiki/Central_Park_Tower",
+      "checked": "2026-12-23"
+    }
+  }
+}

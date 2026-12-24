@@ -1,0 +1,27 @@
+{
+  "id": "w713565776",
+  "name": "One World Trade Center",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 546.2,
+      "source": "https://en.wikipedia.org/wiki/One_World_Trade_Center",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 94,
+      "source": "https://en.wikipedia.org/wiki/One_World_Trade_Center",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "2014",
+      "source": "https://en.wikipedia.org/wiki/One_World_Trade_Center",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "David Childs of Skidmore, Owings & Merrill",
+      "source": "https://en.wikipedia.org/wiki/One_World_Trade_Center",
+      "checked": "2026-12-23"
+    }
+  }
+}

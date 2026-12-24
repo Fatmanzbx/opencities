@@ -1,0 +1,67 @@
+{
+  "id": "manhattan-bridge",
+  "name": "Manhattan Bridge",
+  "by": "william-wei-zhu",
+  "type": "suspension",
+  "facts": {
+    "height": {
+      "value": 102.4,
+      "source": "https://en.wikipedia.org/wiki/Manhattan_Bridge",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "1909",
+      "source": "https://en.wikipedia.org/wiki/Manhattan_Bridge",
+      "checked": "2026-12-23"
+    }
+  },
+  "deck": 44,
+  "width": 36,
+  "color": "#6f8ca6",
+  "legs": 4,
+  "legThickness": 1.7,
+  "crossbars": [
+    100.5,
+    94,
+    40
+  ],
+  "cables": [
+    -18,
+    -6,
+    6,
+    18
+  ],
+  "braced": true,
+  "towers": [
+    {
+      "at": [
+        40.70881,
+        -73.99149
+      ],
+      "top": 102.4
+    },
+    {
+      "at": [
+        40.70512,
+        -73.98944
+      ],
+      "top": 102.4
+    }
+  ],
+  "ends": [
+    [
+      40.71089,
+      -73.99264
+    ],
+    [
+      40.70304,
+      -73.98828
+    ]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1255353996",
+    "https://www.openstreetmap.org/way/317352033",
+    "https://en.wikipedia.org/wiki/Manhattan_Bridge"
+  ],
+  "notes": "Wikipedia gives the towers as 336 ft in one place and 350 ft in another. The map agrees with 336 ft, so that is used. Road height, leg sizes, bracing and color are estimated."
+}

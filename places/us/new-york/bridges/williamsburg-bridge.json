@@ -1,0 +1,67 @@
+{
+  "id": "williamsburg-bridge",
+  "name": "Williamsburg Bridge",
+  "by": "william-wei-zhu",
+  "type": "suspension",
+  "facts": {
+    "height": {
+      "value": 102,
+      "source": "https://en.wikipedia.org/wiki/Williamsburg_Bridge",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "1903",
+      "source": "https://en.wikipedia.org/wiki/Williamsburg_Bridge",
+      "checked": "2026-12-23"
+    }
+  },
+  "deck": 44,
+  "width": 36,
+  "color": "#8b9296",
+  "legs": 4,
+  "legThickness": 1.5,
+  "crossbars": [
+    100,
+    86,
+    40
+  ],
+  "cables": [
+    -18,
+    -6,
+    6,
+    18
+  ],
+  "braced": true,
+  "towers": [
+    {
+      "at": [
+        40.71439,
+        -73.97482
+      ],
+      "top": 102
+    },
+    {
+      "at": [
+        40.71276,
+        -73.96946
+      ],
+      "top": 102
+    }
+  ],
+  "ends": [
+    [
+      40.71506,
+      -73.97701
+    ],
+    [
+      40.7121,
+      -73.96727
+    ]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1016434034",
+    "https://www.openstreetmap.org/way/1016434035",
+    "https://en.wikipedia.org/wiki/Williamsburg_Bridge"
+  ],
+  "notes": "The map says 94 m for the towers and Wikipedia says 335 ft, which is 102 m. Road height, leg sizes, bracing and color are estimated."
+}

@@ -30,6 +30,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `places/<country>/<place>/facts.json` | What OpenStreetMap says about buildings, by map id |
 | `places/<country>/<place>/buildings/<map id>.json` | **Contributed buildings** |
 | `places/<country>/<place>/businesses/<name>.json` | **Contributed businesses** |
+| `places/<country>/<place>/bridges/<name>.json` | **Contributed bridges** |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
 | `packages/opencities/src/builder` | Turns open map data into a place |
 | `packages/opencities/src/check.mjs` | The checks |
@@ -80,6 +81,18 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 - Every section must stay within 15 meters of the building's outline on the map.
 - **Finding heights:** public laser scans are the best source for the height of each wing and tower. In the US, use the USGS 3D Elevation Program. Many cities elsewhere publish their own.
 - **See it up close:** with the site running, `node site/scripts/shots.mjs pictures us/chicago/w123456` takes a picture from four sides. It needs a browser, as described under "Improve the look".
+
+## Add a famous bridge
+
+`npm run new` raises every long bridge off the ground with estimated heights. To give one its towers and cables, write `bridges/<name>.json` and run the same `npm run new` command again. It is drawn when the place is built, so the first four cities don't support it yet.
+
+- `type` is `suspension` or `truss`.
+- `deck` is the road's height over the water in meters, and `width` is the distance between the outer cables.
+- `towers` is a list of `{ "at": [lat, lon], "top": 82.9 }` in order from one side to the other. `ends` holds the two spots where the cables or trusses meet the road.
+- `legs`, `legThickness` (half a leg's width), `towerWidth` (between the outer legs, if wider than the road), `crossbars` (heights in meters) and `braced` shape the towers. `cables` lists how far each cable is from the middle.
+- `color`, `towerColor`, `facts`, `shapeSources` and `notes` work as they do for buildings.
+
+`places/us/new-york/bridges/` has four examples.
 
 ## Add a business
 

@@ -1,0 +1,73 @@
+{
+  "id": "brooklyn-bridge",
+  "name": "Brooklyn Bridge",
+  "by": "william-wei-zhu",
+  "type": "suspension",
+  "facts": {
+    "height": {
+      "value": 82.9,
+      "source": "https://en.wikipedia.org/wiki/Brooklyn_Bridge",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "1883",
+      "source": "https://en.wikipedia.org/wiki/Brooklyn_Bridge",
+      "checked": "2026-12-23"
+    }
+  },
+  "deck": 41,
+  "width": 26,
+  "color": "#b3a58e",
+  "towerColor": "#a89b88",
+  "legs": 3,
+  "legThickness": 4,
+  "crossbars": [
+    78.9,
+    71,
+    35,
+    27,
+    19,
+    11,
+    3
+  ],
+  "cables": [
+    -13,
+    -3,
+    3,
+    13
+  ],
+  "towers": [
+    {
+      "at": [
+        40.70727,
+        -73.99833
+      ],
+      "top": 82.9
+    },
+    {
+      "at": [
+        40.7041,
+        -73.99435
+      ],
+      "top": 82.9
+    }
+  ],
+  "ends": [
+    [
+      40.70915,
+      -74.00069
+    ],
+    [
+      40.70206,
+      -73.99166
+    ]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1255363983",
+    "https://www.openstreetmap.org/way/317352708",
+    "https://en.wikipedia.org/wiki/Brooklyn_Bridge",
+    "https://commons.wikimedia.org/wiki/File:Brooklyn_Bridge_and_the_Lower_Manhattan_skyline_from_Pebble_Beach,_New_York.jpg"
+  ],
+  "notes": "The road height is the 38.7 m navigation clearance plus an estimated deck. The Manhattan end of the cables is placed from the recorded side span. Leg sizes and colors are estimated, the pointed arches are drawn square, and the diagonal stays are left out.",
+  "towerWidth": 30
+}

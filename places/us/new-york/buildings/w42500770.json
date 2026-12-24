@@ -1,0 +1,27 @@
+{
+  "id": "w42500770",
+  "name": "Chrysler Building",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 318.8,
+      "source": "https://en.wikipedia.org/wiki/Chrysler_Building",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 77,
+      "source": "https://en.wikipedia.org/wiki/Chrysler_Building",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "1930",
+      "source": "https://en.wikipedia.org/wiki/Chrysler_Building",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "William Van Alen",
+      "source": "https://en.wikipedia.org/wiki/Chrysler_Building",
+      "checked": "2026-12-23"
+    }
+  }
+}

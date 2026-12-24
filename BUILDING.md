@@ -26,6 +26,10 @@ What we have learned so far about building cities, towns and national parks, and
   - Very tall, thin points are often cranes or masts.
   - Some areas are left out on purpose. Washington's scan has gaps around the White House and the Capitol.
 
+- **Use the city's own file.** New York publishes a roof height for every building, and `builder/records.mjs` uses it where the map has none. It supplied Citigroup Center, 383 Madison Avenue and others that would have been guesses. Add your city there if it publishes heights that anyone may use.
+- **A roof height is not the highest point.** City files usually leave out spires, so a difference at the Empire State Building is expected.
+- **Unfinished towers are left out.** The map gives 2 World Trade Center its planned 374 m while it is still a building site. The builder skips anything marked as under construction, so check for new towers when you rebuild.
+
 ## Shapes
 
 - The map often draws a landmark as one solid block. Salesforce Tower and Sutro Tower in San Francisco both came out that way and had to be redrawn from a scan.
@@ -40,6 +44,9 @@ What we have learned so far about building cities, towns and national parks, and
 - **Photo servers can shift or leave holes** in large requests. Ask in smaller pieces, turn off any "adjust aspect ratio" setting, and look at the result.
 - **Finding real trees:** plants reflect near infrared light strongly, and walls don't. That test removes most false trees from a scan.
 
+- **Water is often drawn twice.** Where a river meets the sea, the map may have a coastline, a water shape and a center line for the same water. The builder keeps only one.
+- **Photos can fail at full size.** The builder then asks for quarters. If `far.webp` and `far-small.webp` are nearly the same size, the photo came back small, so run the command again later.
+
 ## Speed
 
 - Show the plain city first, then fade in photos and trees.
@@ -48,7 +55,7 @@ What we have learned so far about building cities, towns and national parks, and
 
 ## By kind of place
 
-- **Big cities:** the skyline and the waterfront carry the view. Expect the map to have many recorded heights and real sections downtown, and few farther out.
+- **Big cities:** the skyline and the waterfront carry the view. Expect the map to have many recorded heights and real sections downtown, and few farther out. Around New York there are about 97,000 buildings within 6 km, so most of them can't be drawn. When water divides the city, the shore the map is centered on is kept fullest.
 - **Towns:** expect almost no recorded heights. Pitched roofs, trees and the main street matter most. Fix the town hall, the church, the library and the campus by hand.
 - **National parks:** nobody has added one yet, so this comes from the code and not from experience. Center the map with `--at` on a valley or a famous viewpoint, because the middle of a park is often empty. Ground is sampled every 24 m instead of 32 m, and trails and streams are drawn. Please write down what you find.
 - **Places outside the US:** none have been added yet either. There is no aerial photo, so the ground uses the style's colors. Look for the country's own open photos and laser scans.
@@ -62,7 +69,8 @@ What we have learned so far about building cities, towns and national parks, and
 | Window patterns, and most wall colors, are typical and not real | Read them from openly licensed photos, and record which ones are real |
 | Aerial photos cover only the lower 48 US states | A list of open photo sources by country |
 | Ground heights are 24 to 32 m apart, so cliffs look soft. Arches, caves, overhangs and waterfalls can't be drawn | Finer ground near famous spots, or separate models for them |
-| New places have no raised bridges. In hilly places, roads stop at the water | Build bridges from the map's bridge tags and a scan |
+| Bridge road heights are estimated from the water they cross and a typical slope | Read them from a scan |
+| Railway bridges, elevated trains and walkways aren't raised | Extend `builder/bridges.mjs` to tracks and paths |
 | Contributed buildings are stacked sections with five roof shapes, so curves and tapers are only approximate | Let people contribute a small 3D model, with a license and a size limit |
 | A place loads all at once. It is limited to 12 MB, 26,000 buildings and 6 km from the center (Scottsdale, made earlier, reaches 12 km) | Split places into tiles that load as you move, with less detail far away |
 | Trees share a few typical shapes and keep their leaves all year | Local species and seasons |
