@@ -14,8 +14,8 @@
       "checked": "2026-12-24"
     },
     "renovated": {
-      "value": "2006, 2013",
-      "source": "https://abl.co.nz/projects/milford-visitor-centre",
+      "value": "2006",
+      "source": "https://www.scoop.co.nz/stories/BU0602/S00342.htm",
       "checked": "2026-12-24"
     },
     "floors": {
@@ -39,7 +39,7 @@
     "https://commons.wikimedia.org/wiki/File:Milford_Sound_visitor_centre_and_wharf.jpg",
     "https://www.openstreetmap.org/way/99468373"
   ],
-  "notes": "Roof heights and slopes were measured from New Zealand's 1 m laser scan. Colors and the waterfront posts are from a public domain photo taken in 2016. The road side isn't in that photo, so its color and the two posts under the coach entrance are estimated. Two floors are in the end wings only. The 2006 extension is dated by https://www.scoop.co.nz/stories/BU0602/S00342.htm.",
+  "notes": "Roof heights and slopes were measured from New Zealand's 1 m laser scan. Colors and the waterfront posts are from a public domain photo taken in 2016. The road side isn't in that photo, so its color and the two posts under the coach entrance are estimated. The end wings have two floors and reach 9.3 m. Their builder, Amalgamated Builders, finished them in 2013.",
   "sections": [
     {
       "outline": [
