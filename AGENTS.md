@@ -158,7 +158,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 
 Read `STYLE.md` first. A change to the engine affects every city, so show before and after pictures of three cities. `node site/scripts/shots.mjs OUT_FOLDER` takes them while the site is running. It needs a browser, so run `npx playwright-core install chromium` once, or set `CHANNEL=chrome` to use your own Chrome.
 
-A change to walls, trees, cars or the ground is also seen from the street. Press "Walk around" and look at it from there too.
+A change to walls, trees, cars or the ground is also seen from the street. Press "Roam around" and look at it from there too.
 
 ## Change words, or add a language
 

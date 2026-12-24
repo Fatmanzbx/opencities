@@ -61,12 +61,12 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
       }
       soaring = gliding;
       if (gliding) {
-        // Left and right turn, forward dives, and back slows down.
+        // Left and right turn, forward speeds up, and back slows down.
         const { ahead: pace, sink } = glideOf(Math.max(-1, Math.min(1, ahead)));
         yaw -= side * 1.1 * dt;
         const off = yaw + Math.PI - turn, n = Math.ceil((pace * dt) / 0.25);
         turn += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 6);
-        rising += (-sink - rising) * Math.min(1, dt * 2.5);
+        rising += (-sink - rising) * Math.min(1, dt * 5);
         for (let i = 0; i < n; i++) { at.x -= (Math.sin(yaw) * pace * dt) / n; at.z -= (Math.cos(yaw) * pace * dt) / n; world.push(at, RADIUS, TALL); }
         at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
       }

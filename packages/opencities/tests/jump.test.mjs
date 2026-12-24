@@ -18,8 +18,8 @@ test("two and three jumps go two and three times as high, and later ones add mor
   for (let n = 4; n <= JUMPS; n++) assert.ok(reachOf(n) - reachOf(n - 1) > reachOf(n - 1) - reachOf(n - 2));
   assert.ok(reachOf(JUMPS) > 500);
 });
-test("gliding always goes much farther than it drops, and a dive is the fastest", () => {
-  for (const nose of [-1, -0.5, 0, 0.5, 1]) { const { ahead, sink } = glideOf(nose); assert.ok(sink > 0 && ahead / sink > 2.5); }
+test("gliding hardly falls, and leaning forward is the fastest", () => {
+  for (const nose of [-1, -0.5, 0, 0.5, 1]) { const { ahead, sink } = glideOf(nose); assert.ok(sink > 0 && sink < 1.5 && ahead / sink > 50); }
   assert.ok(glideOf(1).ahead > glideOf(0).ahead && glideOf(0).ahead > glideOf(-1).ahead);
 });
 test("jumps never run out, even for someone who has fallen a long way, and stop at the ceiling", () => {
