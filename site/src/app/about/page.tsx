@@ -10,8 +10,14 @@ export default function About() {
     <>
       <Header />
       <main className="mx-auto grid max-w-2xl gap-6 px-5 py-10 text-lg [&_h2]:mt-4 [&_h2]:text-2xl [&_h2]:font-extrabold [&_li]:ml-5 [&_li]:list-disc [&_ul]:grid [&_ul]:gap-1.5">
-        <h1 className="text-4xl leading-tight font-extrabold">An open 3D map that everyone can build</h1>
-        <p>The best 3D maps belong to companies, and developers can only rent them. OpenCities is one you can download, change and use in your own product. Anyone can improve it with the AI they already use.</p>
+        <h1 className="text-4xl leading-tight font-extrabold">An open-source 3D map that everyone can build</h1>
+        <p>The best 3D maps belong to companies, and developers can only rent them. OpenCities is open source, so you can download it, change it and use it in your own product. Anyone can improve it with the AI they already use.</p>
+        <h2>What open source means here</h2>
+        <ul>
+          <li>All of the code and city data is public <a className={a} href={REPO}>on GitHub</a>.</li>
+          <li>It is free, including for commercial projects.</li>
+          <li>Anyone can suggest a change, and every change is public.</li>
+        </ul>
         <h2>What is real</h2>
         <ul>
           <li>Building outlines, streets and water come from OpenStreetMap.</li>

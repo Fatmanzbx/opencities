@@ -41,7 +41,7 @@ async function answer(m: Message) {
   if (m?.id === undefined || m.id === null) return null;
   const reply = (result: unknown) => ({ jsonrpc: "2.0", id: m.id, result });
   switch (m.method) {
-    case "initialize": return reply({ protocolVersion: VERSIONS.includes(m.params?.protocolVersion ?? "") ? m.params!.protocolVersion : VERSIONS[1], capabilities: { tools: {} }, serverInfo: { name: "opencities", version: "0.1.0" }, instructions: "OpenCities is an open 3D map of real cities and national parks. Use find_work and how_to_contribute to help someone contribute. Building facts come from open map data and may be incomplete." });
+    case "initialize": return reply({ protocolVersion: VERSIONS.includes(m.params?.protocolVersion ?? "") ? m.params!.protocolVersion : VERSIONS[1], capabilities: { tools: {} }, serverInfo: { name: "opencities", version: "0.1.0" }, instructions: "OpenCities is an open-source 3D map of real cities and national parks. Use find_work and how_to_contribute to help someone contribute. Building facts come from open map data and may be incomplete." });
     case "ping": return reply({});
     case "tools/list": return reply({ tools: TOOLS });
     case "tools/call":

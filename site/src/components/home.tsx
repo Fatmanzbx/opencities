@@ -39,7 +39,7 @@ export function Home({ places, first, building }: { places: Listed[]; first: str
             {panel === "home" && (
               <>
                 <h1 className="text-4xl leading-[1.1] font-extrabold tracking-tight">{TAGLINE}</h1>
-                <p className="text-lg">An open 3D map of real cities and national parks. Build with your own AI, and use it free in any project.</p>
+                <p className="text-lg"><b className="font-extrabold">100% open source.</b> A 3D map of real cities and national parks that anyone can build with their own AI and use free in any project.</p>
                 <div className="grid gap-3">
                   <button onClick={() => setPanel("add")} className="min-h-14 rounded-xl bg-hat px-5 text-xl font-extrabold text-navy hover:brightness-95">Add to the map</button>
                   <button onClick={() => setPanel("use")} className="min-h-14 rounded-xl bg-sky px-5 text-xl font-extrabold text-navy hover:brightness-105">Use this in my project</button>
