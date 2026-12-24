@@ -33,6 +33,8 @@ export type Options = {
   base?: string;
   /** Open the original scene in one piece. When omitted, use squares where available. */
   streamBuildings?: boolean;
+  /** Require streamed squares and never download the complete scene as a fallback. */
+  requireSquares?: boolean;
   /** Open at a particular geographic camera pose. */
   camera?: CameraPose;
   /** What screen readers call the map. */
@@ -106,7 +108,7 @@ function readSquare(rows: Rows) {
   return rows;
 }
 
-async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick, onTileError, streamBuildings, camera: initialPose }: Options, life: AbortController) {
+async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick, onTileError, streamBuildings, requireSquares, camera: initialPose }: Options, life: AbortController) {
   const gone = () => life.signal.aborted;
   const folder = `${base}/${id}`;
   const get = async <T>(name: string, fallback?: T, request?: RequestInit): Promise<T> => {
@@ -115,8 +117,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     return r.json() as Promise<T>;
   };
   const editsHere = get<Edits>("edits.json", { buildings: {}, businesses: [] });
-  const canonical = (integrity?: string) => get<SceneData>("scene.json", undefined, { integrity });
-  const prefetched = streamBuildings === false ? canonical() : null;
+  const canonical = (integrity?: string) => requireSquares
+    ? Promise.reject(new Error("This viewer requires streamed squares."))
+    : get<SceneData>("scene.json", undefined, { integrity });
+  const prefetched = streamBuildings === false && !requireSquares ? canonical() : null;
   // Whoever closes the map early never waits for these.
   void editsHere.catch(() => {});
   void prefetched?.catch(() => {});
@@ -124,6 +128,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const sightsHere = place.kind === "park" ? get<{ sights: Record<string, Sight> }>("sights.json", { sights: {} }).catch(() => ({ sights: {} })) : { sights: {} };
   const available = streamBuildings === false ? undefined : place.squares;
   const plan = available?.stream && !validPlan(available) ? undefined : available, within = `squares/${plan?.made}`;
+  if (requireSquares && !plan?.stream) throw new Error(`${id} does not have a streamed map.`);
   const facts: Record<string, Facts> = {};
   let factsAsked: Promise<void> | null = null, factsHere = false;
   /** What the map says about each building. Nothing on the screen needs it, so it comes after the first view. */
@@ -154,7 +159,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const data = plan ? await get<SceneData>(`${within}/base.json`, undefined, plan.stream ? { integrity: plan.baseIntegrity } : undefined).then((data) => {
     if (plan.stream && (!data || data.reach !== place.reach || !["buildings", "stadiums", "roads", "green", "water", "land", "piers", "islands"].every((k) => Array.isArray(data[k as keyof SceneData])))) throw new Error("This map's base is invalid.");
     return data;
-  }).catch(useLocal) : await useLocal(), edits = await editsHere;
+  }).catch((error) => {
+    if (requireSquares) throw error;
+    return useLocal();
+  }) : await useLocal(), edits = await editsHere;
   life.signal.throwIfAborted();
   const parkSights: Record<string, Sight> = (await sightsHere).sights;
   /** Lets the page answer before the next piece of work. */
@@ -173,6 +181,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const credit = document.createElement("div");
   // The map licenses require this credit wherever the city is shown.
   credit.style.cssText = "position:absolute;right:0;bottom:0;padding:3px 8px;background:rgba(10,10,10,.6);color:#fff;font:500 11px/1.5 system-ui,sans-serif;border-top-left-radius:6px";
+  if (requireSquares) credit.style.pointerEvents = "auto";
   for (const [i, [text, url]] of [["OpenCities", "https://opencities.dev"], ...place.sources.filter((s) => !/public domain/i.test(s.license)).map((s) => [`© ${s.name}`, s.url])].entries()) {
     const a = document.createElement("a");
     Object.assign(a, { textContent: text, href: url, target: "_blank", rel: "noopener" });
@@ -190,15 +199,20 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     box.remove();
     throw new Error("This browser can't show 3D. Try turning on hardware acceleration.");
   }
+  const disposeRenderer = () => {
+    renderer.dispose();
+    if (requireSquares && !renderer.getContext().isContextLost()) renderer.forceContextLoss();
+    box.remove();
+  };
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   THREE.ColorManagement.enabled = false;
   await breath();
-  if (gone()) { renderer.dispose(); box.remove(); life.signal.throwIfAborted(); }
+  if (gone()) { disposeRenderer(); life.signal.throwIfAborted(); }
   const extras = { base: folder, photos: place.photos, left: drivesLeft(place.id), first: Boolean(plan), stream: streaming, scenery: streaming ? sceneryPlan(plan?.scenery, Boolean(place.photos)) : undefined };
   const city = await buildCity(data, STYLES[place.style] ?? STYLES.city, extras, breath).catch((error) => {
-    renderer.dispose(); box.remove(); throw error;
+    disposeRenderer(); throw error;
   });
-  if (gone()) { city.dispose(); renderer.dispose(); box.remove(); life.signal.throwIfAborted(); }
+  if (gone()) { city.dispose(); disposeRenderer(); life.signal.throwIfAborted(); }
   type Held = { rows: Rows; mounted: Mounted; solids?: Solid[]; walls?: Solid[] };
   const held = new Map<string, Held>();
   let heldVersion = 0, mapVersion = -1, mapSolids: Solid[] = [];
@@ -574,7 +588,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     buildingStream.update([...near, ...ranked.filter((s) => !always.has(s.key))], warm);
   };
   const loadSquare = async (key: string, signal: AbortSignal, last: boolean) => {
-    if (last) {
+    if (last && !requireSquares) {
       const rows = (await spareSquares()).rows.get(key);
       if (!rows) throw new Error(`${key} is missing.`);
       return rows;
@@ -625,6 +639,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         life.signal.throwIfAborted();
         const failed = loader.status().failed;
         if (failed.length) {
+          if (requireSquares) throw new Error("Some map squares could not be loaded.");
           const { rows } = await spareSquares();
           for (const key of failed) {
             life.signal.throwIfAborted();
@@ -753,8 +768,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     edge.material.dispose();
     close?.dispose();
     city.dispose();
-    renderer.dispose();
-    box.remove();
+    disposeRenderer();
   };
   try {
     if (streaming) {

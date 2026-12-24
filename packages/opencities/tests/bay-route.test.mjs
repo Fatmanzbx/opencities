@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cameraFor, covers, makeRoute } from "../../../examples/bay/trip.mjs";
+import { cameraFor, canAdvance, covers, makeRoute } from "../../../examples/bay/trip.mjs";
 
 test("route distance is cumulative and position is interpolated in meters on each leg", () => {
   const route = makeRoute([[0, 0], [0, 0.01], [0.02, 0.01]]);
@@ -30,4 +30,14 @@ test("the shared camera remains northeast and closes in around the bridge", () =
   assert.equal(near.distance, 620);
   assert.equal(near.facing, 45);
   assert.deepEqual(near.at, route.at(bridge));
+});
+
+test("an interrupted handoff keeps a half-kilometer reserve but allows retreat", () => {
+  const area = { center: [0, 0], reach: 6000 }, at = (x) => [0, x / 111320];
+  assert.equal(canAdvance(area, at(5000), at(5490), true), true);
+  assert.equal(canAdvance(area, at(5490), at(5510), true), false);
+  assert.equal(canAdvance(area, at(5600), at(5595), true), true);
+  assert.equal(canAdvance(area, at(5600), at(5605), true), false);
+  assert.equal(canAdvance(area, at(5490), at(5510), false), true);
+  assert.equal(canAdvance(area, at(5490), at(6001), false), false);
 });

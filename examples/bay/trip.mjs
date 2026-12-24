@@ -1,16 +1,24 @@
 import { createAreaWindow } from "../../packages/opencities/src/engine/area-window.ts";
 import { mountCity } from "../../packages/opencities/src/engine/view.ts";
 
-const METERS = 111_320, LOOK_AHEAD = 1300, FLIGHT = 55, FADE = 270, DEADLINE = 20_000;
+const METERS = 111_320, LOOK_AHEAD = 1300, EDGE_RESERVE = 500, FLIGHT = 55, FADE = 270, DEADLINE = 20_000;
 const YERBA_BUENA = [37.81, -122.367];
 
 const wrap = (degrees) => ((degrees + 180) % 360 + 360) % 360 - 180;
 const longitudeScale = (lat) => METERS * Math.cos(lat * Math.PI / 180);
 const clamp = (value, high) => Math.max(0, Math.min(high, value));
 
-export function covers(area, at) {
+function clearance(area, at) {
   const [lat, lon] = area.center;
-  return Math.max(Math.abs(at[0] - lat) * METERS, Math.abs(wrap(at[1] - lon)) * longitudeScale(lat)) <= area.reach;
+  return area.reach - Math.max(Math.abs(at[0] - lat) * METERS, Math.abs(wrap(at[1] - lon)) * longitudeScale(lat));
+}
+
+export const covers = (area, at) => clearance(area, at) >= 0;
+
+/** Stop short of a missing neighbor's edge, without stranding someone already closer to it. */
+export function canAdvance(area, from, to, handoffWaiting) {
+  const reserve = handoffWaiting ? Math.min(EDGE_RESERVE, Math.max(0, clearance(area, from))) : 0;
+  return clearance(area, to) >= reserve;
 }
 
 export function makeRoute(points) {
@@ -94,7 +102,7 @@ async function start() {
         try {
           const initial = covers(area, route.at(desired)) ? desired : clamp(desired + direction() * LOOK_AHEAD, route.total);
           remove = mountCity(node, {
-            place: id, base: "./places", label: `3D map of ${area.name}`, camera: pose(initial),
+            place: id, base: "./places", requireSquares: true, label: `3D map of ${area.name}`, camera: pose(initial),
             onReady(city) {
               if (settled) return;
               settled = true;
@@ -102,7 +110,7 @@ async function start() {
               // The layer owns the fade, so its canvas is opaque from the first frame.
               const canvas = node.querySelector("canvas");
               if (canvas) canvas.style.transition = "none";
-              resolve({ node, city, remove, meter: initial });
+              resolve({ node, canvas, city, remove, meter: initial });
             },
             onError: fail,
             onTileError: () => report(),
@@ -120,10 +128,10 @@ async function start() {
 
   function snapshot() {
     const status = viewWindow.status();
-    return {
-      meters, total: route.total, at: route.at(meters), playing, reverse, waiting, ...status, released,
-      views: viewWindow.loaded().map(({ id, value: { city } }) => ({ id, tiles: city.tileStatus(), scenery: city.sceneryStatus(), terrain: city.terrainStatus() })),
-    };
+    const views = viewWindow.loaded().map(({ id, value: { city } }) => ({ id, tiles: city.tileStatus(), scenery: city.sceneryStatus(), terrain: city.terrainStatus() }));
+    const active = views.find((view) => view.id === status.active);
+    const tileError = Boolean(active?.tiles?.failed.length || active?.scenery?.failed.length);
+    return { meters, total: route.total, at: route.at(meters), playing, reverse, waiting, ...status, released, tileError, views };
   }
 
   function report() {
@@ -138,6 +146,7 @@ async function start() {
       value.node.style.pointerEvents = enabled ? "auto" : "none";
       value.node.setAttribute("aria-hidden", String(value !== shown));
       value.node.inert = value !== shown;
+      if (value.canvas) value.canvas.tabIndex = enabled ? 0 : -1;
     }
   }
 
@@ -162,7 +171,9 @@ async function start() {
 
   function synchronize(force = false) {
     const active = viewWindow.current();
-    waiting = !active || !covers(areas.get(active.id), route.at(desired));
+    const { pending, failed } = viewWindow.status();
+    const handoffWaiting = active?.value === shown && (pending !== null || failed !== null);
+    waiting = !active || !canAdvance(areas.get(active.id), route.at(meters), route.at(desired), handoffWaiting);
     if (!waiting) {
       meters = desired;
       seeking = false;
