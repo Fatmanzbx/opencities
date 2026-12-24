@@ -48,6 +48,8 @@ What we have learned so far about building cities, towns and national parks, and
 - **Match photos to the scene's light.** They are usually too dark and too blue.
 - **Photo servers can shift or leave holes** in large requests. Ask in smaller pieces, turn off any "adjust aspect ratio" setting, and look at the result.
 - **Finding real trees:** plants reflect near infrared light strongly, and walls don't. That test removes most false trees from a scan.
+- **Trees in parks:** in the lower 48 states, `npm run new` plants typical trees wherever a summer infrared photo shows treetops, so lawns and ballfields stay open. A city's own tree list can skip its parks: New York's has almost nothing inside Central Park, so check a big park up close.
+- **Lakes:** an aerial photo of a lake is often muddy or dark, so the viewer mixes in a water color on hilly maps.
 
 - **Water is often drawn twice.** Where a river meets the sea, the map may have a coastline, a water shape and a center line for the same water. The builder keeps only one.
 - **Photos can fail at full size.** The builder then asks for quarters. If `far.webp` and `far-small.webp` are nearly the same size, the photo came back small, so run the command again later.

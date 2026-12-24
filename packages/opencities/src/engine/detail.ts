@@ -85,7 +85,7 @@ export function buildDetail({ base, photos }: Extras, scene: THREE.Scene, blocks
     const groups = new Map<string, number[]>();
     for (let i = 0; i < list.length; i += 3) {
       const x = list[i] / 2, z = -list[i + 1] / 2;
-      if (small && Math.hypot(x, z) > 3000) continue;
+      if (small && Math.hypot(x, z) > 4500) continue;
       const key = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key)!.push(x, z, list[i + 2] / 10, (i * 0.137) % 1);

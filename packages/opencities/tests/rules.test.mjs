@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { qualifies, reachOf, slug } from "../src/builder/places.mjs";
 import { clip, join, landFrom } from "../src/builder/shapes.mjs";
 import { area, project, tidy } from "../src/builder/geo.mjs";
+import { treetops } from "../src/builder/canopy.mjs";
 import { matcher } from "../src/builder/extract.mjs";
 import { raise, shapeBridge } from "../src/builder/bridges.mjs";
 import { checkBridge, checkBuilding, checkBusiness } from "../src/check.mjs";
@@ -63,6 +64,17 @@ test("bridges rise over water and meet the ground", () => {
   assert.ok(ups[0] < 4 && ups.at(-1) < 4);
   assert.ok(Math.max(...ups) > 30);
   ups.forEach((v, i) => i && assert.ok(Math.abs(v - ups[i - 1]) <= 1.5, "too steep"));
+});
+
+test("treetops are told apart from lawns, water and roofs", () => {
+  // Four 40-pixel squares: rough leaves, an even lawn, dark water and a rough gray roof. Each pixel is infrared, red, green.
+  const n = 80, photo = new Uint8Array(n * n * 3);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const rough = (x * 7 + y * 13) % 5 < 2 ? 0.6 : 1, right = x >= 40, low = y >= 40;
+    photo.set((!low ? (right ? [190, 90, 110] : [180 * rough, 70 * rough, 80 * rough]) : right ? [150 * rough, 150 * rough, 150 * rough] : [20, 40, 50]).map(Math.round), (y * n + x) * 3);
+  }
+  const found = treetops(photo, n), at = (x, y) => found[y * n + x];
+  assert.deepEqual([at(20, 20), at(60, 20), at(20, 60), at(60, 60)], [1, 0, 0, 0]);
 });
 
 test("a downloaded map answers the same questions", () => {

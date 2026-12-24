@@ -22,7 +22,7 @@ The background music on opencities.dev is not in this repository and is not cove
 - **Washington, DC:** aerial photos, laser scan and 3D buildings from the District of Columbia (DC GIS, Office of Planning, CyberCity 3D), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped, recolored and simplified.
 - **Boston:** roof outlines and heights from the City of Boston Planning Department ([Buildings with Roof Breaks](https://data.boston.gov/dataset/boston-buildings-with-roof-breaks)), in the public domain under the [PDDL](https://opendatacommons.org/licenses/pddl/1-0/).
 - **New York:** building heights from the NYC Office of Technology and Innovation and trees from NYC Parks. City law (Administrative Code 23-502) publishes them without license requirements or restrictions on use.
-- **Aerial photos elsewhere in the US:** USDA NAIP, public domain.
+- **Aerial photos elsewhere in the US:** USDA NAIP, public domain. Treetops in parks are found in the same photos, read through Microsoft's Planetary Computer.
 - **Laser scans and US ground heights:** US Geological Survey, public domain.
 - **Ground heights in places made with `npm run new`:** [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), which combines several open sources.
 - **Landmark shapes** in San Francisco and Chicago come from the two MIT projects below, changed to fit this map.

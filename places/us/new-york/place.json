@@ -31,8 +31,9 @@
     "guessed": 2725,
     "sections": 16379,
     "bridges": 668,
-    "trees": 86521,
-    "mappedTrees": 190870
+    "trees": 100000,
+    "mappedTrees": 213011,
+    "canopy": 135536
   },
   "relief": 69,
   "built": "2026-12-24",
@@ -75,7 +76,7 @@
       "name": "USDA NAIP through USGS",
       "license": "Public domain",
       "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
-      "used": "Aerial photos"
+      "used": "Aerial photos, and where trees stand in parks"
     }
   ]
 }

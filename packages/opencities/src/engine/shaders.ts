@@ -273,9 +273,11 @@ export const terrainFragment = /* glsl */ `
     vec3 real = fromAbove(vPos.xz);
     float grain = fract(sin(dot(floor(vPos.xz * 2.5), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
     real *= 1.0 + 0.07 * grain * (1.0 - smoothstep(150.0, 420.0, vDist));
-    c = mix(c, real, uPhoto);
-    // Snow settles on land. Rivers and lakes are painted in one color, which tells them apart.
-    c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8 * smoothstep(0.02, 0.07, distance(plain.rgb, uWaterColor)));
+    // Rivers and lakes are painted in one color, which tells them apart. A photo of one is often murky, so it keeps only some of it.
+    float dry = smoothstep(0.02, 0.07, distance(plain.rgb, uWaterColor));
+    c = mix(c, mix(mix(real, uWaterColor, 0.6), real, dry), uPhoto);
+    // Snow settles on land.
+    c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8 * dry);
     // Slopes that face the sun are brighter, which is what makes a hill look like one.
     float facing = dot(n, normalize(vec3(-0.62, 0.6, 0.5))) / 0.602;
     c *= mix(1.0, clamp(facing, 0.45, 1.4), 0.55 * (1.0 - uStorm * 0.6));

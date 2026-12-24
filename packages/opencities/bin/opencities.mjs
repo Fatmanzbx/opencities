@@ -21,8 +21,9 @@ const say = (...m) => console.log(...m);
 
 async function create(query) {
   const { lookUp, qualifies, reachOf, slug, spot } = await import("../src/builder/places.mjs");
-  const { buildScene, collegesIn, halfOf, readMap } = await import("../src/builder/scene.mjs");
+  const { buildScene, collegesIn, halfOf, parksIn, readMap } = await import("../src/builder/scene.mjs");
   const { hillsFor, photosFor } = await import("../src/builder/ground.mjs");
+  const { canopyFor } = await import("../src/builder/canopy.mjs");
   const { addRecords, cityTrees } = await import("../src/builder/records.mjs");
   const place = await lookUp(query);
   if (!place) throw new Error(`Nothing called "${query}" was found. Try adding the state or country.`);
@@ -39,7 +40,7 @@ async function create(query) {
   say(`${place.name}, ${place.country}. Reading the map, which can take a few minutes for a big city...`);
   const near = halfOf(reach), dLat = near / 111320, dLon = dLat / Math.cos((center[0] * Math.PI) / 180);
   const box = [center[0] - dLat, center[1] - dLon, center[0] + dLat, center[1] + dLon], own = await cityTrees(center, box).catch((e) => (say(`The city's list of trees couldn't be read: ${e.message}`), null));
-  const map = await readMap(center, reach, place.kind, { trees: !own, extract: values.extract });
+  const map = await readMap(center, reach, place.kind, { trees: !own || Boolean(values.extract), extract: values.extract });
   if (maybe) rule = qualifies({ ...place, colleges: collegesIn(map.ground) });
   if (!rule.ok && !values.approved) throw new Error(rule.why);
   say(rule.ok ? rule.why : `Approved in ${values.approved}.`);
@@ -49,13 +50,16 @@ async function create(query) {
   if (records) say(`Added ${records.added} heights from the city's own records.`);
   const spans = join(folder, "bridges"), bridges = existsSync(spans) ? readdirSync(spans).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(spans, f), "utf8"))) : [];
   const { hills, relief } = await hillsFor(center, halfOf(reach), place.kind === "park" ? 24 : 32);
-  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, planted: own?.list });
+  const canopy = place.code === "us" ? await canopyFor(center, halfOf(reach), parksIn(map, center)).catch((e) => (say(`Treetops couldn't be read from the aerial photo: ${e.message}`), null)) : null;
+  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, planted: own?.list, canopy });
   if (hills) {
     // Hills are drawn only where there is land.
     if (!scene.land.length) { const h = half * 2; scene.inland = true; scene.land = [[-h, -h, h, -h, h, h, -h, h]]; }
   }
-  let photos = null;
-  if (place.code === "us") photos = await photosFor(center, reach, folder).catch((e) => (say(`No aerial photo: ${e.message}`), null));
+  // Photos from last time still fit when the map covers the same ground. Delete far.webp to get new ones.
+  const same = old?.photos && old.reach === reach && String(old.center) === String(center) && ["near", "mid", "far"].every((n) => existsSync(join(folder, `${n}.webp`)));
+  let photos = same ? old.photos : null;
+  if (!same && place.code === "us") photos = await photosFor(center, reach, folder).catch((e) => (say(`No aerial photo: ${e.message}`), null));
   const today = new Date().toISOString().slice(0, 10);
   const about = {
     id, name: place.name, region: place.region, country: place.country, kind: place.kind, center, reach,
@@ -66,7 +70,7 @@ async function create(query) {
       { name: "Terrain Tiles (Mapzen, hosted by AWS)", license: "Various open licenses", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", used: "Ground heights" },
       ...(records ? [records.source] : []),
       ...(own ? [own.source] : []),
-      ...(photos ? [{ name: "USDA NAIP through USGS", license: "Public domain", url: "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip", used: "Aerial photos" }] : []),
+      ...(photos ? [{ name: "USDA NAIP through USGS", license: "Public domain", url: "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip", used: canopy ? "Aerial photos, and where trees stand in parks" : "Aerial photos" }] : []),
     ],
   };
   const save = (name, data) => writeFileSync(join(folder, name), data);

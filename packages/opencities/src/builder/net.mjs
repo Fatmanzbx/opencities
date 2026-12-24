@@ -7,13 +7,13 @@ const AGENT = "3d-city-builder/0.1";
 export const cacheDir = process.env.OPENCITIES_CACHE ?? join(process.cwd(), ".cache");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function getBytes(url, { body, tries = 4, timeout = 200_000 } = {}) {
+export async function getBytes(url, { body, type = "application/x-www-form-urlencoded", tries = 4, timeout = 200_000 } = {}) {
   const file = join(cacheDir, createHash("sha256").update(url + (body ?? "")).digest("hex").slice(0, 32));
   if (existsSync(file)) return readFileSync(file);
   let last;
   for (let i = 0; i < tries; i++) {
     try {
-      const r = await fetch(url, { method: body ? "POST" : "GET", body, headers: { "User-Agent": AGENT, ...(body && { "Content-Type": "application/x-www-form-urlencoded" }) }, signal: AbortSignal.timeout(timeout) });
+      const r = await fetch(url, { method: body ? "POST" : "GET", body, headers: { "User-Agent": AGENT, ...(body && { "Content-Type": type }) }, signal: AbortSignal.timeout(timeout) });
       if (r.ok) {
         const bytes = Buffer.from(await r.arrayBuffer());
         // The query service reports some failures inside a normal answer, so those are never kept.

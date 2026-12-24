@@ -10,6 +10,8 @@ const ROADS = { motorway: 16, trunk: 14, primary: 13, secondary: 11, tertiary: 9
 const PATHS = { path: 1.6, footway: 1.6, track: 2.6, cycleway: 2 };
 /** The most buildings a map draws. Past this, the smallest ones far from the center are left out. */
 export const MOST = 26000;
+/** The most trees added from the photo. */
+const CANOPY = 60000;
 /** Maps that reach further than most may draw more, because they were asked for on purpose. */
 export const mostFor = (reach) => Math.round(MOST * Math.min(1.7, Math.max(1, (reach / 6000) ** 2)));
 
@@ -63,7 +65,15 @@ const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length 
 /** The same number from 0 to 1 every time for one building. */
 const roll = (n, salt) => { const x = Math.sin((n % 100000) * 12.9898 + salt * 78.233) * 43758.5453; return x - Math.floor(x); };
 
-export function buildScene({ center, reach, kind, map, hills = null, bridges = [], planted = [] }) {
+/** Boxes around every park and wood, where trees are looked for. */
+export function parksIn(map, center) {
+  const { to } = project(center);
+  return map.ground.filter((e) => e.type !== "node" && isGreen(e.tags ?? {})).map((e) => boxOf((e.geometry ?? e.members.flatMap((m) => m.geometry ?? [])).filter(Boolean).map(to))).filter((b) => Number.isFinite(b[0]));
+}
+const isGreen = (t) => t.natural === "wood" || (t.leisure !== "stadium" && Boolean(t.leisure || t.landuse));
+
+/** `canopy` says whether a spot is under a treetop in the aerial photo. Without one, trees fill the mapped woods evenly. */
+export function buildScene({ center, reach, kind, map, hills = null, bridges = [], planted = [], canopy = null }) {
   const p = project(center), half = halfOf(reach), h = half * 2, far = reach * 2;
   const line = (g) => (g ?? []).filter(Boolean).map(p.to);
   const outers = (e) => (e.type === "way" ? [line(e.geometry)] : join(e.members.filter((m) => m.type === "way" && m.role !== "inner").map((m) => line(m.geometry)))).filter((c) => c.length > 3 && c[0][0] === c.at(-1)[0] && c[0][1] === c.at(-1)[1]).map((c) => c.slice(0, -1));
@@ -212,12 +222,16 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     for (const c of made.cables) { decks.push(c); deckColors.push(b.color); }
   }
 
-  // Trees: the mapped ones, then typical ones spread through mapped woods and parks.
+  // Trees: the mapped ones, then typical ones where the photo or the map shows woods and parks.
+  const counts = {};
   const taken = new Set(), spot = (x, y) => `${Math.round(x / 12)},${Math.round(y / 12)}`;
   const mark = (x, y, r) => { for (let i = -r; i <= r; i += 10) for (let j = -r; j <= r; j += 10) taken.add(spot(x + i, y + j)); };
   for (const [w, ...l] of roads) if (w > 3) for (let i = 0; i + 3 < l.length; i += 2) { const d = Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); for (let s = 0; s <= d; s += 10) mark(l[i] + ((l[i + 2] - l[i]) * s) / (d || 1), l[i + 1] + ((l[i + 3] - l[i + 1]) * s) / (d || 1), w + 4); }
   // Real trees near the center first, and never more than a phone can draw.
+  const fromMap = mappedTrees.length;
   for (const t of planted) { const at = p.to(t); if (Math.max(...at.map(Math.abs)) <= h) mappedTrees.push([...at, t.tall]); }
+  // The city's list and the map often hold the same tree.
+  if (planted.length) { const seen = new Set(); for (let i = mappedTrees.length - 1; i >= 0; i--) { const k = spot(mappedTrees[i][0], mappedTrees[i][1]); if (i < fromMap && seen.has(k)) mappedTrees.splice(i, 1); else seen.add(k); } }
   if (planted.length) mappedTrees.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
   const trees = mappedTrees.slice(0, 40000);
   for (const [x, y] of trees) taken.add(spot(x, y));
@@ -235,8 +249,24 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   };
   // Trees never grow through a building.
   for (const b of found) for (let x = b.box[0]; x <= b.box[2]; x += 10) for (let y = b.box[1]; y <= b.box[3]; y += 10) taken.add(spot(x, y));
-  spread(woods, 7, kind === "park" ? 19 : 12, 45000);
-  if (kind !== "park") spread(green, 22, 9, 9000);
+  if (canopy) {
+    // Under every treetop in the photo, so lawns, ballfields and paths stay open.
+    const APART = 15, spots = new Map();
+    for (const r of [...woods, ...green]) {
+      const [x0, y0, x1, y1] = boxOf(r).map((v) => Math.floor(v / APART));
+      for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+        const n = i * 7919 + j, q = [Math.round((i + 0.15 + 0.7 * roll(n, 3)) * APART), Math.round((j + 0.15 + 0.7 * roll(n, 4)) * APART)];
+        if (!spots.has(n) && canopy(q) && !taken.has(spot(...q)) && inside(q, r) && !isWet(q)) spots.set(n, [...q, (kind === "park" ? 19 : 13) * (0.65 + 0.6 * roll(n, 5))]);
+      }
+    }
+    // When there are too many to draw, the parks nearest the center stay full, and the rest are thinned evenly.
+    const all = [...spots.values()].sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1])), full = all.length > CANOPY ? Math.round(CANOPY * 0.75) : all.length, every = (all.length - full) / (CANOPY - full);
+    for (let i = 0; i < all.length; i++) if (i < full || Math.floor((i - full) / every) !== Math.floor((i - full - 1) / every)) trees.push(all[i]);
+    counts.canopy = spots.size;
+  } else {
+    spread(woods, 7, kind === "park" ? 19 : 12, 45000);
+    if (kind !== "park") spread(green, 22, 9, 9000);
+  }
   const list = new Int16Array(trees.length * 3);
   trees.forEach(([x, y, t], i) => list.set([x, y, Math.round(t * 10)], i * 3));
 
@@ -246,6 +276,6 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     half,
     facts,
     trees: Buffer.from(list.buffer),
-    counts: { mapped, drawn: found.length, recorded, floors, guessed: found.length - recorded - floors, sections: parts.length, bridges: decks.length, trees: trees.length, mappedTrees: mappedTrees.length },
+    counts: { mapped, drawn: found.length, recorded, floors, guessed: found.length - recorded - floors, sections: parts.length, bridges: decks.length, trees: trees.length, mappedTrees: mappedTrees.length, ...counts },
   };
 }
