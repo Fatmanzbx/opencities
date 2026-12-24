@@ -1,0 +1,117 @@
+{
+  "id": "us/oakland",
+  "name": "Oakland",
+  "region": "California",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "奥克兰",
+      "region": "加利福尼亚州"
+    },
+    "es": {
+      "name": "Oakland",
+      "region": "California"
+    },
+    "fr": {
+      "name": "Oakland",
+      "region": "Californie"
+    },
+    "ja": {
+      "name": "オークランド",
+      "region": "カリフォルニア州"
+    },
+    "de": {
+      "name": "Oakland",
+      "region": "Kalifornien"
+    },
+    "pt": {
+      "name": "Oakland",
+      "region": "Califórnia"
+    },
+    "it": {
+      "name": "Oakland",
+      "region": "California"
+    },
+    "ko": {
+      "name": "오클랜드",
+      "region": "캘리포니아"
+    },
+    "hi": {
+      "name": "Oakland",
+      "region": "कैलिफ़ोर्निया"
+    }
+  },
+  "kind": "city",
+  "center": [
+    37.8044,
+    -122.2712
+  ],
+  "reach": 4000,
+  "population": 433031,
+  "populationSource": "https://www.openstreetmap.org/relation/2833530",
+  "qualifies": "Oakland has about 433,031 people.",
+  "osm": "relation/2833530",
+  "wikidata": "Q17042",
+  "style": "san-francisco",
+  "maintainers": [
+    "Grimnoth"
+  ],
+  "photos": [
+    800,
+    1840,
+    4200
+  ],
+  "counts": {
+    "mapped": 57596,
+    "drawn": 26000,
+    "recorded": 123,
+    "floors": 1068,
+    "guessed": 24809,
+    "sections": 832,
+    "bridges": 795,
+    "trees": 25300,
+    "mappedTrees": 1505,
+    "canopy": 23795
+  },
+  "relief": 142,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    }
+  ],
+  "view": {
+    "at": [
+      37.80446,
+      -122.2716
+    ],
+    "facing": 308,
+    "distance": 740,
+    "rise": 0.43,
+    "lookUp": 42
+  },
+  "walk": {
+    "at": [
+      37.80517,
+      -122.27206
+    ],
+    "facing": 297,
+    "rise": -0.1
+  }
+}

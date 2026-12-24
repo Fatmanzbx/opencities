@@ -1,0 +1,32 @@
+{
+  "id": "w91760682",
+  "name": "Oakland Tribune Tower",
+  "by": "Grimnoth",
+  "facts": {
+    "architect": {
+      "value": "Edward T. Foulkes (tower)",
+      "source": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/98000813_text#page=30",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "1922–1923 (tower)",
+      "source": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/98000813_text#page=30",
+      "checked": "2026-12-24"
+    },
+    "style": {
+      "value": "Renaissance Revival",
+      "source": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/98000813_text#page=30",
+      "checked": "2026-12-24"
+    },
+    "material": {
+      "value": "Pressed brick, terra cotta and a copper roof",
+      "source": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/98000813_text#page=30",
+      "checked": "2026-12-24"
+    },
+    "address": {
+      "value": "409–415 13th Street",
+      "source": "https://www.oaklandca.gov/Planning-Building/Historic-Preservation/List-of-Designated-Landmarks/Tribune-Tower",
+      "checked": "2026-12-24"
+    }
+  }
+}
