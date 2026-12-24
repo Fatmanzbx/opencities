@@ -6,7 +6,7 @@ import { useText } from "./text";
 const KEY = "opencities-avatar", FOLDER = "/avatars";
 const AVATARS = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
 type Walker = Awaited<ReturnType<CityView["explore"]>>;
-const KEYS: Record<string, string> = { KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", ShiftLeft: "fast", ShiftRight: "fast" };
+const KEYS: Record<string, string> = { KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", ShiftLeft: "fast", ShiftRight: "fast", Space: "glide" };
 
 /** The way in: the largest button on the page, with the people you can be standing on it. */
 export const WalkButton = ({ place, onClick }: { place: string; onClick: () => void }) => {
@@ -50,15 +50,18 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
     addEventListener("keydown", leave);
     if (step !== "walk") return () => removeEventListener("keydown", leave);
     area.current?.focus({ preventScroll: true });
+    // Phones have no key to press, so their hint goes away by itself.
+    const fade = matchMedia("(pointer: coarse)").matches ? setTimeout(() => setHelp(false), 9000) : 0;
     const down = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       // Space still presses a button someone has moved to.
       if (e.code === "Space" && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); if (!e.repeat) me.current?.jump(); }
-      if (KEYS[e.code]) { e.preventDefault(); me.current?.held.add(KEYS[e.code]); setHelp(false); }
+      else if (e.code === "Space") return;
+      if (KEYS[e.code]) { e.preventDefault(); me.current?.held.add(KEYS[e.code]); if (e.code !== "Space") setHelp(false); }
     };
     const up = (e: KeyboardEvent) => { if (KEYS[e.code]) me.current?.held.delete(KEYS[e.code]); }, stop = () => me.current?.held.clear();
     addEventListener("keydown", down); addEventListener("keyup", up); addEventListener("blur", stop);
-    return () => { removeEventListener("keydown", leave); removeEventListener("keydown", down); removeEventListener("keyup", up); removeEventListener("blur", stop); };
+    return () => { clearTimeout(fade); removeEventListener("keydown", leave); removeEventListener("keydown", down); removeEventListener("keyup", up); removeEventListener("blur", stop); };
   }, [step]);
 
   const from = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -86,9 +89,10 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
         onPointerUp={(e) => { if (from.current?.id === e.pointerId) from.current = null; }} onPointerCancel={() => { from.current = null; }} />
       <button onClick={() => onStep(null)} className="absolute top-3 left-3 min-h-11 glass rounded-lg px-4 text-[15px] font-medium">← {t("walk.leave")}</button>
       {help && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-12 mx-auto w-fit max-w-[calc(100%-36rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t("walk.keys")}</p>}
+      {help && !big && <p role="note" className="pointer-events-none absolute inset-x-6 bottom-56 mx-auto hidden w-fit glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t("walk.touch")}</p>}
       <SmallMap city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
       {!big && <Stick onMove={(x, y) => me.current?.push(x, y)} />}
-      <button onPointerDown={() => me.current?.jump()} aria-label={t("walk.jump")} className="absolute right-5 bottom-16 hidden size-16 place-items-center glass rounded-full pointer-coarse:grid"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5M5.500 11.500 12 5l6.500 6.500" /></svg></button>
+      <button onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); me.current?.jump(); me.current?.held.add("glide"); }} onPointerUp={() => me.current?.held.delete("glide")} onPointerCancel={() => me.current?.held.delete("glide")} onContextMenu={(e) => e.preventDefault()} aria-label={t("walk.jump")} className="absolute right-5 bottom-16 hidden size-16 touch-none place-items-center glass rounded-full select-none pointer-coarse:grid"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5M5.500 11.500 12 5l6.500 6.500" /></svg></button>
     </>
   );
 }
