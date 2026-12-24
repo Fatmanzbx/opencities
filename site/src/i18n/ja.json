@@ -18,6 +18,8 @@
   "search.building": "{place}の建物",
   "sight.peak": "山・岩",
   "sight.fall": "滝",
+  "sight.camp": "キャンプ",
+  "sight.icefall": "アイスフォール（氷瀑）",
   "search.add": "{name} を地図に追加",
   "search.build": "つくる",
   "map.loading": "{place}を読み込み中...",

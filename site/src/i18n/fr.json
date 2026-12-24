@@ -18,6 +18,8 @@
   "search.building": "Bâtiment à {place}",
   "sight.peak": "Sommet",
   "sight.fall": "Cascade",
+  "sight.camp": "Camp",
+  "sight.icefall": "Cascade de glace",
   "search.add": "Ajouter {name} à la carte",
   "search.build": "Construire",
   "map.loading": "Chargement de {place}...",

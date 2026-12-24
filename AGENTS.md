@@ -23,7 +23,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm run landmark -- places/us/boston model.glb` | Put your own 3D model on the map, with full detail up close. See "Add a 3D model of a landmark" |
 | `npm run street -- places/us/boston` | Read a place's shops and introductions again. `npm run new` already does this |
 | `npm run about -- places/us/boston` | Read what the building panel says again: addresses, architects, styles and heritage records. `npm run new` already does this |
-| `npm run sights -- places/us/yosemite` | Read the pages of a park's peaks and waterfalls again. `npm run new` already does this for parks |
+| `npm run sights -- places/us/yosemite` | Read the pages of a park's peaks, waterfalls and other named spots again. `npm run new` already does this for parks |
 | `npm run languages -- places/us/boston` | Add names in languages the site has learned since the place was built |
 | `npm run areas -- places/jp/tokyo` | Find the neighborhood of each named building again, in countries where streets have no names. `npm run new` already does this |
 | `npm run speed -- fr/paris` | Measure how fast a place opens and how much memory it takes, with the site running. Says when it is over a limit |
@@ -183,6 +183,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - **What qualifies:** towns of 5,000 people or more, college towns, and national or major protected parks, in any country. For anything else, open an issue first. If a maintainer agrees, add `--approved "issue link"`.
 - `--at` centers the map on a landmark or on `"lat, lon"`. Parks usually need it. South of the equator, join it with an equals sign, as in `--at="-33.861,151.2153"`.
 - **National parks** also get their mountains beyond the edge, waterfalls and the names of peaks. Tapping a name opens its page, like a building's, and `?building=n6256710614` links to it. `places/us/yosemite` is the example, and `BUILDING.md` has what it taught us.
+- **Name a camp or an icefall in a park** with `"named": [{ "id": "n5225912921", "kind": "camp", "name": "Everest Base Camp" }]` in `place.json`, the most important first. `kind` is `camp` or `icefall`, and `id` is its OpenStreetMap node. Then run `npm run sights`, which reads where it is and how high. `places/np/sagarmatha-everest` has six.
 - `--name` sets a shorter name, such as `--name London` when the map says Greater London.
 - `--reach` is the distance in meters from the center to the edge, from 1000 to 15000. Above 6000, a map may draw more buildings. A wide map still draws at most 44200, so give a dense suburb its own map, or a smaller reach.
 - `--most` draws more buildings in a dense city, up to 44200. `--photo-year` picks an older aerial photo in France, when the newest shows a building site or an event. Both are kept in `place.json`.

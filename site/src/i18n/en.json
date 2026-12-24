@@ -18,6 +18,8 @@
   "search.building": "Building in {place}",
   "sight.peak": "Peak",
   "sight.fall": "Waterfall",
+  "sight.camp": "Camp",
+  "sight.icefall": "Icefall",
   "search.add": "Add {name} to the map",
   "search.build": "Build it",
   "map.loading": "Loading {place}...",

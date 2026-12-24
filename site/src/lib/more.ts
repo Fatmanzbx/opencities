@@ -2,7 +2,7 @@
 type Sourced = { url: string };
 /** What the building is, one surprising fact, one short story, and what is worth seeing inside. Any of them can be missing. */
 export type Found = { about?: Sourced & { text: string }; surprise?: Sourced & { text: string }; story?: Sourced & { title: string; text: string }; inside: (Sourced & { name: string; text: string })[] };
-export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; /** Its neighborhood, by each of its names, where streets have none. */ area?: string[]; city: string; language: string; /** What the city is called there, such as 東京. */ town?: string; /** Other names of the building, from Wikidata. */ also?: string[]; /** Wikidata or its own website knows it. */ known?: boolean; /** A mountain or a waterfall, not a building. */ sight?: "peak" | "fall" };
+export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; /** Its neighborhood, by each of its names, where streets have none. */ area?: string[]; city: string; language: string; /** What the city is called there, such as 東京. */ town?: string; /** Other names of the building, from Wikidata. */ also?: string[]; /** Wikidata or its own website knows it. */ known?: boolean; /** A mountain or a waterfall, not a building. */ sight?: Wild };
 type Content = { about?: string; surprise?: string; story?: { title?: string; text?: string }; inside?: { name?: string; text?: string }[] };
 export type Reply = { results?: { url: string; text?: string }[]; output?: { content?: Content; grounding?: { field: string; citations?: { url: string }[] }[] } };
 
@@ -14,6 +14,9 @@ const PAST: Record<string, string> = { fr: "histoire du bâtiment architecture",
 const fresh = () => `Today is ${new Date().toISOString().slice(0, 10)}. When pages disagree, believe the newest, and never describe something as there now if a page says it closed or if only old pages mention it.`;
 const LANGUAGE: Record<string, string> = { en: "English", zh: "Simplified Chinese", es: "Spanish", fr: "French", ja: "Japanese", de: "German", pt: "Brazilian Portuguese", it: "Italian", ko: "Korean", hi: "Hindi" };
 
+/** What each kind of spot in a park is called in a question. */
+const WILD = { peak: "mountain or rock", fall: "waterfall", camp: "mountaineering camp", icefall: "icefall on a glacier" };
+export type Wild = keyof typeof WILD;
 const says = (description: string) => ({ type: "string", description });
 
 /** Asked when the first question found nothing: plainly, by every name, and in the language of the country. */
@@ -41,9 +44,9 @@ export function questionFor({ name, address, near, area, city, language, sight }
   };
 }
 
-/** The same about a park's mountain or waterfall. */
-function aboutSight(it: string, where: string, sight: "peak" | "fall", language: string) {
-  const kind = sight === "fall" ? "waterfall" : "mountain or rock";
+/** The same about a park's mountain, waterfall or other named spot. */
+function aboutSight(it: string, where: string, sight: Wild, language: string) {
+  const kind = WILD[sight];
   return {
     query: `surprising stories, history, geology and names of ${it}, ${where}, and how to see it`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
     systemPrompt: `You write short, lively national park signs about the ${kind} "${it}" (${where}) only. Skip pages about other places with a similar name. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards or travel tips. Say each thing only once. Never mention deaths, accidents, crimes, living private people, reviews, prices, tours or lodging. No advertising words. ${fresh()} Write everything in ${LANGUAGE[language] ?? "English"}, whatever language the pages are in.`,
@@ -65,7 +68,7 @@ const SHORT: Record<string, string> = { street: "st", avenue: "ave", road: "rd",
 const plain = (s: string) => ` ${s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").map((w) => SHORT[w] ?? w).join(" ")} `;
 /** "10-14 Main Street" and "10, 12 Main Street" are found by any of their numbers. */
 const addressesOf = (address: string) => { const m = address.match(/^(\d+[a-z]?(?:\s*[,;–-]\s*\d+[a-z]?)+)\s+(.+)$/i); return (m ? m[1].split(/\s*[,;–-]\s*/).map((n) => `${n} ${m[2]}`) : [address]).map(plain); };
-/** "Elizabeth Tower (Big Ben)" is known by either name. */
+/** "Elizabeth Tower (Big Ben)" is known by either name, and so is a place such as "Sagarmatha (Everest)". */
 const namesOf = (name: string) => [name.replace(/\s*\([^)]*\)/g, ""), ...[...name.matchAll(/\(([^)]*)\)/g)].map((m) => m[1])].map((n) => plain(n).replace(/^ the /, " ")).filter((n) => n.trim().length > 2);
 /** Pages of agents with something to sell or let. */
 const LISTING = /\/(propert(y|ies)|(office-|apartments?-|space-)?(for|to)-(sale|rent|lease|let)|rentals?|sales|lettings|listings?(?!\/the-list))(\/|-|$)/i;
@@ -82,7 +85,7 @@ const JOINED = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 export const canTell = ({ address, near, area, known, sight }: Asked) => Boolean(address || near?.length || area?.length || known || sight);
 /** Whether a page is about this building: it gives the address, or a name with a street or city that fits. */
 function isAbout(asked: Asked) {
-  const { name, address, near, area, known, city, town: local, also = [] } = asked, names = name ? namesOf(name) : [], others = also.flatMap(namesOf), addresses = address ? addressesOf(address) : [], streets = (address ? (known ? [] : [address.replace(/^[\d\s,;–-]+[a-z]?\s+/i, "")]) : near ?? []).map(plain), quarters = (area ?? []).map(plain), towns = [city.split(",")[0], ...(local ? [local] : [])].map(plain);
+  const { name, address, near, area, known, city, town: local, also = [] } = asked, names = name ? namesOf(name) : [], others = also.flatMap(namesOf), addresses = address ? addressesOf(address) : [], streets = (address ? (known ? [] : [address.replace(/^[\d\s,;–-]+[a-z]?\s+/i, "")]) : near ?? []).map(plain), quarters = (area ?? []).map(plain), towns = [city.split(",")[0], ...(local ? [local] : [])].flatMap((t) => t.includes("(") ? namesOf(t) : [plain(t)]);
   return (text: string) => {
     const page = plain(text), has = (list: string[]) => list.some((x) => page.includes(JOINED.test(x) ? x.trim() : x)), town = has(towns);
     // Many cities have the same street. Without a name to go by, the city has to stand near the address, or be what the page is about.

@@ -103,3 +103,10 @@ test("a Japanese rental ad is not a source, even when it is about the right buil
   assert.ok(checked(reply({ about: "古いアパートです。" }, page), flats).about);
   assert.equal(checked(reply({ about: "古いアパートです。" }, `${page}専有面積 20平米、仲介手数料 1か月。`), flats).about, undefined);
 });
+test("a place with two names is known by either", () => {
+  const camp = { name: "Everest Base Camp", known: true, city: "Sagarmatha (Everest), Koshi Province, Nepal", language: "en", sight: "camp" }, says = (page) => checked(reply({ about: "Climbers rest here." }, page), camp).about;
+  assert.ok(says("Everest Base Camp sits beside the Khumbu Glacier on Mount Everest."));
+  assert.ok(says("Everest Base Camp is in Sagarmatha National Park."));
+  assert.equal(says("A camp in the Alps."), undefined);
+});
+test("a camp is asked about as a camp", () => assert.match(questionFor({ name: "Camp 2", city: "Sagarmatha (Everest), Nepal", language: "en", sight: "camp" }).systemPrompt, /mountaineering camp "Camp 2"/));
