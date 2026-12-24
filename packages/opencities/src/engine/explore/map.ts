@@ -16,16 +16,24 @@ const shape = (flat: number[], width = 0, step = 2): Shape => {
 };
 
 /** A flat map of the same city that follows someone around. A click on it takes them there. */
-export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Solid[], nameOf: (id: string) => { name?: string; known: boolean }, reach: number, person: Person) {
+export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Solid[] | (() => Solid[]), nameOf: (id: string) => { name?: string; known: boolean }, reach: number, person: Person) {
   const all = (list?: number[][]) => (list ?? []).map((l) => shape(l));
   const land = data.land.length && !data.inland ? all(data.land) : null, areas: [Shape[], string][] = [[all(data.green), INK.green], [all(data.water), INK.sea], [all(data.islands), INK.green], [all(data.piers), INK.land]];
   const roads = [...data.roads.map(([w, ...l]) => shape(l, w)), ...(data.decks ?? []).filter(([w]) => w >= 4).map(([w, ...l]) => shape(l, w, 3))].sort((a, b) => a.width - b.width);
-  const walls = solids.map((s) => shape(s.ring.flatMap((p) => [p.x * 2, p.y * 2])));
-  // The best-known and tallest buildings get their names first.
-  const tops = new Map<string, Solid>(), feet = new Map<string, number>();
-  for (const s of solids) feet.set(s.id, Math.min(feet.get(s.id) ?? Infinity, s.low));
-  for (const s of solids) if (s.id && (tops.get(s.id)?.high ?? -Infinity) < s.high) tops.set(s.id, s);
-  const names = [...tops.values()].flatMap((s) => { const { name, known } = nameOf(s.id); return name ? [{ name, x: (s.box.min.x + s.box.max.x) / 2, y: (s.box.min.z + s.box.max.z) / 2, rank: s.high - feet.get(s.id)! + (known ? 120 : 0) }] : []; }).sort((a, b) => b.rank - a.rank);
+  let current: Solid[] | null = null, walls: Shape[] = [];
+  let names: { name: string; x: number; y: number; rank: number }[] = [];
+  const changed = () => {
+    const source = typeof solids === "function" ? solids() : solids;
+    if (source === current) return false;
+    current = source;
+    walls = source.map((s) => shape(s.ring.flatMap((p) => [p.x * 2, p.y * 2])));
+    // The best-known and tallest buildings get their names first.
+    const tops = new Map<string, Solid>(), feet = new Map<string, number>();
+    for (const s of source) feet.set(s.id, Math.min(feet.get(s.id) ?? Infinity, s.low));
+    for (const s of source) if (s.id && (tops.get(s.id)?.high ?? -Infinity) < s.high) tops.set(s.id, s);
+    names = [...tops.values()].flatMap((s) => { const { name, known } = nameOf(s.id); return name ? [{ name, x: (s.box.min.x + s.box.max.x) / 2, y: (s.box.min.z + s.box.max.z) / 2, rank: s.high - feet.get(s.id)! + (known ? 120 : 0) }] : []; }).sort((a, b) => b.rank - a.rank);
+    return true;
+  };
 
   const picture = document.createElement("canvas"), pen = picture.getContext("2d")!, out = canvas.getContext("2d")!;
   let per = 1.6, cx = person.at.x, cy = person.at.z, follow = true, labels = false, drawn = { x: NaN, y: NaN, per: 0, w: 0, h: 0 }, sharpAt = 0, frame = 0, last = "", px = person.at.x, pz = person.at.z;
@@ -60,7 +68,7 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
     const facing = person.facing(), state = [cx, cy, per, person.at.x, person.at.z, facing, w, h, labels].map((v) => (typeof v === "number" ? v.toFixed(2) : v)).join();
     const off = Math.max(Math.abs(cx - drawn.x) / per / w, Math.abs(cy - drawn.y) / per / h), resized = drawn.w !== w || drawn.h !== h;
     // While zooming, the last picture is stretched, and drawn again when it settles.
-    const stale = resized || !(off < MARGIN * 0.9) || (drawn.per !== per && now > sharpAt);
+    const stale = changed() || resized || !(off < MARGIN * 0.9) || (drawn.per !== per && now > sharpAt);
     if (!stale && state === last) return;
     last = state;
     if (stale) paint(w, h, ratio);

@@ -50,7 +50,7 @@ export function footing(ground: Ground, ring: THREE.Vector2[]) {
 export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry; color: string; over?: boolean }[], uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false, stream = false) {
   const { half, across } = hills, grid = terrainGrid(hills, heightsOf(hills));
   const map = { value: null as THREE.Texture | null };
-  const material = new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half } }, side: THREE.DoubleSide });
+  const material = new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(uniforms.uPhotoAtlas && { STREAMED_SCENERY: 1 }), ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half } }, side: THREE.DoubleSide });
   const patches = stream && across > PATCH_CELLS + 1 ? terrainPatches(hills, grid, groundOf(hills), material) : null;
   const mesh = patches?.mesh ?? new THREE.Mesh(grid.exact({ x0: 0, z0: 0, x1: across - 1, z1: across - 1 }), material);
   if (!patches) {

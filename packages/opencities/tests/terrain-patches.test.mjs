@@ -151,3 +151,20 @@ test("buildCity follows the target for streamed terrain and leaves other places 
   streamed.follow(at(-1500, 1100), at(-1490, 1110), 2300);
   assert.ok(streamed.terrainStatus().bytes < old);
 });
+
+test("terrain uses the high resolution photo tiles only when the atlas is present", () => {
+  const atlas = { value: new THREE.Texture() };
+  const tiled = buildHills(hills, [], { uPhotoAtlas: atlas }, false, false, true);
+  const ordinary = buildHills(hills, [], {});
+  try {
+    assert.equal(tiled.mesh.children[0].material.defines.STREAMED_SCENERY, 1);
+    assert.equal(tiled.mesh.children[0].material.uniforms.uPhotoAtlas, atlas);
+    assert.equal(ordinary.mesh.material.defines.STREAMED_SCENERY, undefined);
+  } finally {
+    tiled.dispose();
+    ordinary.mesh.geometry.dispose();
+    ordinary.mesh.material.dispose();
+    ordinary.dispose();
+    atlas.value.dispose();
+  }
+});

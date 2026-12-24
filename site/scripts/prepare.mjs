@@ -7,6 +7,8 @@ import { build } from "esbuild";
 import sharp from "sharp";
 import { piecesOf } from "../../packages/opencities/src/builder/about.mjs";
 import { STREAMED } from "../../packages/opencities/src/streamed.mjs";
+import { PHOTO_BANDS } from "../../packages/opencities/src/engine/scenery-format.mjs";
+import { prepareScenery } from "./scenery.mjs";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), ".."), from = join(site, "../places"), to = join(site, "public/places");
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
@@ -46,10 +48,12 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
   mkdirSync(into, { recursive: true });
   for (const [name, text] of files) writeFileSync(join(into, `${name}.json`), text);
   // Tiny photos to look at while the real ones load.
-  if (place.photos) await Promise.all(["near", "mid", "far"].map((n) => sharp(join(folder, `${n}-small.webp`)).resize(512).webp({ quality: 60 }).toFile(join(to, relative(from, folder), `${n}-first.webp`))));
+  if (place.photos) await Promise.all(PHOTO_BANDS.map((n) => sharp(join(folder, `${n}-small.webp`)).resize(512).webp({ quality: 60 }).toFile(join(to, relative(from, folder), `${n}-first.webp`))));
+  const scenery = stream ? await prepareScenery(join(to, relative(from, folder)), existsSync(join(folder, "trees.bin")) ? readFileSync(join(folder, "trees.bin")) : null,
+    place.photos ? PHOTO_BANDS.map((n) => join(folder, `${n}.webp`)) : null) : undefined;
   // The map needs only the names and heights of a park's sights. Their stories come with the page someone opens.
   if (existsSync(join(folder, "sights.json"))) writeFileSync(join(to, relative(from, folder), "sights.json"), JSON.stringify({ sights: Object.fromEntries(Object.entries(json(join(folder, "sights.json")).sights).map(([k, { kind, name, at, height, elevation, names }]) => [k, { kind, name, at, height, elevation, names }])) }));
-  const squares = { made, spots, ...(stream && { stream, baseIntegrity: integrity(baseText), sceneIntegrity: integrity(scene) }) };
+  const squares = { made, spots, ...(stream && { stream, baseIntegrity: integrity(baseText), sceneIntegrity: integrity(scene), scenery }) };
   writeFileSync(join(to, relative(from, folder), "place.json"), JSON.stringify({ ...place, squares }));
   // The building panel downloads one small piece of what is known, and never the whole file.
   mkdirSync(join(to, relative(from, folder), "about"), { recursive: true });

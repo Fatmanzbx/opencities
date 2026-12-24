@@ -1,3 +1,5 @@
+import { PHOTO_ATLAS_GRID, PHOTO_PAD, PHOTO_SIZE } from "./scenery-format.mjs";
+
 /** Late afternoon light, shared by every city. */
 export const LIGHT = { sky: "#4a80b4", mid: "#9dbfd6", horizon: "#ecdcc6", storm: "#a3abb4", water: "#3d6278" };
 /** Where the sun is: east, up, south. Shadows on the ground use the same direction. */
@@ -22,12 +24,35 @@ export const fog = /* glsl */ `
 const photo = /* glsl */ `
   #ifdef PHOTO
   uniform sampler2D uPhotoNear; uniform sampler2D uPhotoMid; uniform sampler2D uPhotoFar; uniform float uPhoto; uniform float uTown; uniform vec3 uWidth;
+  #ifdef STREAMED_SCENERY
+    uniform sampler2D uPhotoAtlas; uniform sampler2D uPhotoLookup; uniform vec3 uPhotoGrid; uniform float uPhotoLookupSize;
+    vec3 photoAt(sampler2D base, vec2 uv, float grid, float band) {
+      vec2 point = vec2(uv.x, 1.0 - uv.y) * grid;
+      vec2 cell = floor(point);
+      if (min(cell.x, cell.y) >= 0.0 && max(cell.x, cell.y) < grid) {
+        vec2 address = (cell + vec2(0.5, band * uPhotoLookupSize + 0.5)) / vec2(uPhotoLookupSize, 3.0 * uPhotoLookupSize);
+        float slot = floor(texture2D(uPhotoLookup, address).r * 255.0 + 0.5) - 1.0;
+        if (slot >= 0.0) {
+          const float columns = ${PHOTO_ATLAS_GRID}.0, stride = ${PHOTO_SIZE + PHOTO_PAD * 2}.0;
+          vec2 start = vec2(mod(slot, columns), floor(slot / columns)) * stride + ${PHOTO_PAD}.0;
+          return texture2D(uPhotoAtlas, (start + fract(point) * ${PHOTO_SIZE}.0) / (columns * stride)).rgb;
+        }
+      }
+      return texture2D(base, uv).rgb;
+    }
+  #endif
   vec3 fromAbove(vec2 at) {
     vec2 to = vec2(at.x, -at.y);
     float out1 = max(abs(at.x), abs(at.y));
+    #ifdef STREAMED_SCENERY
+    vec3 c = photoAt(uPhotoFar, to / (2.0 * uWidth.z) + 0.5, uPhotoGrid.z, 2.0);
+    c = mix(c, photoAt(uPhotoMid, to / (2.0 * uWidth.y) + 0.5, uPhotoGrid.y, 1.0), 1.0 - smoothstep(0.86 * uWidth.y, 0.993 * uWidth.y, out1));
+    return mix(c, photoAt(uPhotoNear, to / (2.0 * uWidth.x) + 0.5, uPhotoGrid.x, 0.0), 1.0 - smoothstep(0.833 * uWidth.x, 0.992 * uWidth.x, out1));
+    #else
     vec3 c = texture2D(uPhotoFar, to / (2.0 * uWidth.z) + 0.5).rgb;
     c = mix(c, texture2D(uPhotoMid, to / (2.0 * uWidth.y) + 0.5).rgb, 1.0 - smoothstep(0.86 * uWidth.y, 0.993 * uWidth.y, out1));
     return mix(c, texture2D(uPhotoNear, to / (2.0 * uWidth.x) + 0.5).rgb, 1.0 - smoothstep(0.833 * uWidth.x, 0.992 * uWidth.x, out1));
+    #endif
   }
   #endif
 `;

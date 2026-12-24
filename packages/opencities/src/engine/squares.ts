@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { SceneData } from "./build.ts";
+import type { Scenery } from "./scenery.ts";
 import type { Model } from "./models.ts";
 import type { Part } from "./parts.ts";
 import { pitched } from "./parts.ts";
@@ -8,7 +9,7 @@ import { pitched } from "./parts.ts";
 export type Rows = { b: [number: number, id: string | 0, height: number, ...ring: number[]][]; p: Part[]; /** Buildings that were given a pitched roof. */ t: Part[]; /** Light landmarks, each with its place in the whole list. */ m?: [number: number, model: Model][]; /** How much is known about each building, where that is more than nothing. */ k?: Record<string, number> };
 /** Where a square is: its name, then west, south, east and north in half meters, then how high it reaches in meters. `d` and `o` list its raised roads and their posts. */
 export type Spot = { key: string; box: [number, number, number, number]; high: number; d?: number[]; o?: number[]; integrity?: string; bytes?: number };
-export type Squares = { /** Changes whenever the map does, so an old and a new file are never mixed. */ made: string; spots: Spot[]; stream?: boolean; baseIntegrity?: string; sceneIntegrity?: string };
+export type Squares = { /** Changes whenever the map does, so an old and a new file are never mixed. */ made: string; spots: Spot[]; stream?: boolean; scenery?: Scenery; baseIntegrity?: string; sceneIntegrity?: string };
 
 /** The widest and the narrowest square, in half meters, and how many numbers one may hold before it is divided. */
 const WIDEST = 8000, NARROWEST = 1000, MOST = 60_000;
