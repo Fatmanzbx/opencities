@@ -19,6 +19,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm run dev` | Open the site at http://localhost:3517. Run it again after changing files in `places/` |
 | `npm run new -- "Portland, Maine"` | Build a place from open map data |
 | `npm run measure -- places/us/boston` | Replace estimated heights with a public laser scan. US only, and right after `npm run new` |
+| `npm run street -- places/us/boston` | Read a place's shops and introductions again. `npm run new` already does this |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -32,6 +33,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `places/<country>/<place>/buildings/<map id>.json` | **Contributed buildings** |
 | `places/<country>/<place>/businesses/<name>.json` | **Contributed businesses** |
 | `places/<country>/<place>/bridges/<name>.json` | **Contributed bridges** |
+| `places/<country>/<place>/street.json`, `intros.json` | Shops, raised buildings and short introductions for street level. Made by a command, so never edit them by hand |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
 | `packages/opencities/src/builder` | Turns open map data into a place |
 | `packages/opencities/src/check.mjs` | The checks |
@@ -132,7 +134,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - Set the opening view so people see the best-known landmark first: `"view": { "at": [lat, lon], "facing": 90, "distance": 1500, "rise": 0.3 }`. `facing` is a compass direction in degrees, and `rise` is how far the camera looks down, from 0.07 to 1.45.
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - Improve two or three landmarks before opening the pull request.
-- A place can be at most 12 MB, or 18 MB when its reach is above 6000.
+- A place can be at most 12 MB, or 18 MB when its reach is above 6000. `street.json` and `intros.json` load only at street level, so they don't count, but can be at most 6 MB together.
 
 ## Improve the look
 

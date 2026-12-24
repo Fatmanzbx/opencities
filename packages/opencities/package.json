@@ -9,6 +9,6 @@
   "files": ["bin", "src"],
   "engines": { "node": ">=22" },
   "scripts": { "test": "node --test tests/*.test.mjs" },
-  "dependencies": { "laz-perf": "^0.0.7", "sharp": "^0.34.0" },
+  "dependencies": { "@photostructure/tz-lookup": "^11.8.0", "laz-perf": "^0.0.7", "sharp": "^0.34.0" },
   "peerDependencies": { "three": ">=0.180.0" }
 }
