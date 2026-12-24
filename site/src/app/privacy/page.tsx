@@ -13,6 +13,7 @@ export default function Privacy() {
         <h1 className="text-5xl"><T k="privacy" /></h1>
         <p><T k="privacy.none" /></p>
         <p><T k="privacy.host" /></p>
+        <p><T k="privacy.exa" links={{ a: "https://exa.ai/privacy-policy" }} /></p>
         <p><T k="privacy.github" /></p>
         <p><T k="privacy.fix" links={{ a: `${REPO}/issues` }} /></p>
         <Footer credit />
