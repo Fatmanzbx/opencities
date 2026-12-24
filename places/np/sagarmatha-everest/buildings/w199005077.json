@@ -1,0 +1,91 @@
+{
+  "id": "w199005077",
+  "name": "Pyramid International Laboratory-Observatory",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 8.4,
+      "source": "https://evk2minoprio.org/en/structure-and-tools-en/",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 3,
+      "source": "https://evk2minoprio.org/en/structure-and-tools-en/",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "1990",
+      "source": "https://evk2minoprio.org/en/structure-and-tools-en/",
+      "checked": "2026-12-24"
+    },
+    "use": {
+      "value": "High-altitude research laboratory",
+      "source": "https://evk2minoprio.org/en/structure-and-tools-en/",
+      "checked": "2026-12-24"
+    },
+    "material": {
+      "value": "Mirror glass outside",
+      "source": "https://evk2minoprio.org/en/structure-and-tools-en/",
+      "checked": "2026-12-24"
+    }
+  },
+  "shapeSources": [
+    "https://evk2minoprio.org/en/structure-and-tools-en/",
+    "https://www.openstreetmap.org/way/199005077"
+  ],
+  "notes": "The pyramid is 13.22 m on each side and 8.40 m tall, as published. The map draws it and the lodge beside it as one outline, so placing it on the northern wing is our reading. The height and colors of the lodge are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          27.9580715,
+          86.8131249
+        ],
+        [
+          27.9580472,
+          86.8132565
+        ],
+        [
+          27.9579309,
+          86.813229
+        ],
+        [
+          27.9579552,
+          86.8130974
+        ]
+      ],
+      "top": 8.4,
+      "roof": "pointed",
+      "roofHeight": 8.2,
+      "wall": "#8fa3ad",
+      "roofColor": "#8fa3ad",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          27.9578411,
+          86.813066
+        ],
+        [
+          27.9577931,
+          86.8133267
+        ],
+        [
+          27.957894,
+          86.8133505
+        ],
+        [
+          27.957942,
+          86.8130898
+        ]
+      ],
+      "top": 5,
+      "roof": "gable",
+      "roofHeight": 1.6,
+      "wall": "#9a9287",
+      "roofColor": "#5d8570",
+      "windows": "separate"
+    }
+  ]
+}

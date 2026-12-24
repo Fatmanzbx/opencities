@@ -44,7 +44,7 @@ export const WalkButton = ({ place, onClick }: { place: string; onClick: () => v
 };
 
 /** Choosing a person and an outfit, then walking around the city as them. */
-export function Walk({ city, ready, step, onStep, region }: { region?: Listed[]; city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; onStep: (to: "walk" | null) => void }) {
+export function Walk({ city, ready, step, reading, onClose, onStep, region }: { region?: Listed[]; city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; /** A building's details are open beside the city. */ reading: boolean; onClose: () => void; onStep: (to: "walk" | null) => void }) {
   const { t } = useText(), [person, setPerson] = useState("a"), [outfit, setOutfit] = useState<Outfit>("hoodie"), [state, setState] = useState<"idle" | "loading" | "failed">("idle"), [help, setHelp] = useState(true);
   const [way, setWay] = useState<Way>("walk"), [coat, setCoat] = useState<PaintName>("red"), latest = useRef(0);
   const [driving, setDriving] = useState(false), [hovering, setHovering] = useState(false), [high, setHigh] = useState(false), [diving, setDiving] = useState(false), [car, setCar] = useState<"idle" | "loading" | "failed">("idle");
@@ -53,8 +53,8 @@ export function Walk({ city, ready, step, onStep, region }: { region?: Listed[];
   const [tray, setTray] = useState(false), trayNow = useRef(tray);
   const [shop, setShop] = useState<ShopCard | null>(null), shopNow = useRef(shop);
   bigNow.current = big; trayNow.current = tray; shopNow.current = shop;
-  const me = useRef<Walker | null>(null), area = useRef<HTMLDivElement>(null), first = useRef<HTMLButtonElement>(null), done = useRef(onStep);
-  done.current = onStep;
+  const me = useRef<Walker | null>(null), area = useRef<HTMLDivElement>(null), first = useRef<HTMLButtonElement>(null), done = useRef(onStep), readingNow = useRef(reading), closing = useRef(onClose);
+  done.current = onStep; readingNow.current = reading; closing.current = onClose;
   useEffect(() => {
     try { const [p, o] = (localStorage.getItem(KEY) ?? "").split("+"); if (PEOPLE.includes(p)) setPerson(p); setOutfit(OUTFITS.find((x) => x === o) ?? "hoodie"); } catch { /* storage is blocked */ }
     return () => { me.current = null; city.current?.leave(); };
@@ -84,7 +84,7 @@ export function Walk({ city, ready, step, onStep, region }: { region?: Listed[];
   };
 
   useEffect(() => {
-    const leave = (e: KeyboardEvent) => { if (e.key !== "Escape") return; if (trayNow.current) setTray(false); else if (shopNow.current) setShop(null); else if (bigNow.current) setBig(false); else done.current(null); };
+    const leave = (e: KeyboardEvent) => { if (e.key !== "Escape") return; if (trayNow.current) setTray(false); else if (shopNow.current) setShop(null); else if (readingNow.current) closing.current(); else if (bigNow.current) setBig(false); else done.current(null); };
     addEventListener("keydown", leave);
     if (step !== "walk") return () => removeEventListener("keydown", leave);
     area.current?.focus({ preventScroll: true });
@@ -109,7 +109,6 @@ export function Walk({ city, ready, step, onStep, region }: { region?: Listed[];
   }, [step, help, driving]);
 
   const from = useRef<{ id: number; x: number; y: number; far: number } | null>(null);
-  const shopAt = (e: React.PointerEvent) => { const r = e.currentTarget.getBoundingClientRect(); return me.current?.shop(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2) ?? null; };
   const [nearby, setNearby] = useState("");
   useEffect(() => {
     if (step !== "walk" || !region?.length) return;
@@ -121,6 +120,10 @@ export function Walk({ city, ready, step, onStep, region }: { region?: Listed[];
     const timer = setInterval(update, 400);
     return () => clearInterval(timer);
   }, [city, region, step]);
+  const spotOf = (e: React.PointerEvent) => { const r = e.currentTarget.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2] as const; };
+  const shopAt = (e: React.PointerEvent) => me.current?.shop(...spotOf(e)) ?? null;
+  /** A shop's sign first, then the building. Anywhere else closes what was open. */
+  const tap = (e: React.PointerEvent) => { const found = shopAt(e); setShop(found); setTray(false); if (!found) city.current?.tap(...spotOf(e)); };
   if (step === "pick") return (
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/45 p-4" onPointerDown={(e) => { if (e.target === e.currentTarget) onStep(null); }}>
     <div role="dialog" aria-modal="true" aria-label={t("walk.pick")} className="w-full max-w-md rounded-xl border border-white/15 bg-[#0a0a0a]/95 p-4 text-white shadow-2xl">
@@ -155,7 +158,7 @@ export function Walk({ city, ready, step, onStep, region }: { region?: Listed[];
       <div ref={area} tabIndex={-1} role="application" aria-label={t("walk.keys")} className="absolute inset-0 cursor-grab touch-none outline-none active:cursor-grabbing"
         onPointerDown={(e) => { if (from.current) return; from.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 }; e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerMove={(e) => { const f = from.current; if (!f && e.pointerType === "mouse") e.currentTarget.style.cursor = shopAt(e) ? "pointer" : ""; if (f?.id !== e.pointerId) return; f.far += Math.hypot(e.clientX - f.x, e.clientY - f.y); me.current?.look(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY; }}
-        onPointerUp={(e) => { const f = from.current; if (f?.id !== e.pointerId) return; from.current = null; if (f.far < 8) setShop(shopAt(e)); }} onPointerCancel={() => { from.current = null; }} />
+        onPointerUp={(e) => { const f = from.current; if (f?.id !== e.pointerId) return; from.current = null; if (f.far < 8 && !e.button) tap(e); }} onPointerCancel={() => { from.current = null; }} />
       <button onClick={() => onStep(null)} className="absolute top-3 left-3 min-h-11 glass rounded-lg px-4 text-[15px] font-medium">← {t("walk.leave")}</button>
       {help && !shop && <p role="note" className="pointer-events-none absolute inset-x-3 top-3 mx-auto w-fit max-w-[calc(100%-30rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t(driving ? (way === "coupe" ? "walk.keys.drive" : "walk.keys.ride") : "walk.keys")}</p>}
       {help && !big && !shop && <p role="note" className="pointer-events-none absolute inset-x-6 top-52 mx-auto hidden w-fit landscape:top-3 landscape:max-w-[calc(100%-25rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t(driving ? (way === "coupe" ? "walk.touch.drive" : "walk.touch.ride") : "walk.touch")}</p>}

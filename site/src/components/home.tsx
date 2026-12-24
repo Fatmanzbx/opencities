@@ -4,11 +4,13 @@ import dynamic from "next/dynamic";
 import { type CityView, mountCity, type Picked, type Time } from "opencities/engine";
 import { cityAt } from "@/lib/roaming";
 import { Music } from "./music";
+import { NearButton, type OnNear, remember } from "./near";
 import { type Listed } from "@/lib/brand";
 import { Divider, WIDTH } from "./divider";
 import { Footer, Header } from "./header";
 import { ContributePanel, PickedPanel, UsePanel } from "./panels";
 import { Search } from "./search";
+import { addressIn, readAddress } from "@/lib/language";
 import { usePlaces, useText, useWhere } from "./text";
 import { Handle, type Height, HEIGHTS } from "./sheet";
 import { Walk, WalkButton } from "./walk";
@@ -41,10 +43,12 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   const [time, setTime] = useState<Time>("afternoon"), timeNow = useRef<Time>("afternoon");
   const pass = (to: Time) => { timeNow.current = to; setTime(to); city.current?.time(to); };
   const settle = useCallback((h: Height) => setHeight((was) => { setRising(was === "closed" && h !== "closed"); return h; }), []);
-  const place = places.find((p) => p.id === id)!;
-  said.current = t("map.label", { place: place.name });
   // Walking fills the page, and leaving goes back to the map as it was.
   const [walk, setWalk] = useState<"pick" | "walk" | null>(null), wasFull = useRef(false);
+  // While someone walks, the panel shows only when they choose a building.
+  const reading = walk === "walk" && panel === "picked", sided = !full || reading;
+  const place = places.find((p) => p.id === id)!;
+  said.current = t("map.label", { place: place.name });
   const region = useMemo(() => place.roam ? places.filter(p => p.roam === place.roam) : undefined, [places, place.roam]);
   const mapId = walk && place.roam ? place.roam : id;
   const state = load.id === mapId ? load.state : "loading", tileError = state === "ready" && load.tileError;
@@ -71,7 +75,13 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   useEffect(() => {
     if (walking.current) setFull(wasFull.current);
     setWalk(null);
-  }, [id, page]);
+  }, [id]);
+  // Closing a page when picking a building must keep the walk alive.
+  useEffect(() => {
+    if (!page) return;
+    if (walking.current) setFull(wasFull.current);
+    setWalk(null);
+  }, [page]);
 
   // The map fills the page, and the whole screen where the browser allows it. iPhones only allow the first.
   const fill = (on: boolean) => {
@@ -125,6 +135,19 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
     setPicked(null); had.current = false;
     onGo(p.id);
   }, [id, onGo, show]);
+  // The visitor asked for the closest city. It becomes their default once it is on screen.
+  const [note, setNote] = useState<{ place?: string } | null>(null), waiting = useRef<{ id: string; spot: Parameters<typeof remember>[0] } | null>(null);
+  useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 6000); return () => clearTimeout(t); }, [note, id]);
+  useEffect(() => { if (waiting.current?.id === id) remember(waiting.current.spot); waiting.current = null; }, [id]);
+  const near = useCallback<OnNear>((p, spot) => {
+    setNote(p ? { place: p.name } : {});
+    if (!p || !spot) return;
+    if (p.id === id) return remember(spot);
+    waiting.current = { id: p.id, spot };
+    // "/" is about to mean the new city, so the page being left gets its own address and Back returns to it.
+    const at = readAddress(location.pathname);
+    if (at?.rest === "/") history.replaceState(null, "", addressIn(at.language ?? "en", `/${id}`));
+  }, [id]);
   const add = useCallback((name: string) => { setSubject(name); show("contribute"); }, [show]);
   const close = useCallback(() => onGo(id), [id, onGo]);
   const buildings = useCallback(() => city.current?.facts ?? {}, []);
@@ -136,16 +159,17 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
     <div className="flex h-dvh flex-col">
       {!full && (
         <Header middle={<>
-          {find("mx-auto hidden w-full max-w-lg md:block")}
-          <button onClick={() => show("explore")} aria-label={t("search")} className="-mr-2 ml-auto grid size-11 place-items-center md:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg></button>
+          <div className="mx-auto hidden w-full max-w-2xl gap-2.5 md:flex">{find("min-w-0 flex-1")}<NearButton short places={places} onFound={(p, spot) => { near(p, spot); if (p) go(p); }} /></div>
+          <button onClick={() => show("explore")} aria-label={t("search")} className="-mr-2 ml-auto grid size-11 shrink-0 place-items-center md:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg></button>
+          <NearButton short places={places} onFound={(p, spot) => { near(p, spot); if (p) go(p); }} className="-mr-2 border-transparent max-[379px]:hidden md:hidden" />
         </>} />
       )}
       <div className="relative flex min-h-0 flex-1 flex-row" style={{ "--side": `${width}px`, "--panel": HEIGHTS[height], "--map": full ? "0px" : HEIGHTS[height === "tall" ? "open" : height] } as React.CSSProperties}>
-        <div hidden={full} className={`z-10 flex-col bg-page max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:h-(--panel) max-lg:border-t max-lg:border-line max-lg:transition-[height] max-lg:duration-250 motion-reduce:transition-none lg:w-(--side) lg:flex-none lg:border-r lg:border-line ${full ? "" : open ? "flex" : "flex lg:hidden"}`}>
+        <div hidden={!sided} className={`z-10 flex-col bg-page max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:h-(--panel) max-lg:border-t max-lg:border-line max-lg:transition-[height] max-lg:duration-250 motion-reduce:transition-none lg:w-(--side) lg:flex-none lg:border-r lg:border-line ${!sided ? "" : open || reading ? "flex" : "flex lg:hidden"}`}>
         <Handle title={panel === "home" ? t("tagline") : panel === "picked" ? (picked?.type === "business" ? picked.business.name : picked?.type === "sight" ? picked.sight.name : picked?.edit?.name ?? picked?.facts.name ?? t("unnamed")) : panel === "add" ? t("contribute") : t("use")} height={height} onHeight={settle} />
         <main ref={side} className={`min-h-0 flex-1 overflow-y-auto ${height === "closed" ? "max-lg:invisible" : ""} px-4 pt-1 pb-4 [scrollbar-width:thin] sm:px-5 sm:pb-5 lg:pt-5`}>
           <div className="@container mx-auto grid max-w-xl gap-4 max-sm:gap-3">
-            {panel !== "home" && <button onClick={() => show()} className="-my-1 -ml-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">← {t("back", { place: place.name })}</button>}
+            {panel !== "home" && <button onClick={() => show()} className="-my-1 -ml-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">{reading ? `✕ ${t("walk.close")}` : `← ${t("back", { place: place.name })}`}</button>}
             {panel === "home" && (
               <>
                 <h1 className="text-[2.3rem] leading-[1.04] lg:text-[clamp(1.8rem,9.4cqi,3rem)] max-sm:text-[clamp(1.15rem,5.9vw,1.6rem)]">{t("tagline")}</h1>
@@ -173,8 +197,9 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
           {world && <World places={places} current={place} onPick={go} />}
           {/* Hidden while a globe shows, so only one 3D view runs at a time. */}
           <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0"} />
-          {walk && state !== "failed" && state !== "no3d" && <Walk region={region} key={id} city={city} ready={state === "ready"} step={walk} onStep={stroll} />}
-          {hint === "shown" && !tileError && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
+          {walk && state !== "failed" && state !== "no3d" && <Walk region={region} key={id} city={city} ready={state === "ready"} step={walk} reading={reading} onClose={() => city.current?.select(null)} onStep={stroll} />}
+          {note && !walk && <p role="status" className="pointer-events-none absolute inset-x-3 bottom-10 z-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{note.place ? t("near.found", { place: note.place }) : t("near.failed")}</p>}
+          {hint === "shown" && !note && !tileError && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
           {state !== "ready" && <div className="pointer-events-none absolute inset-x-6 top-1/2 grid justify-items-center gap-2 text-center text-white">
             <p role="status" className="label">{state === "no3d" ? t("map.no3d") : t(state === "loading" ? "map.loading" : "map.failed", { place: place.name })}</p>
             {walk && state !== "loading" && <button type="button" onClick={() => stroll(null)} className="pointer-events-auto min-h-11 glass rounded-lg px-4 text-[15px] font-medium">{t("walk.leave")}</button>}
@@ -206,12 +231,12 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
               </>}
               <TimeOfDay time={time} onChange={pass} />
               <Weather sky={sky} onChange={change} />
-              <Music />
+              <Music place={id} />
             </div>
           </div>
         </div>
       </div>
-      {exploring && <Explore places={places} current={place} onPick={go} onAdd={add} onClose={close} />}
+      {exploring && <Explore places={places} current={place} onPick={go} onNear={near} onAdd={add} onClose={close} />}
     </div>
   );
 }
