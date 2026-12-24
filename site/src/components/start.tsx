@@ -1,20 +1,25 @@
 "use client";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import type { Listed } from "@/lib/brand";
 import { addressIn, PAGES, readAddress } from "@/lib/language";
 import { Home, type To } from "./home";
+import { useNear } from "./near";
 
 /** Reads the address: a place and building such as /us/chicago?building=w123, or a page such as /use?place=us/washington. A language can come first, as in /zh/us/chicago. */
 export function Start({ places }: { places: Listed[] }) {
   const at = readAddress(usePathname()), path = at?.rest.slice(1), language = at?.language ?? "en", q = useSearchParams(), asked = q.get("place"), building = q.get("building") ?? undefined;
-  const id = [path, asked].find((x) => places.some((p) => p.id === x)) ?? places[0].id, page = PAGES.find((p) => p === path);
+  // The first place in the list opens by default, or the closest city for a visitor who asked for it.
+  const near = useNear(places), first = near ?? places[0].id, plain = first === places[0].id;
+  const id = [path, asked].find((x) => places.some((p) => p.id === x)) ?? first, page = PAGES.find((p) => p === path);
   const go = useCallback((next: string, { page: to, building: b }: To = {}) => {
-    const first = next === places[0].id;
-    const url = addressIn(language, to ? `/${to}${first ? "" : `?place=${next}`}` : b ? `/${next}?building=${b}` : first ? "/" : `/${next}`);
+    const main = plain && next === places[0].id;
+    const url = addressIn(language, to ? `/${to}${main ? "" : `?place=${next}`}` : b ? `/${next}?building=${b}` : main ? "/" : `/${next}`);
     if (url === location.pathname + location.search) return;
     // A new city or page is a step back can undo. A building in the same city is not.
     history[next === id && to === page ? "replaceState" : "pushState"](null, "", url);
-  }, [places, id, page, language]);
+  }, [places, id, page, language, plain]);
+  // "/" is a different city for others, so the address says which one this is and can be shared.
+  useEffect(() => { if (path === "" && !plain) history.replaceState(null, "", addressIn(language, `/${first}`)); }, [path, plain, first, language]);
   return <Home places={places} id={id} page={page} building={building && /^[nwr]\d+$/.test(building) ? building : undefined} onGo={go} />;
 }

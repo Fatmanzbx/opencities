@@ -35,8 +35,8 @@ export function solidsOf(data: SceneData, ground: Ground, all = false): Solid[] 
   return out;
 }
 
-/** The first building a ray meets. */
-export function pick(ray: THREE.Ray, solids: Solid[]): Solid | null {
+/** The first building a ray meets. With the ground, a building behind a hill doesn't count. */
+export function pick(ray: THREE.Ray, solids: Solid[], ground?: Ground): Solid | null {
   let best: Solid | null = null, near = Infinity;
   const hit = new THREE.Vector3(), { origin: o, direction: d } = ray;
   for (const s of solids) {
@@ -56,6 +56,8 @@ export function pick(ray: THREE.Ray, solids: Solid[]): Solid | null {
     }
     if (t < near) [near, best] = [t, s];
   }
+  // Steps grow with the distance. The last part is the building's own foot, which may be in a slope.
+  if (best && ground) for (let k = 2; k < near - 6; k += Math.max(2, k * 0.03)) if (ground(o.x + d.x * k, o.z + d.z * k) > o.y + d.y * k + 0.5) return null;
   return best;
 }
 
