@@ -15,7 +15,7 @@ export function groundFrom(hills) {
 /** Where somebody has written down a road's height over the water, for points in meters. */
 export const knownBridges = (bridges, p) => bridges.map((b) => {
   const spots = b.towers.map((t) => p.to({ lat: t.at[0], lon: t.at[1] })), [q, r] = [spots[0], spots.at(-1)], long = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1;
-  return { height: b.deck, near: ([u, v]) => { const x = u * 2, y = v * 2, t = ((x - q[0]) * (r[0] - q[0]) + (y - q[1]) * (r[1] - q[1])) / long ** 2; return t >= 0 && t <= 1 && Math.abs((x - q[0]) * (r[1] - q[1]) - (y - q[1]) * (r[0] - q[0])) / long < b.width + 20; } };
+  return { height: b.deck, whole: b.whole, near: ([u, v]) => { const x = u * 2, y = v * 2, t = ((x - q[0]) * (r[0] - q[0]) + (y - q[1]) * (r[1] - q[1])) / long ** 2; return t >= 0 && t <= 1 && Math.abs((x - q[0]) * (r[1] - q[1]) - (y - q[1]) * (r[0] - q[0])) / long < b.width + 20; } };
 });
 
 /** A bridge hung from its towers by straight cables. Each tower's legs lean together and join below its tip. */

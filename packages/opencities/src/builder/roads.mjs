@@ -57,14 +57,14 @@ function crossingsOf(segs) {
 
 /**
  * Heights for a map's roads. `ways` are OpenStreetMap ways with their `nodes`, `to` turns a position into meters east and north, `ground` and `wet` answer for such a point,
- * and `known` lists bridges whose height over the water somebody has written down. `seen` gives a measured height near a point, null where there is none, or undefined outside the map, and is told what was expected.
+ * and `known` lists bridges whose height over the water somebody has written down. One that is `whole` has no gaps, even where the map leaves out that a stretch is a bridge. `seen` gives a measured height near a point, null where there is none, or undefined outside the map, and is told what was expected.
  */
 export function levels(ways, { to, ground = () => 0, wet = () => false, known = [], seen }) {
   const V = [], ids = new Map(), all = [];
   const vert = (x, y) => V.push({ x, y, g: ground([x, y]), out: [] }) - 1;
   const node = (q, id) => { if (!ids.has(id)) ids.set(id, vert(...to(q))); return ids.get(id); };
   for (const w of ways) {
-    const t = w.tags, line = w.geometry ?? [], bridge = yes(t.bridge), layer = Number.parseInt(t.layer ?? "", 10) || 0;
+    const t = w.tags, line = w.geometry ?? [], bridge = yes(t.bridge) || (line.length > 1 && line.every(Boolean) && known.some((b) => b.whole && line.every((q) => b.near(to(q))))), layer = Number.parseInt(t.layer ?? "", 10) || 0;
     // Part of a road can lie outside a downloaded map.
     if (line.length > 1 && line.every(Boolean)) all.push({ kind: t.highway, width: widthOf(t), bridge, layer: bridge ? Math.max(1, layer) : layer, points: line.map((q, i) => node(q, w.nodes?.[i] ?? `${q.lat},${q.lon}`)) });
   }

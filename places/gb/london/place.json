@@ -1,0 +1,65 @@
+{
+  "id": "gb/london",
+  "name": "London",
+  "region": "England",
+  "country": "United Kingdom",
+  "kind": "city",
+  "center": [
+    51.5055,
+    -0.124
+  ],
+  "reach": 6500,
+  "population": 8908083,
+  "populationSource": "https://www.openstreetmap.org/relation/175342",
+  "qualifies": "London has about 8,908,083 people.",
+  "osm": "relation/175342",
+  "wikidata": "Q84",
+  "style": "london",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 238100,
+    "drawn": 41727,
+    "recorded": 409,
+    "floors": 18267,
+    "guessed": 23051,
+    "sections": 12628,
+    "bridges": 479,
+    "trees": 89582,
+    "mappedTrees": 95972
+  },
+  "relief": 81,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "view": {
+    "at": [
+      51.5005,
+      -0.1243
+    ],
+    "facing": 238,
+    "distance": 560,
+    "rise": 0.2
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Boris Bikes, Altan Tutar and contributors",
+      "license": "MIT",
+      "url": "https://github.com/terminum-labs/boris-bikes",
+      "used": "Shapes of 30 landmarks"
+    }
+  ]
+}

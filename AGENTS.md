@@ -34,6 +34,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `places/<country>/<place>/buildings/<map id>.json` | **Contributed buildings** |
 | `places/<country>/<place>/businesses/<name>.json` | **Contributed businesses** |
 | `places/<country>/<place>/bridges/<name>.json` | **Contributed bridges** |
+| `places/<country>/<place>/models/<name>.json` | **Contributed 3D models** |
 | `places/<country>/<place>/street.json`, `intros.json` | Shops, raised buildings and short introductions for street level. Made by a command, so never edit them by hand |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
 | `packages/opencities/src/builder` | Turns open map data into a place |
@@ -99,6 +100,18 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 
 `places/us/new-york/bridges/` has five examples, and `places/us/boston/bridges/` has a cable-stayed one.
 
+## Add a 3D model of a landmark
+
+For a shape that sections can't describe, write `models/<name>.json` and run the same `npm run new` command again. The model takes the place of the plain block, and it survives a rebuild. `places/gb/london/models/` has 30 examples.
+
+- `building` is the landmark's map id. `replaces` lists any other map ids the model stands in for. Add `"partly": true` when it covers only one wing, so the rest of the building stays.
+- `at` is the model's own spot, as `[lat, lon]`.
+- `corners` holds `[east, up, north]` for each corner in whole decimeters from that spot. Each corner is written as the difference from the one before it.
+- `faces` is a list of `["#cdc3b1", "stone", 0, 1, 2, ...]`: a color, a kind (`plain`, `windows`, `glass`, `stone` or `bands`), then three corner numbers for each triangle.
+- A bridge also needs `road`, with its `height` above the map's zero, its `width`, and the two `ends`, so the map's own road runs across it.
+- `source`, `license` and `notes` are required. The license must be an open one. Credit the project in `sources` in `place.json`, and keep its notice in `DATA-LICENSE.md`.
+- One model can be at most 600 KB. Compare its height with a source, because an open model can be wrong.
+
 ## Add a business
 
 Write `businesses/<name>.json`. `building` is optional and puts the tag on that building.
@@ -129,6 +142,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 
 - **What qualifies:** towns of 5,000 people or more, college towns, and national or major protected parks, in any country. For anything else, open an issue first. If a maintainer agrees, add `--approved "issue link"`.
 - `--at` centers the map on a landmark or on `"lat, lon"`. Parks usually need it.
+- `--name` sets a shorter name, such as `--name London` when the map says Greater London.
 - `--reach` is the distance in meters from the center to the edge, from 1000 to 8000. Above 6000, a map may draw more buildings.
 - The free map service is sometimes busy. Wait a few minutes and run the same command again. Finished downloads are kept, so it continues where it stopped.
 - **For a big city, download the map first.** The free service isn't meant for that much data. Get a `.osm.pbf` file of the area from [BBBike](https://download.bbbike.org/osm/bbbike/) or [Geofabrik](https://download.geofabrik.de/), keep it in `.cache/`, and add `--extract .cache/NewYork.osm.pbf`.

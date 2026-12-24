@@ -12,6 +12,7 @@ const HELP = `OpenCities: build our cities in 3D, together.
 
   opencities new "Portland, Maine"       Build a city, town or national park from open map data
       --at "Yosemite Village"             Center the map on a spot, or on "lat, lon"
+      --name London                       Call it this, if the map's name isn't the usual one
       --reach 3000                        Meters from the center to the edge (1000 to 8000)
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
       --approved "issue link"             Skip the size rule once a maintainer has agreed
@@ -20,7 +21,7 @@ const HELP = `OpenCities: build our cities in 3D, together.
   opencities street places/us/portland   Read its shops and introductions again, for street level ("new" already does this)
   opencities check [places/us/portland]   Check one place, or all of them
 `;
-const { values, positionals: [command, target] } = parseArgs({ allowPositionals: true, options: { at: { type: "string" }, reach: { type: "string" }, extract: { type: "string" }, approved: { type: "string" }, help: { type: "boolean", short: "h" } } });
+const { values, positionals: [command, target] } = parseArgs({ allowPositionals: true, options: { at: { type: "string" }, reach: { type: "string" }, extract: { type: "string" }, approved: { type: "string" }, name: { type: "string" }, help: { type: "boolean", short: "h" } } });
 const say = (...m) => console.log(...m);
 
 async function create(query) {
@@ -31,6 +32,7 @@ async function create(query) {
   const { addRecords, cityTrees } = await import("../src/builder/records.mjs");
   const place = await lookUp(query);
   if (!place) throw new Error(`Nothing called "${query}" was found. Try adding the state or country.`);
+  if (values.name) place.name = values.name;
   const id = `${place.code}/${slug(place.name)}`, folder = join("places", id);
   const old = existsSync(join(folder, "place.json")) ? JSON.parse(readFileSync(join(folder, "place.json"), "utf8")) : null;
   // Only places made by this command have a "built" date. The first four hold laser scan detail it can't make again.
@@ -52,10 +54,11 @@ async function create(query) {
   mkdirSync(folder, { recursive: true });
   const records = await addRecords(map.buildings, center, box);
   if (records) say(`Added ${records.added} heights from the city's own records.`);
-  const spans = join(folder, "bridges"), bridges = existsSync(spans) ? readdirSync(spans).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(spans, f), "utf8"))) : [];
+  const contributed = (kind) => { const from = join(folder, kind); return existsSync(from) ? readdirSync(from).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(from, f), "utf8"))) : []; };
+  const bridges = contributed("bridges"), models = contributed("models");
   const { hills, relief } = await hillsFor(center, halfOf(reach), place.kind === "park" ? 24 : 32);
   const canopy = place.code === "us" ? await canopyFor(center, halfOf(reach), parksIn(map, center)).catch((e) => (say(`Treetops couldn't be read from the aerial photo: ${e.message}`), null)) : null;
-  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, planted: own?.list, canopy });
+  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, models, planted: own?.list, canopy });
   if (hills) {
     // Hills are drawn only where there is land.
     if (!scene.land.length) { const h = half * 2; scene.inland = true; scene.land = [[-h, -h, h, -h, h, h, -h, h]]; }
@@ -74,6 +77,8 @@ async function create(query) {
       { name: "Terrain Tiles (Mapzen, hosted by AWS)", license: "Various open licenses", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", used: "Ground heights" },
       ...(records ? [records.source] : []),
       ...(own ? [own.source] : []),
+      // Projects that contributed models came from stay credited.
+      ...(old?.sources ?? []).filter((s) => models.some((m) => m.source.startsWith(s.url))),
       ...(photos ? [{ name: "USDA NAIP through USGS", license: "Public domain", url: "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip", used: canopy ? "Aerial photos, and where trees stand in parks" : "Aerial photos" }] : []),
     ],
   };

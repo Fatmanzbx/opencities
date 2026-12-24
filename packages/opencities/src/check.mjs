@@ -104,6 +104,38 @@ export function checkBridge(b, file) {
   return bad;
 }
 
+const MODEL = ["id", "name", "building", "by", "at", "source", "license", "partly", "replaces", "road", "notes", "corners", "faces"];
+const OPEN = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "ODbL-1.0"], KINDS = ["plain", "windows", "glass", "stone", "bands"];
+export function checkModel(m, file, { center, reach, outlines }) {
+  const bad = [], say = (x) => x && bad.push(x);
+  if (!NAME.test(m.id ?? "") || file !== `${m.id}.json`) say("\"id\" must be simple, such as tower-bridge, and match the file name");
+  for (const k of Object.keys(m)) if (!MODEL.includes(k)) say(`"${k}" isn't a field we use`);
+  for (const [k, n] of [["name", 120], ["by", 60]]) if (!text(m[k], n)) say(`needs "${k}"`);
+  if (!ID.test(m.building ?? "") || !outlines.has(m.building)) say("\"building\" must be a map id on this map");
+  if (m.replaces !== undefined && !(Array.isArray(m.replaces) && m.replaces.every((id) => ID.test(id)))) say("\"replaces\" must be a list of map ids");
+  if (m.partly !== undefined && typeof m.partly !== "boolean") say("\"partly\" must be true or false");
+  if (!spot(m.at)) say("needs \"at\", as [latitude, longitude]");
+  else if (Math.max(...project(center).to({ lat: m.at[0], lon: m.at[1] }).map(Math.abs)) > reach * 2) say("is outside this map");
+  say(link(m.source, "source"));
+  if (!OPEN.includes(m.license)) say(`"license" must be one of ${OPEN.join(", ")}`);
+  if (!text(m.notes, 600)) say("needs \"notes\" of at most 600 characters, saying how the shape was made");
+  if (m.road !== undefined && !(m.road?.height > 0 && m.road.height <= 200 && m.road.width > 0 && m.road.width <= 100 && Array.isArray(m.road.ends) && m.road.ends.length === 2 && m.road.ends.every(spot))) say("\"road\" needs a height, a width and two ends");
+  if (!Array.isArray(m.corners) || m.corners.length < 9 || m.corners.length % 3 || !m.corners.every(Number.isInteger)) return [...bad, "\"corners\" must be whole decimeters, three for each corner"];
+  if (!Array.isArray(m.faces) || !m.faces.length) return [...bad, "needs \"faces\""];
+  const count = m.corners.length / 3, at = [0, 0, 0];
+  let wide = 0, top = 0;
+  m.corners.forEach((d, i) => { at[i % 3] += d; if (i % 3 === 1) top = Math.max(top, at[1]); else wide = Math.max(wide, Math.abs(at[i % 3])); });
+  if (wide > 5000) say("reaches more than 500 m from its own spot");
+  if (top > 8500) say("is taller than 850 m");
+  m.faces.forEach(([color, kind, ...f], i) => {
+    if (!HEX.test(color ?? "")) say(`face group ${i + 1} needs a color such as #cdc3b1`);
+    if (!KINDS.includes(kind)) say(`face group ${i + 1} must be ${KINDS.join(", ")}`);
+    if (!f.length || f.length % 3 || !f.every((n) => Number.isInteger(n) && n >= 0 && n < count)) say(`face group ${i + 1} must list its corners in threes`);
+  });
+  if (JSON.stringify(m).length > 600 * 1024) say("is over the 600 KB limit for one model. Simplify it");
+  return bad;
+}
+
 const SHOP = ["id", "name", "kind", "at", "cuisine", "address", "website", "hours", "level", "checked"];
 /** `street.json` and `intros.json` are made by commands, so only their shape is checked. */
 export function checkStreet({ source, read, shops, timeZone, raised, buried }, { center, reach }) {
@@ -148,7 +180,7 @@ export function checkPlace(folder) {
   const bad = [], say = (where, m) => bad.push(`${where}: ${m}`), read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8"));
   let place, scene, size = 0, street = 0;
   for (const f of readdirSync(folder)) {
-    if (f === "buildings" || f === "businesses" || f === "bridges" || f === ".DS_Store") continue;
+    if (f === "buildings" || f === "businesses" || f === "bridges" || f === "models" || f === ".DS_Store") continue;
     if (!FILES.test(f)) say(f, "isn't a file we use. Places hold data only, never code");
     // These two load only when someone walks the streets, so they have a limit of their own.
     else if (f === "street.json" || f === "intros.json") street += statSync(join(folder, f)).size;
@@ -171,13 +203,17 @@ export function checkPlace(folder) {
   const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) };
   for (const [f, test] of [["street.json", checkStreet], ["intros.json", checkIntros]]) if (existsSync(join(folder, f))) try { for (const m of test(read(f), about).slice(0, 20)) say(f, m); } catch (e) { say(f, `can't be read: ${e.message}`); }
   let edits = 0;
-  for (const [kind, test] of [["buildings", checkBuilding], ["businesses", checkBusiness], ["bridges", checkBridge]]) {
+  for (const [kind, test] of [["buildings", checkBuilding], ["businesses", checkBusiness], ["bridges", checkBridge], ["models", checkModel]]) {
     if (!existsSync(join(folder, kind))) continue;
     for (const f of readdirSync(join(folder, kind))) {
       if (f === ".DS_Store") continue;
       edits++;
       if (!f.endsWith(".json")) { say(`${kind}/${f}`, "must be a .json file"); continue; }
-      try { for (const m of test(read(`${kind}/${f}`), f, about)) say(`${kind}/${f}`, m); } catch (e) { say(`${kind}/${f}`, `can't be read: ${e.message}`); }
+      try {
+        const x = read(`${kind}/${f}`);
+        for (const m of test(x, f, about)) say(`${kind}/${f}`, m);
+        if (kind === "models" && !place.sources?.some((s) => s.url && x.source?.startsWith(s.url))) say(`${kind}/${f}`, "comes from a project that \"sources\" in place.json doesn't credit");
+      } catch (e) { say(`${kind}/${f}`, `can't be read: ${e.message}`); }
     }
   }
   return { bad, edits };

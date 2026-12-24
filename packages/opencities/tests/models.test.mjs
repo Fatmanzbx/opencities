@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { groundFrom, knownBridges } from "../src/builder/bridges.mjs";
+import { project } from "../src/builder/geo.mjs";
+import { cornersOf, coverOf, isOpen, placeModel, replacedBy, roadsOver } from "../src/builder/models.mjs";
+import { levels } from "../src/builder/roads.mjs";
+import { buildScene } from "../src/builder/scene.mjs";
+import { checkModel } from "../src/check.mjs";
+
+// Points are written in meters east and north of the center.
+const center = [40, -75], p = project(center), at = (x, y) => { const q = p.from([x * 2, y * 2]); return [q.lat, q.lon]; };
+const ring = (x, y, w) => [[x, y], [x + w, y], [x + w, y + w], [x, y + w], [x, y]].map(([a, b]) => p.from([a * 2, b * 2]));
+const block = (id, x, y, w, tags = {}) => ({ type: "way", id, tags: { building: "yes", height: "9", name: `Block ${id}`, ...tags }, geometry: ring(x, y, w) });
+// A pyramid 20 m wide and 30 m tall, in decimeters, each corner counted from the one before.
+const points = [[-100, 0, -100], [100, 0, -100], [100, 0, 100], [-100, 0, 100], [0, 300, 0]];
+const corners = points.flatMap((c, i) => c.map((v, j) => v - (points[i - 1]?.[j] ?? 0)));
+const model = { id: "old-hall", name: "Old Hall", building: "w1", by: "someone", at: at(10, 10), source: "https://example.org/shapes/hall", license: "MIT", replaces: ["w2"], notes: "Simplified.", corners, faces: [["#cdc3b1", "stone", 0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4]] };
+const map = () => ({ buildings: [block(1, 0, 0, 20), block(2, 30, 0, 10), block(3, 60, 0, 20)], parts: [], ground: [] });
+const build = (models) => buildScene({ center, reach: 1000, kind: "city", map: map(), models });
+
+test("contributed models are checked", () => {
+  const about = { center, reach: 1000, outlines: new Map([["w1", []]]) }, check = (change) => checkModel({ ...model, ...change }, "old-hall.json", about).join("; ");
+  assert.equal(check({}), "");
+  assert.match(check({ license: "All rights reserved" }), /license/);
+  assert.match(check({ source: "https://maps.google.com/x" }), /can't be maps\.google\.com/);
+  assert.match(check({ building: "w9" }), /map id on this map/);
+  assert.match(check({ at: at(5000, 0) }), /outside this map/);
+  assert.match(check({ notes: undefined }), /notes/);
+  assert.match(check({ faces: [["#cdc3b1", "stone", 0, 1, 9]] }), /in threes/);
+  assert.match(check({ faces: [["#cdc3b1", "marble", 0, 1, 4]] }), /must be plain/);
+  assert.match(check({ corners: [0, 9000, 0, 1, 0, 0, 0, 0, 1], faces: [["#cdc3b1", "stone", 0, 1, 2]] }), /taller/);
+  assert.match(check({ corners: corners.slice(1) }), /three for each/);
+  assert.match(check({ road: { height: 12 } }), /road/);
+  assert.match(check({ script: "x" }), /isn't a field/);
+});
+
+test("a model takes the place of its blocks and leaves the rest", () => {
+  const ids = ({ scene }) => [...scene.buildings.map((b) => b[0]), ...scene.parts.map((q) => q[9])].filter(Boolean).sort();
+  assert.deepEqual(ids(build([])), ["w1", "w2", "w3"]);
+  const made = build([model]);
+  assert.deepEqual(ids(made), ["w3"]);
+  assert.equal(made.scene.models.length, 1);
+  assert.equal(made.scene.models[0].id, "w1");
+  assert.equal(made.facts.w1.name, "Old Hall");
+  assert.equal(made.facts.w1.height, undefined, "9 m is the block's height, not the landmark's");
+  assert.equal(made.facts.w3.height, 9);
+});
+
+test("a model of one wing keeps the rest of its building's facts and covers only its own ground", () => {
+  assert.ok(!replacedBy([{ ...model, partly: true }]).has("w1"));
+  const over = coverOf(model, center);
+  assert.ok(over([20, 20]) && !over([80, 20]));
+});
+
+test("a model stands on the ground", () => {
+  const placed = placeModel(model, center, () => 12), up = cornersOf(placed).map((c) => c[1]);
+  assert.equal(placed.foot, 120);
+  assert.equal(Math.max(...up), 420);
+  assert.ok(Math.min(...up) <= 120);
+  assert.equal(groundFrom(null)([0, 0]), 0);
+});
+
+test("a road runs level through the towers of a contributed bridge", () => {
+  const road = { height: 13, width: 16, ends: [at(-160, 0), at(160, 0)] }, known = knownBridges(roadsOver([{ road }]), p);
+  const way = (id, tags, ...xs) => ({ id, tags: { highway: "primary", ...tags }, nodes: xs, geometry: xs.map((x) => p.from([x * 2, 0])) });
+  const passage = { tunnel: "building_passage" }, over = { bridge: "yes", layer: "1" };
+  const ways = [way(1, {}, -900, -150), way(2, over, -150, -45), way(3, passage, -45, -35), way(4, over, -35, 35), way(5, passage, 35, 45), way(6, over, 45, 150), way(7, {}, 150, 900)];
+  assert.ok(isOpen(ways[2], known, p) && !isOpen(ways[2], [], p), "only on a contributed bridge");
+  assert.ok(!isOpen(way(8, { tunnel: "yes" }, -45, -35), known, p));
+  const r = levels(ways.filter((w) => isOpen(w, known, p)), { to: (q) => p.to(q).map((v) => v / 2), ground: ([x]) => (Math.abs(x) < 100 ? 4 : 9), wet: ([x]) => Math.abs(x) < 100, known });
+  const middle = r.lines.flatMap((l) => l.path).filter((v) => Math.abs(r.V[v].x) < 45).map((v) => r.h[v]);
+  assert.ok(middle.length > 4 && middle.every((v) => Math.abs(v - 13) < 0.5), String(middle));
+});

@@ -5,6 +5,7 @@ import { readExtract } from "./extract.mjs";
 import { overpass } from "./net.mjs";
 import { layOut, levels, ROADS } from "./roads.mjs";
 import { heightOf, number, rowOf } from "./sections.mjs";
+import { cornersOf, coverOf, isOpen, placeModel, replacedBy, roadsOver } from "./models.mjs";
 import { clip, clipLine, join, landFrom } from "./shapes.mjs";
 
 const PATHS = { path: 1.6, footway: 1.6, track: 2.6, cycleway: 2 };
@@ -64,8 +65,8 @@ export function parksIn(map, center) {
 const isGreen = (t) => t.natural === "wood" || (t.leisure !== "stadium" && Boolean(t.leisure || t.landuse));
 
 /** `canopy` says whether a spot is under a treetop in the aerial photo. Without one, trees fill the mapped woods evenly. */
-export function buildScene({ center, reach, kind, map, hills = null, bridges = [], planted = [], canopy = null }) {
-  const p = project(center), half = halfOf(reach), h = half * 2, far = reach * 2;
+export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null }) {
+  const p = project(center), half = halfOf(reach), h = half * 2, far = reach * 2, known = knownBridges([...bridges, ...roadsOver(models)], p);
   const line = (g) => (g ?? []).filter(Boolean).map(p.to);
   const outers = (e) => (e.type === "way" ? [line(e.geometry)] : join(e.members.filter((m) => m.type === "way" && m.role !== "inner").map((m) => line(m.geometry)))).filter((c) => c.length > 3 && c[0][0] === c.at(-1)[0] && c[0][1] === c.at(-1)[1]).map((c) => c.slice(0, -1));
   const holes = (e) => (e.type === "way" ? [] : join(e.members.filter((m) => m.type === "way" && m.role === "inner").map((m) => line(m.geometry)))).filter((c) => c.length > 3).map((c) => c.slice(0, -1));
@@ -129,6 +130,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   for (const q of pieces) for (let i = Math.floor(q.box[0] / CELL); i <= Math.floor(q.box[2] / CELL); i++) for (let j = Math.floor(q.box[1] / CELL); j <= Math.floor(q.box[3] / CELL); j++) { const c = `${i},${j}`; if (!grid.has(c)) grid.set(c, []); grid.get(c).push(q); }
   const nearby = (box) => { const s = new Set(); for (let i = Math.floor(box[0] / CELL); i <= Math.floor(box[2] / CELL); i++) for (let j = Math.floor(box[1] / CELL); j <= Math.floor(box[3] / CELL); j++) for (const q of grid.get(`${i},${j}`) ?? []) s.add(q); return [...s]; };
 
+  const replaced = replacedBy(models), wings = new Map(models.filter((m) => m.partly).map((m) => [m.building, coverOf(m, center)]));
   const buildings = [], parts = [], facts = {}, stadiums = [];
   let group = 0;
   let recorded = 0, floors = 0;
@@ -137,13 +139,18 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     if (b.how === 2) recorded++; else if (b.how === 1) floors++;
     const about = { name: t["name:en"] ?? t.name, height: b.how ? Math.round(b.height * 10) / 10 : undefined, floors: number(t["building:levels"]) ?? undefined, year: t.start_date, architect: t.architect, use: t.building !== "yes" ? t.building : t.amenity ?? t.tourism ?? t.office, website: t.website, wikidata: t.wikidata };
     if (about.name || about.year || about.wikidata) facts[id] = Object.fromEntries(Object.entries(about).filter(([, v]) => v !== undefined));
+    // A contributed model stands here instead.
+    if (replaced.has(id)) continue;
     if ((t.building === "stadium" || t.leisure === "stadium") && b.size > 8000) { stadiums.push([Math.round(b.how && b.height >= 16 ? b.height : 26), ...ring.flat()]); continue; }
-    const mine = pieces.length ? nearby(box).filter((q) => {
+    let mine = pieces.length ? nearby(box).filter((q) => {
       if (q.used || q.box[0] > box[2] || q.box[2] < box[0] || q.box[1] > box[3] || q.box[3] < box[1]) return false;
       const c = middle(q.ring), pts = q.ring.map(([x, y]) => [x + (c[0] - x) * 0.06, y + (c[1] - y) * 0.06]);
       return pts.filter((v) => inside(v, ring)).length >= pts.length * 0.6;
     }) : [];
     let whole = false;
+    // Sections where a contributed model of one wing stands are left out.
+    const wing = wings.get(id);
+    if (wing) mine = mine.filter((q) => { const c = middle(q.ring); return [c, ...q.ring.map(([x, y]) => [(x + c[0]) / 2, (y + c[1]) / 2])].filter(wing).length < q.ring.length / 2; });
     group++;
     if (mine.length) {
       // The plain block goes only if its sections cover most of the ground it stood on.
@@ -155,10 +162,10 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
         if (mine.some((m) => (m.base < 6 || m.row[3] > 120) && inside(q, m.ring))) covered++;
       }
       whole = covered >= all * 0.65;
-      for (const m of mine) { m.used = true; if (whole || m.top > b.height + 1) parts.push([...m.row, group, id, ...m.ring.flat()]); }
+      for (const m of mine) { m.used = true; if (whole || wing || m.top > b.height + 1) parts.push([...m.row, group, id, ...m.ring.flat()]); }
       if (whole) { const top = Math.max(...mine.map((m) => m.top)); if (facts[id]) facts[id].height = Math.round(top * 10) / 10; }
     }
-    if (whole) continue;
+    if (whole || wing) continue;
     const row = rowOf(t, ring, b.height);
     // A recorded roof or color is worth drawing even without sections.
     if (row[2] || row[6] || row[7]) parts.push([...row, group, id, ...ring.flat()]);
@@ -182,7 +189,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     else if (t.leisure || t.landuse) put(green, e, 80);
     else if (t.man_made === "pier") put(piers, e, 20);
     else if (t.waterway) { if (t.tunnel) continue; const w = number(t.width) ?? (t.waterway === "river" ? 12 : 2.5); if (w > 5 || kind === "park") for (const l of clipLine(line(e.geometry), h)) streams.push([w, ...simplify(l, 2).flat()]); }
-    else if (t.highway && !t.tunnel && t.area !== "yes") { const w = ROADS[t.highway] ?? PATHS[t.highway]; if (ROADS[t.highway]) { drivable.push(e); continue; } for (const l of clipLine(line(e.geometry), h)) roads.push([w, ...simplify(l, 1.2).flat()]); }
+    else if (t.highway && isOpen(e, known, p) && t.area !== "yes") { const w = ROADS[t.highway] ?? PATHS[t.highway]; if (ROADS[t.highway]) { drivable.push(e); continue; } for (const l of clipLine(line(e.geometry), h)) roads.push([w, ...simplify(l, 1.2).flat()]); }
   }
   // Where a river meets the sea the map often draws it twice. The sea already shows outside the land, so only water inside the land is kept.
   const dry = (land ?? []).map((r) => [boxOf(r), r]), onLand = (q) => !land || dry.some(([b, r]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && inside(q, r));
@@ -200,7 +207,6 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
 
   // Every road's height, worked out from what it crosses.
   const up = groundFrom(hills);
-  const known = knownBridges(bridges, p);
   const twice = (f) => ([x, y]) => f([x * 2, y * 2]), solved = levels(drivable, { to: (q) => p.to(q).map((v) => v / 2), ground: twice(up), wet: twice(wetAt), known });
   const { roads: paved, decks, banks, posts } = layOut(solved, { wet: twice(wetAt), h, clip: clipLine, simplify });
   roads.push(...paved);
@@ -211,6 +217,14 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     const made = shapeBridge(b, center, heightAt);
     beams.push(...made.beams);
     for (const c of made.cables) { decks.push(c); deckColors.push(b.color); }
+  }
+
+  const shapes = models.map((m) => placeModel(m, center, up));
+
+  // The map often names only one part of a landmark, or gives the height of its lowest roof.
+  for (const m of models) {
+    const f = (facts[m.building] = { ...facts[m.building], name: m.name }), tall = Math.max(...cornersOf(m).map((c) => c[1])) / 10;
+    if (f.height && Math.abs(f.height - tall) > tall * 0.1) delete f.height;
   }
 
   // Trees: the mapped ones, then typical ones where the photo or the map shows woods and parks.
@@ -264,7 +278,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
 
   const flat = (rings) => rings.map((r) => r.flat());
   return {
-    scene: { reach, buildings, parts, stadiums, roads, green: flat([...woods, ...green]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(peaks.length && { peaks }) },
+    scene: { reach, buildings, parts, stadiums, roads, green: flat([...woods, ...green]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks }) },
     half,
     facts,
     trees: Buffer.from(list.buffer),

@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groundFrom, knownBridges } from "./bridges.mjs";
 import { boxOf, inside, project, simplify } from "./geo.mjs";
+import { isOpen, roadsOver } from "./models.mjs";
 import { overpass, RECENT } from "./net.mjs";
 import { layOut, levels, ROADS } from "./roads.mjs";
 import { clipLine } from "./shapes.mjs";
@@ -13,11 +14,13 @@ export async function refreshRoads(folder, say = () => {}, read = (q) => overpas
   const place = JSON.parse(readFileSync(join(folder, "place.json"), "utf8")), scene = JSON.parse(readFileSync(join(folder, "scene.json"), "utf8"));
   if (place.kind !== "city") throw new Error("Only a city's roads can be read again.");
   const p = project(place.center), k = place.reach * 2.2, a = p.from([-k, -k]), b = p.from([k, k]);
-  const ways = (await read(`[out:json][timeout:180][maxsize:1000000000];way["highway"~"^(${Object.keys(ROADS).join("|")})$"](${[a.lat, a.lon, b.lat, b.lon].map((n) => n.toFixed(5)).join(",")});out body geom;`)).filter(({ tags: t }) => !t.tunnel && t.area !== "yes");
-  const kept = join(folder, "bridges"), written = existsSync(kept) ? readdirSync(kept).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(kept, f), "utf8"))) : [];
+  const kept = (kind) => { const from = join(folder, kind); return existsSync(from) ? readdirSync(from).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(from, f), "utf8"))) : []; };
+  const written = [...kept("bridges"), ...roadsOver(kept("models"))];
+  const known = knownBridges(written, p);
+  const ways = (await read(`[out:json][timeout:180][maxsize:1000000000];way["highway"~"^(${Object.keys(ROADS).join("|")})$"](${[a.lat, a.lon, b.lat, b.lon].map((n) => n.toFixed(5)).join(",")});out body geom;`)).filter((w) => isOpen(w, known, p) && w.tags.area !== "yes");
   // Heights from a scan are better than worked out ones.
   const old = scene.decks ?? [], seen = /scan|lidar/i.test(place.heights ?? "") && old.length ? heightsOf(old) : undefined;
-  const { roads, decks, banks, posts, counts } = roadsOf(ways, scene, p, { known: knownBridges(written, p), seen }), thin = old.map((d, i) => [d, scene.deckColors?.[i] ?? ""]).filter(([d]) => d[0] < 2);
+  const { roads, decks, banks, posts, counts } = roadsOf(ways, scene, p, { known, seen }), thin = old.map((d, i) => [d, scene.deckColors?.[i] ?? ""]).filter(([d]) => d[0] < 2);
   // Some places leave the color of a bridge with cables to the viewer, which knows it. An empty color here would paint over that.
   const plain = !scene.deckColors && thin.length > 0;
   Object.assign(scene, { roads, decks: [...decks, ...thin.map(([d]) => d)], deckColors: plain ? undefined : [...decks.map(() => ""), ...thin.map(([, c]) => c)], banks, posts });

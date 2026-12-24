@@ -1,0 +1,13 @@
+{
+  "id": "w364313092",
+  "name": "Westminster Abbey",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 68.7,
+      "source": "https://www.westminster-abbey.org/abbey-commemorations/commemorations/nicholas-hawksmoor",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "Height of the west towers, given as 225 feet 4 inches."
+}

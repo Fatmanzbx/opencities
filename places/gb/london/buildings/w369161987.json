@@ -1,0 +1,13 @@
+{
+  "id": "w369161987",
+  "name": "St Paul's Cathedral",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 111,
+      "source": "https://www.wikidata.org/wiki/Q173882",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "Height to the top of the cross."
+}

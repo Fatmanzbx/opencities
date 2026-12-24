@@ -1,0 +1,13 @@
+{
+  "id": "w150920358",
+  "name": "Nelson's Column",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 51.66,
+      "source": "https://www.wikidata.org/wiki/Q842089",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "Height to the top of the statue."
+}

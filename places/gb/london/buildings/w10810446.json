@@ -1,0 +1,13 @@
+{
+  "id": "w10810446",
+  "name": "Westminster Cathedral",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 87,
+      "source": "https://www.wikidata.org/wiki/Q739364",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "Height of the bell tower."
+}

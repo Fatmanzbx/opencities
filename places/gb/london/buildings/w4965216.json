@@ -1,0 +1,13 @@
+{
+  "id": "w4965216",
+  "name": "Battersea Power Station",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 103.8,
+      "source": "https://www.skyscrapercenter.com/building/battersea-power-station-a/34419",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "Height to the top of the chimneys."
+}

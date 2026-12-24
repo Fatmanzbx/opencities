@@ -1,0 +1,13 @@
+{
+  "id": "w367652787",
+  "name": "Tower Bridge",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 65,
+      "source": "https://www.wikidata.org/wiki/Q83125",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "Height of the towers. The bridge's own site says their crests are almost 63 m above the road."
+}
