@@ -51,7 +51,7 @@ export function fromWikidata({ claims }) {
 
 /** Wikidata has these only in traditional characters. */
 const SIMPLIFIED = { "Grade I listed building": "一级登录建筑", "Grade II* listed building": "二级*登录建筑", "Grade II listed building": "二级登录建筑" };
-const INSTITUTION = /^(museum|arts_centre|gallery|university|college|school|hospital|library|theatre|company|government|attraction)$/;
+const INSTITUTION = /^(museum|arts_centre|gallery|university|college|school|hospital|library)$/;
 /** Whether the map's year is probably not when the building went up: it is the year an institution was founded, or is far from every year Wikidata gives. */
 export function doubts(year, use, { claims }) {
   const mine = Number(year?.match(/^\d{4}/)?.[0]), theirs = ["P571", "P1619"].flatMap((p) => best(claims, p)).filter((d) => d.precision >= 9 && d.time[0] === "+").map((d) => Number(d.time.slice(1, 5)));
@@ -66,7 +66,7 @@ async function namesOf(ids) {
   for (const some of chunks([...ids].sort(), 50)) {
     const { entities } = await ask("www.wikidata.org", { action: "wbgetentities", ids: some.join("|"), props: "labels|claims", languages: ["en", "mul", "zh-cn", "zh-hans", ...Object.keys(LANGUAGES)].join("|") });
     for (const id of some) {
-      const l = entities[id]?.labels ?? {}, en = l.en?.value ?? l.mul?.value;
+      const l = entities[id]?.labels ?? {}, en = (l.en?.value ?? l.mul?.value)?.replace(/\.? \([^)]*\)$/, "");
       if (!en || entities[id].claims?.P31?.some((c) => ONLY_A_NAME.has(c.mainsnak.datavalue?.value.id))) continue;
       const own = { zh: SIMPLIFIED[en] ?? (l["zh-cn"] ?? l["zh-hans"] ?? l.zh)?.value, es: l.es?.value, fr: l.fr?.value, ja: l.ja?.value };
       names[id] = { en, ...Object.fromEntries(Object.entries(own).filter(([, v]) => v && v !== en)) };

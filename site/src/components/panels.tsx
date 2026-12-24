@@ -116,7 +116,7 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
       )}
       <p className="flex flex-wrap gap-2">
         {site && <Go href={site}>{t("fact.website")}</Go>}
-        <Go href={`https://www.google.com/maps/dir/?${new URLSearchParams({ api: "1", destination: at.join(",") })}`}>{t("link.directions")}</Go>
+        <Go href={`https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: named ? [named, a.address, place.name].filter(Boolean).join(", ") : at.join(",") })}`}>{t("link.google")}</Go>
         {a.record && <Go href={a.record}>{t("link.record")}</Go>}
       </p>
       <Copy fold label={t("improve")} text={contributePrompt(text, { place, building: { id, name: named, at } })} />
