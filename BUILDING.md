@@ -133,5 +133,5 @@ People can walk around every place, so the same data is also seen from eye level
 - **Collisions** use building outlines and bridges. People still pass through trees, lamp posts and cars.
 - **Buildings without a map id** can't be tapped, but they must still stop people who walk. `solidsOf(data, ground, true)` includes them.
 - **Roofs:** people jump very high and land on roofs, so `explore/roofs.ts` reads the roof that is drawn, not the recorded height.
-- **Avatars** are kept outside this repository, like the music, because their license doesn't let others reuse them. The local site loads them from opencities.dev's storage.
+- **Avatars** are kept outside this repository, like the music, because their license doesn't let others reuse them. The local site loads them from opencities.dev's storage. A person and an outfit are separate files on the same skeleton, so any head fits any outfit: `heads/a.glb` with `outfits/astronaut.glb` is the avatar `a+astronaut`.
 - **Ideas to try:** shopfronts from `street.json`, better trees up close, and the ground of parks and plazas.

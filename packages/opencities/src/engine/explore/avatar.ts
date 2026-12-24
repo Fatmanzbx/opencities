@@ -9,10 +9,21 @@ const CLIPS: Clip[] = ["idle", "run", "jump"];
 const OFF = 0.53, TOP = 0.83, DOWN = 1.1, UP = 1.85;
 type Light = ReturnType<typeof buildLight>["uniforms"];
 
-/** A person, about 1.7 meters tall. Every avatar has the same skeleton, so one set of movements fits all of them. */
+/** Puts a person's head on the skeleton of an outfit, so both move as one. */
+function wear(outfit: THREE.Object3D, head: THREE.Object3D) {
+  const skin = (o: THREE.Object3D) => { let found: THREE.SkinnedMesh | null = null; o.traverse((x) => { if (x instanceof THREE.SkinnedMesh) found = x; }); return found as THREE.SkinnedMesh | null; };
+  const clothes = skin(outfit), face = skin(head);
+  if (!clothes || !face) throw new Error("This avatar has no skeleton.");
+  const bones = new Map(clothes.skeleton.bones.map((b) => [b.name, b]));
+  clothes.parent!.add(face);
+  face.bind(new THREE.Skeleton(face.skeleton.bones.map((b) => bones.get(b.name)!), face.skeleton.boneInverses), face.bindMatrix);
+}
+
+/** A person, about 1.7 meters tall. Every avatar has the same skeleton, so one set of movements fits all of them. A name such as "a+astronaut" puts person "a" in another outfit. */
 export async function loadAvatar(folder: string, name: string) {
-  const loader = new GLTFLoader();
-  const [{ scene: body }, ...clips] = await Promise.all([loader.loadAsync(`${folder}/${name}.glb`), ...CLIPS.map((c) => loader.loadAsync(`${folder}/clips/${c}.glb`))]);
+  const loader = new GLTFLoader(), [person, outfit] = name.split("+");
+  const [{ scene: body }, head, ...clips] = await Promise.all([loader.loadAsync(`${folder}/${outfit ? `outfits/${outfit}` : person}.glb`), outfit ? loader.loadAsync(`${folder}/heads/${person}.glb`) : null, ...CLIPS.map((c) => loader.loadAsync(`${folder}/clips/${c}.glb`))]);
+  if (head) wear(body, head.scene);
   const group = new THREE.Group(), sky = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight(), owned: { dispose: () => void }[] = [];
   body.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
@@ -35,6 +46,8 @@ export async function loadAvatar(folder: string, name: string) {
   middle.position.y = 0.9;
   body.updateMatrixWorld(true);
   const glider = wingsOf(body);
+  // A cape and wings in two colors would fight.
+  if (outfit === "hero") glider.wings.material.color.setHex(0xf0605a, THREE.LinearSRGBColorSpace);
   glider.wings.position.y = -0.9;
   body.position.y -= 0.9;
   middle.add(body, glider.wings);
