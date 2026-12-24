@@ -1,0 +1,114 @@
+{
+  "id": "sg/singapore",
+  "name": "Singapore",
+  "region": null,
+  "country": "Singapore",
+  "names": {
+    "zh": {
+      "name": "新加坡",
+      "region": null
+    },
+    "es": {
+      "name": "Singapur",
+      "region": null
+    },
+    "fr": {
+      "name": "Singapour",
+      "region": null
+    },
+    "ja": {
+      "name": "シンガポール",
+      "region": null
+    },
+    "de": {
+      "name": "Singapur",
+      "region": null
+    },
+    "pt": {
+      "name": "Singapura",
+      "region": null
+    },
+    "it": {
+      "name": "Singapore",
+      "region": null
+    },
+    "ko": {
+      "name": "싱가포르",
+      "region": null
+    },
+    "hi": {
+      "name": "सिंगापुर",
+      "region": null
+    }
+  },
+  "kind": "city",
+  "center": [
+    1.2868,
+    103.8545
+  ],
+  "reach": 6000,
+  "population": 5535002,
+  "populationSource": "https://www.openstreetmap.org/relation/17140517",
+  "qualifies": "Singapore has about 5,535,002 people.",
+  "osm": "relation/17140517",
+  "wikidata": "Q334",
+  "style": "singapore",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": null,
+  "most": 35000,
+  "counts": {
+    "mapped": 34690,
+    "drawn": 34690,
+    "recorded": 2220,
+    "floors": 10891,
+    "guessed": 21579,
+    "sections": 8199,
+    "bridges": 909,
+    "trees": 51152,
+    "mappedTrees": 2013
+  },
+  "relief": 41,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "view": {
+    "at": [
+      1.2838,
+      103.8606
+    ],
+    "facing": 128,
+    "distance": 900,
+    "rise": 0.2,
+    "lookUp": 60
+  },
+  "walk": {
+    "at": [
+      1.28675,
+      103.8543
+    ],
+    "facing": 118
+  },
+  "unfinished": [
+    {
+      "id": "w1417491765",
+      "why": "Promenade Peak, a tower at 1 Zion Promenade that is still being built. It is expected in 2031.",
+      "source": "https://propertyportal.era.com.sg/new-launches/detail/28177831",
+      "checked": "2026-12-24"
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ]
+}

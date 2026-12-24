@@ -6,7 +6,7 @@ import { readExtract } from "./extract.mjs";
 import { fallsFrom } from "./falls.mjs";
 import { overpass } from "./net.mjs";
 import { layOut, levels, ROADS } from "./roads.mjs";
-import { heightOf, number, ROOFS, rowOf, solemn, STONE } from "./sections.mjs";
+import { heightOf, number, ROOFS, rowOf, solemn, STONE, underside } from "./sections.mjs";
 import { cut, slits, piecesOf, roofRow, sharedWalls } from "./mansard.mjs";
 import { cornersOf, coverOf, isOpen, placeModel, replacedBy, roadsOver } from "./models.mjs";
 import { clip, clipLine, join, landFrom } from "./shapes.mjs";
@@ -116,6 +116,14 @@ export function nearRoads(roads, up) {
   return ([x, y]) => ((seen.get(key(Math.round(x / CELL), Math.round(y / CELL))) ?? FAR * 2) * CELL) / 2 + 2 * up([x, y]);
 }
 
+/** Takes buildings off the map, with the sections that stand inside them. */
+export function leaveOut(map, ids) {
+  const lineOf = (b) => (b.geometry ?? b.members?.find((m) => m.role === "outer")?.geometry ?? []).filter(Boolean).map((q) => [q.lon, q.lat]);
+  const out = new Set(ids), rings = map.buildings.filter((b) => out.has(b.type[0] + b.id)).map(lineOf).filter((r) => r.length > 3);
+  map.buildings = map.buildings.filter((b) => !out.has(b.type[0] + b.id));
+  map.parts = map.parts.filter((b) => { const line = lineOf(b); return line.length < 4 || !rings.some((r) => inside(middle(line), r)); });
+}
+
 /** `canopy` says whether a spot is under a treetop in the aerial photo. Without one, trees fill the mapped woods evenly. */
 export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null, most = mostFor(reach), beyond = null, fame = {} }) {
   const p = project(center), half = halfOf(reach), h = half * 2, far = reach * 2, known = knownBridges([...bridges, ...roadsOver(models)], p);
@@ -133,7 +141,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     const t = e.tags ?? {};
     // A contributed bridge brings its own towers.
     if (t["bridge:support"] && supports.some((q) => Math.hypot(...middle(outers(e)[0] ?? [[1e9, 1e9]]).map((v, i) => v - q[i])) < 120)) continue;
-    if (/^(roof|no|ruins|construction)$/.test(t.building) || t.location === "underground") continue;
+    if (/^(roof|no|ruins|construction)$/.test(t.building) || t.construction === "yes" || t.location === "underground") continue;
     const ring = tidy(simplify(outers(e).sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)))[0] ?? [], 0.7));
     if (!ring || area(ring) < 12) continue;
     const away = Math.hypot(...middle(ring));
@@ -244,9 +252,9 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     }
     if (whole || wing) continue;
     if (b.pieces.length) { for (const q of b.pieces) parts.push([...(roofRow(q, joined, roll(b.n, 6)) ?? [Math.round(q.official.eaves * 2), 0, 0, 0, 0, 4, STONE, ""]), group, id, ...q.ring.flat()]); continue; }
-    const row = b.row ?? rowOf(t, ring, b.height);
+    const under = b.how ? underside(t, b.height) : 0, row = under ? rowOf(t, ring, b.height, under) : b.row ?? rowOf(t, ring, b.height);
     // A recorded roof or color is worth drawing even without sections.
-    if (row[2] || row[6] || row[7]) parts.push([...row, group, id, ...ring.flat()]);
+    if (under || row[2] || row[6] || row[7]) parts.push([...row, group, id, ...ring.flat()]);
     else buildings.push([id, Math.round(b.height * 2), ...ring.flat()]);
   }
 
