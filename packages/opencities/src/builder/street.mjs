@@ -4,7 +4,7 @@ import { join } from "node:path";
 import timeZoneAt from "@photostructure/tz-lookup";
 import { CLOSED } from "../sources.mjs";
 import { introsFor } from "./intros.mjs";
-import { overpass } from "./net.mjs";
+import { overpass, RECENT } from "./net.mjs";
 import { number } from "./sections.mjs";
 
 const AMENITY = "restaurant|cafe|fast_food|bar|pub|ice_cream|food_court|pharmacy|bank|cinema|theatre|nightclub", ISSHOP = new RegExp(`^(${AMENITY})$`);
@@ -52,7 +52,7 @@ export function liftedFrom(elements) {
 export async function addStreet(folder, say) {
   const json = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = json("place.json"), scene = json("scene.json"), facts = json("facts.json"), [lat, lon] = place.center, today = new Date().toISOString().slice(0, 10);
   const dLat = scene.reach / 111320, dLon = dLat / Math.cos((lat * Math.PI) / 180), box = `(${[lat - dLat, lon - dLon, lat + dLat, lon + dLon].map((n) => n.toFixed(5)).join(",")})`;
-  const ask = (filters, out) => overpass(`[out:json][timeout:180];(${filters.map((f) => `nwr${f}${box};`).join("")});out ${out};`);
+  const ask = (filters, out) => overpass(`[out:json][timeout:180];(${filters.map((f) => `nwr${f}${box};`).join("")});out ${out};`, { maxAge: RECENT });
   let missing = false;
   try {
     const shops = shopsFrom(await ask([`["name"]["amenity"~"^(${AMENITY})$"]`, '["name"]["shop"]'], "tags center")), drawn = new Set([...scene.buildings.map((b) => b[0]), ...(scene.parts ?? []).map((p) => p[9])]);

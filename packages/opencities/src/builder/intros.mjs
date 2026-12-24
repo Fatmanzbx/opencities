@@ -1,5 +1,5 @@
 // Finds a short Wikipedia introduction for each building that has an article of its own.
-import { getJson } from "./net.mjs";
+import { getJson, RECENT } from "./net.mjs";
 
 /** How far an article's location may be from the building it is about, in meters: linked by the map, or only by its name. */
 const LINKED = 350, NAMED = 120;
@@ -10,7 +10,7 @@ async function ask(host, params) {
   for (let i = 0; ; i++) {
     const began = Date.now();
     try {
-      const answer = await getJson(url);
+      const answer = await getJson(url, { maxAge: RECENT });
       if (answer.error) throw new Error(answer.error.info);
       if (Date.now() - began > 40) await wait(1200);
       return answer;
