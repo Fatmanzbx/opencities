@@ -93,7 +93,7 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 - `legs`, `legThickness` (half a leg's width), `towerWidth` (between the outer legs, if wider than the road), `crossbars` (heights in meters) and `braced` shape the towers. `cables` lists how far each cable is from the middle.
 - `color`, `towerColor`, `facts`, `shapeSources` and `notes` work as they do for buildings.
 
-`places/us/new-york/bridges/` has four examples, and `places/us/boston/bridges/` has a cable-stayed one.
+`places/us/new-york/bridges/` has five examples, and `places/us/boston/bridges/` has a cable-stayed one.
 
 ## Add a business
 
