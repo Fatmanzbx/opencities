@@ -1,0 +1,15 @@
+{
+  "id": "w299783476",
+  "name": "Flack Block",
+  "by": "gdilla",
+  "shapeSources": [
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2015",
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2009",
+    "https://www.openstreetmap.org/way/299783476"
+  ],
+  "notes": "City of Vancouver 2015 outline 6538315 and 2009 LiDAR heights above grade. Colours and windows are estimates.",
+  "sections": [
+    {"outline":[[49.2827506,-123.1093041],[49.2826777,-123.1089035],[49.2824456,-123.1090005],[49.2824424,-123.1089827],[49.2824312,-123.1089876],[49.2824808,-123.1092597],[49.2825624,-123.1093841]],"top":19.83,"wall":"#e4d9c5","roofColor":"#928a80","windows":"separate"},
+    {"outline":[[49.2824456,-123.1090005],[49.2824424,-123.1089827],[49.2824312,-123.1089876],[49.2824808,-123.1092597],[49.2825261,-123.1093288],[49.2825429,-123.1093222],[49.2825464,-123.1093436],[49.282726,-123.1092631],[49.2826965,-123.1091095],[49.2825994,-123.109153],[49.2825841,-123.109073],[49.2826965,-123.1090224],[49.282674,-123.108905]],"top":23.06,"wall":"#e4d9c5","roofColor":"#928a80","windows":"separate","base":19.83}
+  ]
+}

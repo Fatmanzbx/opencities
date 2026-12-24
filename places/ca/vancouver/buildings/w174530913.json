@@ -1,0 +1,16 @@
+{
+  "id": "w174530913",
+  "name": "Vancouver Maritime Museum",
+  "by": "gdilla",
+  "shapeSources": [
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2015",
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2009",
+    "https://www.openstreetmap.org/way/174530913"
+  ],
+  "notes": "City of Vancouver 2015 outline 6547585 and 2009 LiDAR heights above grade. Colours and windows are estimates. The ship hall roof is estimated from the width of its footprint.",
+  "sections": [
+    {"outline":[[49.2775627,-123.147324],[49.2776701,-123.1473199],[49.277666,-123.147072],[49.2773173,-123.1470853],[49.2773214,-123.1473372],[49.2775628,-123.147328]],"top":11.9,"wall":"#88b5c2","roofColor":"#436a92","windows":"glass","roof":"gable","roofHeight":11.9},
+    {"outline":[[49.2775113,-123.1474784],[49.2774448,-123.147481],[49.2774535,-123.148012],[49.2774419,-123.1480126],[49.2774424,-123.1480422],[49.2774539,-123.1480418],[49.2774546,-123.148077],[49.2776367,-123.14807],[49.277627,-123.147474],[49.2775652,-123.1474764],[49.2775628,-123.147328],[49.2775089,-123.14733]],"top":4.62,"wall":"#e9e5d9","roofColor":"#c8c3b8","windows":"bands"},
+    {"outline":[[49.2775113,-123.1474784],[49.2774456,-123.147481],[49.2774565,-123.1480745],[49.2776367,-123.1480668],[49.277627,-123.147474],[49.2775652,-123.1474764],[49.2775648,-123.1474542],[49.277511,-123.1474564]],"top":7.11,"wall":"#e9e5d9","roofColor":"#c8c3b8","windows":"bands","base":4.62}
+  ]
+}
