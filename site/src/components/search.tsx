@@ -23,7 +23,7 @@ export function Search({ places, place, buildings, onPlace, onBuilding, onAdd, c
     return [
       ...found.slice(0, 5).map((p) => ({ key: p.id, name: p.name, note: p.kind === "park" ? t("search.park", { where: where(p) }) : where(p), go: () => onPlace(p) })),
       ...near.slice(0, 4).map(([id, f]) => ({ key: id, name: f.name!, note: t("search.building", { place: place.name }), go: () => onBuilding(id) })),
-      ...(found.some((p) => plain(p.name) === q || plain(`${p.name} ${p.region}`) === q) || near.some(([, f]) => plain(f.name!) === q) || q.length < 3 ? [] : [{ key: "build", name: t("search.add", { name: title }), note: t("search.build"), go: () => onAdd(title), build: true }]),
+      ...(found.some((p) => [p.name, p.english ?? ""].some((n) => plain(n) === q) || plain(`${p.name} ${p.region}`) === q) || near.some(([, f]) => plain(f.name!) === q) || q.length < 3 ? [] : [{ key: "build", name: t("search.add", { name: title }), note: t("search.build"), go: () => onAdd(title), build: true }]),
     ];
   }, [t, where, query, places, place, buildings, onPlace, onBuilding, onAdd]);
   const choose = (r?: Row) => { if (!r) return; setQuery(""); setOpen(false); input.current?.blur(); r.go(); };

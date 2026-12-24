@@ -8,7 +8,7 @@ import { Divider, WIDTH } from "./divider";
 import { Footer, Header } from "./header";
 import { ContributePanel, PickedPanel, UsePanel } from "./panels";
 import { Search } from "./search";
-import { useText, useWhere } from "./text";
+import { usePlaces, useText, useWhere } from "./text";
 import { Handle, type Height, HEIGHTS } from "./sheet";
 import { Walk, WalkButton } from "./walk";
 import { type Sky, TimeOfDay, Weather } from "./weather";
@@ -18,9 +18,9 @@ const Explore = dynamic(() => import("./explore").then((m) => m.Explore), { ssr:
 export type Page = "contribute" | "use" | "explore";
 export type To = { page?: Page; building?: string };
 
-export function Home({ places, id, page, building, onGo }: { places: Listed[]; id: string; page?: Page; building?: string; onGo: (id: string, to?: To) => void }) {
-  const { t } = useText(), { where } = useWhere(), said = useRef(t);
-  said.current = t;
+export function Home({ places: all, id, page, building, onGo }: { places: Listed[]; id: string; page?: Page; building?: string; onGo: (id: string, to?: To) => void }) {
+  const { t } = useText(), { where } = useWhere(), said = useRef("");
+  const places = usePlaces(all);
   const [picked, setPicked] = useState<Picked | null>(null), exploring = page === "explore", panel = page === "contribute" ? "add" : page === "use" ? "use" : picked ? "picked" : "home";
   // What someone searched for stays out of the address. A crafted link could otherwise put words into the prompt people copy.
   const [subject, setSubject] = useState("");
@@ -38,6 +38,7 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
   const pass = (to: Time) => { timeNow.current = to; setTime(to); city.current?.time(to); };
   const settle = useCallback((h: Height) => setHeight((was) => { setRising(was === "closed" && h !== "closed"); return h; }), []);
   const place = places.find((p) => p.id === id)!;
+  said.current = t("map.label", { place: place.name });
   // Walking fills the page, and leaving goes back to the map as it was.
   const [walk, setWalk] = useState<"pick" | "walk" | null>(null), wasFull = useRef(false);
   const stroll = (to: "walk" | null) => { if (to) { wasFull.current = full; setFull(true); } else if (walk === "walk") setFull(wasFull.current); setWalk(to); };
@@ -69,7 +70,7 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
     if (!seen) return;
     setState("loading");
     const remove = mountCity(box.current!, {
-      place: id, base: "/places", label: said.current("map.label", { place: places.find((p) => p.id === id)!.name }),
+      place: id, base: "/places", label: said.current,
       onReady: (c) => { city.current = c; setState("ready"); if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
       onError: (e) => setState(e.message),
       onPick: (p) => {
@@ -81,7 +82,7 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
       },
     });
     return () => { city.current = null; remove(); };
-  }, [id, places, seen, reveal]);
+  }, [id, seen, reveal]);
 
   /** Opens a page, or the city itself. */
   const show = useCallback((to?: Page) => { city.current?.select(null); side.current?.scrollTo(0, 0); onGo(id, { page: to }); }, [id, onGo]);

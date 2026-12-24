@@ -40,6 +40,18 @@ export async function lookUp(query) {
   return { name: hit.name, region: a.state ?? a.province ?? a.region ?? null, country: a.country ?? null, code: a.country_code ?? "xx", center: [Number(hit.lat), Number(hit.lon)], kind, population, populationSource, wikidata, osm: `${hit.osm_type}/${hit.osm_id}` };
 }
 
+/** What other languages call a place and its region, from OpenStreetMap. The site has a file for each of these languages. */
+export async function namesOf(osm, languages = ["zh", "es", "fr", "ja"]) {
+  const names = {}, [type, id] = osm.split("/");
+  for (const l of languages) {
+    const [hit] = await getJson(`https://nominatim.openstreetmap.org/lookup?${new URLSearchParams({ osm_ids: `${type[0].toUpperCase()}${id}`, format: "jsonv2", addressdetails: "1", "accept-language": l === "zh" ? "zh-Hans,zh-CN,zh" : l })}`), a = hit?.address ?? {};
+    // The free service takes one question a second.
+    await new Promise((r) => setTimeout(r, 1100));
+    if (hit?.name) names[l] = { name: hit.name, region: a.state ?? a.province ?? a.region ?? null };
+  }
+  return names;
+}
+
 /** Where to center the map: "lat, lon", or the name of a spot such as "Yosemite Village". */
 export async function spot(text) {
   const n = text.split(",").map(Number);

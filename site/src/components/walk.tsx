@@ -4,7 +4,11 @@ import type { CityView } from "opencities/engine";
 import { useText } from "./text";
 
 const KEY = "opencities-avatar", FOLDER = "/avatars";
-const AVATARS = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
+const PEOPLE = ["a", "b", "c", "d", "e", "f", "g", "h", "i"], OUTFITS = ["hoodie", "hero", "aviator", "astronaut"] as const;
+type Outfit = (typeof OUTFITS)[number];
+/** People come in the hoodie, so only the other outfits are named. */
+const nameOf = (person: string, outfit: Outfit) => (outfit === "hoodie" ? person : `${person}+${outfit}`);
+const look = (person: string, outfit: Outfit) => `${FOLDER}/looks/${nameOf(person, outfit).replace("+", "-")}.webp`;
 type Walker = Awaited<ReturnType<CityView["explore"]>>;
 const KEYS: Record<string, string> = { KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", ShiftLeft: "fast", ShiftRight: "fast", Space: "glide" };
 
@@ -19,22 +23,23 @@ export const WalkButton = ({ place, onClick }: { place: string; onClick: () => v
   );
 };
 
-/** Choosing who to be, then walking around the city as them. */
+/** Choosing a person and an outfit, then walking around the city as them. */
 export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; onStep: (to: "walk" | null) => void }) {
-  const { t } = useText(), [last, setLast] = useState(""), [state, setState] = useState<"idle" | "loading" | "failed">("idle"), [help, setHelp] = useState(true);
+  const { t } = useText(), [person, setPerson] = useState("a"), [outfit, setOutfit] = useState<Outfit>("hoodie"), [state, setState] = useState<"idle" | "loading" | "failed">("idle"), [help, setHelp] = useState(true);
   const [big, setBig] = useState(false), bigNow = useRef(big);
   bigNow.current = big;
   const me = useRef<Walker | null>(null), area = useRef<HTMLDivElement>(null), first = useRef<HTMLButtonElement>(null), done = useRef(onStep);
   done.current = onStep;
   useEffect(() => {
-    try { setLast(localStorage.getItem(KEY) ?? ""); } catch { /* storage is blocked */ }
+    try { const [p, o] = (localStorage.getItem(KEY) ?? "").split("+"); if (PEOPLE.includes(p)) setPerson(p); setOutfit(OUTFITS.find((x) => x === o) ?? "hoodie"); } catch { /* storage is blocked */ }
     const held = city.current;
     return () => { me.current = null; held?.leave(); };
   }, [city]);
 
   useEffect(() => { if (ready && step === "pick") first.current?.focus({ preventScroll: true }); }, [ready, step]);
 
-  const start = async (a: string) => {
+  const start = async () => {
+    const a = nameOf(person, outfit);
     setState("loading");
     try { localStorage.setItem(KEY, a); } catch { /* storage is blocked */ }
     try {
@@ -67,16 +72,28 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
   const from = useRef<{ id: number; x: number; y: number } | null>(null);
   if (step === "pick") return (
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/45 p-4" onPointerDown={(e) => { if (e.target === e.currentTarget) onStep(null); }}>
-    <div role="dialog" aria-modal="true" aria-label={t("walk.pick")} className="w-full max-w-sm rounded-xl border border-white/15 bg-[#0a0a0a]/95 p-4 text-white shadow-2xl">
+    <div role="dialog" aria-modal="true" aria-label={t("walk.pick")} className="w-full max-w-md rounded-xl border border-white/15 bg-[#0a0a0a]/95 p-4 text-white shadow-2xl">
       <div className="mb-3 flex items-center justify-between gap-2"><h2 className="text-2xl">{t("walk.pick")}</h2>
         <button onClick={() => onStep(null)} aria-label={t("walk.close")} className="-my-1.5 -mr-1.5 grid size-11 place-items-center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
-      <div className="grid grid-cols-3 gap-2.5">
-        {AVATARS.map((a, i) => (
-          <button key={a} ref={i ? undefined : first} disabled={!ready || state === "loading"} onClick={() => start(a)} aria-label={t("walk.avatar", { n: i + 1 })} className={`overflow-hidden rounded-md border-2 hover:border-white disabled:opacity-50 ${a === last ? "border-[#f3c56b]" : "border-transparent"}`}>
-            <img src={`${FOLDER}/looks/${a}.jpg`} alt="" width={160} height={160} className="aspect-square w-full object-cover" />
+      <div className="grid grid-cols-[2fr_3fr] gap-3">
+        <img src={look(person, outfit)} alt="" width={360} height={600} className="h-full w-full rounded-lg bg-linear-to-b from-[#7fb2dc] to-[#f6dcc0] object-contain p-2" />
+        <div role="group" aria-label={t("walk.person")} className="grid grid-cols-3 gap-2">
+          {PEOPLE.map((a, i) => (
+            <button key={a} ref={i ? undefined : first} onClick={() => setPerson(a)} aria-pressed={a === person} aria-label={t("walk.avatar", { n: i + 1 })} className={`overflow-hidden rounded-md border-2 hover:border-white ${a === person ? "border-[#f3c56b]" : "border-transparent"}`}>
+              <img src={`${FOLDER}/looks/${a}.jpg`} alt="" width={160} height={160} className="aspect-square w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div role="group" aria-label={t("walk.outfit")} className="mt-3 grid grid-cols-4 gap-2">
+        {OUTFITS.map((o) => (
+          <button key={o} onClick={() => setOutfit(o)} aria-pressed={o === outfit} className={`overflow-hidden rounded-md border-2 bg-white/10 text-[13px] hover:border-white ${o === outfit ? "border-[#f3c56b]" : "border-transparent"}`}>
+            <img src={look(person, o)} alt="" width={360} height={600} className="aspect-square w-full object-cover object-[50%_18%]" />
+            <span className="block truncate px-1 py-1.5">{t(`walk.outfit.${o}`)}</span>
           </button>
         ))}
       </div>
+      <button disabled={!ready || state === "loading"} onClick={start} className="mt-3 min-h-12 w-full rounded-lg bg-[#f3c56b] text-lg font-semibold text-black hover:brightness-105 disabled:opacity-60">{t("walk.start")}</button>
       {(state !== "idle" || !ready) && <p role="status" className="mt-3 text-[15px]">{t(state === "failed" ? "walk.failed" : "walk.loading")}</p>}
     </div>
     </div>

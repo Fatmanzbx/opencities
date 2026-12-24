@@ -3,6 +3,12 @@
   "name": "Washington, DC",
   "region": "District of Columbia",
   "country": "United States",
+  "names": {
+    "zh": {"name": "华盛顿", "region": "哥伦比亚特区"},
+    "es": {"name": "Washington D. C.", "region": "Distrito de Columbia"},
+    "fr": {"name": "Washington", "region": "District de Columbia"},
+    "ja": {"name": "ワシントンD.C.", "region": "コロンビア特別区"}
+  },
   "kind": "city",
   "center": [
     38.87099561,

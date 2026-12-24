@@ -3,6 +3,12 @@
   "name": "Chicago",
   "region": "Illinois",
   "country": "United States",
+  "names": {
+    "zh": {"name": "芝加哥", "region": "伊利诺伊州"},
+    "es": {"name": "Chicago", "region": "Illinois"},
+    "fr": {"name": "Chicago", "region": "Illinois"},
+    "ja": {"name": "シカゴ", "region": "イリノイ州"}
+  },
   "kind": "city",
   "center": [
     41.88639671,

@@ -3,6 +3,12 @@
   "name": "Boston",
   "region": "Massachusetts",
   "country": "United States",
+  "names": {
+    "zh": {"name": "波士顿", "region": "马萨诸塞州"},
+    "es": {"name": "Boston", "region": "Massachusetts"},
+    "fr": {"name": "Boston", "region": "Massachusetts"},
+    "ja": {"name": "ボストン", "region": "マサチューセッツ州"}
+  },
   "kind": "city",
   "center": [
     42.358,
