@@ -61,6 +61,12 @@ What we have learned so far about building cities, towns and national parks, and
 - **Ratings aren't saved.** Google's terms don't allow its ratings on another map.
 - **Introductions** need an article within 350 m of a building the map links to Wikidata, or within 120 m of one with the same name. A building with no name on the map gets none.
 - **Buildings above a street:** a `layer` tag isn't enough to raise one, because people also give it to ordinary buildings over a tunnel. The United States Capitol has one. The map must give the underside's height, call it a bridge, or show a station with a street beneath it. The height is a typical 5 m when the map doesn't say.
+## Time of day
+
+- **All light comes from one set of values.** `engine/light.ts` holds the colors and sun position for each time, and every shader reads them. Don't write a sun direction or light color into a shader.
+- **The sun's light never sits very low.** Shadows get longer without limit as it drops, so sunrise and sunset light comes from higher than the sun you see.
+- **See-through layers draw after solid ones, whatever their order number.** A glow on the ground needs the depth test, or it paints over whatever stands on it.
+- **Which windows, lamps and crowns are lit is made up.** They aren't records of the real buildings.
 
 ## Speed
 
