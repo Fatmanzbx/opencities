@@ -3,30 +3,48 @@ import type { buildCity } from "../build.ts";
 import type { Deck } from "../hills.ts";
 import { pick, type Solid } from "../pick.ts";
 import { loadAvatar } from "./avatar.ts";
+import { type Car, loadCar } from "./car.ts";
 import { worldOf } from "./collide.ts";
 import { roofsOf } from "./roofs.ts";
+import { driveOf } from "./drive.ts";
 import { FALL, glideOf, launch } from "./jump.ts";
 import { streetNear } from "./street-near.ts";
 import { streetsOf } from "./streets.ts";
 
-type Setting = { city: ReturnType<typeof buildCity>; solids: Solid[]; decks: Deck[]; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number };
+type Setting = { city: ReturnType<typeof buildCity>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number };
 /** Where someone starts, in the scene's meters. */
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean };
-const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45;
+const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
+/** What someone is doing, for the buttons on the screen. */
+export type Doing = { driving: boolean; gliding: boolean };
 
-/** Someone in the city, seen from behind. */
-export async function explorer({ city, solids, decks, green, roads, reach }: Setting, folder: string, name: string, start: Start) {
+/** Someone in the city, on foot or in a car, seen from behind. */
+export async function explorer({ city, renderer, solids, decks, green, roads, reach }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name), world = worldOf(solids, city.ground, decks, roofsOf(city.shapes()));
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
   let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, soaring = false, above = 0, close = 0, jumps = 0, from = 0, speed = 1, sideways = 0, forward = 0;
+  /** `wings` is on from the moment someone asks to glide until they land or ask again. */
+  let wings = false, driving = false, car: Car | null = null, coming: Promise<Car> | null = null, left = false, alone = 0, tell: (d: Doing) => void = () => {};
+  const drive = driveOf(world), say = () => tell({ driving, gliding: wings });
   /** Puts the person beside the nearest street or on the nearest bridge, never inside a building. */
   const go = (px: number, pz: number, exact = false) => {
-    const side = exact ? null : streetNear(roads, decks, px, pz), facing = yaw;
+    const side = exact ? null : streetNear(roads, decks, px, pz, driving), facing = yaw;
     if (side) { at.set(side.x, side.y ?? world.ground(side.x, side.z), side.z); yaw = Math.cos(side.along - facing) < 0 ? side.along + Math.PI : side.along; }
     else at.set(px, world.ground(px, pz), pz);
-    world.push(at, RADIUS, TALL);
+    if (!driving) world.push(at, RADIUS, TALL);
     // Looking down the street, whichever way is closer to where they looked before.
-    pitch = 0.12; turn = yaw + Math.PI; away = 4.6; rising = 0; above = 0; air = false;
+    pitch = 0.12; turn = yaw + Math.PI; away = driving ? 8 : 4.6; rising = 0; above = 0; air = false;
+    drive.set(0, turn);
+    if (driving) drive.settle(at, turn);
+    if (wings) { wings = false; say(); }
+  };
+  const jump = () => {
+    if (!air) { from = at.y; jumps = 0; }
+    jumps++;
+    rising = speed = launch(at.y - from, jumps);
+    air = true;
+    if (driving) car!.jump(jumps > 1 ? 1 : 0);
+    else if (jumps > 1) avatar.flip();
   };
   go(start.x, start.z, start.exact);
   avatar.group.position.copy(at);
@@ -40,17 +58,39 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
     /** A thumb stick, from -1 to 1 each way. */
     push(x: number, y: number) { sideways = x; forward = y; },
     /** Again and again without landing, on the way up, falling or gliding. */
-    jump() {
-      if (!air) { from = at.y; jumps = 0; }
-      jumps++;
-      rising = speed = launch(at.y - from, jumps);
-      air = true;
-      if (jumps > 1) avatar.flip();
+    jump,
+    /** Starts or stops gliding. From the ground it jumps first, and it lasts until landing. */
+    glide() {
+      wings = !wings;
+      if (wings && at.y - world.floor(at.x, at.y, at.z) < 6) jump();
+      say();
     },
-    look(dx: number, dy: number) { yaw -= dx * 0.005; pitch = Math.max(-0.5, Math.min(1.2, pitch + dy * 0.004)); },
+    /** Changes between walking and driving, right where someone is. The car is loaded the first time. */
+    async drive(url: string) {
+      if (!driving && !car) {
+        coming ??= loadCar(url, renderer, city.light);
+        try { car = await coming; } catch (e) { coming = null; throw e; }
+        if (left) { car.dispose(); return; }
+        city.scene.add(car.group, car.jets);
+      }
+      // Asked for twice while it was loading.
+      driving = !driving;
+      car!.group.visible = car!.jets.visible = driving;
+      avatar.group.visible = !driving;
+      if (driving) {
+        const side = air ? null : streetNear(roads, decks, at.x, at.z, true);
+        // From the sidewalk, the car starts on the road beside it.
+        if (side && side.far < 14 && Math.abs((side.y ?? world.ground(side.x, side.z)) - at.y) < 3) go(at.x, at.z);
+        else { drive.set(air ? WALK : 0, turn); drive.settle(at, turn); }
+      } else world.push(at, RADIUS, TALL);
+      say();
+    },
+    /** Tells someone each time driving or gliding starts or stops. */
+    watch(f: (d: Doing) => void) { tell = f; },
+    look(dx: number, dy: number) { alone = HAND; yaw -= dx * 0.005; pitch = Math.max(-0.5, Math.min(1.2, pitch + dy * 0.004)); },
     /** Moves the person one step, and puts the camera behind them. */
     step(dt: number, camera: THREE.PerspectiveCamera) {
-      const ahead = Number(held.has("up")) - Number(held.has("down")) + forward, side = Number(held.has("right")) - Number(held.has("left")) + sideways, gliding = air && held.has("glide") && rising < 3 && (soaring || at.y - world.floor(at.x, at.y, at.z) > 4), going = !gliding && Math.hypot(ahead, side) > 0.15, fast = held.has("fast") || Math.hypot(sideways, forward) > 0.92 ? RUN : WALK;
+      const ahead = Number(held.has("up")) - Number(held.has("down")) + forward, side = Number(held.has("right")) - Number(held.has("left")) + sideways, gliding = air && wings && rising < 3 && (soaring || at.y - world.floor(at.x, at.y, at.z) > 4), going = !gliding && !driving && Math.hypot(ahead, side) > 0.15, fast = held.has("fast") || Math.hypot(sideways, forward) > 0.92 ? RUN : WALK;
       if (going) {
         const way = Math.atan2(-Math.sin(yaw) * ahead + Math.cos(yaw) * side, -Math.cos(yaw) * ahead - Math.sin(yaw) * side), off = Math.atan2(Math.sin(way - turn), Math.cos(way - turn));
         turn += off * Math.min(1, dt * 12);
@@ -59,6 +99,8 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
         for (let i = 0; i < n; i++) { at.x += (Math.sin(way) * fast * dt) / n; at.z += (Math.cos(way) * fast * dt) / n; world.push(at, RADIUS, TALL); }
         at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
       }
+      const boost = driving && !gliding && held.has("fast") && ahead > 0;
+      if (driving && !gliding) turn = drive.step(at, turn, dt, { gas: Math.max(-1, Math.min(1, ahead)), steer: Math.max(-1, Math.min(1, side)), boost, air });
       soaring = gliding;
       if (gliding) {
         // Left and right turn, forward speeds up, and back slows down.
@@ -67,16 +109,26 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
         const off = yaw + Math.PI - turn, n = Math.ceil((pace * dt) / 0.25);
         turn += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 6);
         rising += (-sink - rising) * Math.min(1, dt * 5);
-        for (let i = 0; i < n; i++) { at.x -= (Math.sin(yaw) * pace * dt) / n; at.z -= (Math.cos(yaw) * pace * dt) / n; world.push(at, RADIUS, TALL); }
+        for (let i = 0; i < n; i++) { at.x -= (Math.sin(yaw) * pace * dt) / n; at.z -= (Math.cos(yaw) * pace * dt) / n; if (driving) drive.settle(at, turn); else world.push(at, RADIUS, TALL); }
+        // The car keeps this speed when it stops gliding.
+        if (driving) drive.set(pace, turn);
         at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
       }
-      avatar.glide(gliding, side);
-      const floor = world.floor(at.x, at.y, at.z);
+      // A car can leave the edge of the map only as far as people can.
+      if (driving) { at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z)); }
+      avatar.glide(gliding && !driving, side);
+      const floor = driving ? drive.floor(at, turn) : world.floor(at.x, at.y, at.z);
       // Small drops, such as a slope, are walked down instead of fallen.
       if (!air && at.y > floor + 0.5) { air = true; from = at.y; jumps = 0; speed = 1; }
-      if (air) { if (!gliding) rising -= FALL * dt; at.y += rising * dt; if (rising <= 0 && at.y <= floor) { at.y = floor; air = false; if (!going) avatar.land(); } } else at.y = floor;
+      if (air) { if (!gliding) rising -= FALL * dt; at.y += rising * dt; if (rising <= 0 && at.y <= floor) { at.y = floor; air = false; if (driving) car!.land(-rising); else if (!going) avatar.land(); if (wings) { wings = false; say(); } } } else at.y = floor;
       if (!air) rising = 0;
-      if (air) avatar.fly(rising / speed, at.y - floor);
+      if (driving) {
+        const ground = (o: number) => world.floor(at.x + Math.sin(turn) * o, at.y, at.z + Math.cos(turn) * o), rise = ground(1.4) - ground(-1.4);
+        car!.pose(dt, { x: at.x, y: at.y, z: at.z, heading: turn, speed: drive.along(turn), wheel: gliding ? -side * 0.4 : drive.wheel, slope: Math.abs(rise) > 1.6 ? 0 : Math.atan(rise / 2.8), high: at.y - floor, air, gliding, boost, rising });
+        // The view swings behind the car, unless someone has just looked around.
+        alone = Math.max(0, alone - dt);
+        if (!gliding && !alone && drive.along(turn) > 3) { const off = turn - Math.PI - yaw; yaw += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 3.5); }
+      } else if (air) avatar.fly(rising / speed, at.y - floor);
       else if (going) avatar.play("run", fast === RUN ? 1.8 : 1.1, fast === RUN ? 0.16 : -0.1);
       else avatar.play("idle");
       avatar.group.position.copy(at);
@@ -84,11 +136,11 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
       avatar.step(dt, city.light);
       streets.follow(at.x, at.z);
 
-      aim.set(at.x, at.y + 1.5, at.z);
+      aim.set(at.x, at.y + (driving ? 1.3 : 1.5), at.z);
       // High up, the camera moves back and looks down a little, to show the city.
       above += (Math.min(3, Math.max(0, at.y - floor) / 25) - above) * Math.min(1, dt * 5);
       close += (Number(gliding) - close) * Math.min(1, dt * 2);
-      const far = (4.6 + 5 * Math.sqrt(above)) * (1 - 0.4 * close), down = Math.min(1.2, pitch + above * 0.12);
+      const far = ((driving ? 7.4 + Math.max(0, drive.along(turn)) * 0.022 : 4.6) + 5 * Math.sqrt(above)) * (1 - 0.4 * close), down = Math.min(1.2, pitch + above * 0.12);
       const back = new THREE.Vector3(Math.sin(yaw) * Math.cos(down), Math.sin(down), Math.cos(yaw) * Math.cos(down));
       ray.set(aim, back);
       const wall = pick(ray, world.between(at.x, at.z, at.x + back.x * (far + 0.5), at.z + back.z * (far + 0.5))), hit = new THREE.Vector3();
@@ -97,7 +149,8 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
       // In quickly, so a wall never fills the view, and out slowly.
       away += (room - away) * Math.min(1, dt * (room < away ? 30 : 3));
       // With no room behind, the person would fill the view.
-      avatar.group.visible = away > 1.5;
+      avatar.group.visible = !driving && away > 1.5;
+      if (car) car.group.visible = driving && away > 3;
       eye.copy(aim).addScaledVector(back, away);
       eye.y = Math.max(eye.y, city.ground(eye.x, eye.z) + 0.3);
       camera.position.copy(eye);
@@ -108,7 +161,7 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
       camera.updateMatrixWorld();
       return aim;
     },
-    leave() { avatar.dispose(); streets.dispose(); },
+    leave() { left = true; avatar.dispose(); car?.dispose(); streets.dispose(); },
   };
 }
 

@@ -27,7 +27,7 @@ const config: NextConfig = {
       },
       // Anyone may load the cities and the viewer from their own site.
       { source: "/places/:path*", headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] },
-      ...["/opencities.js", "/viewer/:file"].map((source) => ({ source, headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] })),
+      ...["/opencities.js", "/viewer/:file", "/drive/:file"].map((source) => ({ source, headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] })),
     ];
   },
   // The music and avatars are kept outside the repository, because their licenses don't let others reuse them.
