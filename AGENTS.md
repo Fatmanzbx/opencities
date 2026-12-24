@@ -225,3 +225,15 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 7. Your person's GitHub username is in `by` on each building, bridge and business, and in `maintainers` in `place.json` for a new place. https://opencities.dev/contributors credits them from these and from the merged pull request, so there is no list to edit. Each merged pull request also gets its own certificate to share, at `/contributors/USERNAME/NUMBER`, which names what it added or improved. So give the pull request a clear title, and put separate work in separate pull requests.
 
 Keep one pull request to one topic. A city, or a group of buildings in one area, is fine.
+
+## After a merge
+
+Clean up as soon as your work is in `main` and its check on GitHub has passed. Don't wait to be asked. Remove only what you made for that work:
+
+1. **Make sure nothing is lost.** Run `git fetch --prune`. `git status` must show no changes, and `git merge-base --is-ancestor your-branch origin/main` must succeed. If the pull request was squashed, that test fails, so check on GitHub that it was merged and that you have no newer commits.
+2. **Stop the programs you started,** such as the site, by their process id.
+3. **Delete scratch files:** test scripts, pictures and logs that aren't part of the project. Look at the ignored files too, with `git status --ignored`. If you worked in a separate worktree, move a large map file you may need again, such as `.cache/Sydney.osm.pbf`, to `.cache/` in the main folder.
+4. **Remove the worktree,** if you made one, from another folder: `git worktree remove ../opencities-sydney`. If it refuses, find out why instead of forcing it.
+5. **Delete the branch** on your computer with `git branch -d your-branch`, and on GitHub with `git push origin --delete your-branch`. Use `-D` only after a squashed pull request that you checked in step 1.
+
+**Leave everything else alone.** Several people and agents may be working at once. Never remove a branch or worktree that has changes not in `main`, that a program is still using, or that someone else made. Tell the person you are helping about it instead. Never delete `main`, `.env.local` or another contributor's fork.
