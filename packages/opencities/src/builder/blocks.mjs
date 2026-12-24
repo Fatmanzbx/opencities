@@ -3,6 +3,8 @@ import { area, boxOf, inside, middle, simplify, tidy } from "./geo.mjs";
 
 /** Half meters. Streets are marked on squares this wide. */
 const STREET = 8, CELL = 5;
+/** How far, in squares, an outline may stray from the houses. Every corner it saves is one the viewer doesn't have to keep. */
+const LOOSE = 1.6;
 const median = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 
 /** The direction most walls run, from 0 to a quarter turn. */
@@ -56,7 +58,7 @@ export function outlineOf(rings, free = () => true) {
     if (corners.length < 4 || area(corners) <= 0) continue;
     let far = 0;
     corners.forEach((p, i) => { if (Math.hypot(p[0] - corners[0][0], p[1] - corners[0][1]) > Math.hypot(corners[far][0] - corners[0][0], corners[far][1] - corners[0][1])) far = i; });
-    const even = [...simplify(corners.slice(0, far + 1), 1.01).slice(0, -1), ...simplify([...corners.slice(far), corners[0]], 1.01).slice(0, -1)], r = tidy(even.map(([i, j]) => from([x0 + (i - 2) * CELL, y0 + (j - 2) * CELL])));
+    const even = [...simplify(corners.slice(0, far + 1), LOOSE).slice(0, -1), ...simplify([...corners.slice(far), corners[0]], LOOSE).slice(0, -1)], r = tidy(even.map(([i, j]) => from([x0 + (i - 2) * CELL, y0 + (j - 2) * CELL])));
     if (r && area(r) >= 25) out.push(r);
   }
   return out;

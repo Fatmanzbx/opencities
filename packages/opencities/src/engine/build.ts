@@ -50,6 +50,8 @@ export type SceneData = {
   models?: Model[];
   /** Where the blocks they replaced stood in the list, so every other block keeps its facade. */
   gone?: number[];
+  /** Buildings from this one on are small houses joined into blocks. */
+  joinedFrom?: number;
   /** No sea nearby, so the country beyond the map's edge is drawn as land. */
   inland?: boolean;
 };
@@ -74,13 +76,13 @@ function buildingGeometry(data: SceneData, ground: Ground, known: Known, glass?:
   let foot = 0;
   const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4 });
   type About = readonly [seed: number, kind: number, facade: number, height: number];
-  const put = (x: number, y: number, z: number, n: readonly number[], u: number, v: number, about: About) => {
+  const put = (x: number, y: number, z: number, n: readonly number[], u: number, v: number, about: About, back?: number) => {
     all.start();
     all.add(x, y + foot, z);
     all.add(n[0], n[1], n[2]);
     all.add(u, v);
     all.add(about[0], about[1], about[2], about[3]);
-    all.end();
+    all.end(back);
   };
   /** A box on a roof, turned to line up with the building. */
   const box = (cx: number, cy: number, along: THREE.Vector2, long: number, deep: number, from: number, high: number, about: About) => {
@@ -116,11 +118,11 @@ function buildingGeometry(data: SceneData, ground: Ground, known: Known, glass?:
     });
     // Most flat roofs sit a little below the top of the wall.
     const deck = h > 7 ? h - 1 : h;
-    for (const tri of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of tri) put(ring[i].x, deck, -ring[i].y, [0, 1, 0], 0, -1, about);
+    for (const tri of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of tri) put(ring[i].x, deck, -ring[i].y, [0, 1, 0], 0, -1, about, ring.length);
 
     // Lift housings and air handlers, sized to the roof and kept inside its edge.
     const area = Math.abs(THREE.ShapeUtils.area(ring));
-    if (h <= 7 || area < 260) return;
+    if (h <= 7 || area < 260 || index >= (data.joinedFrom ?? Infinity)) return;
     let along = new THREE.Vector2(1, 0), longest = 0;
     ring.forEach((a, i) => { const d = ring[(i + 1) % ring.length].clone().sub(a); if (d.length() > longest) { longest = d.length(); along = d.normalize(); } });
     const xs = ring.map((p) => p.x), ys = ring.map((p) => p.y), left = Math.min(...xs), low = Math.min(...ys), wide = Math.max(...xs) - left, deep = Math.max(...ys) - low;

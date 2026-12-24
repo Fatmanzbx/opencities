@@ -249,6 +249,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   }
 
   // Blocks of small houses have no map id, because each stands for several.
+  const joinedFrom = buildings.length;
   for (const b of blocks) buildings.push([0, Math.round(b.height * 2), ...b.ring.flat()]);
 
   // Ground.
@@ -365,7 +366,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
 
   const flat = (rings) => rings.map((r) => r.flat());
   return {
-    scene: { reach, buildings, parts, stadiums, roads, green: flat([...woods, ...green]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
+    scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, green: flat([...woods, ...green]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
     half,
     facts,
     trees: Buffer.from(list.buffer),

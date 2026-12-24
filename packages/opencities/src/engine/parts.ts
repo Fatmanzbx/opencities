@@ -66,14 +66,14 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
     const about = [(group * 7.31) % 97, kind, facade, top];
     const rgb = (c: string) => (c ? new THREE.Color(c).toArray() : [-1, -1, -1]);
     const wallPaint = rgb(wallColor), roofPaint = roofColor ? rgb(roofColor) : roof ? wallPaint : [-1, -1, -1];
-    const put = ([x, y, up]: Spot, n: number[], u: number, v: number, color: number[]) => {
+    const put = ([x, y, up]: Spot, n: number[], u: number, v: number, color: number[], back?: number) => {
       all.start();
       all.add(x, up + foot, -y);
       all.add(n[0], n[1], n[2]);
       all.add(u, v);
       all.add(about[0], about[1], about[2], about[3]);
       all.add(color[0], color[1], color[2]);
-      all.end();
+      all.end(back);
     };
     const c = ring.reduce((m, p) => m.add(p), new THREE.Vector2()).divideScalar(ring.length);
 
@@ -132,10 +132,10 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
           // The lowest attic floor has windows, like the walls under it.
           for (const [s, up, u] of [[a, eaves, 0], [b, eaves, len], [q, top, len], [a, eaves, 0], [q, top, len], [p, top, 0]] as const) put([s.x, s.y, up], n, u / BAY[facade], free[i] ? up : -1, roofPaint);
         });
-        for (const t of THREE.ShapeUtils.triangulateShape(deck, [])) for (const i of t) put([deck[i].x, deck[i].y, top], [0, 1, 0], 0, -1, roofPaint);
+        for (const t of THREE.ShapeUtils.triangulateShape(deck, [])) for (const i of t) put([deck[i].x, deck[i].y, top], [0, 1, 0], 0, -1, roofPaint, ring.length);
       } else {
         upTo = () => top;
-        for (const t of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of t) put([ring[i].x, ring[i].y, top], [0, 1, 0], 0, -1, roofPaint);
+        for (const t of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of t) put([ring[i].x, ring[i].y, top], [0, 1, 0], 0, -1, roofPaint, ring.length);
       }
     } else if (roof === ROOF.dome) {
       const at = (p: THREE.Vector2, k: number): Spot => { const t = (k / 7) * (Math.PI / 2), q = c.clone().lerp(p, Math.cos(t)); return [q.x, q.y, eaves + rise * Math.sin(t)]; };
@@ -143,7 +143,7 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
     } else {
       // A flat roof sits a little below the top of a wide wall.
       const deck = top - base > 6 && longest > 9 && facade !== FACADE.plain ? top - 1 : top;
-      for (const t of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of t) put([ring[i].x, ring[i].y, deck], [0, 1, 0], 0, -1, roofPaint);
+      for (const t of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of t) put([ring[i].x, ring[i].y, deck], [0, 1, 0], 0, -1, roofPaint, ring.length);
     }
 
     let bays = 0;

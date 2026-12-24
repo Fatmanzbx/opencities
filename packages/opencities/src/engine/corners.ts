@@ -23,9 +23,9 @@ export function cornersOf(layout: Record<string, number>) {
       if (c !== undefined) list[k++] = c;
       if (d !== undefined) list[k++] = d;
     },
-    /** Keeps the corner, or points at the same one if it was among the last few. */
-    end() {
-      for (let i = corners - 1; i >= 0 && i >= corners - 4; i--) {
+    /** Keeps the corner, or points at the same one if it was among the last few. A flat roof has as many corners as its outline, so it looks `back` that far. */
+    end(back = 4) {
+      for (let i = corners - 1; i >= 0 && i >= corners - back; i--) {
         const from = i * wide;
         let j = 0;
         while (j < wide && list[from + j] === list[to + j]) j++;
