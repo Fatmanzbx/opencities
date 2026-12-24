@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { cornersOf } from "./corners.ts";
 import { CONTRIBUTED } from "./data.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { footing, type Ground } from "./hills.ts";
@@ -44,7 +45,7 @@ type Spot = readonly [x: number, y: number, up: number];
 
 /** Real setbacks, tapers, domes and spires, in their real colors where someone recorded them. */
 export function partGeometry(parts: Part[], known: (id: string | 0) => number, ground: Ground, glass?: number) {
-  const position: number[] = [], normal: number[] = [], wall: number[] = [], build: number[] = [], paint: number[] = [];
+  const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4, aPaint: 3 });
   const tops = new Map<number, number>();
   for (const p of parts) tops.set(p[8], Math.max(tops.get(p[8]) ?? 0, p[0] / 2));
 
@@ -66,11 +67,13 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
     const rgb = (c: string) => (c ? new THREE.Color(c).toArray() : [-1, -1, -1]);
     const wallPaint = rgb(wallColor), roofPaint = roofColor ? rgb(roofColor) : roof ? wallPaint : [-1, -1, -1];
     const put = ([x, y, up]: Spot, n: number[], u: number, v: number, color: number[]) => {
-      position.push(x, up + foot, -y);
-      normal.push(...n);
-      wall.push(u, v);
-      build.push(...about);
-      paint.push(...color);
+      all.start();
+      all.add(x, up + foot, -y);
+      all.add(n[0], n[1], n[2]);
+      all.add(u, v);
+      all.add(about[0], about[1], about[2], about[3]);
+      all.add(color[0], color[1], color[2]);
+      all.end();
     };
     const c = ring.reduce((m, p) => m.add(p), new THREE.Vector2()).divideScalar(ring.length);
 
@@ -154,7 +157,5 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
       bays = to;
     });
   }
-  const g = new THREE.BufferGeometry();
-  for (const [name, list, size] of [["position", position, 3], ["normal", normal, 3], ["aWall", wall, 2], ["aBuild", build, 4], ["aPaint", paint, 3]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
-  return g;
+  return all.done();
 }

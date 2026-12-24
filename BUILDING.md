@@ -49,7 +49,8 @@ What we have learned so far about building cities, towns and national parks, and
 - **Some towers aren't buildings on the map.** Tokyo Skytree is tagged as a tower, so `npm run landmark` needs `--at` to know where it stands.
 - **PLATEAU's most detailed shapes** (LOD2) have real roofs, and `site/scripts/art/tokyo.mjs` turns them into landmarks. They stand at their height above the sea, and some reach below the street, so the script sets the top to the published height and cuts off what is underground. Their photo textures can show ads, so it leaves them out.
 - **Old, dense cities need three things** that a plain block misses: open courtyards, steep mansard roofs with attic windows, and no slope on a wall shared with a neighbor. `builder/mansard.mjs` does all three where roof materials are recorded.
-- **A palace is one outline on the map.** The Louvre came out as a single flat slab until its wings took their separate heights from the national record.
+- **A building can be protected by its architect's copyright.** France's exception for buildings in public places leaves out commercial use, which this project's open license allows. So the Centre Pompidou, whose architects include Renzo Piano, stays a plain block. Check this before modeling any recent landmark.
+- **A palace is one outline on the map.** The Louvre came out as a single flat slab until its wings took their separate heights from the national record. Its model was then drawn in code from the same record: walls up to each wing's gutter, steep roofs set in from the edge, and domes where the record has a taller piece.
 - **Split large walls when shade is baked into a model.** Shade is kept only at corners, so a wall whose corners sit under a ledge turned dark all over. `npm run landmark` now does this for you.
 - **A river inland isn't at sea level.** The Seine is about 26 m up, and its quays are nearly as high as its bridges. Bridges there are measured from the ground around them.
 - **The map may cut a bridge in pieces.** The road through Tower Bridge's towers is tagged as a passage through a building, which the builder normally leaves out.
@@ -105,6 +106,9 @@ What we have learned so far about building cities, towns and national parks, and
 - Show the plain city first, then fade in photos and trees.
 - Save three photo sizes by distance, with smaller copies for phones.
 - Leave out small, unnamed buildings far from the center before you leave out anything people would notice.
+- **Memory matters as much as the download.** Paris downloads about as much as London, but its sloped roofs and courtyards filled about 400 MB of memory, against 53 MB for London's. Phones have little to spare. When you add geometry for a whole city, count its corners first.
+- **Share corners, and fill typed arrays.** `cornersOf` in `engine/corners.ts` reuses the corners that two triangles of a wall have in common, and writes numbers straight into a `Float32Array`. Every building goes through it. That took about a quarter off the memory in every city, and the shapes stayed the same. Use it for any new geometry, and read shapes through `shapes()`, which handles shared corners.
+- **A very long landmark is simplified until it fits.** `npm run landmark` removes more small detail from the light shape of a palace such as the Louvre, and keeps the detail up close.
 
 ## By kind of place
 

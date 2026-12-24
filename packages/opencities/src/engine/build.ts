@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { type Car, clearAhead, joined, lanesOf, moveCars, type Road, type Rules } from "./traffic.ts";
 import { buildLight, type Time } from "./light.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
+import { cornersOf } from "./corners.ts";
 import { type Part, partGeometry, pitched } from "./parts.ts";
 import { buildDetail, type Extras } from "./detail.ts";
 import { hideModels, type Model, modelGeometry } from "./models.ts";
@@ -71,13 +72,15 @@ export type Known = (id: string | 0) => number;
 
 function buildingGeometry(data: SceneData, ground: Ground, known: Known, glass?: number) {
   let foot = 0;
-  const position: number[] = [], normal: number[] = [], wall: number[] = [], build: number[] = [];
+  const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4 });
   type About = readonly [seed: number, kind: number, facade: number, height: number];
   const put = (x: number, y: number, z: number, n: readonly number[], u: number, v: number, about: About) => {
-    position.push(x, y + foot, z);
-    normal.push(n[0], n[1], n[2]);
-    wall.push(u, v);
-    build.push(...about);
+    all.start();
+    all.add(x, y + foot, z);
+    all.add(n[0], n[1], n[2]);
+    all.add(u, v);
+    all.add(about[0], about[1], about[2], about[3]);
+    all.end();
   };
   /** A box on a roof, turned to line up with the building. */
   const box = (cx: number, cy: number, along: THREE.Vector2, long: number, deep: number, from: number, high: number, about: About) => {
@@ -149,12 +152,7 @@ function buildingGeometry(data: SceneData, ground: Ground, known: Known, glass?:
       for (const [p, y] of [[a, height], [b, height], [inner[j], 2 + under.rise], [a, height], [inner[j], 2 + under.rise], [inner[i], 2 + under.rise]] as const) put(p.x, y, -p.y, slope, 0, -1, [11, 0, FACADE.piers, height]);
     });
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
-  g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
-  g.setAttribute("aWall", new THREE.Float32BufferAttribute(wall, 2));
-  g.setAttribute("aBuild", new THREE.Float32BufferAttribute(build, 4));
-  return g;
+  return all.done();
 }
 
 function flatGeometry(rings: THREE.Vector2[][]) {
@@ -475,7 +473,13 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     /** Hides the lights of the lamps in this list far below the ground, and shows all others. */
     dim(which: Set<number>) { const at = lamps.geometry.attributes.position as THREE.BufferAttribute; spots.forEach(([, y], i) => at.setY(i, which.has(i) ? -900 : y)); at.needsUpdate = true; },
     /** Everything built, as triangle corners. */
-    shapes: () => standing.map((g) => g.getAttribute("position").array),
+    shapes: () => standing.map((g) => {
+      const at = g.getAttribute("position").array, order = g.index?.array;
+      if (!order) return at;
+      const all = new Float32Array(order.length * 3);
+      for (let i = 0; i < order.length; i++) for (let k = 0; k < 3; k++) all[i * 3 + k] = at[order[i] * 3 + k];
+      return all;
+    }),
     /** Tints every building by how much is known about it, for people looking for something to improve. */
     setHelp(on: boolean) {
       help = on ? 1 : 0;
