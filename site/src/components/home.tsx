@@ -6,16 +6,18 @@ import { type Listed, TAGLINE, where } from "@/lib/brand";
 import { Footer, Header } from "./header";
 import { ContributePanel, PickedPanel, UsePanel } from "./panels";
 import { Search } from "./search";
+import { Handle, type Height, HEIGHTS } from "./sheet";
 
 const Explore = dynamic(() => import("./explore").then((m) => m.Explore), { ssr: false });
 type Panel = "home" | "add" | "use" | "picked";
-const BIG = "flex min-h-28 items-center justify-between gap-3 rounded-lg px-6 text-left text-2xl font-semibold tracking-tight";
+const BIG = "flex min-h-28 max-sm:min-h-15 max-sm:px-5 max-sm:text-xl items-center justify-between gap-3 rounded-lg px-6 text-left text-2xl font-semibold tracking-tight";
 
 export function Home({ places, id, building, onPlace }: { places: Listed[]; id: string; building?: string; onPlace: (id: string, building?: string) => void }) {
   const [panel, setPanel] = useState<Panel>("home"), [picked, setPicked] = useState<Picked | null>(null), [exploring, setExploring] = useState(false), [subject, setSubject] = useState("");
   const [state, setState] = useState<"loading" | "ready" | string>("loading");
   const box = useRef<HTMLDivElement>(null), side = useRef<HTMLDivElement>(null), city = useRef<CityView | null>(null), wanted = useRef(building), changed = useRef(onPlace);
-  const [full, setFull] = useState(false);
+  const [full, setFull] = useState(false), [height, setHeight] = useState<Height>("open"), [rising, setRising] = useState(false);
+  const settle = useCallback((h: Height) => setHeight((was) => { setRising(was === "closed" && h !== "closed"); return h; }), []);
   const place = places.find((p) => p.id === id)!;
 
   // The map fills the page, and the whole screen where the browser allows it. iPhones only allow the first.
@@ -43,7 +45,7 @@ export function Home({ places, id, building, onPlace }: { places: Listed[]; id: 
         setPicked(p);
         setPanel((was) => (p ? "picked" : was === "picked" ? "home" : was));
         changed.current(id, p?.type === "building" ? p.id : undefined);
-        if (p) side.current?.scrollTo(0, 0);
+        if (p) { side.current?.scrollTo(0, 0); setHeight((h) => (h === "closed" ? "open" : h)); }
       },
     });
     return () => { city.current = null; remove(); };
@@ -52,6 +54,7 @@ export function Home({ places, id, building, onPlace }: { places: Listed[]; id: 
   const show = useCallback((next: Panel) => {
     if (next !== "picked") city.current?.select(null);
     setPanel(next);
+    setHeight((h) => (h === "closed" ? "open" : h));
     side.current?.scrollTo(0, 0);
   }, []);
   const go = useCallback((p: Listed) => {
@@ -67,20 +70,26 @@ export function Home({ places, id, building, onPlace }: { places: Listed[]; id: 
 
   return (
     <div className="flex h-dvh flex-col">
-      {!full && <Header middle={find("mx-auto hidden w-full max-w-lg md:block")} />}
-      {!full && <div className="border-b border-line px-4 py-2.5 md:hidden">{find("")}</div>}
-      <div className="flex min-h-0 flex-1 flex-col-reverse lg:flex-row">
-        <main ref={side} hidden={full} className="min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-width:thin] sm:p-5 lg:w-[430px] lg:border-r lg:border-line lg:flex-none">
-          <div className="mx-auto grid max-w-xl gap-4">
+      {!full && (
+        <Header middle={<>
+          {find("mx-auto hidden w-full max-w-lg md:block")}
+          <button onClick={() => setExploring(true)} aria-label="Search places" className="-mr-2 ml-auto grid size-11 place-items-center md:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg></button>
+        </>} />
+      )}
+      <div className="relative flex min-h-0 flex-1 flex-row" style={{ "--panel": HEIGHTS[height], "--map": full ? "0px" : HEIGHTS[height === "tall" ? "open" : height] } as React.CSSProperties}>
+        <div hidden={full} className={`z-10 flex-col bg-page max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:h-(--panel) max-lg:border-t max-lg:border-line max-lg:transition-[height] max-lg:duration-250 motion-reduce:transition-none lg:w-[430px] lg:flex-none lg:border-r lg:border-line ${full ? "" : "flex"}`}>
+        <Handle title={panel === "home" ? TAGLINE : panel === "picked" ? (picked?.type === "business" ? picked.business.name : picked?.edit?.name ?? picked?.facts.name ?? "Unnamed building") : panel === "add" ? "Contribute to the map" : "Use in my project"} height={height} onHeight={settle} />
+        <main ref={side} className={`min-h-0 flex-1 overflow-y-auto ${height === "closed" ? "max-lg:invisible" : ""} px-4 pt-1 pb-4 [scrollbar-width:thin] sm:px-5 sm:pb-5 lg:pt-5`}>
+          <div className="mx-auto grid max-w-xl gap-4 max-sm:gap-3">
             {panel !== "home" && <button onClick={() => show("home")} className="-my-1 -ml-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">← Back to {place.name}</button>}
             {panel === "home" && (
               <>
-                <h1 className="text-[3.1rem] leading-[0.98]">{TAGLINE}</h1>
+                <h1 className="text-[3.1rem] leading-[0.98] max-sm:text-[clamp(1.4rem,7.2vw,2rem)]">{TAGLINE}</h1>
                 <div className="grid gap-1.5">
                   <p className="label">100% open source</p>
                   <p className="text-[1.3rem] leading-snug font-bold max-sm:text-[1.12rem] tracking-tight">Anyone can contribute.<br />Anyone can use it in their own project.</p>
                 </div>
-                <div className="grid gap-3 py-2">
+                <div className="grid gap-3 py-2 max-sm:gap-2 max-sm:py-0">
                   <button onClick={() => { setSubject(""); show("add"); }} className={`${BIG} bg-ink text-page hover:opacity-85`}>Contribute to the map<Arrow /></button>
                   <button onClick={() => show("use")} className={`${BIG} border-2 border-ink hover:bg-surface`}>Use in my project<Arrow /></button>
                 </div>
@@ -93,7 +102,8 @@ export function Home({ places, id, building, onPlace }: { places: Listed[]; id: 
             {panel === "home" && <Footer />}
           </div>
         </main>
-        <div className={`relative bg-[#0a0a0a] ${full ? "flex-1" : "h-[36dvh] shrink-0 lg:h-auto lg:flex-1"} ${exploring ? "invisible" : ""}`}>
+        </div>
+        <div className={`relative bg-[#0a0a0a] max-lg:absolute max-lg:inset-x-0 max-lg:top-0 max-lg:bottom-(--map) lg:flex-1 ${rising ? "max-lg:[transition:bottom_0s_.25s]" : ""} ${exploring ? "invisible" : ""}`}>
           {/* Hidden while exploring, so only one 3D view runs at a time. */}
           <div ref={box} className={exploring ? "hidden" : "absolute inset-0"} />
           {state !== "ready" && <p role="status" className="absolute inset-x-6 top-1/2 label text-center text-white">{state === "loading" ? `Loading ${place.name}...` : state}</p>}

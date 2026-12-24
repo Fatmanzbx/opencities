@@ -4,7 +4,7 @@ import { type Listed, SITE } from "@/lib/brand";
 import { contributePrompt, usePrompt } from "@/lib/prompts";
 import { Copy } from "./copy";
 
-const H = ({ children }: { children: React.ReactNode }) => <h2 className="text-[2.5rem] leading-none">{children}</h2>;
+const H = ({ children }: { children: React.ReactNode }) => <h2 className="text-[2.5rem] leading-none max-sm:text-[2rem]">{children}</h2>;
 
 /** Both pages are the same: copy one prompt, paste it into your agent. */
 const Prompt = ({ title, text }: { title: string; text: string }) => (
