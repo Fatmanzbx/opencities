@@ -4,7 +4,7 @@ import { getCache } from "@vercel/functions";
 import { type About, pieceOf } from "@/lib/about";
 import type { Listed } from "@/lib/brand";
 import { LANGUAGES } from "@/lib/language";
-import { askAgain, type Asked, checked, type Found, questionFor, type Reply } from "@/lib/more";
+import { askAgain, type Asked, canTell, checked, type Found, questionFor, type Reply } from "@/lib/more";
 
 // Asks Exa about one building when someone opens it. Only a building on the map can be asked about, so nobody can use this to search for anything else.
 // It needs EXA_API_KEY. Without it, the rest of the site works as before.
@@ -12,7 +12,7 @@ export const maxDuration = 30;
 /** Each costs money, so there are only so many new questions a day. After that, the panel shows what the map says. Answers are kept for a week, here and by the network. */
 const DAILY = Number(process.env.EXA_DAILY ?? 1000), WEEK = 7 * 86400;
 /** Raise it when the question or the checks change, so old answers aren't used. */
-const VERSION = 2;
+const VERSION = 3;
 /** The language of a country, for what its people call a city. */
 const SPOKEN: Record<string, string> = { fr: "fr", jp: "ja", de: "de", it: "it", es: "es", mx: "es", br: "pt", kr: "ko", cn: "zh" };
 /** What Wikidata calls a building today, in English and in the language of its country. */
@@ -25,7 +25,7 @@ async function namesFor(id: string | undefined, country: string, had?: string) {
   } catch { return []; }
 }
 const said = (f: Found) => Boolean(f.about || f.surprise || f.story);
-type Known = { name?: string; kind?: "peak" | "fall"; wikidata?: string };
+type Known = { name?: string; kind?: "peak" | "fall"; wikidata?: string; website?: string };
 const read = async <T>(path: string) => JSON.parse(await readFile(join(process.cwd(), "public/places", path), "utf8")) as T;
 const no = (status: number) => new Response(null, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -42,12 +42,13 @@ export async function GET(request: Request) {
   const name = facts[building]?.name, { address, near } = piece[building] ?? {};
   if (!name && !address) return no(404);
   const answer = (found: Found) => Response.json(found, { headers: { "Cache-Control": `public, max-age=3600, s-maxage=${WEEK}` } });
+  const country = place.slice(0, 2), about: Asked = { name, address, near, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), town: listed.names?.[SPOKEN[country]]?.name, language, known: Boolean(facts[building]?.wikidata || facts[building]?.website || piece[building]?.website), sight: wild ? facts[building]?.kind : undefined };
+  if (!canTell(about)) return answer({ inside: [] });
   const kept = getCache({ namespace: "exa" }), id = `${VERSION}-${place}-${building}-${language}`, before = await kept.get(id).catch(() => null) as Found | null;
   if (before) return answer(before);
   const day = `asked-${new Date().toISOString().slice(0, 10)}`, asked = Number((await kept.get(day).catch(() => 0)) ?? 0);
   if (asked >= DAILY) return no(429);
   await kept.set(day, asked + 1, { ttl: 2 * 86400 }).catch(() => {});
-  const country = place.slice(0, 2), about: Asked = { name, address, near, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), town: listed.names?.[SPOKEN[country]]?.name, language, sight: wild ? facts[building]?.kind : undefined };
   const ask = async (question: object, wait: number) => {
     const r = await fetch("https://api.exa.ai/search", { method: "POST", headers: { "x-api-key": key, "Content-Type": "application/json" }, body: JSON.stringify(question), signal: AbortSignal.timeout(wait), cache: "no-store" });
     if (!r.ok) throw new Error(`Exa answered ${r.status}`);

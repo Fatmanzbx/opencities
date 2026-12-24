@@ -2,7 +2,7 @@
 type Sourced = { url: string };
 /** What the building is, one surprising fact, one short story, and what is worth seeing inside. Any of them can be missing. */
 export type Found = { about?: Sourced & { text: string }; surprise?: Sourced & { text: string }; story?: Sourced & { title: string; text: string }; inside: (Sourced & { name: string; text: string })[] };
-export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; city: string; language: string; /** What the city is called there, such as 東京. */ town?: string; /** Other names of the building, from Wikidata. */ also?: string[]; /** A mountain or a waterfall, not a building. */ sight?: "peak" | "fall" };
+export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; city: string; language: string; /** What the city is called there, such as 東京. */ town?: string; /** Other names of the building, from Wikidata. */ also?: string[]; /** Wikidata or its own website knows it. */ known?: boolean; /** A mountain or a waterfall, not a building. */ sight?: "peak" | "fall" };
 type Content = { about?: string; surprise?: string; story?: { title?: string; text?: string }; inside?: { name?: string; text?: string }[] };
 export type Reply = { results?: { url: string; text?: string }[]; output?: { content?: Content; grounding?: { field: string; citations?: { url: string }[] }[] } };
 
@@ -27,7 +27,7 @@ export function questionFor({ name, address, near, city, language, sight }: Aske
   if (sight) return aboutSight(it!, where, sight, language);
   return {
     query: `surprising stories, secrets and little-known history of ${it}, ${where}, and what to see inside`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
-    systemPrompt: `You write short, lively museum labels about the building "${it}" (${where}) only. Skip pages about other buildings with a similar name or address. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards, amenities or business news. Say each thing only once. Never mention residents, living private people, inspections, violations, complaints, suicides, crimes by living people, reviews, prices, or any home, office or space for sale or rent. No advertising words. ${fresh()} Write in ${LANGUAGE[language] ?? "English"}.`,
+    systemPrompt: `You write short, lively museum labels about the building "${it}" (${where}) only. Skip pages about other buildings with a similar name or address. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards, amenities or business news. Say each thing only once. Never mention residents, living private people, inspections, violations, complaints, suicides, crimes by living people, reviews, prices, or any home, office or space for sale or rent. No advertising words. ${fresh()} Write everything in ${LANGUAGE[language] ?? "English"}, whatever language the pages are in.`,
     outputSchema: {
       type: "object", required: ["about", "surprise", "story", "inside"],
       properties: {
@@ -46,7 +46,7 @@ function aboutSight(it: string, where: string, sight: "peak" | "fall", language:
   const kind = sight === "fall" ? "waterfall" : "mountain or rock";
   return {
     query: `surprising stories, history, geology and names of ${it}, ${where}, and how to see it`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
-    systemPrompt: `You write short, lively national park signs about the ${kind} "${it}" (${where}) only. Skip pages about other places with a similar name. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards or travel tips. Say each thing only once. Never mention deaths, accidents, crimes, living private people, reviews, prices, tours or lodging. No advertising words. ${fresh()} Write in ${LANGUAGE[language] ?? "English"}.`,
+    systemPrompt: `You write short, lively national park signs about the ${kind} "${it}" (${where}) only. Skip pages about other places with a similar name. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards or travel tips. Say each thing only once. Never mention deaths, accidents, crimes, living private people, reviews, prices, tours or lodging. No advertising words. ${fresh()} Write everything in ${LANGUAGE[language] ?? "English"}, whatever language the pages are in.`,
     outputSchema: {
       type: "object", required: ["about", "surprise", "story", "inside"],
       properties: {
@@ -76,18 +76,26 @@ const allowed = (url: string) => { try { const { protocol, hostname: h, pathname
 /** "4,000", "4.000" and "4 000" are one number. */
 const numbers = (s: string) => s.replace(/(?<=\d)[,.\u00a0\u202f ](?=\d{3}(?!\d))/g, "");
 
-/** Whether a page is about this building: it gives the address, or the name with a street or city that fits. */
 /** Chinese, Japanese and Korean, where a name often has no space around it. */
 const JOINED = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
-function isAbout({ name, address, near, city, town: local, also = [] }: Asked) {
-  const names = [...(name ? [name] : []), ...also].flatMap(namesOf), addresses = address ? addressesOf(address) : [], streets = (near ?? []).map(plain), towns = [city.split(",")[0], ...(local ? [local] : [])].map(plain);
-  return (text: string) => { const page = plain(text), has = (list: string[]) => list.some((x) => page.includes(JOINED.test(x) ? x.trim() : x)), town = has(towns); return (has(addresses) && town) || (has(names) && (address || !streets.length ? town : has(streets) || (town && names.some((n) => JOINED.test(n) && n.trim().length > 4 && page.includes(n.trim()))))); };
+/** Whether anything but its name tells a building from others. A city can have many small blocks called the same, so those without it are never asked about. */
+export const canTell = ({ address, near, known, sight }: Asked) => Boolean(address || near?.length || known || sight);
+/** Whether a page is about this building: it gives the address, or a name with a street or city that fits. */
+function isAbout(asked: Asked) {
+  const { name, address, near, city, town: local, also = [] } = asked, names = name ? namesOf(name) : [], others = also.flatMap(namesOf), addresses = address ? addressesOf(address) : [], streets = (near ?? []).map(plain), towns = [city.split(",")[0], ...(local ? [local] : [])].map(plain);
+  return (text: string) => {
+    const page = plain(text), has = (list: string[]) => list.some((x) => page.includes(JOINED.test(x) ? x.trim() : x)), town = has(towns);
+    return (town && (has(addresses) || has(others))) || (has(names) && (address || !streets.length ? town && canTell(asked) : has(streets)));
+  };
 }
+/** The letters of a language, to notice an answer in another one. */
+const LETTERS: Record<string, RegExp> = { zh: /[\u4e00-\u9fff]/, ja: /[\u3040-\u30ff\u4e00-\u9fff]/, ko: /[\uac00-\ud7af]/, hi: /[\u0900-\u097f]/ };
+const isIn = (language: string, text: string) => language === "en" || (LETTERS[language] ? LETTERS[language].test(text) : (text.match(/\b(the|and|of|was|with|is|its)\b/gi) ?? []).length < 3);
 /** Keeps something only if a page it came from is about this building, and has every number it mentions. */
 export function checked({ results, output }: Reply, asked: Asked): Found {
   const pages = new Map((results ?? []).map((r) => [r.url, r.text ?? ""])), fits = isAbout(asked), { about, surprise, story, inside } = output?.content ?? {};
   const from = (field: string, ...said: (string | undefined)[]) => {
-    if (!said.every((s) => typeof s === "string" && s.trim() && s.length <= 500)) return undefined;
+    if (!said.every((s) => typeof s === "string" && s.trim() && s.length <= 500) || !isIn(asked.language, said.at(-1)!)) return undefined;
     const figures = numbers(said.join(" ")).match(/\d{2,}/g) ?? [];
     return (output?.grounding ?? []).filter((g) => g.field === field).flatMap((g) => g.citations ?? []).find(({ url }) => { const page = pages.get(url); return page && allowed(url) && !ADVERT.test(page) && fits(page) && figures.every((n) => new RegExp(`(?<!\\d)${n}(?!\\d)`).test(numbers(page))); })?.url;
   };
