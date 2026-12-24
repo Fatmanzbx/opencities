@@ -6,9 +6,9 @@ import { allPlaces } from "./places";
 type Kind = "added" | "buildings" | "bridges" | "businesses";
 type Credit = { user: string; places: Record<string, Partial<Record<Kind, number>> & { /** The building they shaped in the most detail. */ best?: { id: string; name: string } }> };
 type Pull = { number: number; title: string; merged_at: string | null; user: { login: string; type: string } | null };
-export type Contributor = { user: string; founder: boolean; places: { id: string; name: string; did: string }[]; pulls: { number: number; title: string }[]; certificate: Certificate };
-/** One for each person, for all their work together. */
-export type Certificate = { user: string; title: string; /** What they made, in one short line. */ made: string; /** The same thing said for posts. */ told: string; /** The place it leads to. */ link: string; open: string; /** The building it shows. */ drawing: { place: string; id: string } | null };
+export type Contributor = { user: string; founder: boolean; places: { id: string; name: string; did: string }[]; pulls: { number: number; title: string }[]; certificates: Certificate[] };
+/** One for each place a person put on the map. Someone who improved places has one, and so does the founder. */
+export type Certificate = { user: string; /** Its address after /contributors/ and /certificates/. */ path: string; name: string; title: string; /** What they made, in one short line. */ made: string; /** The same thing said for posts. */ told: string; /** The place it leads to. */ link: string; open: string; /** The building it shows. */ drawing: { place: string; id: string } | null };
 
 const FOUNDER = REPO.split("/")[3], USER = /^[a-z\d][a-z\d-]{0,38}$/i;
 
@@ -37,7 +37,7 @@ const count = (n: number | undefined, one: string, many: string) => (n ? [`${n} 
 export async function contributors(): Promise<Contributor[]> {
   const [credits, places, pulls] = await Promise.all([readFile(join(/*turbopackIgnore: true*/ process.cwd(), "public/places/credits.json"), "utf8").then((t) => JSON.parse(t) as Credit[]), allPlaces(), merged()]);
   const people = new Map<string, Contributor>();
-  const person = (user: string) => { const k = user.toLowerCase(); if (!people.has(k)) people.set(k, { user, founder: k === FOUNDER, places: [], pulls: [], certificate: null! }); return people.get(k)!; };
+  const person = (user: string) => { const k = user.toLowerCase(); if (!people.has(k)) people.set(k, { user, founder: k === FOUNDER, places: [], pulls: [], certificates: [] }); return people.get(k)!; };
   for (const p of pulls) person(p.user!.login).pulls.push({ number: p.number, title: p.title });
   for (const c of credits) if (USER.test(c.user)) for (const p of places) {
     const did = c.places[p.id];
@@ -47,20 +47,29 @@ export async function contributors(): Promise<Contributor[]> {
   }
   for (const c of people.values()) {
     const work = credits.filter((x) => x.user.toLowerCase() === c.user.toLowerCase()).flatMap((x) => Object.entries(x.places)), sum = (kind: Kind) => work.reduce((n, [, did]) => n + (did[kind] ?? 0), 0), size = (did: Credit["places"][string]) => (did.added ?? 0) * 1000 + (did.buildings ?? 0) + (did.bridges ?? 0) + (did.businesses ?? 0);
-    // It shows the place they did the most for. The founder's shows the first place on the map.
-    const most = [...work].sort((a, b) => size(b[1]) - size(a[1]))[0], main = c.founder ? places[0] : places.find((p) => p.id === most?.[0]), added = !c.founder && main && most?.[1].added;
-    const did = c.founder ? work.find(([id]) => id === main?.id)?.[1] : most?.[1], best = did?.best;
-    const total = (kind: Kind) => (c.founder ? sum(kind) : did?.[kind] ?? 0), rest = total("buildings") - 1;
-    const other = [...count(total("buildings"), "building", "buildings"), ...count(total("bridges"), "bridge", "bridges"), ...count(total("businesses"), "business", "businesses")][0];
-    c.certificate = {
-      user: c.user, link: main ? `/${main.id}` : "/", open: main ? `See ${main.name} in 3D` : "Open the map", drawing: best && main ? { place: main.id, id: best.id } : null,
-      title: `${c.user} ${c.founder ? "started OpenCities" : !main ? "helped build OpenCities" : added ? `put ${main.name} on the map` : `improved ${main.name}`}`,
-      made: best ? `${best.name}${rest > 0 ? ` and ${rest} more ${rest === 1 ? "building" : "buildings"}` : ""}, in 3D` : other ? `${other}, in 3D` : "The open-source 3D map",
-      told: `${c.user} ${c.founder ? "started" : !main ? "helped build" : added ? `put ${main.name} on` : `improved ${main.name} on`} OpenCities, the open-source 3D map.`,
-    };
+    const added = places.filter((p) => work.some(([id, did]) => id === p.id && did.added)).sort((a, b) => (a.added ?? "").localeCompare(b.added ?? "")), most = [...work].sort((a, b) => size(b[1]) - size(a[1]))[0];
+    // Without a place of their own, it shows the one they did the most for. The founder's shows the first place on the map.
+    const shown = c.founder ? [places[0]] : added.length ? added : [places.find((p) => p.id === most?.[0])];
+    c.certificates = shown.map((main, i) => {
+      const did = work.find(([id]) => id === main?.id)?.[1], best = did?.best, put = !c.founder && did?.added;
+      const total = (kind: Kind) => (c.founder ? sum(kind) : did?.[kind] ?? 0), rest = total("buildings") - 1;
+      const other = [...count(total("buildings"), "building", "buildings"), ...count(total("bridges"), "bridge", "bridges"), ...count(total("businesses"), "business", "businesses")][0];
+      return {
+        // The first place keeps the short address, so links already shared never change.
+        user: c.user, path: i && main ? `${c.user}/${main.id}` : c.user, name: main?.name ?? "OpenCities",
+        link: main ? `/${main.id}` : "/", open: main ? `See ${main.name} in 3D` : "Open the map", drawing: best && main ? { place: main.id, id: best.id } : null,
+        title: `${c.user} ${c.founder ? "started OpenCities" : !main ? "helped build OpenCities" : put ? `put ${main.name} on the map` : `improved ${main.name}`}`,
+        made: best ? `${best.name}${rest > 0 ? ` and ${rest} more ${rest === 1 ? "building" : "buildings"}` : ""}, in 3D` : other ? `${other}, in 3D` : "The open-source 3D map",
+        told: `${c.user} ${c.founder ? "started" : !main ? "helped build" : put ? `put ${main.name} on` : `improved ${main.name} on`} OpenCities, the open-source 3D map.`,
+      };
+    });
   }
   // The newest contributor comes first, and the founder last.
   return [...people.values()].sort((a, b) => Number(a.founder) - Number(b.founder) || (b.pulls[0]?.number ?? 0) - (a.pulls[0]?.number ?? 0));
 }
 
-export const findContributor = async (user: string) => (await contributors()).find((c) => c.user.toLowerCase() === user.toLowerCase());
+/** The certificate at an address such as `gdilla` or `gdilla/ca/vancouver`. */
+export async function findCertificate(path: string) {
+  const [user, ...place] = path.toLowerCase().split("/"), all = (await contributors()).find((c) => c.user.toLowerCase() === user)?.certificates;
+  return place.length ? all?.find((w) => w.link === `/${place.join("/")}`) : all?.[0];
+}

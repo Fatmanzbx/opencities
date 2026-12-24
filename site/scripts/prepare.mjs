@@ -26,7 +26,7 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
     // The building they shaped in the most detail is drawn on their certificate.
     if (kind === "buildings" && sections > (p.best?.sections ?? 0)) p.best = { id: x.id, name: x.name, sections };
   }
-  list.push({ id: place.id, name: place.name, region: place.region, country: place.country, kind: place.kind, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, buildings: place.counts?.drawn ?? null, edits: Object.keys(edits.buildings).length + edits.businesses.length });
+  list.push({ id: place.id, name: place.name, region: place.region, country: place.country, kind: place.kind, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, added: place.added, buildings: place.counts?.drawn ?? null, edits: Object.keys(edits.buildings).length + edits.businesses.length });
 }
 const first = ["us/new-york", "us/chicago", "us/san-francisco", "us/washington", "us/scottsdale"], rank = (p) => { const i = first.indexOf(p.id); return i < 0 ? 99 : i; };
 list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
