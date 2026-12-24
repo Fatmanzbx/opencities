@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checked, questionFor } from "../src/lib/more.ts";
+import { askAgain, checked, questionFor } from "../src/lib/more.ts";
 
 const asked = { name: "Elizabeth Tower (Big Ben)", address: "1 Bridge Street", city: "London", language: "zh" }, A = "https://example.com/a";
 const reply = (content, page, url = A) => ({ results: [{ url, text: page }], output: { content, grounding: ["about", "surprise", "story.text", "inside[0].text", "inside[1].text"].map((field) => ({ field, citations: [{ url }] })) } });
@@ -48,4 +48,20 @@ test("a waterfall isn't asked about as a building", () => {
   const q = questionFor({ name: "Vernal Fall", city: "Yosemite, California, United States", language: "hi", sight: "fall" });
   assert.match(q.systemPrompt, /waterfall "Vernal Fall" \(Yosemite, California.*Write in Hindi/);
   assert.doesNotMatch(JSON.stringify(q), /building/);
+});
+
+test("a Japanese page counts, though it has no spaces and writes the city its own way", () => {
+  const hall = { name: "東京国際フォーラム", near: ["Some Street"], city: "Tokyo, Japan", town: "東京", language: "ja" }, says = (page) => checked(reply({ about: "ガラスの建物です。" }, page), hall).about;
+  assert.ok(says("有楽町にある東京国際フォーラムは、東京の会議場です。"));
+  assert.equal(says("大阪国際会議場は大阪にあります。"), undefined);
+});
+test("agents' pages and inspection records are never sources, wherever they are", () => {
+  for (const page of ["Big Ben, London. Guide price on request.", "Big Ben, London. Book a viewing today.", "Big Ben, London: 3 HPD violations."]) assert.equal(one("It reopened.", page), undefined);
+  assert.equal(one("It reopened.", "Big Ben, London", "https://agent.com/sales/big-ben"), undefined);
+  assert.ok(one("It reopened.", "Big Ben, London", "https://en.wikipedia.org/wiki/Big_Ben"));
+});
+test("the second question uses every name and the country's language", () => {
+  const kirk = { name: "Church of Scotland", also: ["Scots Kirk"], city: "Paris, France", language: "fr" }, q = askAgain(kirk, "fr");
+  assert.match(q.query, /Church of Scotland Scots Kirk Paris, France histoire/);
+  assert.ok(checked(reply({ about: "Une église." }, "The Scots Kirk in Paris."), kirk).about);
 });

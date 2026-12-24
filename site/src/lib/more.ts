@@ -2,22 +2,32 @@
 type Sourced = { url: string };
 /** What the building is, one surprising fact, one short story, and what is worth seeing inside. Any of them can be missing. */
 export type Found = { about?: Sourced & { text: string }; surprise?: Sourced & { text: string }; story?: Sourced & { title: string; text: string }; inside: (Sourced & { name: string; text: string })[] };
-export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; city: string; language: string; /** A mountain or a waterfall, not a building. */ sight?: "peak" | "fall" };
+export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; city: string; language: string; /** What the city is called there, such as 東京. */ town?: string; /** Other names of the building, from Wikidata. */ also?: string[]; /** A mountain or a waterfall, not a building. */ sight?: "peak" | "fall" };
 type Content = { about?: string; surprise?: string; story?: { title?: string; text?: string }; inside?: { name?: string; text?: string }[] };
 export type Reply = { results?: { url: string; text?: string }[]; output?: { content?: Content; grounding?: { field: string; citations?: { url: string }[] }[] } };
 
-/** Homes for sale, reviews and people's profiles have no place here. Wikipedia is already in the story above. */
-export const SKIPPED = ["rightmove.co.uk", "zoopla.co.uk", "onthemarket.com", "lovetorent.co.uk", "zillow.com", "realtor.com", "redfin.com", "trulia.com", "apartments.com", "streeteasy.com", "yelp.com", "tripadvisor.com", "tripadvisor.co.uk", "linkedin.com", "facebook.com", "instagram.com", "wikipedia.org", "exa.ai"];
+/** Homes for sale, reviews and people's profiles have no place here. */
+export const SKIPPED = ["rightmove.co.uk", "zoopla.co.uk", "onthemarket.com", "lovetorent.co.uk", "zillow.com", "realtor.com", "redfin.com", "trulia.com", "apartments.com", "streeteasy.com", "yelp.com", "tripadvisor.com", "tripadvisor.co.uk", "linkedin.com", "facebook.com", "instagram.com", "bytenants.com", "exa.ai"];
+/** How people search for a building's past in the language of its country. */
+const PAST: Record<string, string> = { fr: "histoire du bâtiment architecture", jp: "建物 歴史 概要", de: "Gebäude Geschichte Architektur", it: "edificio storia architettura", es: "edificio historia arquitectura", mx: "edificio historia arquitectura", br: "edifício história arquitetura", kr: "건물 역사", cn: "建筑 历史" };
+/** The newest page wins, because shops and exhibitions come and go. */
+const fresh = () => `Today is ${new Date().toISOString().slice(0, 10)}. When pages disagree, believe the newest, and never describe something as there now if a page says it closed or if only old pages mention it.`;
 const LANGUAGE: Record<string, string> = { en: "English", zh: "Simplified Chinese", es: "Spanish", fr: "French", ja: "Japanese", de: "German", pt: "Brazilian Portuguese", it: "Italian", ko: "Korean", hi: "Hindi" };
 
 const says = (description: string) => ({ type: "string", description });
+
+/** Asked when the first question found nothing: plainly, by every name, and in the language of the country. */
+export function askAgain(asked: Asked, country: string) {
+  const first = questionFor(asked), { name, address, also = [], town, city } = asked;
+  return { ...first, query: [...new Set([name, ...also.slice(0, 3)])].concat(address, town, city, PAST[country] ?? "building history architecture").filter(Boolean).join(" "), systemPrompt: `${also.length ? `It is also called ${also.slice(0, 3).map((n) => `"${n}"`).join(", ")}. ` : ""}${first.systemPrompt} Little is written about it, so one plain, true sentence in "about" is enough, and everything else can stay empty.` };
+}
 
 export function questionFor({ name, address, near, city, language, sight }: Asked) {
   const where = [name && address, !address && near?.length && `near ${near.slice(0, 2).join(" and ")}`, city].filter(Boolean).join(", "), it = name ?? address;
   if (sight) return aboutSight(it!, where, sight, language);
   return {
     query: `surprising stories, secrets and little-known history of ${it}, ${where}, and what to see inside`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
-    systemPrompt: `You write short, lively museum labels about the building "${it}" (${where}) only. Skip pages about other buildings with a similar name or address. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards, amenities or business news. Say each thing only once. Never mention residents, living private people, suicides, crimes by living people, reviews, prices, or any home, office or space for sale or rent. No advertising words. Write in ${LANGUAGE[language] ?? "English"}.`,
+    systemPrompt: `You write short, lively museum labels about the building "${it}" (${where}) only. Skip pages about other buildings with a similar name or address. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards, amenities or business news. Say each thing only once. Never mention residents, living private people, inspections, violations, complaints, suicides, crimes by living people, reviews, prices, or any home, office or space for sale or rent. No advertising words. ${fresh()} Write in ${LANGUAGE[language] ?? "English"}.`,
     outputSchema: {
       type: "object", required: ["about", "surprise", "story", "inside"],
       properties: {
@@ -36,7 +46,7 @@ function aboutSight(it: string, where: string, sight: "peak" | "fall", language:
   const kind = sight === "fall" ? "waterfall" : "mountain or rock";
   return {
     query: `surprising stories, history, geology and names of ${it}, ${where}, and how to see it`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
-    systemPrompt: `You write short, lively national park signs about the ${kind} "${it}" (${where}) only. Skip pages about other places with a similar name. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards or travel tips. Say each thing only once. Never mention deaths, accidents, crimes, living private people, reviews, prices, tours or lodging. No advertising words. Write in ${LANGUAGE[language] ?? "English"}.`,
+    systemPrompt: `You write short, lively national park signs about the ${kind} "${it}" (${where}) only. Skip pages about other places with a similar name. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards or travel tips. Say each thing only once. Never mention deaths, accidents, crimes, living private people, reviews, prices, tours or lodging. No advertising words. ${fresh()} Write in ${LANGUAGE[language] ?? "English"}.`,
     outputSchema: {
       type: "object", required: ["about", "surprise", "story", "inside"],
       properties: {
@@ -58,16 +68,20 @@ const addressesOf = (address: string) => { const m = address.match(/^(\d+[a-z]?(
 /** "Elizabeth Tower (Big Ben)" is known by either name. */
 const namesOf = (name: string) => [name.replace(/\s*\([^)]*\)/g, ""), ...[...name.matchAll(/\(([^)]*)\)/g)].map((m) => m[1])].map((n) => plain(n).replace(/^ the /, " ")).filter((n) => n.trim().length > 2);
 /** Pages of agents with something to sell or let. */
-const LISTING = /\/(propert(y|ies)|(office-|apartments?-|space-)?(for|to)-(sale|rent|lease|let)|rentals?|listings?(?!\/the-list))(\/|-|$)/i;
+const LISTING = /\/(propert(y|ies)|(office-|apartments?-|space-)?(for|to)-(sale|rent|lease|let)|rentals?|sales|lettings|listings?(?!\/the-list))(\/|-|$)/i;
+/** What only an agent's page or an inspection record says. */
+const ADVERT = /\b(guide price|price on application|(book|arrange|request) a viewing|(hpd|dob|housing|building code) violations?)\b/i;
 const allowed = (url: string) => { try { const { protocol, hostname: h, pathname } = new URL(url); return /^https?:$/.test(protocol) && !LISTING.test(pathname) && !SKIPPED.some((d) => h === d || h.endsWith(`.${d}`)); } catch { return false; } };
 
 /** "4,000", "4.000" and "4 000" are one number. */
 const numbers = (s: string) => s.replace(/(?<=\d)[,.\u00a0\u202f ](?=\d{3}(?!\d))/g, "");
 
 /** Whether a page is about this building: it gives the address, or the name with a street or city that fits. */
-function isAbout({ name, address, near, city }: Asked) {
-  const names = name ? namesOf(name) : [], addresses = address ? addressesOf(address) : [], streets = (near ?? []).map(plain), town = plain(city.split(",")[0]);
-  return (text: string) => { const page = plain(text), has = (list: string[]) => list.some((x) => page.includes(x)); return (has(addresses) && page.includes(town)) || (has(names) && (address || !streets.length ? page.includes(town) : has(streets))); };
+/** Chinese, Japanese and Korean, where a name often has no space around it. */
+const JOINED = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+function isAbout({ name, address, near, city, town: local, also = [] }: Asked) {
+  const names = [...(name ? [name] : []), ...also].flatMap(namesOf), addresses = address ? addressesOf(address) : [], streets = (near ?? []).map(plain), towns = [city.split(",")[0], ...(local ? [local] : [])].map(plain);
+  return (text: string) => { const page = plain(text), has = (list: string[]) => list.some((x) => page.includes(JOINED.test(x) ? x.trim() : x)), town = has(towns); return (has(addresses) && town) || (has(names) && (address || !streets.length ? town : has(streets) || (town && names.some((n) => JOINED.test(n) && n.trim().length > 4 && page.includes(n.trim()))))); };
 }
 /** Keeps something only if a page it came from is about this building, and has every number it mentions. */
 export function checked({ results, output }: Reply, asked: Asked): Found {
@@ -75,7 +89,7 @@ export function checked({ results, output }: Reply, asked: Asked): Found {
   const from = (field: string, ...said: (string | undefined)[]) => {
     if (!said.every((s) => typeof s === "string" && s.trim() && s.length <= 500)) return undefined;
     const figures = numbers(said.join(" ")).match(/\d{2,}/g) ?? [];
-    return (output?.grounding ?? []).filter((g) => g.field === field).flatMap((g) => g.citations ?? []).find(({ url }) => { const page = pages.get(url); return page && allowed(url) && fits(page) && figures.every((n) => new RegExp(`(?<!\\d)${n}(?!\\d)`).test(numbers(page))); })?.url;
+    return (output?.grounding ?? []).filter((g) => g.field === field).flatMap((g) => g.citations ?? []).find(({ url }) => { const page = pages.get(url); return page && allowed(url) && !ADVERT.test(page) && fits(page) && figures.every((n) => new RegExp(`(?<!\\d)${n}(?!\\d)`).test(numbers(page))); })?.url;
   };
   const what = from("about", about), one = from("surprise", surprise), two = from("story.text", story?.title, story?.text);
   return {
