@@ -133,6 +133,7 @@ export function checkPlace(folder) {
   const limit = place.reach > 6000 && place.built ? 18 : 12;
   if (size > limit * MB) say("size", `${(size / MB).toFixed(1)} MB is over the ${limit} MB limit for this place`);
   if (place.id !== relative("places", folder).replaceAll("\\", "/") && !folder.endsWith(place.id)) say("place.json", "\"id\" must match its folder");
+  if (!place.maintainers?.length || !place.maintainers.every((m) => /^[a-z\d](?:[a-z\d-]{0,38})$/i.test(m))) say("place.json", "\"maintainers\" must list the GitHub username of whoever added the place, for the contributors page");
   for (const k of ["name", "country", "style"]) if (!text(place[k], 100)) say("place.json", `needs "${k}"`);
   if (!["city", "park"].includes(place.kind)) say("place.json", "\"kind\" must be city or park");
   if (!spot(place.center)) say("place.json", "\"center\" must be [latitude, longitude]");

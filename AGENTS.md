@@ -145,5 +145,6 @@ Read `STYLE.md` first. A change to the engine affects every city, so show before
 3. The person you are helping has seen it and agrees.
 4. The pull request has a picture and lists the sources.
 5. If you learned something the next person should know, it is in `BUILDING.md`.
+6. Your person's GitHub username is in `by` on each building, bridge and business, and in `maintainers` in `place.json` for a new place. https://opencities.dev/contributors credits them from these and from the merged pull request, so there is no list to edit.
 
 Keep one pull request to one topic. A city, or a group of buildings in one area, is fine.

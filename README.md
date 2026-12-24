@@ -85,6 +85,10 @@ npm test
 
 [BUILDING.md](BUILDING.md) has what we have learned about building 3D places, the current limits, and ideas worth trying.
 
+## Contributors
+
+[Everyone who has built OpenCities, and what they added](https://opencities.dev/contributors). The page updates itself when a pull request is merged.
+
 ## Licenses
 
 The code is [MIT](LICENSE). The city data is mostly [ODbL](DATA-LICENSE.md): credit OpenStreetMap and OpenCities, and share improvements to the data under the same license. Keep the credit line that the viewer shows.

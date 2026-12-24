@@ -8,7 +8,9 @@ const site = join(dirname(fileURLToPath(import.meta.url)), ".."), from = join(si
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 rmSync(to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
-const list = [];
+const list = [], credits = {};
+// GitHub usernames ignore capitals, so the same person always lands on one line.
+const credit = (user, place, kind) => { const u = (credits[user.toLowerCase()] ??= { user, places: {} }), p = (u.places[place] ??= {}); p[kind] = (p[kind] ?? 0) + 1; };
 for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d.isDirectory())) for (const d of readdirSync(join(from, country.name), { withFileTypes: true }).filter((d) => d.isDirectory())) {
   const folder = join(from, country.name, d.name);
   // A place that is still being built has no place.json yet.
@@ -18,10 +20,13 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
   const read = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))) : []);
   const edits = { buildings: Object.fromEntries(read("buildings").map((b) => [b.id, b])), businesses: read("businesses") };
   writeFileSync(join(to, relative(from, folder), "edits.json"), JSON.stringify(edits));
+  for (const who of place.maintainers ?? []) credit(who, place.id, "added");
+  for (const kind of ["buildings", "bridges", "businesses"]) for (const x of read(kind)) credit(x.by, place.id, kind);
   list.push({ id: place.id, name: place.name, region: place.region, country: place.country, kind: place.kind, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, buildings: place.counts?.drawn ?? null, edits: Object.keys(edits.buildings).length + edits.businesses.length });
 }
 const first = ["us/new-york", "us/chicago", "us/san-francisco", "us/washington", "us/scottsdale"], rank = (p) => { const i = first.indexOf(p.id); return i < 0 ? 99 : i; };
 list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 writeFileSync(join(to, "index.json"), JSON.stringify(list));
+writeFileSync(join(to, "credits.json"), JSON.stringify(Object.values(credits)));
 await build({ entryPoints: [join(site, "../packages/opencities/src/engine/index.ts")], bundle: true, minify: true, format: "esm", target: "es2022", outfile: join(site, "public/opencities.js"), logLevel: "warning" });
 console.log(`${list.length} places ready`);

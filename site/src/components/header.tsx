@@ -22,6 +22,7 @@ export const Header = ({ middle }: { middle?: React.ReactNode }) => (
 export const Footer = ({ credit }: { credit?: boolean }) => (
   <footer className="flex flex-wrap gap-x-5 text-base text-muted [&_a]:py-2 [&_a]:hover:underline">
     <Link href="/about">About</Link>
+    <Link href="/contributors">Contributors</Link>
     <Link href="/privacy">Privacy</Link>
     {credit && <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">Built by William Zhu</a>}
   </footer>

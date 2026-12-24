@@ -6,10 +6,12 @@ const open = [{ key: "Access-Control-Allow-Origin", value: "*" }];
 
 const config: NextConfig = {
   devIndicators: false,
+  // Contributors' GitHub pictures come through this site, so visitors never contact GitHub.
+  images: { remotePatterns: [{ protocol: "https", hostname: "github.com", pathname: "/*.png" }, { protocol: "https", hostname: "avatars.githubusercontent.com", pathname: "/u/**" }] },
   transpilePackages: ["opencities"],
   outputFileTracingRoot: join(import.meta.dirname, ".."),
   // The MCP server reads these files when it answers.
-  outputFileTracingIncludes: { "/api/mcp": ["./public/places/index.json", "./public/places/**/facts.json", "./public/places/**/edits.json"] },
+  outputFileTracingIncludes: { "/contributors": ["./public/places/index.json", "./public/places/credits.json"], "/api/mcp": ["./public/places/index.json", "./public/places/**/facts.json", "./public/places/**/edits.json"] },
   async headers() {
     return [
       {
