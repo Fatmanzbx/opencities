@@ -27,7 +27,7 @@ button:hover{background:#0b6c6310}button:focus-visible,summary:focus-visible,inp
 button svg{width:20px;height:20px;display:block;margin:auto}
 #play{background:var(--sea);color:white;border-radius:50%;width:52px;height:52px;flex:none}#play:hover{background:#00564e}
 #play svg{width:24px;height:24px}#play .pause,#play[aria-pressed=true] .go{display:none}#play[aria-pressed=true] .pause{display:block}
-#reverse{margin-left:auto;background:#e8f2ef;width:44px;color:var(--sea);border-radius:50%}#reverse[aria-pressed=true] svg{transform:scaleX(-1)}
+#reverse{flex:none;background:#e8f2ef;width:44px;color:var(--sea);border-radius:50%}#reverse[aria-pressed=true] svg{transform:scaleX(-1)}
 #position{font-size:13px;color:#50626a;font-variant-numeric:tabular-nums;white-space:nowrap}
 input{width:100%;margin:3px 0 -7px;height:36px;accent-color:var(--sea)}
 nav{display:flex;justify-content:space-between;margin:0 -9px}nav button{font-size:13px;color:#50626a}nav button[aria-current=true]{color:var(--sea);text-decoration:underline;text-underline-offset:5px}
@@ -57,6 +57,7 @@ nav button{font-size:12px;padding:0 8px}#notice{bottom:calc(max(65px,env(safe-ar
   <div class="row">
     <button id="play" aria-label="Play crossing" title="Play crossing"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="go" d="M6 3 21 12 6 21z"/><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
     <div><small id="direction">Toward Oakland</small><h2 id="place">San Francisco</h2><div id="position">Opening the map…</div></div>
+    <a href="./drive.html" style="margin-left:auto;color:var(--sea);font-weight:700;padding:10px 3px">Drive</a>
     <button id="reverse" aria-label="Reverse direction" title="Reverse direction"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 7h18l-5-5M21 17H3l5 5"/></svg></button>
   </div>
   <input id="track" type="range" min="0" step="any" value="0" aria-label="Position along the crossing">

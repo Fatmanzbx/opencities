@@ -22,7 +22,7 @@ const bay = [
 const dirs = (path) => readdirSync(path, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const source = preview ? bay : dirs(from).flatMap((country) => dirs(join(from, country)).map((name) => [`${country}/${name}`, join(from, country, name)]));
 const route = preview ? json(join(example, "route.json")) : null, areas = [];
-if (preview) for (const file of [join(example, "index.html"), join(example, "trip.mjs"), ...bay.map(([, folder]) => join(folder, "place.json"))]) {
+if (preview) for (const file of [join(example, "index.html"), join(example, "trip.mjs"), join(example, "drive.html"), join(example, "drive.mjs"), ...bay.map(([, folder]) => join(folder, "place.json"))]) {
   if (!existsSync(file)) throw new Error(`Missing Bay preview input: ${file}`);
 }
 rmSync(preview ? output : to, { recursive: true, force: true });
@@ -91,10 +91,13 @@ if (!preview) {
 }
 // Walking is in files of its own, so a site that only shows a map never downloads it.
 if (!preview) rmSync(join(output, "viewer"), { recursive: true, force: true });
-const entryPoints = { opencities: join(root, "packages/opencities/src/engine/index.ts"), ...(preview && { trip: join(example, "trip.mjs") }) };
+const entryPoints = { opencities: join(root, "packages/opencities/src/engine/index.ts"), ...(preview && { trip: join(example, "trip.mjs"), drive: join(example, "drive.mjs") }) };
 await build({ entryPoints, bundle: true, splitting: true, minify: true, format: "esm", target: "es2022", outdir: output, chunkNames: "viewer/[name]-[hash]", logLevel: "warning" });
 if (preview) {
-  cpSync(join(example, "index.html"), join(output, "index.html"));
+  for (const file of ["index.html", "drive.html"]) cpSync(join(example, file), join(output, file));
+  cpSync(join(site, "public/drive/car.bin"), join(output, "car.bin"));
+  const { writeProfile } = await import("../../examples/bay/profile.mjs");
+  await writeProfile(output);
   writeFileSync(join(output, "region.json"), JSON.stringify({ areas, route }));
   console.log(`${areas.length} Bay preview areas ready in ${output}`);
 } else console.log(`${list.length} places ready`);
