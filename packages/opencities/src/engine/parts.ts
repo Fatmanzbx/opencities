@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { cornersOf } from "./corners.ts";
 import { CONTRIBUTED } from "./data.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { footing, type Ground } from "./hills.ts";
@@ -40,36 +41,11 @@ export function pitched(buildings: [id: string | 0, height: number, ...ring: num
   return { flat, tiled };
 }
 
-/** A list of numbers for the graphics card that doubles its room when full. Much faster than a plain list for millions of numbers. */
-class Numbers {
-  list = new Float32Array(1 << 16);
-  size = 0;
-  push(a: number, b: number, c?: number, d?: number) {
-    if (this.size + 4 > this.list.length) { const more = new Float32Array(this.list.length * 2); more.set(this.list); this.list = more; }
-    this.list[this.size++] = a;
-    this.list[this.size++] = b;
-    if (c !== undefined) this.list[this.size++] = c;
-    if (d !== undefined) this.list[this.size++] = d;
-  }
-  done() { return this.list.slice(0, this.size); }
-}
-
 type Spot = readonly [x: number, y: number, up: number];
 
 /** Real setbacks, tapers, domes and spires, in their real colors where someone recorded them. */
 export function partGeometry(parts: Part[], known: (id: string | 0) => number, ground: Ground, glass?: number) {
-  const position = new Numbers(), normal = new Numbers(), wall = new Numbers(), build = new Numbers(), paint = new Numbers();
-  const index: number[] = [];
-  let corners = 0;
-  /** Two triangles of one wall share corners, so a big city takes a third less memory. */
-  const seen = (x: number, y: number, z: number, n: number[], u: number, v: number, color: number[], first: number) => {
-    const p = position.list, m = normal.list, w = wall.list, c = paint.list, f = Math.fround;
-    for (let i = corners - 1; i >= Math.max(first, corners - 4); i--) {
-      const k = i * 3;
-      if (p[k] === f(x) && p[k + 1] === f(y) && p[k + 2] === f(z) && w[i * 2] === f(u) && w[i * 2 + 1] === f(v) && m[k] === f(n[0]) && m[k + 1] === f(n[1]) && m[k + 2] === f(n[2]) && c[k] === f(color[0]) && c[k + 1] === f(color[1]) && c[k + 2] === f(color[2])) return i;
-    }
-    return -1;
-  };
+  const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4, aPaint: 3 });
   const tops = new Map<number, number>();
   for (const p of parts) tops.set(p[8], Math.max(tops.get(p[8]) ?? 0, p[0] / 2));
 
@@ -90,16 +66,14 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
     const about = [(group * 7.31) % 97, kind, facade, top];
     const rgb = (c: string) => (c ? new THREE.Color(c).toArray() : [-1, -1, -1]);
     const wallPaint = rgb(wallColor), roofPaint = roofColor ? rgb(roofColor) : roof ? wallPaint : [-1, -1, -1];
-    const first = corners;
     const put = ([x, y, up]: Spot, n: number[], u: number, v: number, color: number[]) => {
-      const same = seen(x, up + foot, -y, n, u, v, color, first);
-      index.push(same < 0 ? corners++ : same);
-      if (same >= 0) return;
-      position.push(x, up + foot, -y);
-      normal.push(n[0], n[1], n[2]);
-      wall.push(u, v);
-      build.push(about[0], about[1], about[2], about[3]);
-      paint.push(color[0], color[1], color[2]);
+      all.start();
+      all.add(x, up + foot, -y);
+      all.add(n[0], n[1], n[2]);
+      all.add(u, v);
+      all.add(about[0], about[1], about[2], about[3]);
+      all.add(color[0], color[1], color[2]);
+      all.end();
     };
     const c = ring.reduce((m, p) => m.add(p), new THREE.Vector2()).divideScalar(ring.length);
 
@@ -183,8 +157,5 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
       bays = to;
     });
   }
-  const g = new THREE.BufferGeometry();
-  for (const [name, list, size] of [["position", position, 3], ["normal", normal, 3], ["aWall", wall, 2], ["aBuild", build, 4], ["aPaint", paint, 3]] as const) g.setAttribute(name, new THREE.BufferAttribute(list.done(), size));
-  g.setIndex(new THREE.BufferAttribute(new Uint32Array(index), 1));
-  return g;
+  return all.done();
 }

@@ -7,7 +7,7 @@ import { area, boxOf, project } from "../src/builder/geo.mjs";
 import { cut, piecesOf, roofRow, sharedWalls } from "../src/builder/mansard.mjs";
 import { levels } from "../src/builder/roads.mjs";
 import { bridgesIn } from "../src/builder/scene.mjs";
-import { setBack } from "../src/engine/parts.ts";
+import { partGeometry, setBack } from "../src/engine/parts.ts";
 
 const square = (x, y, w, h = w) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const house = (ring, eaves, roof) => ({ ring, box: boxOf(ring), size: area(ring), typical: true, how: 2, height: eaves, official: { eaves, roof } });
@@ -62,4 +62,13 @@ test("large faces are split without gaps", () => {
   let all = 0;
   for (let i = 0; i < s.triangles.length; i += 3) { const [a, b, c] = [at(i), at(i + 1), at(i + 2)]; all += ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2; for (const [p, q] of [[a, b], [b, c], [c, a]]) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) < 7.5); }
   assert.equal(all, 400);
+});
+
+test("walls and roofs share their corners, so big cities fit in memory", () => {
+  for (const roof of [0, 1, 3, 5]) {
+    const g = partGeometry([[30, 0, roof, roof ? 6 : 0, 0, 4, "#d9ccb0", "#5f6870", 1, "w1", ...square(0, 0, 40, 24).flat()]], () => 0, () => 0);
+    assert.ok(g.index, "corners are shared through an index");
+    assert.ok(g.attributes.position.count <= g.index.count * 0.8, `roof ${roof}: ${g.attributes.position.count} corners for ${g.index.count / 3} triangles`);
+    assert.ok(g.index.array.every((i) => i < g.attributes.position.count));
+  }
 });
