@@ -208,7 +208,7 @@ Philadelphia uses the same square files as Paris and Yosemite. In Philadelphia, 
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
 | Freeways in trenches are drawn at street level | Cut the ground open along them |
 | Landmarks have a detailed version up close, but the buildings around them are plain at every distance | Load detailed walls, shopfronts and street furniture block by block, the same way |
-| A place is limited to a 10 MB download, and to 26,000 buildings and 6 km from the center, or about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km). Except in Philadelphia, the whole map loads in the end | Try loading on demand in more places and simplify distant scenery |
+| A place is limited to a 10 MB download, and to 26,000 buildings and 6 km from the center, or about 44,000 buildings and 15 km when asked for. Trees can't be saved past 16 km, and on maps wider than about 13 km (8 km in the mountains) the ground heights are further apart, to save memory. Except in Philadelphia, the whole map loads in the end | Try loading on demand in more places and simplify distant scenery |
 | Trees share a few typical shapes and keep their leaves all year | Local species and seasons |
 | Automatic checks cover format, position, size and whether a source is listed. They can't tell whether a fact is true | A checker that opens each source and compares it with the fact |
 | Places don't update when the map changes | A scheduled job that finds changed buildings and opens a pull request |
