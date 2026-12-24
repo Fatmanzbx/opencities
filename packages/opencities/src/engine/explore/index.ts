@@ -9,7 +9,7 @@ import { streetsOf } from "./streets.ts";
 
 type Setting = { city: ReturnType<typeof buildCity>; solids: Solid[]; decks: Deck[]; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number };
 /** Where someone starts, in the scene's meters. */
-export type Start = { x: number; z: number; facing: number };
+export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean };
 const RADIUS = 0.35, TALL = 1.8, WALK = 1.9, RUN = 6, JUMP = 4.6;
 
 /** Someone in the city, seen from behind. */
@@ -18,15 +18,15 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
   let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, sideways = 0, forward = 0;
   /** Puts the person beside the nearest street or on the nearest bridge, never inside a building. */
-  const go = (px: number, pz: number) => {
-    const side = streetNear(roads, decks, px, pz), facing = yaw;
+  const go = (px: number, pz: number, exact = false) => {
+    const side = exact ? null : streetNear(roads, decks, px, pz), facing = yaw;
     if (side) { at.set(side.x, side.y ?? world.ground(side.x, side.z), side.z); yaw = Math.cos(side.along - facing) < 0 ? side.along + Math.PI : side.along; }
     else at.set(px, world.ground(px, pz), pz);
     world.push(at, RADIUS, TALL);
     // Looking down the street, whichever way is closer to where they looked before.
     pitch = 0.12; turn = yaw + Math.PI; away = 4.6; rising = 0; air = false;
   };
-  go(start.x, start.z);
+  go(start.x, start.z, start.exact);
   avatar.group.position.copy(at);
   city.scene.add(avatar.group);
   const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.spots);

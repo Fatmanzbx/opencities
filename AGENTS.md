@@ -135,6 +135,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - **For a big city, download the map first.** The free service isn't meant for that much data. Get a `.osm.pbf` file of the area from [BBBike](https://download.bbbike.org/osm/bbbike/) or [Geofabrik](https://download.geofabrik.de/), keep it in `.cache/`, and add `--extract .cache/NewYork.osm.pbf`.
 - Then set `style` in `place.json` to one from `packages/opencities/src/engine/styles.ts`, or add a new style there.
 - Set the opening view so people see the best-known landmark first: `"view": { "at": [lat, lon], "facing": 90, "distance": 1500, "rise": 0.3 }`. `facing` is a compass direction in degrees, and `rise` is how far the camera looks down, from 0.07 to 1.45.
+- People start walking in the middle of that view. To choose a better spot, add `"walk": { "at": [lat, lon], "facing": 25 }`, in the open and never inside a building.
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - Improve two or three landmarks before opening the pull request.
 - A place can be at most 12 MB, or 18 MB when its reach is above 6000. `street.json` and `intros.json` load only at street level, so they don't count, but can be at most 6 MB together.

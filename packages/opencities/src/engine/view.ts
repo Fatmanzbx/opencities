@@ -288,11 +288,11 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     /** Moves the sun, or brings out the moon and the city's lights. Places open in the afternoon. */
     time(t: Time) { city.setTime(t); wake(); },
     weather(w: "rain" | "snow" | null) { city.setWeather(w); wake(); },
-    /** Puts a person in the city, on the street nearest to a spot, or to the middle of the view. Facing is a compass direction in degrees. */
+    /** Puts a person in the city, on the street nearest to a spot, to the place's own starting spot, or to the middle of the view if someone has moved it. Facing is a compass direction in degrees. */
     async explore(folder: string, avatar: string, at?: [lat: number, lon: number], facing = 0) {
-      const { explorer } = await import("./explore/index.ts"), spot = at && flat(at);
+      const { explorer } = await import("./explore/index.ts"), own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
       select(null);
-      const next = await explorer({ city, solids, decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-facing * Math.PI) / 180 } : { x: goal.x, z: goal.z, facing: goal.angle });
+      const next = await explorer({ city, solids, decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own) } : { x: goal.x, z: goal.z, facing: goal.angle });
       // The map was closed while the person loaded.
       if (gone()) { next.leave(); return null; }
       person?.leave();
