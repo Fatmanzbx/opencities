@@ -1,0 +1,35 @@
+{
+  "id": "w1044592279",
+  "name": "Delaware River Port Authority Philadelphia Substation",
+  "by": "Grimnoth",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1044592279",
+    "https://www.fisheries.noaa.gov/inport/item/60138"
+  ],
+  "notes": "The outline follows the map. The roof height is estimated below the surveyed bridge deck because the scan includes the roadway above it.",
+  "sections": [
+    {
+      "outline": [
+        [
+          39.954295,
+          -75.1412033
+        ],
+        [
+          39.9539581,
+          -75.1412561
+        ],
+        [
+          39.9538773,
+          -75.1408225
+        ],
+        [
+          39.9542186,
+          -75.1407698
+        ]
+      ],
+      "top": 10,
+      "wall": "#978877",
+      "windows": "none"
+    }
+  ]
+}
