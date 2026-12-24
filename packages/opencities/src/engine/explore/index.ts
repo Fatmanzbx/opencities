@@ -54,7 +54,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
     const next = street?.solids(x, z);
     if (next && next !== contact) { contact = next; walls.setSolids(next, roofsNear(city.pieces())); }
     const list = city.trees();
-    if (list !== planted) { things.plant(list); planted = list; }
+    if (list !== planted) { things.plant(list, city.streamTrees); planted = list; }
   };
   /** Puts the person beside the nearest street or on the nearest bridge, never inside a building. */
   const placeAt = (px: number, pz: number, side: ReturnType<typeof streetNear>) => {

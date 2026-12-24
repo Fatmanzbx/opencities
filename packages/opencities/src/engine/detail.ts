@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Ground } from "./hills.ts";
 import { sceneryStream, type Scenery } from "./scenery.ts";
+import { treeVariation } from "./scenery-format.mjs";
 import { treeFragment, treeShadowVertex, treeVertex } from "./shaders.ts";
 export type { Scenery } from "./scenery.ts";
 
@@ -138,8 +139,8 @@ export function buildDetail({ base, photos, conifers, first, scenery, town = 1 }
       if (!scenery && small && Math.hypot(x, z) > 4500) continue;
       const key = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
       if (!groups.has(key)) groups.set(key, []);
-      const seed = scenery ? (Math.imul(list[i], 73856093) ^ Math.imul(list[i + 1], 19349663)) >>> 0 : i;
-      groups.get(key)!.push(x, z, list[i + 2] / 10, (seed * 0.137) % 1);
+      const variation = scenery ? treeVariation(list[i], list[i + 1]) : (i * 0.137) % 1;
+      groups.get(key)!.push(x, z, list[i + 2] / 10, variation);
     }
     if (!brush) {
       brush = { shapes: [treeGeometry(true, conifers), treeGeometry(false, conifers)], material: new THREE.ShaderMaterial({ defines, vertexShader: treeVertex, fragmentShader: treeFragment, uniforms: { ...light, ...uniforms, uGrown: trees } }) };

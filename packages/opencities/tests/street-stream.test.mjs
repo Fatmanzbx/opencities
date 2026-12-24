@@ -41,3 +41,17 @@ test("changing resident trees removes old trunks and clears cached street tests"
   things.plant(null);
   assert.equal(bump(10), false);
 });
+
+test("a streamed tree keeps the same collision radius when an earlier cell leaves", () => {
+  const things = thingsOf(() => 0, { edge: () => 1 });
+  const trunk = [20, -16, 100];
+  function pushedTo(rows, streamed) {
+    things.plant(new Int16Array(rows), streamed);
+    const point = { x: 10, y: 0, z: 8 };
+    assert.ok(things.push(point, 0.35, 1.8));
+    return point.x;
+  }
+  const together = [200, 200, 120, ...trunk];
+  assert.equal(pushedTo(together, true), pushedTo(trunk, true));
+  assert.notEqual(pushedTo(together, false), pushedTo(trunk, false));
+});

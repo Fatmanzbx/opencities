@@ -1,4 +1,5 @@
 import type { Ground } from "../hills.ts";
+import { treeVariation } from "../scenery-format.mjs";
 import type { Roads } from "./roads.ts";
 
 /** An upright post: a trunk, a lamp or a traffic light. */
@@ -20,13 +21,16 @@ export function thingsOf(ground: Ground, roads: Roads) {
   const skip = (p: Post) => { let is = onRoad.get(p); if (is === undefined) onRoad.set(p, (is = roads.edge(p.x, p.z) < 0)); return is; };
   return {
     /** The place's trees, three numbers each: east and north in half meters, and height in tenths of a meter. The numbers match how trees are drawn. */
-    plant(list: Int16Array | null) {
+    plant(list: Int16Array | null, streamed = false) {
       trees.clear();
       onRoad.clear();
       if (!list) return;
       for (let i = 0; i < list.length; i += 3) {
-        const h = list[i + 2] / 10;
-        put(trees, { x: list[i] / 2, z: -list[i + 1] / 2, r: h * 0.028 * (0.85 + 0.4 * (((((i * 0.137) % 1) * 17.3) % 1))), tall: h * 0.45 });
+        const east = list[i], north = list[i + 1], height = list[i + 2] / 10;
+        // Match the tree vertex shader's fract after multiplying the stored float.
+        const grain = streamed ? Math.fround(treeVariation(east, north) * Math.fround(17.3)) : ((i * 0.137) % 1) * 17.3;
+        const radius = height * 0.028 * (0.85 + 0.4 * (grain % 1));
+        put(trees, { x: east / 2, z: -north / 2, r: radius, tall: height * 0.45 });
       }
     },
     /** The lamps and traffic lights that stand now. */
