@@ -155,7 +155,7 @@ Philadelphia alone opts in. The same viewer and preparation step work for other 
 
 #### Connecting two places
 
-For a larger region, keep the cities independently usable. The [Bay crossing example](examples/bay/EXPANDING.md) uses overlapping areas, one geographic camera and at most one neighbor beside the active place. Run `node site/scripts/prepare.mjs --bay` for an isolated preview. A missing detail square retries individually there. A missing area leaves the last usable map on screen. Test the return trip and a dropped connection before extending the route. Check bridge supports for duplicate building outlines and keep aerial coverage consistent across both seams.
+For a larger region, keep the cities independently usable. The [Bay crossing example](examples/bay/EXPANDING.md) uses overlapping areas, one geographic camera and at most one neighbor beside the active place. Run `node site/scripts/prepare.mjs --bay` for an isolated preview. A missing detail square retries individually there. A missing area leaves the last usable map on screen. Test the return trip and a dropped connection before extending the route. Check bridge supports for duplicate building outlines and keep aerial coverage consistent across both seams. For a drive, keep one car simulation outside both maps and convert road heights to the same reference. Test a missing destination while the network is otherwise healthy. The connector map may extend beyond its road, so check both edges before advancing.
 
 #### What loads
 
