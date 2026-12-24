@@ -156,9 +156,10 @@ export function checkStreet({ source, read, shops, timeZone, raised, buried }, {
   return bad;
 }
 const ABOUT = ["address", "hours", "entry", "record", "material", "website", "year", "architect", "style", "heritage", "named", "doubt"];
-export function checkAbout({ license, read, names, buildings, stories }) {
+export function checkAbout({ license, read, names, buildings, areas, stories }) {
   if (license !== "ODbL" || !DAY.test(read ?? "") || !names || !buildings || stories) return ["must be made with npm run about"];
   const bad = Object.entries(names).filter(([q, n]) => !/^Q\d+$/.test(q) || !text(n.en, 300)).map(([q]) => `${q} needs a name in English`);
+  for (const a of areas ?? []) if (!text(a.name, 100) || !Array.isArray(a.in) || !a.in.every((id) => ID.test(id))) bad.push("a neighborhood needs a name and its buildings");
   for (const [id, b] of Object.entries(buildings)) {
     const say = (m) => m && bad.push(`${id}: ${m}`);
     if (!ID.test(id)) say("isn't a map id");

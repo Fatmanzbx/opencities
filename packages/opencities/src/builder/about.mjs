@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLOSED } from "../sources.mjs";
+import { areasFor } from "./areas.mjs";
 import { LANGUAGES } from "./languages.mjs";
 import { ask, chunks, linkedTo, standing } from "./wikidata.mjs";
 import { overpass, RECENT } from "./net.mjs";
@@ -93,7 +94,7 @@ export async function addAbout(folder, say, { extract } = {}) {
   const linked = await linkedTo(place, scene, facts), ids = new Set();
   for (const [id, e] of linked) { const w = fromWikidata(e); if (doubts(facts[id].year, facts[id].use, e)) { delete w.year; w.doubt = true; } for (const k of ["architect", "style", "heritage", "named"]) w[k]?.forEach((q) => ids.add(q)); add(id, { ...w, ...(buildings[id]?.record && { record: buildings[id].record }) }); }
   const names = await namesOf(ids);
-  save(folder, { read: new Date().toISOString().slice(0, 10), names, buildings });
+  save(folder, { read: new Date().toISOString().slice(0, 10), names, buildings, areas: await areasFor(place, scene, facts, buildings) });
   const has = (k) => Object.values(buildings).filter((b) => b[k]).length;
   say(`Building panel: ${has("address")} addresses, ${has("year")} years, ${has("architect")} architects, ${has("style")} styles, ${has("record")} heritage records, ${has("hours")} with opening hours.`);
 }
@@ -118,9 +119,17 @@ export async function addLanguages(folder, say) {
   say(`${folder}: ${lacks.length ? `named in ${lacks.map((l) => `${l} (${place.names?.[l]?.name ?? "nothing found"})`).join(", ")}` : "already named in every language"}. ${wanted ? `Architects, styles and heritage now have names in ${silent.join(", ")}` : "Architects, styles and heritage needed nothing new"}.`);
 }
 
-function save(folder, { read, names, buildings }) {
+/** Finds the neighborhoods of a place again, and changes nothing else about it. */
+export async function addAreas(folder, say) {
+  const json = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), about = json("about.json"), areas = await areasFor(json("place.json"), json("scene.json"), json("facts.json"), about.buildings);
+  if (!areas) return say(`${folder}: streets have names there, so neighborhoods aren't needed.`);
+  save(folder, { ...about, areas });
+  say(`${folder}: ${areas.reduce((n, a) => n + a.in.length, 0)} named buildings in ${areas.length} neighborhoods.`);
+}
+
+function save(folder, { read, names, buildings, areas }) {
   const lines = (o) => `{\n${Object.entries(o).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}`;
-  writeFileSync(join(folder, "about.json"), `{"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"${read}",\n"names":${lines(names)},\n"buildings":${lines(buildings)}}\n`);
+  writeFileSync(join(folder, "about.json"), `{"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"${read}",\n"names":${lines(names)},\n"buildings":${lines(buildings)}${areas ? `,\n"areas":[\n${areas.map((a) => JSON.stringify(a)).join(",\n")}\n]` : ""}}\n`);
 }
 
 /** The shops and services on the map inside each building, by building id. */
@@ -155,14 +164,14 @@ export function streetsNear(scene, facts, buildings, most = 4, reach = 220) {
 /** Everything about each building in one place, cut into the pieces the site downloads. */
 export function piecesOf(folder) {
   const json = (f, none) => (existsSync(join(folder, f)) ? JSON.parse(readFileSync(join(folder, f), "utf8")) : none), about = json("about.json", { names: {}, buildings: {} }), street = json("street.json", { shops: [] }), facts = json("facts.json", {});
-  const scene = json("scene.json"), near = streetsNear(scene, facts, about.buildings), inside = insideOf(scene, json("place.json").center, street.shops), pieces = Array.from({ length: PIECES }, () => ({}));
-  for (const id of new Set([...Object.keys(about.buildings), ...inside.keys(), ...Object.keys(near)])) {
+  const scene = json("scene.json"), near = streetsNear(scene, facts, about.buildings), inside = insideOf(scene, json("place.json").center, street.shops), pieces = Array.from({ length: PIECES }, () => ({})), area = new Map((about.areas ?? []).flatMap((a) => a.in.map((id) => [id, [a.name, a.en].filter(Boolean)])));
+  for (const id of new Set([...Object.keys(about.buildings), ...inside.keys(), ...Object.keys(near), ...area.keys()])) {
     const b = { ...about.buildings[id] }, own = facts[id]?.name?.toLowerCase();
     for (const k of ["architect", "style", "heritage", "named"]) if (b[k]) { b[k] = b[k].map((q) => about.names[q]).filter(Boolean); if (!b[k].length) delete b[k]; }
     // "Named after: shard" says nothing. A person's or a place's name does, if it is in the building's own: Chrysler the company has since been renamed Stellantis.
     if (b.named) { b.named = b.named.filter((n) => /^\p{Lu}/u.test(n.en) && n.en.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 && own?.includes(w))); if (!b.named.length) delete b.named; }
     const shops = (inside.get(id) ?? []).filter((s) => s.name.toLowerCase() !== own).sort((x, y) => x.name.localeCompare(y.name)).map(({ name, kind, website }) => tidy({ name, kind, website }));
-    pieces[pieceOf(id)][id] = tidy({ ...b, inside: shops, near: near[id], zone: b.hours ? street.timeZone : undefined });
+    pieces[pieceOf(id)][id] = tidy({ ...b, inside: shops, near: near[id], area: area.get(id), zone: b.hours ? street.timeZone : undefined });
   }
   // A park's peaks and waterfalls have a page too.
   for (const [id, { website }] of Object.entries(json("sights.json", { sights: {} }).sights)) pieces[pieceOf(id)][id] = tidy({ website });

@@ -25,6 +25,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm run about -- places/us/boston` | Read what the building panel says again: addresses, architects, styles and heritage records. `npm run new` already does this |
 | `npm run sights -- places/us/yosemite` | Read the pages of a park's peaks and waterfalls again. `npm run new` already does this for parks |
 | `npm run languages -- places/us/boston` | Add names in languages the site has learned since the place was built |
+| `npm run areas -- places/jp/tokyo` | Find the neighborhood of each named building again, in countries where streets have no names. `npm run new` already does this |
 | `npm run speed -- fr/paris` | Measure how fast a place opens and how much memory it takes, with the site running. Says when it is over a limit |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |

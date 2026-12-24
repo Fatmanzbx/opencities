@@ -12,7 +12,7 @@ export const maxDuration = 30;
 /** Each costs money, so there are only so many new questions a day. After that, the panel shows what the map says. Answers are kept for a week, here and by the network. */
 const DAILY = Number(process.env.EXA_DAILY ?? 1000), WEEK = 7 * 86400;
 /** Raise it when the question or the checks change, so old answers aren't used. */
-const VERSION = 5;
+const VERSION = 6;
 /** The language of a country, for what its people call a city. */
 const SPOKEN: Record<string, string> = { fr: "fr", jp: "ja", de: "de", it: "it", es: "es", mx: "es", br: "pt", kr: "ko", cn: "zh" };
 /** What Wikidata calls a building today, in English and in the language of its country. */
@@ -39,10 +39,10 @@ export async function GET(request: Request) {
   const listed = (await read<Listed[]>("index.json")).find((p) => p.id === place);
   if (!listed) return no(404);
   const wild = building[0] === "n", [facts, piece] = await Promise.all([wild ? read<{ sights: Record<string, Known> }>(`${place}/sights.json`).then((s) => s.sights, () => ({} as Record<string, Known>)) : read<Record<string, Known>>(`${place}/facts.json`), read<Record<string, About>>(`${place}/about/${pieceOf(building)}.json`)]);
-  const name = facts[building]?.name, { address, near } = piece[building] ?? {};
+  const name = facts[building]?.name, { address, near, area } = piece[building] ?? {};
   if (!name && !address) return no(404);
   const answer = (found: Found) => Response.json(found, { headers: { "Cache-Control": `public, max-age=3600, s-maxage=${WEEK}` } });
-  const country = place.slice(0, 2), about: Asked = { name, address, near, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), town: listed.names?.[SPOKEN[country]]?.name, language, known: Boolean(facts[building]?.wikidata || facts[building]?.website || piece[building]?.website), sight: wild ? facts[building]?.kind : undefined };
+  const country = place.slice(0, 2), about: Asked = { name, address, near, area, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), town: listed.names?.[SPOKEN[country]]?.name, language, known: Boolean(facts[building]?.wikidata || facts[building]?.website || piece[building]?.website), sight: wild ? facts[building]?.kind : undefined };
   if (!canTell(about)) return answer({ inside: [] });
   const kept = getCache({ namespace: "exa" }), id = `${VERSION}-${place}-${building}-${language}`, before = await kept.get(id).catch(() => null) as Found | null;
   if (before) return answer(before);

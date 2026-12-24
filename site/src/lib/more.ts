@@ -2,7 +2,7 @@
 type Sourced = { url: string };
 /** What the building is, one surprising fact, one short story, and what is worth seeing inside. Any of them can be missing. */
 export type Found = { about?: Sourced & { text: string }; surprise?: Sourced & { text: string }; story?: Sourced & { title: string; text: string }; inside: (Sourced & { name: string; text: string })[] };
-export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; city: string; language: string; /** What the city is called there, such as 東京. */ town?: string; /** Other names of the building, from Wikidata. */ also?: string[]; /** Wikidata or its own website knows it. */ known?: boolean; /** A mountain or a waterfall, not a building. */ sight?: "peak" | "fall" };
+export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; /** Its neighborhood, by each of its names, where streets have none. */ area?: string[]; city: string; language: string; /** What the city is called there, such as 東京. */ town?: string; /** Other names of the building, from Wikidata. */ also?: string[]; /** Wikidata or its own website knows it. */ known?: boolean; /** A mountain or a waterfall, not a building. */ sight?: "peak" | "fall" };
 type Content = { about?: string; surprise?: string; story?: { title?: string; text?: string }; inside?: { name?: string; text?: string }[] };
 export type Reply = { results?: { url: string; text?: string }[]; output?: { content?: Content; grounding?: { field: string; citations?: { url: string }[] }[] } };
 
@@ -18,12 +18,12 @@ const says = (description: string) => ({ type: "string", description });
 
 /** Asked when the first question found nothing: plainly, by every name, and in the language of the country. */
 export function askAgain(asked: Asked, country: string) {
-  const first = questionFor(asked), { name, address, also = [], town, city } = asked;
-  return { ...first, query: [...new Set([name, ...also.slice(0, 3)])].concat(address, town, city, PAST[country] ?? "building history architecture").filter(Boolean).join(" "), systemPrompt: `${also.length ? `It is also called ${also.slice(0, 3).map((n) => `"${n}"`).join(", ")}. ` : ""}${first.systemPrompt} Little is written about it, so one plain, true sentence in "about" is enough, and everything else can stay empty.` };
+  const first = questionFor(asked), { name, address, area, also = [], town, city } = asked;
+  return { ...first, query: [...new Set([name, ...also.slice(0, 3)])].concat(address, area?.[0], town, city, PAST[country] ?? "building history architecture").filter(Boolean).join(" "), systemPrompt: `${also.length ? `It is also called ${also.slice(0, 3).map((n) => `"${n}"`).join(", ")}. ` : ""}${first.systemPrompt} Little is written about it, so one plain, true sentence in "about" is enough, and everything else can stay empty.` };
 }
 
-export function questionFor({ name, address, near, city, language, sight }: Asked) {
-  const where = [name && address, !address && near?.length && `near ${near.slice(0, 2).join(" and ")}`, city].filter(Boolean).join(", "), it = name ?? address;
+export function questionFor({ name, address, near, area, city, language, sight }: Asked) {
+  const where = [name && address, !address && near?.length && `near ${near.slice(0, 2).join(" and ")}`, !address && !near?.length && area?.length && `in ${area.join(" / ")}`, city].filter(Boolean).join(", "), it = name ?? address;
   if (sight) return aboutSight(it!, where, sight, language);
   return {
     query: `surprising stories, secrets and little-known history of ${it}, ${where}, and what to see inside`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
@@ -79,15 +79,15 @@ const numbers = (s: string) => s.replace(/(?<=\d)[,.\u00a0\u202f ](?=\d{3}(?!\d)
 /** Chinese, Japanese and Korean, where a name often has no space around it. */
 const JOINED = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 /** Whether anything but its name tells a building from others. A city can have many small blocks called the same, so those without it are never asked about. */
-export const canTell = ({ address, near, known, sight }: Asked) => Boolean(address || near?.length || known || sight);
+export const canTell = ({ address, near, area, known, sight }: Asked) => Boolean(address || near?.length || area?.length || known || sight);
 /** Whether a page is about this building: it gives the address, or a name with a street or city that fits. */
 function isAbout(asked: Asked) {
-  const { name, address, near, known, city, town: local, also = [] } = asked, names = name ? namesOf(name) : [], others = also.flatMap(namesOf), addresses = address ? addressesOf(address) : [], streets = (address ? (known ? [] : [address.replace(/^[\d\s,;–-]+[a-z]?\s+/i, "")]) : near ?? []).map(plain), towns = [city.split(",")[0], ...(local ? [local] : [])].map(plain);
+  const { name, address, near, area, known, city, town: local, also = [] } = asked, names = name ? namesOf(name) : [], others = also.flatMap(namesOf), addresses = address ? addressesOf(address) : [], streets = (address ? (known ? [] : [address.replace(/^[\d\s,;–-]+[a-z]?\s+/i, "")]) : near ?? []).map(plain), quarters = (area ?? []).map(plain), towns = [city.split(",")[0], ...(local ? [local] : [])].map(plain);
   return (text: string) => {
     const page = plain(text), has = (list: string[]) => list.some((x) => page.includes(JOINED.test(x) ? x.trim() : x)), town = has(towns);
     // Many cities have the same street. Without a name to go by, the city has to stand near the address, or be what the page is about.
     const here = () => name || addresses.some((a) => towns.some((t) => page.split(t).length > 3 || page.split(a).slice(1).some((after, i) => after.slice(0, 200).includes(t) || page.split(a)[i].slice(-200).includes(t))));
-    return (town && ((has(addresses) && here()) || has(others))) || (has(names) && (streets.length ? has(streets) : town && canTell(asked)));
+    return (town && ((has(addresses) && here()) || has(others))) || (has(names) && (streets.length ? has(streets) : quarters.length && !known ? has(quarters) : town && canTell(asked)));
   };
 }
 /** The letters of a language, to notice an answer in another one. */
