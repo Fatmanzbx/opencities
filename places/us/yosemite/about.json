@@ -1,22 +1,22 @@
 {"source":"OpenStreetMap contributors, Wikidata and Wikipedia","license":"ODbL","storyLicense":"CC BY-SA 4.0","read":"2026-12-24",
 "names":{
-"Q1129142":{"en":"National Register of Historic Places contributing property","zh":"美国国家史迹名录贡献性资产","es":"Propiedad contribuidora","fr":"propriété contributrice à un district historique","ja":"アメリカ合衆国寄贈遺産"},
-"Q180402":{"en":"Yosemite National Park","zh":"约塞米蒂国家公园","es":"Parque nacional de Yosemite","fr":"parc national de Yosemite","ja":"ヨセミテ国立公園"},
-"Q19558910":{"en":"National Register of Historic Places listed place","zh":"美国国家史迹名录登记地点","es":"Lugar inscrito en el Registro Nacional de Lugares Históricos","fr":"inscrit au Registre national des lieux historiques","ja":"米国国家歴史登録財"},
-"Q1996389":{"en":"Yosemite Valley","zh":"尤塞米提谷","es":"Valle de Yosemite","fr":"vallée de Yosemite","ja":"ヨセミテ渓谷"},
-"Q245188":{"en":"modern architecture","zh":"现代主义建筑","es":"arquitectura moderna","fr":"mouvement moderne","ja":"モダニズム建築"},
-"Q2657199":{"en":"rustic architecture","es":"arquitectura rústica","fr":"style rustique"},
+"Q1129142":{"en":"National Register of Historic Places contributing property","zh":"美国国家史迹名录贡献性资产","es":"Propiedad contribuidora","fr":"propriété contributrice à un district historique","ja":"アメリカ合衆国寄贈遺産","de":"Contributing Property"},
+"Q180402":{"en":"Yosemite National Park","zh":"约塞米蒂国家公园","es":"Parque nacional de Yosemite","fr":"parc national de Yosemite","ja":"ヨセミテ国立公園","de":"Yosemite-Nationalpark","pt":"Parque Nacional de Yosemite","it":"parco nazionale di Yosemite","ko":"요세미티 국립공원","hi":"योसेमाइट राष्ट्रीय उद्यान"},
+"Q19558910":{"en":"National Register of Historic Places listed place","zh":"美国国家史迹名录登记地点","es":"Lugar inscrito en el Registro Nacional de Lugares Históricos","fr":"inscrit au Registre national des lieux historiques","ja":"米国国家歴史登録財","de":"Eintrag im National Register of Historic Places"},
+"Q1996389":{"en":"Yosemite Valley","zh":"尤塞米提谷","es":"Valle de Yosemite","fr":"vallée de Yosemite","ja":"ヨセミテ渓谷","pt":"Vale de Yosemite","ko":"요세미티 계곡"},
+"Q245188":{"en":"modern architecture","zh":"现代主义建筑","es":"arquitectura moderna","fr":"mouvement moderne","ja":"モダニズム建築","de":"Moderne","pt":"arquitetura modernista","it":"movimento moderno","ko":"근대 건축","hi":"आधुनिक वास्तु"},
+"Q2657199":{"en":"rustic architecture","es":"arquitectura rústica","fr":"style rustique","de":"rustikale Architektur","pt":"arquitectura rústica","it":"architettura rustica"},
 "Q2687160":{"en":"Gilbert Stanley Underwood","zh":"吉爾伯特·史丹利·安德伍德","ja":"ギルバート・スタンリー・アンダーウッド"},
 "Q3108318":{"en":"Glacier Point","zh":"冰川峰顶","es":"Glacier point","ja":"グレイシャーポイント"},
 "Q3810237":{"en":"Joseph LeConte","zh":"约瑟夫·莱肯特","ja":"ジョセフ・レコンテ"},
 "Q4365410":{"en":"Carpenter Gothic","zh":"木作哥德式","es":"Gótico carpintero","fr":"style néogothique en bois"},
 "Q497017":{"en":"Herbert Maier","ja":"ハルバート・マイヤー"},
 "Q5079662":{"en":"Charles K. Sumner"},
-"Q60809":{"en":"Ansel Adams","zh":"安塞尔·亚当斯","ja":"アンセル・アダムス"},
-"Q624232":{"en":"National Historic Landmark","zh":"美国国家历史地标","es":"Hito histórico nacional","ja":"アメリカ合衆国国定歴史建造物"},
-"Q6948452":{"en":"Myron Hunt","zh":"梅朗·洪特"},
-"Q6974748":{"en":"National Park Service rustic","zh":"乡野风","fr":"style rustique du National Park Service"},
-"Q7851317":{"en":"Tudor Revival architecture","zh":"都铎复兴式建筑","es":"Neo-tudor","fr":"style néo-Tudor","ja":"チューダー・リヴァイヴァル"},
+"Q60809":{"en":"Ansel Adams","zh":"安塞尔·亚当斯","ja":"アンセル・アダムス","ko":"안셀 애덤스","hi":"एन्सल एडम्स"},
+"Q624232":{"en":"National Historic Landmark","zh":"美国国家历史地标","es":"Hito histórico nacional","ja":"アメリカ合衆国国定歴史建造物","pt":"Local histórico nacional","ko":"미국역사기념물"},
+"Q6948452":{"en":"Myron Hunt","zh":"梅朗·洪特","ko":"마이런 헌트"},
+"Q6974748":{"en":"National Park Service rustic","zh":"乡野风","fr":"style rustique du National Park Service","de":"Parkitecture","pt":"Estilo rústico do Serviço de Parques Nacionais"},
+"Q7851317":{"en":"Tudor Revival architecture","zh":"都铎复兴式建筑","es":"Neo-tudor","fr":"style néo-Tudor","ja":"チューダー・リヴァイヴァル","it":"Tudor revival"},
 "Q94023113":{"en":"Hugh Davanay"},
 "Q96336373":{"en":"Eldridge T. Spencer"}
 },
@@ -79,5 +79,20 @@
 "w863818367":{"text":"Le refuge de ski Snow Creek, en anglais Snow Creek Ski Hut, est un refuge de montagne américain dans le comté de Mariposa, en Californie. Situé à 2 362 mètres d'altitude dans la sierra Nevada, il est protégé au sein du parc national de Yosemite. Construit en 1929 dans un style hybride empruntant à l'architecture rustique du National Park Service, il est rénové en 2006. Il est inscrit au Registre national des lieux historiques depuis le 18 juillet 2014.","url":"https://fr.wikipedia.org/wiki/Refuge_de_ski_Snow_Creek"}
 },
 "ja":{
+
+},
+"de":{
+"w164025859":{"text":"Das Ahwahnee Hotel ist ein historisch bedeutsames Gebäude im Yosemite Valley, das zum Yosemite-Nationalpark gehört. Das im Mariposa County liegende und im Architekturstil National Park Service Rustic durch Gilbert Stanley Underwood entworfene Gebäude wurde im Juli 1927 als Hotel eröffnet. Es ist in Y-Form erbaut und nimmt eine Fläche von knapp 14.000 Quadratmeter ein. Der Zentralbau hat eine Höhe von sechs Stockwerken. Am 15.","url":"https://de.wikipedia.org/wiki/Ahwahnee_Hotel"}
+},
+"pt":{
+
+},
+"it":{
+"w164018034":{"text":"Ansel Adams Gallery è un complesso di cinque edifici adiacenti nello Yosemite Village, nella contea di Mariposa, in California, nel sud-ovest degli Stati Uniti d'America. Protetto all'interno del Parco nazionale di Yosemite, questo complesso, costruito nel 1925, inizialmente fungeva da studio fotografico, e il suo edificio principale era noto da tempo come Best's Studio. Ora intitolato al fotografo Ansel Adams, è utilizzato principalmente come negozio di souvenir.","url":"https://it.wikipedia.org/wiki/Ansel_Adams_Gallery"}
+},
+"ko":{
+
+},
+"hi":{
 
 }}}

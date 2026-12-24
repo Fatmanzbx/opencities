@@ -39,6 +39,8 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
     for (const [name, text] of files) writeFileSync(join(into, `${name}.json`), text);
     writeFileSync(join(to, relative(from, folder), "place.json"), JSON.stringify({ ...place, squares: { made, spots } }));
   }
+  // The map needs only the names and heights of a park's sights. Their stories come with the page someone opens.
+  if (existsSync(join(folder, "sights.json"))) writeFileSync(join(to, relative(from, folder), "sights.json"), JSON.stringify({ sights: Object.fromEntries(Object.entries(json(join(folder, "sights.json")).sights).map(([k, { kind, name, at, height, elevation, names }]) => [k, { kind, name, at, height, elevation, names }])) }));
   // The building panel downloads one small piece of what is known, and never the whole file.
   mkdirSync(join(to, relative(from, folder), "about"), { recursive: true });
   piecesOf(folder).forEach((p, i) => writeFileSync(join(to, relative(from, folder), "about", `${i}.json`), JSON.stringify(p)));

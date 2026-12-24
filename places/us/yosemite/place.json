@@ -19,6 +19,26 @@
     "ja": {
       "name": "ヨセミテ",
       "region": "カリフォルニア州"
+    },
+    "de": {
+      "name": "Yosemite",
+      "region": "Kalifornien"
+    },
+    "pt": {
+      "name": "Yosemite",
+      "region": "Califórnia"
+    },
+    "it": {
+      "name": "Yosemite",
+      "region": "California"
+    },
+    "ko": {
+      "name": "요세미티",
+      "region": "캘리포니아주"
+    },
+    "hi": {
+      "name": "योसेमाइट",
+      "region": "कैलिफ़ोर्निया"
     }
   },
   "kind": "park",

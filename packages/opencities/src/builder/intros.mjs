@@ -30,6 +30,7 @@ export function sameName(building, article) {
   return b.includes(" ") && a.startsWith(`${b} `) && !a.slice(b.length).replace(EXTRA, "").trim();
 }
 
+const GERMAN = /(?:\b(?:St|Mr|Mrs|Dr|Inc|Co|No|Jr|Sr|Mt|Nr|Str|ca|bzw|sog|geb|gest|engl|dt|ehem|urspr|Chr|Bd|vgl)|\b[A-Za-z]|\b\d{1,2})\.\s*$/;
 /** Whole sentences, up to about this many characters. */
 export function shorten(text, most = 620, language = "en") {
   let out = "";
@@ -38,8 +39,9 @@ export function shorten(text, most = 620, language = "en") {
 }
 export function sentencesOf(text, language = "en") {
   const clean = text.replace(/\s*\((?:[^()]*(?:listen|pronounced|\/)[^()]*)\)/g, "").replace(/\(\s*[;,]?\s*\)/g, "").replace(/\s+/g, " ").replace(/ ([,.])/g, "$1").trim(), sentences = [];
-  // "U.S." and "St." don't end a sentence.
-  for (const { segment } of new Intl.Segmenter(language, { granularity: "sentence" }).segment(clean)) { if (/(?:\b(?:St|Mr|Mrs|Dr|Inc|Co|No|Jr|Sr|Mt)|\b[A-Z])\.\s*$/.test(sentences.at(-1) ?? "")) sentences.push(sentences.pop() + segment); else sentences.push(segment); }
+  // "U.S." and "St." don't end a sentence, and neither does "19." in German, which is how it writes "19th".
+  const goesOn = language === "de" ? GERMAN : /(?:\b(?:St|Mr|Mrs|Dr|Inc|Co|No|Jr|Sr|Mt)|\b[A-Z])\.\s*$/;
+  for (const { segment } of new Intl.Segmenter(language, { granularity: "sentence" }).segment(clean)) { if (goesOn.test(sentences.at(-1) ?? "")) sentences.push(sentences.pop() + segment); else sentences.push(segment); }
   return sentences;
 }
 

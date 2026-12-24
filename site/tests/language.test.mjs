@@ -16,14 +16,15 @@ for (const l of Object.keys(LANGUAGES)) test(`${l} says everything English does,
 });
 test("the first visit follows the browser, and falls back to English", () => {
   assert.equal(choose([null, "fr-CA", "en"]), "fr");
-  assert.equal(choose([null, "de-DE", "ja"]), "ja");
-  assert.equal(choose([null, "de", "pt-BR"]), "en");
+  assert.equal(choose([null, "pl-PL", "ja"]), "ja");
+  assert.equal(choose([null, "pl", "sv"]), "en");
+  assert.equal(choose(["pt-BR"]), "pt");
   assert.equal(choose(["es", "zh-CN"]), "es");
   assert.equal(choose([]), "en");
 });
 const early = (d, pathname, languages, saved = {}, last = {}) => new Function("document", "location", "self", "navigator", "setTimeout", EARLY)({ documentElement: d }, { pathname }, { localStorage: { getItem: (k) => saved[k] ?? null }, sessionStorage: { getItem: (k) => last[k] ?? null } }, { languages }, () => {});
 test("the early script agrees with it", () => {
-  for (const reads of [["fr-CA", "en"], ["zh-Hans-CN"], ["de", "ja-JP"], ["de"], ["en-US", "es"]]) {
+  for (const reads of [["fr-CA", "en"], ["zh-Hans-CN"], ["pl", "ja-JP"], ["pl"], ["pt-BR"], ["ko-KR"], ["hi-IN"], ["en-US", "es"]]) {
     const d = { lang: "en", setAttribute() {}, removeAttribute() {} };
     early(d, "/", reads);
     assert.equal(d.lang, choose(reads));

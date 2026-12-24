@@ -7,7 +7,12 @@
     "zh": {"name": "波士顿", "region": "马萨诸塞州"},
     "es": {"name": "Boston", "region": "Massachusetts"},
     "fr": {"name": "Boston", "region": "Massachusetts"},
-    "ja": {"name": "ボストン", "region": "マサチューセッツ州"}
+    "ja": {"name": "ボストン", "region": "マサチューセッツ州"},
+    "de": {"name": "Boston", "region": "Massachusetts"},
+    "pt": {"name": "Boston", "region": "Massachusetts"},
+    "it": {"name": "Boston", "region": "Massachusetts"},
+    "ko": {"name": "보스턴", "region": "매사추세츠주"},
+    "hi": {"name": "बोस्टन", "region": "मैसाचुसेट्स"}
   },
   "kind": "city",
   "center": [

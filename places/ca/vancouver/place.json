@@ -7,7 +7,12 @@
     "zh": {"name": "温哥华", "region": "不列颠哥伦比亚省"},
     "es": {"name": "Vancouver", "region": "Columbia Británica"},
     "fr": {"name": "Vancouver", "region": "Colombie-Britannique"},
-    "ja": {"name": "バンクーバー", "region": "ブリティッシュコロンビア州"}
+    "ja": {"name": "バンクーバー", "region": "ブリティッシュコロンビア州"},
+    "de": {"name": "Vancouver", "region": "Britisch-Kolumbien"},
+    "pt": {"name": "Vancouver", "region": "Colúmbia Britânica"},
+    "it": {"name": "Vancouver", "region": "Columbia Britannica"},
+    "ko": {"name": "밴쿠버", "region": "브리티시컬럼비아주"},
+    "hi": {"name": "वैंकूवर", "region": "ब्रिटिश कोलंबिया"}
   },
   "kind": "city",
   "added": "2026-12-23",

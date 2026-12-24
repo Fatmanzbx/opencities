@@ -19,6 +19,26 @@
     "ja": {
       "name": "東京",
       "region": "関東"
+    },
+    "de": {
+      "name": "Tokio",
+      "region": "Kantō"
+    },
+    "pt": {
+      "name": "Tóquio",
+      "region": "Kanto"
+    },
+    "it": {
+      "name": "Tokyo",
+      "region": "Kantō"
+    },
+    "ko": {
+      "name": "도쿄",
+      "region": "간토"
+    },
+    "hi": {
+      "name": "टोक्यो",
+      "region": "कांतो"
     }
   },
   "kind": "city",

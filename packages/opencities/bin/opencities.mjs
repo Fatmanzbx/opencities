@@ -24,6 +24,8 @@ const HELP = `OpenCities: build our cities in 3D, together.
   opencities street places/us/portland   Read its shops and introductions again, for street level ("new" already does this)
   opencities about places/us/portland    Read what the building panel says: address, architect, story, heritage ("new" already does this)
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
+  opencities sights places/us/yosemite   Read what each named peak and waterfall in a park says when tapped ("new" already does this)
+  opencities languages places/us/portland  Add names and stories in the languages it doesn't have yet, and change nothing else
   opencities landmark places/us/portland model.glb
                                          Put your own 3D model on the map. Its full detail loads only up close
       --building w123456                  The map id of the building it replaces
@@ -115,6 +117,7 @@ async function create(query) {
   say(`Built ${folder}: ${counts.drawn} buildings (${counts.recorded} with a recorded height, ${counts.floors} from their floors, ${counts.guessed} estimated)${counts.blocks ? `, ${counts.joined} small houses joined into ${counts.blocks} blocks` : ""}, ${counts.trees} trees, ${Math.round(relief)} m from low to high ground.`);
   await (await import("../src/builder/street.mjs")).addStreet(folder, say);
   await (await import("../src/builder/about.mjs")).addAbout(folder, say, { extract: values.extract }).catch((e) => say(`The building panel still works, with less to say (${e.message}). To try again: npm run about -- ${folder}`));
+  if (place.kind === "park") await (await import("../src/builder/sights.mjs")).addSights(folder, say).catch((e) => say(`Peaks and waterfalls have no page yet (${e.message}). To try again: npm run sights -- ${folder}`));
   say("See it with: npm run dev");
 }
 
@@ -131,6 +134,12 @@ try {
   } else if (command === "roads" && target) await (await import("../src/builder/refresh.mjs")).refreshRoads(target.replace(/\/$/, ""), say);
   else if (command === "street" && target) await (await import("../src/builder/street.mjs")).addStreet(target.replace(/\/$/, ""), say);
   else if (command === "about" && target) await (await import("../src/builder/about.mjs")).addAbout(target.replace(/\/$/, ""), say, { extract: values.extract });
+  else if (command === "sights" && target) await (await import("../src/builder/sights.mjs")).addSights(target.replace(/\/$/, ""), say);
+  else if (command === "languages" && target) {
+    const folder = target.replace(/\/$/, "");
+    await (await import("../src/builder/about.mjs")).addLanguages(folder, say);
+    if (existsSync(join(folder, "sights.json"))) await (await import("../src/builder/sights.mjs")).addSights(folder, say);
+  }
   else if (command === "landmark" && target && file) {
     const at = values.at?.split(",").map(Number), number = (k, usual) => { const n = values[k] === undefined ? usual : Number(values[k]); if (!Number.isFinite(n)) throw new Error(`--${k} must be a number.`); return n; };
     if (at && !(at.length === 2 && at.every(Number.isFinite))) throw new Error("--at must be \"lat, lon\".");

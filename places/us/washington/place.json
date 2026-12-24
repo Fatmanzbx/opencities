@@ -7,7 +7,12 @@
     "zh": {"name": "华盛顿", "region": "哥伦比亚特区"},
     "es": {"name": "Washington D. C.", "region": "Distrito de Columbia"},
     "fr": {"name": "Washington", "region": "District de Columbia"},
-    "ja": {"name": "ワシントンD.C.", "region": "コロンビア特別区"}
+    "ja": {"name": "ワシントンD.C.", "region": "コロンビア特別区"},
+    "de": {"name": "Washington, D.C.", "region": "District of Columbia"},
+    "pt": {"name": "Washington, D.C.", "region": "Distrito de Colúmbia"},
+    "it": {"name": "Washington D.C.", "region": "Distretto di Columbia"},
+    "ko": {"name": "워싱턴 D.C.", "region": "컬럼비아 특별구"},
+    "hi": {"name": "वॉशिंगटन डी.सी.", "region": "कोलंबिया ज़िला"}
   },
   "kind": "city",
   "center": [

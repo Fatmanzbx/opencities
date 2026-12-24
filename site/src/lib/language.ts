@@ -1,7 +1,7 @@
 import en from "../i18n/en.json" with { type: "json" };
 
 /** Every language, in its own name. To add one, add its file to `src/i18n` and a line here and in `FILES`. */
-export const LANGUAGES = { en: "English", zh: "简体中文", es: "Español", fr: "Français", ja: "日本語" } as const;
+export const LANGUAGES = { en: "English", zh: "简体中文", es: "Español", fr: "Français", ja: "日本語", de: "Deutsch", pt: "Português (Brasil)", it: "Italiano", ko: "한국어", hi: "हिन्दी" } as const;
 export type Language = keyof typeof LANGUAGES;
 export type Key = keyof typeof en;
 export type Words = Record<Key, string>;

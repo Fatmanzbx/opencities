@@ -19,6 +19,26 @@
     "ja": {
       "name": "フィラデルフィア",
       "region": "ペンシルベニア州"
+    },
+    "de": {
+      "name": "Philadelphia",
+      "region": "Pennsylvania"
+    },
+    "pt": {
+      "name": "Filadélfia",
+      "region": "Pensilvânia"
+    },
+    "it": {
+      "name": "Filadelfia",
+      "region": "Pennsylvania"
+    },
+    "ko": {
+      "name": "필라델피아",
+      "region": "펜실베이니아주"
+    },
+    "hi": {
+      "name": "फिलाडेल्फिया",
+      "region": "पेंसिल्वेनिया"
     }
   },
   "kind": "city",

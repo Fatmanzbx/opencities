@@ -23,6 +23,8 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm run landmark -- places/us/boston model.glb` | Put your own 3D model on the map, with full detail up close. See "Add a 3D model of a landmark" |
 | `npm run street -- places/us/boston` | Read a place's shops and introductions again. `npm run new` already does this |
 | `npm run about -- places/us/boston` | Read what the building panel says again: addresses, architects, heritage records and short Wikipedia stories. `npm run new` already does this |
+| `npm run sights -- places/us/yosemite` | Read the pages of a park's peaks and waterfalls again. `npm run new` already does this for parks |
+| `npm run languages -- places/us/boston` | Add names and stories in languages the site has learned since the place was built |
 | `npm run speed -- fr/paris` | Measure how fast a place opens and how much memory it takes, with the site running. Says when it is over a limit |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
@@ -40,6 +42,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `places/<country>/<place>/models/<name>.json` | **Contributed 3D models** |
 | `places/<country>/<place>/street.json` | Shops and raised buildings for street level. Made by a command, so never edit it by hand |
 | `places/<country>/<place>/intros.json`, `about.json` | What the building panel says: Wikipedia introductions, and architects, styles, addresses and heritage records from OpenStreetMap and Wikidata. Made by a command. To correct a fact, write a `buildings/<map id>.json`, which is shown instead |
+| `places/<country>/<place>/sights.json` | The pages of a park's named peaks and waterfalls, by OpenStreetMap node such as `n6256710614`. Made by a command. To correct one, fix it on OpenStreetMap, Wikidata or Wikipedia and run the command again |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
 | `packages/opencities/src/engine/explore` | Walking, driving and hovering around a city: the avatar, the car, collisions, streets up close, shop signs and the small map. Loaded only when someone walks |
 | `packages/opencities/src/builder` | Turns open map data into a place |
@@ -176,7 +179,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 
 - **What qualifies:** towns of 5,000 people or more, college towns, and national or major protected parks, in any country. For anything else, open an issue first. If a maintainer agrees, add `--approved "issue link"`.
 - `--at` centers the map on a landmark or on `"lat, lon"`. Parks usually need it.
-- **National parks** also get their mountains beyond the edge, waterfalls and the names of peaks. `places/us/yosemite` is the example, and `BUILDING.md` has what it taught us.
+- **National parks** also get their mountains beyond the edge, waterfalls and the names of peaks. Tapping a name opens its page, like a building's, and `?building=n6256710614` links to it. `places/us/yosemite` is the example, and `BUILDING.md` has what it taught us.
 - `--name` sets a shorter name, such as `--name London` when the map says Greater London.
 - `--reach` is the distance in meters from the center to the edge, from 1000 to 8000. Above 6000, a map may draw more buildings.
 - `--most` draws more buildings in a dense city, up to 44200. `--photo-year` picks an older aerial photo in France, when the newest shows a building site or an event. Both are kept in `place.json`.
@@ -188,7 +191,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - Improve two or three landmarks before opening the pull request.
 - **Every new place must stay within the speed limits** in "Speed" in `BUILDING.md`. With the site running, `npm run speed -- us/portland` measures it. Put the result in the pull request.
-- A place's map, photos and trees can be at most 10 MB, counted after compression. `npm run check` measures it. `street.json`, `intros.json` and `about.json` load later, so they don't count, but each can be at most 6 MB before compression.
+- A place's map, photos and trees can be at most 10 MB, counted after compression. `npm run check` measures it. `street.json`, `intros.json`, `about.json` and `sights.json` load later or are tiny on the site, so they don't count, but each can be at most 6 MB before compression.
 
 ## Improve the look
 
@@ -202,6 +205,8 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 
 - All text on the site lives in `site/src/i18n`. Change English first, then the same line in every other file. `npm test` checks that none is missing.
 - To add a language, copy `en.json`, translate it, and add it to `LANGUAGES` in `site/src/lib/language.ts` and `FILES` in `site/src/components/text.tsx`. A fluent person should read it before you open a pull request.
+- Then add its code to `packages/opencities/src/builder/languages.mjs` and its name in English to `LANGUAGE` in `site/src/lib/more.ts`. `npm run languages -- places/us/boston` fetches that place's names and building stories in it, and changes nothing else. Run it for every place, and check the names, because OpenStreetMap often gives the English one.
+- If the Geist font lacks its letters, add fonts for it in `site/src/app/globals.css`, as Korean and Hindi do. A language that needs more than two forms for counting, such as Polish, or that reads right to left, needs more work first, so open an issue.
 - Each language gets its own addresses, such as `/zh` and `/zh/us/boston`, from its code in `LANGUAGES`.
 - Keep `{gaps}` and `<a>links</a>` as they are. Names of buildings are never translated. Names of places are, in `names` in `place.json`, and `npm run new` fills them in from OpenStreetMap. Check them.
 

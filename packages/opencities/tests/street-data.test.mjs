@@ -22,4 +22,5 @@ test("an article is matched by the building's own name", () => {
   for (const [a, b] of [["The Rookery Building", "Rookery Building"], ["Marina City East Tower", "Marina City"], ["NBC Tower", "NBC Tower (Chicago)"], ["Carbide & Carbon Building", "Carbide and Carbon Building"]]) assert.ok(sameName(a, b), `${a} and ${b}`);
   for (const [a, b] of [["Chicago Hotel", "Chicago"], ["Union Station Garage", "Union Station"], ["Willis Tower", "Trump Tower"], ["Smith Hall", "Smith"]]) assert.ok(!sameName(a, b), `${a} and ${b}`);
   assert.equal(shorten("St. Paul's is a church in the U.S. Midwest. It is old.", 45), "St. Paul's is a church in the U.S. Midwest.");
+  assert.equal(shorten("Der Turm stammt aus dem 19. Jahrhundert. Er ist alt.", 45, "de"), "Der Turm stammt aus dem 19. Jahrhundert.");
 });
