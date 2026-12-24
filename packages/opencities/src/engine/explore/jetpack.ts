@@ -92,6 +92,6 @@ export function jetpackOf(body: THREE.Object3D) {
       pack.updateWorldMatrix(true, false);
       for (const n of NOZZLES) { const at = pack.localToWorld(n.clone().setY(n.y - 0.25)); each(at, at.clone().sub(pack.localToWorld(n.clone())).normalize()); }
     },
-    dispose() { shape.dispose(); metal.dispose(); flame.dispose(); glow.forEach((m) => m.dispose()); },
+    dispose() { holder.removeFromParent(); shape.dispose(); metal.dispose(); flame.dispose(); glow.forEach((m) => m.dispose()); },
   };
 }

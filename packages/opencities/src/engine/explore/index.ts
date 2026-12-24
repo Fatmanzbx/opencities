@@ -4,7 +4,7 @@ import type { Deck } from "../hills.ts";
 import { pick, type Solid } from "../pick.ts";
 import { type Body, stopsOf } from "../traffic.ts";
 import { loadAvatar } from "./avatar.ts";
-import { gearNamed, type Kit, paintNamed, rideNamed } from "./kit.ts";
+import { isGear, isRide, type PaintName, type RideName, type Way } from "./kit.ts";
 import { loadRide, type Ride } from "./rides/index.ts";
 import { worldOf } from "./collide.ts";
 import { roofsNear } from "./roofs.ts";
@@ -25,10 +25,8 @@ const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
 export type Doing = { driving: boolean; hovering: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean };
 
 /** Someone in the city, on foot or on something to ride, seen from behind. */
-export async function explorer({ city, renderer, solids, decks, green, roads, reach, shops: file, spot, left }: Setting, folder: string, name: string, start: Start, kit: Kit = {}) {
-  // Anything left out, or not a choice we have, is the red coupe and the jetpack.
-  const ride = rideNamed(kit.ride), coat = paintNamed(kit.paint), gear = gearNamed(kit.gear);
-  const avatar = await loadAvatar(folder, name, renderer, city.light, gear), walls = worldOf(solids, city.ground, decks, roofsNear(city.pieces())), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
+export async function explorer({ city, renderer, solids, decks, green, roads, reach, shops: file, spot, left }: Setting, folder: string, name: string, start: Start) {
+  const avatar = await loadAvatar(folder, name, renderer, city.light), walls = worldOf(solids, city.ground, decks, roofsNear(city.pieces())), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
   /** Buildings, and also trees, posts and cars. */
   const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number) { const a = things.push(p, radius, tall), b = walls.push(p, radius, tall); return a || b; } };
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
@@ -38,7 +36,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
   let high = false, diving = false;
   /** The speed while hovering. It starts from how fast someone was already going, and changes gently. */
   let pace = 0;
-  let pack = false, driving = false, car: Ride | null = null, coming: Promise<Ride> | null = null, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
+  let pack = false, driving = false, car: Ride | null = null, ride: RideName | null = null, coat: PaintName = "red", asked = 0, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
   const drive = driveOf(world), say = () => tell({ driving, hovering: pack, high, diving });
   /** Puts the person beside the nearest street or on the nearest bridge, never inside a building. */
   const go = (px: number, pz: number, exact = false) => {
@@ -60,6 +58,28 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
     air = true;
     if (driving) car!.jump(jumps > 1 ? 1 : 0);
     else if (jumps > 1) avatar.flip();
+  };
+  const hover = (on: boolean) => {
+    if (on === pack) return;
+    pack = on;
+    if (pack && at.y - world.floor(at.x, at.y, at.z) < 6) jump();
+    say();
+  };
+  /** Gets on what was chosen, or off it. On an open ride, the person is seen sitting on it. */
+  const mount = (on: boolean) => {
+    const already = driving === on;
+    driving = on;
+    if (car) car.group.visible = car.jets.visible = on;
+    avatar.group.visible = !on || Boolean(car!.seat);
+    avatar.sit(on ? car!.sit ?? null : null);
+    if (already) return;
+    if (on) {
+      const side = air ? null : streetNear(roads, decks, at.x, at.z, { left, facing: turn - Math.PI });
+      // From the sidewalk, it starts on the road beside it.
+      if (side && side.far < 14 && Math.abs((side.y ?? world.ground(side.x, side.z)) - at.y) < 3) go(at.x, at.z);
+      else { drive.set(air ? WALK : 0, turn); drive.settle(at, turn); }
+    } else world.push(at, RADIUS, TALL);
+    say();
   };
   go(start.x, start.z, start.exact);
   pitch = start.rise ?? pitch;
@@ -85,34 +105,28 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
     /** Again and again without landing, on the way up, falling or hovering. */
     jump,
     /** Starts or stops hovering. From the ground it jumps first, and it lasts until landing. */
-    hover() {
-      pack = !pack;
-      if (pack && at.y - world.floor(at.x, at.y, at.z) < 6) jump();
-      say();
-    },
+    hover() { hover(!pack); },
     /** Comes down fast for as long as it is on, falling or hovering. It does nothing on the ground, so holding the key to run doesn't cut a jump short. */
     dive(on: boolean) { const to = on && air; if (to !== diving) { diving = to; say(); } },
-    /** Changes between walking and driving, right where someone is. The car is loaded the first time. */
-    async drive(url: string) {
-      if (!driving && !car) {
-        coming ??= loadRide(ride, coat, url, renderer, city.light);
-        try { car = await coming; } catch (e) { coming = null; throw e; }
-        if (gone) { car.dispose(); return; }
-        city.scene.add(car.group, car.jets);
+    /** Changes how someone gets around, right where they are: on foot, on something to ride, or in the air with something to fly with. A ride is loaded when it is chosen. If that fails, everything stays as it was. */
+    async use(way: Way, paint: PaintName, url: string) {
+      const turn = ++asked;
+      if (isRide(way)) {
+        if (way !== ride || paint !== coat) {
+          const made = await loadRide(way, paint, url, renderer, city.light).catch((e) => { if (turn === asked && !gone) throw e; });
+          // Something else was chosen while it loaded, or the city was left.
+          if (!made) return;
+          if (turn !== asked || gone) return made.dispose();
+          car?.dispose();
+          car = made; ride = way; coat = paint;
+          city.scene.add(car.group, car.jets);
+        }
+        mount(true);
+      } else {
+        mount(false);
+        avatar.wear(isGear(way) ? way : "jetpack");
+        hover(isGear(way));
       }
-      // Asked for twice while it was loading.
-      driving = !driving;
-      car!.group.visible = car!.jets.visible = driving;
-      // On an open ride, the person is seen sitting on it.
-      avatar.group.visible = !driving || Boolean(car!.seat);
-      avatar.sit(driving ? car!.sit ?? null : null);
-      if (driving) {
-        const side = air ? null : streetNear(roads, decks, at.x, at.z, { left, facing: turn - Math.PI });
-        // From the sidewalk, the car starts on the road beside it.
-        if (side && side.far < 14 && Math.abs((side.y ?? world.ground(side.x, side.z)) - at.y) < 3) go(at.x, at.z);
-        else { drive.set(air ? WALK : 0, turn); drive.settle(at, turn); }
-      } else world.push(at, RADIUS, TALL);
-      say();
     },
     /** Tells someone each time driving or hovering starts or stops. */
     watch(f: (d: Doing) => void) { tell = f; },

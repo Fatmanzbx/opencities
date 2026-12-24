@@ -8,7 +8,6 @@ import { pick, shell, type Solid, solidsOf } from "./pick.ts";
 import { drivesLeft } from "./traffic.ts";
 import { STYLES } from "./styles.ts";
 import type { explorer } from "./explore/index.ts";
-import type { Kit } from "./explore/kit.ts";
 import type { ShopFile } from "./explore/shops.ts";
 import type { SmallMap } from "./explore/map.ts";
 
@@ -444,10 +443,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     time(t: Time) { city.setTime(t); wake(); },
     weather(w: "rain" | "snow" | null) { city.setWeather(w); wake(); },
     /** Puts a person in the city, on the street nearest to a spot, to the place's own starting spot, or to the middle of the view if someone has moved it. Facing is a compass direction in degrees. */
-    async explore(folder: string, avatar: string, at?: [lat: number, lon: number], facing = 0, kit: Kit = {}) {
+    async explore(folder: string, avatar: string, at?: [lat: number, lon: number], facing = 0) {
       const [{ explorer }] = await Promise.all([import("./explore/index.ts"), coming.whole]), own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
       select(null);
-      const next = await explorer({ city, renderer, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle }, kit);
+      const next = await explorer({ city, renderer, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
       // The map was closed while the person loaded.
       if (gone()) { next.leave(); return null; }
       person?.leave();

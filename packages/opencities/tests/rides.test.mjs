@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { GEAR, gearNamed, paintNamed, PAINTS, rideNamed, RIDES } from "../src/engine/explore/kit.ts";
+import { GEAR, isGear, isRide, RIDES, WAYS } from "../src/engine/explore/kit.ts";
 import { gearOf } from "../src/engine/explore/gear/index.ts";
 import { poseOf } from "../src/engine/explore/gear/pose.ts";
 import { duck } from "../src/engine/explore/rides/duck.ts";
@@ -22,19 +22,16 @@ function figure() {
 }
 const triangles = (o) => { let n = 0; o.traverse((m) => { if (m.isMesh) n += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3; }); return n; };
 
-test("a saved choice we no longer have becomes the red coupe and the jetpack", () => {
-  assert.equal(rideNamed("tank"), "coupe");
-  assert.equal(rideNamed(undefined), "coupe");
-  assert.equal(paintNamed("pink"), "red");
-  assert.equal(gearNamed(null), "jetpack");
-  for (const r of RIDES) assert.equal(rideNamed(r), r);
-  for (const g of GEAR) assert.equal(gearNamed(g), g);
-  for (const p of Object.keys(PAINTS)) assert.equal(paintNamed(p), p);
+test("every way to get around is on foot, a ride or flying gear, and only one of them", () => {
+  assert.equal(new Set(WAYS).size, 1 + RIDES.length + GEAR.length);
+  assert.ok(!isRide("walk") && !isGear("walk"));
+  for (const r of RIDES) assert.ok(isRide(r) && !isGear(r), r);
+  for (const g of GEAR) assert.ok(isGear(g) && !isRide(g), g);
 });
 
 test("every flying gear can be worn, shown, hidden and thrown away", () => {
   for (const name of GEAR) {
-    const body = figure(), bones = [];
+    const body = figure(), bones = [], count = () => { let n = 0; body.traverse(() => n++); return n; }, bare = count();
     body.traverse((o) => { if (o.isBone) bones.push(o); });
     const rest = bones.map((b) => b.quaternion.clone()), gear = gearOf(name, body);
     // Making it leaves the body as it was.
@@ -48,6 +45,7 @@ test("every flying gear can be worn, shown, hidden and thrown away", () => {
     // Light enough that nobody notices it being made.
     assert.ok(triangles(body) < 12000, `${name} has ${triangles(body)} triangles`);
     gear.dispose();
+    assert.equal(count(), bare, `${name} stays on after it is taken off`);
   }
 });
 

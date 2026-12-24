@@ -6,10 +6,9 @@ export type PaintName = keyof typeof PAINTS;
 /** What can hold someone up in the air. */
 export const GEAR = ["jetpack", "balloons", "bird", "broom", "cloud"] as const;
 export type GearName = (typeof GEAR)[number];
-/** What someone chose to ride and to fly with. */
-export type Kit = { ride?: string; paint?: string; gear?: string };
+/** Every way to get around, in one list. */
+export const WAYS = ["walk", ...RIDES, ...GEAR] as const;
+export type Way = (typeof WAYS)[number];
 
-/** The saved choices, or the red coupe and the jetpack where one isn't a choice we have. */
-export const rideNamed = (name: unknown): RideName => RIDES.find((r) => r === name) ?? "coupe";
-export const paintNamed = (name: unknown): PaintName => (Object.keys(PAINTS) as PaintName[]).find((p) => p === name) ?? "red";
-export const gearNamed = (name: unknown): GearName => GEAR.find((g) => g === name) ?? "jetpack";
+export const isRide = (way: Way): way is RideName => (RIDES as readonly string[]).includes(way);
+export const isGear = (way: Way): way is GearName => (GEAR as readonly string[]).includes(way);

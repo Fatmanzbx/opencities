@@ -23,7 +23,7 @@ function wear(outfit: THREE.Object3D, head: THREE.Object3D) {
 }
 
 /** A person, about 1.7 meters tall. Every avatar has the same skeleton, so one set of movements fits all of them. A name such as "a+astronaut" puts person "a" in another outfit. */
-export async function loadAvatar(folder: string, name: string, renderer: THREE.WebGLRenderer, lights: Light, gear: GearName = "jetpack") {
+export async function loadAvatar(folder: string, name: string, renderer: THREE.WebGLRenderer, lights: Light) {
   const loader = new GLTFLoader(), [person, outfit] = name.split("+");
   const [{ scene: body }, head, ...clips] = await Promise.all([loader.loadAsync(`${folder}/${outfit ? `outfits/${outfit}` : person}.glb`), outfit ? loader.loadAsync(`${folder}/heads/${person}.glb`) : null, ...CLIPS.map((c) => loader.loadAsync(`${folder}/clips/${c}.glb`))]);
   if (head) wear(body, head.scene);
@@ -48,12 +48,16 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
   const middle = new THREE.Group();
   middle.position.y = 0.9;
   body.updateMatrixWorld(true);
-  const jetpack = gearOf(gear, body), jets = jetsOf(renderer, lights, jetpack.trail?.color), seats = seatsOf(body), trail = jetpack.trail ?? { big: 0.34, fast: 15, many: 1 }, far = jetpack.lean ?? 0.8;
+  // How the body rests, because new gear is fitted to it.
+  const bones: THREE.Object3D[] = [];
+  body.traverse((o) => { if (o instanceof THREE.Bone) bones.push(o); });
+  const hold = () => bones.map((b) => [b.position.clone(), b.quaternion.clone(), b.scale.clone()] as const), put = (h: ReturnType<typeof hold>) => { bones.forEach((b, i) => { b.position.copy(h[i][0]); b.quaternion.copy(h[i][1]); b.scale.copy(h[i][2]); }); body.updateMatrixWorld(true); }, rest = hold();
+  const seats = seatsOf(body);
+  let gear: GearName = "jetpack", jetpack = gearOf(gear, body), jets = jetsOf(renderer, lights, jetpack.trail?.color);
   body.position.y -= 0.9;
   middle.add(body);
   // Leaning into a turn comes after leaning forward.
   middle.rotation.order = "ZXY";
-  owned.push(jetpack, jets);
   group.add(middle, dot, sky, sun, sun.target);
   const mixer = new THREE.AnimationMixer(body), actions = Object.fromEntries(CLIPS.map((c, i) => [c, mixer.clipAction(clips[i].animations[0])])) as Record<Clip, THREE.AnimationAction>;
   let now: Clip = "idle", landing = 0, left = 0, open = 0, tilt = 0, hovering = false, wearing = false, worn = 0, power = 0, burn = 0, nose = 0, tip = 0, lean = 0, bend = 0, bent = 0, seat: Seat | null = null, owed = 0;
@@ -66,7 +70,25 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
     now = clip;
   };
   return {
-    group, jets: jets.points,
+    group,
+    /** Its trail, which stays behind in the city. */
+    get jets() { return jets.points; },
+    /** Changes what holds them up, at any moment. The new one grows in as if just put on. */
+    wear(name: GearName) {
+      if (name === gear) return;
+      gear = name;
+      const scene = jets.points.parent;
+      for (const s of Object.values(seats)) s.before();
+      jetpack.before();
+      const moving = hold();
+      jetpack.dispose(); jets.dispose();
+      put(rest);
+      jetpack = gearOf(name, body); jets = jetsOf(renderer, lights, jetpack.trail?.color);
+      put(moving);
+      jetpack.after(0, 0, 0, 0);
+      worn = owed = 0;
+      scene?.add(jets.points);
+    },
     /** `forward` leans the whole body, in radians. */
     play(clip: Clip, speed = 1, forward = 0) {
       bend = forward;
@@ -95,6 +117,7 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
     /** A somersault. Quick jumps add up to more turns. */
     flip() { left += Math.PI * 2; },
     step(dt: number, light: Light) {
+      const trail = jetpack.trail ?? { big: 0.34, fast: 15, many: 1 }, far = jetpack.lean ?? 0.8;
       landing = Math.max(0, landing - dt);
       if (now !== "jump" || landing) { dot.position.y = 0.04; dot.scale.setScalar(1); }
       left = Math.max(0, left - dt * (4 + left * 1.2));
@@ -129,7 +152,7 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
       // The lights turn with the person, so undo that.
       sun.position.copy(light.uSun.value).applyAxisAngle(new THREE.Vector3(0, 1, 0), -group.rotation.y);
     },
-    dispose() { mixer.stopAllAction(); group.removeFromParent(); jets.points.removeFromParent(); owned.forEach((o) => o.dispose()); },
+    dispose() { mixer.stopAllAction(); group.removeFromParent(); jetpack.dispose(); jets.dispose(); owned.forEach((o) => o.dispose()); },
   };
 }
 
