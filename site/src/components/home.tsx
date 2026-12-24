@@ -3,11 +3,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { type CityView, mountCity, type Picked, type Time } from "opencities/engine";
 import { Music } from "./music";
+import { NearButton, type OnNear, remember } from "./near";
 import { type Listed } from "@/lib/brand";
 import { Divider, WIDTH } from "./divider";
 import { Footer, Header } from "./header";
 import { ContributePanel, PickedPanel, UsePanel } from "./panels";
 import { Search } from "./search";
+import { addressIn, readAddress } from "@/lib/language";
 import { usePlaces, useText, useWhere } from "./text";
 import { Handle, type Height, HEIGHTS } from "./sheet";
 import { Walk, WalkButton } from "./walk";
@@ -100,6 +102,19 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
     setPicked(null); had.current = false;
     onGo(p.id);
   }, [id, onGo, show]);
+  // The visitor asked for the closest city. It becomes their default once it is on screen.
+  const [note, setNote] = useState<{ place?: string } | null>(null), waiting = useRef<{ id: string; spot: Parameters<typeof remember>[0] } | null>(null);
+  useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 6000); return () => clearTimeout(t); }, [note, id]);
+  useEffect(() => { if (waiting.current?.id === id) remember(waiting.current.spot); waiting.current = null; }, [id]);
+  const near = useCallback<OnNear>((p, spot) => {
+    setNote(p ? { place: p.name } : {});
+    if (!p || !spot) return;
+    if (p.id === id) return remember(spot);
+    waiting.current = { id: p.id, spot };
+    // "/" is about to mean the new city, so the page being left gets its own address and Back returns to it.
+    const at = readAddress(location.pathname);
+    if (at?.rest === "/") history.replaceState(null, "", addressIn(at.language ?? "en", `/${id}`));
+  }, [id]);
   const add = useCallback((name: string) => { setSubject(name); show("contribute"); }, [show]);
   const close = useCallback(() => onGo(id), [id, onGo]);
   const buildings = useCallback(() => city.current?.facts ?? {}, []);
@@ -111,8 +126,9 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
     <div className="flex h-dvh flex-col">
       {!full && (
         <Header middle={<>
-          {find("mx-auto hidden w-full max-w-lg md:block")}
-          <button onClick={() => show("explore")} aria-label={t("search")} className="-mr-2 ml-auto grid size-11 place-items-center md:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg></button>
+          <div className="mx-auto hidden w-full max-w-2xl gap-2.5 md:flex">{find("min-w-0 flex-1")}<NearButton short places={places} onFound={(p, spot) => { near(p, spot); if (p) go(p); }} /></div>
+          <button onClick={() => show("explore")} aria-label={t("search")} className="-mr-2 ml-auto grid size-11 shrink-0 place-items-center md:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg></button>
+          <NearButton short places={places} onFound={(p, spot) => { near(p, spot); if (p) go(p); }} className="-mr-2 border-transparent max-[379px]:hidden md:hidden" />
         </>} />
       )}
       <div className="relative flex min-h-0 flex-1 flex-row" style={{ "--side": `${width}px`, "--panel": HEIGHTS[height], "--map": full ? "0px" : HEIGHTS[height === "tall" ? "open" : height] } as React.CSSProperties}>
@@ -149,7 +165,8 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
           {/* Hidden while a globe shows, so only one 3D view runs at a time. */}
           <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0"} />
           {walk && <Walk key={id} city={city} ready={state === "ready"} step={walk} onStep={stroll} />}
-          {hint === "shown" && !tileError && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
+          {note && !walk && <p role="status" className="pointer-events-none absolute inset-x-3 bottom-10 z-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{note.place ? t("near.found", { place: note.place }) : t("near.failed")}</p>}
+          {hint === "shown" && !note && !tileError && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
           {state !== "ready" && <div className="pointer-events-none absolute inset-x-6 top-1/2 grid justify-items-center gap-2 text-center text-white">
             <p role="status" className="label">{state === "no3d" ? t("map.no3d") : t(state === "loading" ? "map.loading" : "map.failed", { place: place.name })}</p>
             {state === "failed" && <button type="button" onClick={retry} className="pointer-events-auto min-h-11 glass rounded-lg px-4 text-[15px] font-medium">{t("map.retry")}</button>}
@@ -185,7 +202,7 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
           </div>
         </div>
       </div>
-      {exploring && <Explore places={places} current={place} onPick={go} onAdd={add} onClose={close} />}
+      {exploring && <Explore places={places} current={place} onPick={go} onNear={near} onAdd={add} onClose={close} />}
     </div>
   );
 }
