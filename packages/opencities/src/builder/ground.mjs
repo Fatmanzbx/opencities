@@ -55,14 +55,32 @@ export function stepsOf(up, low) {
 const ALONG = 841;
 export const stepFor = (half, step) => Math.max(step, Math.ceil((2 * half) / (ALONG - 1)));
 
-/** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets. With `survey`, the US survey is asked first. */
-export async function hillsFor(center, half, step = 32, { survey = false, known = null, tall = null, lakes = [], say = () => {} } = {}) {
+/** How far around a summit the ground is raised with it, and the largest difference that is still blur and not a mistake on the map, in meters. */
+const SHOULDER = 600, BLUR = 150;
+/** The world's heights cut the tips off sharp mountains: Everest came out 98 m too low. This raises the ground around each named peak until its top is as high as the map says. Only ever up. Where two peaks are close, the larger rise counts, never both. */
+export function raisePeaks(up, across, half, [lat0, lon0], peaks) {
+  const cell = (2 * half) / (across - 1), kx = METERS * Math.cos((lat0 * Math.PI) / 180), rise = new Float32Array(across * across);
+  const around = (c, r, far, on) => { for (let j = Math.max(0, Math.ceil(r - far)); j <= Math.min(across - 1, r + far); j++) for (let i = Math.max(0, Math.ceil(c - far)); i <= Math.min(across - 1, c + far); i++) { const d = Math.hypot(i - c, j - r); if (d <= far) on(j * across + i, d * cell); } };
+  for (const { lat, lon, height } of peaks) {
+    const c = ((lon - lon0) * kx + half) / cell, r = (half - (lat - lat0) * METERS) / cell;
+    let top = -1;
+    around(c, r, BLUR / cell, (k) => { if (top < 0 || up[k] > up[top]) top = k; });
+    const more = top < 0 ? 0 : height - up[top];
+    if (!(more > 0 && more <= BLUR)) continue;
+    around(top % across, Math.floor(top / across), SHOULDER / cell, (k, d) => { const t = 1 - d / SHOULDER; rise[k] = Math.max(rise[k], more * t * t * (3 - 2 * t)); });
+  }
+  return Array.from(up, (v, k) => v + rise[k]);
+}
+
+/** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets. With `survey`, the US survey is asked first. `peaks` are summits with a recorded height, for the world's heights only. */
+export async function hillsFor(center, half, step = 32, { survey = false, known = null, tall = null, lakes = [], peaks = [], say = () => {} } = {}) {
   const across = Math.round((2 * half) / step) + 1;
   let up = survey ? await surveyed(center, half, across).catch((e) => (say(`The US survey's ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)) : null;
   const sharpest = Boolean(up);
   up = up ?? (await tiled(center, half, across));
   if (known) { const cell = (2 * half) / (across - 1), kx = METERS * Math.cos((center[0] * Math.PI) / 180); up = Array.from(up, (v, k) => { const z = known(center[0] - (Math.floor(k / across) * cell - half) / METERS, center[1] + ((k % across) * cell - half) / kx); return z === undefined ? v : z ?? Math.min(v, 2); }); }
   if (tall && !known) up = levelWater(bareGround(up, across, half, center, tall), across, half, center, lakes);
+  if (peaks.length && !sharpest && !known) up = raisePeaks(up, across, half, center, peaks);
   up = Array.from(up, (v) => Math.max(v, -5));
   const sorted = [...up].sort((a, b) => a - b), low = sorted[0], relief = sorted[Math.floor(up.length * 0.98)] - sorted[Math.floor(up.length * 0.02)];
   if (relief < 25) return { hills: null, relief };
@@ -101,7 +119,10 @@ export function toneOf(small, n) {
   };
 }
 
-/** Where open aerial photos come from, by country. `box` is for a photo of one city only, `[south, west, north, east]`, and `leaves` for photos with infrared light, which shows treetops. Each answers with the address of one square photo between two corners, [west, south, east, north]. */
+/** One day's pictures from the Sentinel-2 satellites, as kept by Microsoft's Planetary Computer: a layer for each of the satellite's own tiles. The curve keeps detail in both sunlit snow and dark rock, which the ready-made color picture burns out. */
+const satellite = (items) => (box, size) => items.map((item) => `https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/${box.map((v) => v.toFixed(6)).join(",")}/${size}x${size}.png?${new URLSearchParams([["collection", "sentinel-2-l2a"], ["item", item], ["assets", "B04"], ["assets", "B03"], ["assets", "B02"], ["rescale", "1000,12500"], ["nodata", "0"], ["resampling", "bilinear"], ["color_formula", "Gamma RGB 1.9"]])}`);
+
+/** Where open aerial photos come from, by country. `box` is for a photo of one city only, `[south, west, north, east]`, `area` is the same for photos that need no filling or brightening, `leaves` is for photos with infrared light, which shows treetops, and `snowy` keeps the photo's own light, because evening it out turns snow gray and its shade yellow. Each answers with the address of one square photo between two corners, [west, south, east, north], or with several to lay over each other. */
 export const PHOTOS = {
   us: {
     leaves: true,
@@ -120,12 +141,25 @@ export const PHOTOS = {
     at: (box, size) => `https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Imagens/Mosaico_2024/ImageServer/exportImage?${new URLSearchParams({ bbox: box.join(","), bboxSR: "4326", imageSR: "4326", size: `${size},${size}`, adjustAspectRatio: "false", format: "png32", noData: "255,255,255", noDataInterpretation: "esriNoDataMatchAll", interpolation: "RSP_BilinearInterpolation", f: "image" })}`,
     source: { name: "Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro, Mosaico 2024", license: "CC BY 4.0", url: "https://www.arcgis.com/home/item.html?id=64ca106e893945ce9657af09cc7c34f5" },
   },
+  // Only around Everest. A pixel is 10 m, which is enough for mountains and far too coarse for a city. March 18, 2022 had no clouds, short shadows and little fresh snow.
+  np: {
+    area: [27.75, 86.6, 28.25, 87.15], snowy: true,
+    at: satellite(["S2B_MSIL2A_20220318T044659_R076_T45RVL_20240525T223128", "S2B_MSIL2A_20220318T044659_R076_T45RVM_20240525T223128"]),
+    source: { name: "Contains modified Copernicus Sentinel data 2022", license: "Copernicus Sentinel data terms (free, full and open)", url: "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice" },
+  },
 };
 
 /** The open photos that cover a spot, or null. */
 export function photosAt(country, [lat, lon]) {
-  const from = PHOTOS[country], [s, w, n, e] = from?.box ?? [-90, -180, 90, 180];
+  const from = PHOTOS[country], [s, w, n, e] = from?.box ?? from?.area ?? [-90, -180, 90, 180];
   return from && lat > s && lat < n && lon > w && lon < e ? from : null;
+}
+
+/** One photo, from one address or from several layers. */
+async function photoFrom(address, options) {
+  if (!Array.isArray(address)) return getBytes(address, options);
+  const layers = await Promise.all(address.map((a) => getBytes(a, options))), { width, height } = await sharp(layers[0]).metadata();
+  return sharp({ create: { width, height, channels: 4, background: "#0000" } }).composite(layers.map((input) => ({ input }))).png({ compressionLevel: 1 }).toBuffer();
 }
 
 /** Brightens deep shade, and holds back sand and white roofs, which would burn out. Takes and gives a brightness from 0 to 255. */
@@ -157,13 +191,14 @@ export async function fillGaps(photo, { onLand = () => false, wooded = () => fal
 /** Aerial photos of the ground, where a country shares them openly. */
 export async function photosFor([lat0, lon0], reach, folder, { country = "us", year, beyond = null, onLand, wooded } = {}) {
   const kx = METERS * Math.cos((lat0 * Math.PI) / 180), widths = [reach * 0.2, reach * 0.46, reach * 1.05].map(Math.round);
+  const { snowy = false } = PHOTOS[country];
   let brighter = 1;
   const shots = await Promise.all(["near", "mid", "far"].map(async (name, k) => {
     // The widest photo of a large map needs more detail.
     const wide = (name === "far" && (reach > 6000 || country === "fr")) || (name === "mid" && Boolean(beyond)), size = wide ? 4096 : 2048;
     // x and y count pieces from the left and the top, when the photo is asked for in several.
     const w = widths[k], ask = (size, across = 1, x = 0, y = 0) => PHOTOS[country].at([lon0 + (-w + (2 * w * x) / across) / kx, lat0 + (w - (2 * w * (y + 1)) / across) / METERS, lon0 + (-w + (2 * w * (x + 1)) / across) / kx, lat0 + (w - (2 * w * y) / across) / METERS], size, { year });
-    const get = (tries, ...what) => getBytes(ask(...what), { timeout: 45_000, tries });
+    const get = (tries, ...what) => photoFrom(ask(...what), { timeout: 45_000, tries });
     // A large photo can be slow, so it is asked for again in quarters, and then at half the size.
     const quarters = async () => {
       const at = [[0, 0], [1, 0], [0, 1], [1, 1]], pieces = [];
@@ -174,13 +209,13 @@ export async function photosFor([lat0, lon0], reach, folder, { country = "us", y
     const { channels } = await photo.stats();
     if (channels[0].stdev < 3) throw new Error("The photo came back blank.");
     // Photos are darker and bluer than the scene's afternoon light.
-    const lift = own ? 1 : Math.min(1.25, 118 / ((channels[0].mean + channels[1].mean + channels[2].mean) / 3));
+    const lift = own || snowy ? 1 : Math.min(1.25, 118 / ((channels[0].mean + channels[1].mean + channels[2].mean) / 3));
     if (name === "far") brighter = lift;
-    const lit = own ? photo : photo.linear([lift * 1.03, lift, lift * 0.95], [4, 3, 0]);
+    const lit = own || snowy ? photo : photo.linear([lift * 1.03, lift, lift * 0.95], [4, 3, 0]);
     return { name, wide, lit: await lit.removeAlpha().png({ compressionLevel: 1 }).toBuffer() };
   }));
   const EVEN = 40, raw = (b, size) => (size ? sharp(b).resize(size, size, { fit: "fill" }) : sharp(b)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const tone = beyond && toneOf((await raw(shots[2].lit, EVEN)).data, EVEN);
+  const tone = beyond && !snowy && toneOf((await raw(shots[2].lit, EVEN)).data, EVEN);
   const toned = async (png, across, even) => { const { data, info } = await raw(png); return sharp(even(data, info.width, across), { raw: { width: info.width, height: info.height, channels: 3 } }); };
   const saved = await Promise.all(shots.map(async ({ name, wide, lit: png }, k) => {
     const lit = tone ? await toned(png, widths[k] / widths[2], tone) : sharp(png);
@@ -189,7 +224,7 @@ export async function photosFor([lat0, lon0], reach, folder, { country = "us", y
   if (beyond && !PHOTOS[country].box) {
     // As bright as the far photo, so the map's edge doesn't show.
     const w = beyond.half, box = [lon0 - w / kx, lat0 - w / METERS, lon0 + w / kx, lat0 + w / METERS];
-    const plain = await sharp(await getBytes(PHOTOS[country].at(box, 2048, { year }), { timeout: 90_000 })).linear([brighter * 1.03, brighter, brighter * 0.95], [4, 3, 0]).png().toBuffer(), wide = await (await toned(plain, 1, toneOf((await raw(plain, EVEN)).data, EVEN))).png().toBuffer();
+    const taken = await photoFrom(PHOTOS[country].at(box, 2048, { year }), { timeout: 90_000 }), plain = snowy ? await sharp(taken).removeAlpha().png().toBuffer() : await sharp(taken).linear([brighter * 1.03, brighter, brighter * 0.95], [4, 3, 0]).png().toBuffer(), wide = snowy ? plain : await (await toned(plain, 1, toneOf((await raw(plain, EVEN)).data, EVEN))).png().toBuffer();
     writeFileSync(`${folder}/beyond.webp`, await sharp(wide).webp({ quality: 60 }).toBuffer());
     writeFileSync(`${folder}/beyond-small.webp`, await sharp(wide).resize(1024).webp({ quality: 60 }).toBuffer());
   }

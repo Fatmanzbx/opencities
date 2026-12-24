@@ -29,4 +29,6 @@ export const STYLES: Record<string, Look> = {
   sydney: { walls: ["#c8ab7f", "#99604a", "#ddd5c6", "#8fa0aa", "#b8b3a9", "#a8745a", "#e6e0d4"], roofs: ["#a9a7a2", "#8b8c8c", "#c8c5be"], ground: "#9f9c8e", road: "#616367", green: "#647d46", tiles: ["#a5583f", "#8f4b38", "#b0694c", "#6a6664", "#7c5a4c"], glass: 0.55 },
   desert: { walls: ["#cdb496", "#b99a7b", "#dccbb3", "#a98a70", "#c4ab8e", "#e3d8c7"], roofs: ["#d9d4ca", "#c0b7a9", "#a97c5c"], ground: "#b3a288", road: "#6d6a68", green: "#73824f", tiles: ["#a8674a", "#b4785a", "#94614c", "#b08a6c", "#bfa184"] },
   park: { walls: ["#8a6b50", "#7a5f49", "#a08a70", "#93765a", "#b3a48e", "#6d5a48"], roofs: ["#6b6d70", "#5c6b58", "#7a6a5a"], ground: "#a39f92", road: "#77756f", green: "#6d7f4d", tiles: ["#5c6b58", "#6b5d50", "#565b5e"], wild: "#6d7857", conifers: true, country: true },
+  // Gray stone lodges with blue, green and rust metal roofs, on brown and gray moraine under dark rock and snow.
+  himalaya: { walls: ["#8f897f", "#a39c90", "#7d776e", "#b5aea1", "#94836f", "#c4beb2"], roofs: ["#5f7f96", "#6c8a76", "#8d8f90"], ground: "#8d8479", road: "#a59a8a", green: "#7c7a58", tiles: ["#4f7391", "#5d8570", "#8c5a48", "#7f8487"], wild: "#a9a7a4", conifers: true, country: true, rock: "#6f675d", clear: 30_000 },
 };
