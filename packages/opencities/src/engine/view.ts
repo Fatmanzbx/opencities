@@ -5,6 +5,8 @@ import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, t
 import type { Time } from "./light.ts";
 import { pick, shell, solidsOf } from "./pick.ts";
 import { STYLES } from "./styles.ts";
+import type { explorer } from "./explore/index.ts";
+import type { SmallMap } from "./explore/map.ts";
 
 export type Picked = { type: "building"; id: string; known: number; facts: Facts; edit?: Edits["buildings"][string]; at: [lat: number, lon: number] } | { type: "business"; business: Business };
 export type Options = {
@@ -79,6 +81,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   THREE.ColorManagement.enabled = false;
   const city = buildCity(data, STYLES[place.style] ?? STYLES.city, { base: folder, photos: place.photos }, (b) => howKnown(b, facts, edits));
   const solids = solidsOf(data, city.ground), flat = flatten(place.center);
+  let every: typeof solids | null = null;
+  const walls = () => (every ??= solidsOf(data, city.ground, true));
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
   const up = place.view?.lookUp ?? 40;
   const [homeX, homeY] = place.view?.at ? flat(place.view.at) : [0, 0];
@@ -146,8 +150,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.fov = width < 640 && camera.aspect < 0.8 ? 54 : 38;
-    camera.setViewOffset(width, height, 0, -height * 0.1, width, height);
+    camera.fov = person ? (camera.aspect < 0.8 ? 68 : 55) : width < 640 && camera.aspect < 0.8 ? 54 : 38;
+    if (person) camera.clearViewOffset(); else camera.setViewOffset(width, height, 0, -height * 0.1, width, height);
     city.scale.value = (height * ratio) / (2 * Math.tan((camera.fov * Math.PI) / 360));
   };
   /** The ground's height around a spot, averaged so the view glides over hills instead of bouncing. */
@@ -175,13 +179,13 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       t.node.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
     }
   };
+  let person: Awaited<ReturnType<typeof explorer>> | null = null;
   const draw = (now: number) => {
     const dt = Math.max(0, Math.min(0.05, (now - before) / 1000 || 0)), follow = still ? 1 : Math.min(1, dt * 9);
     before = now;
     for (const k of ["angle", "rise", "distance", "x", "z"] as const) cam[k] += (goal[k] - cam[k]) * follow;
-    aim();
-    city.far.value = hazeAt(cam.distance);
-    city.follow(camera.position, look, cam.distance);
+    if (person) { look.copy(person.step(dt, camera)); city.far.value = 3200; city.follow(camera.position, look, 60); }
+    else { aim(); city.far.value = hazeAt(cam.distance); city.follow(camera.position, look, cam.distance); }
     city.settle(still ? 1 : Math.min(1, dt * 2.6));
     city.update(still ? 0 : dt);
     // The highlight fades to an outline, so the building's own colors show.
@@ -189,7 +193,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     edge.material.opacity = still ? 0.6 : Math.max(0.3, Math.min(1, 3 - (now - chosenAt) / 1200));
     renderer.render(city.scene, camera);
     placeTags();
-    if (!still && visible) frame = requestAnimationFrame(draw);
+    if ((!still || person) && visible) frame = requestAnimationFrame(draw);
   };
   const wake = () => { cancelAnimationFrame(frame); before = performance.now(); frame = requestAnimationFrame(draw); };
   const nudge = () => { limit(); if (still) wake(); };
@@ -286,7 +290,43 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     /** Moves the sun, or brings out the moon and the city's lights. Places open in the afternoon. */
     time(t: Time) { city.setTime(t); wake(); },
     weather(w: "rain" | "snow" | null) { city.setWeather(w); wake(); },
+    /** Puts a person in the city, on the street nearest to a spot, to the place's own starting spot, or to the middle of the view if someone has moved it. Facing is a compass direction in degrees. */
+    async explore(folder: string, avatar: string, at?: [lat: number, lon: number], facing = 0) {
+      const { explorer } = await import("./explore/index.ts"), own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
+      select(null);
+      const next = await explorer({ city, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own) } : { x: goal.x, z: goal.z, facing: goal.angle });
+      // The map was closed while the person loaded.
+      if (gone()) { next.leave(); return null; }
+      person?.leave();
+      person = next;
+      city.close(true);
+      resize(); wake();
+      return person;
+    },
+    /** Draws a small map of the same city on a canvas while someone walks. A click on it takes them there. */
+    async map(canvas: HTMLCanvasElement, onGo?: () => void): Promise<SmallMap | null> {
+      const { smallMap } = await import("./explore/map.ts"), who = person;
+      if (!who || gone()) return null;
+      return smallMap(canvas, data, walls(), (b) => ({ name: edits.buildings[b]?.name ?? facts[b]?.name, known: Boolean(facts[b]?.wikidata) }), place.reach, {
+        at: who.at, facing: who.facing,
+        go(x, z) {
+          who.go(x, z);
+          // A short fade, so the new street doesn't jump into view.
+          if (!still) view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
+          onGo?.();
+        },
+      });
+    },
+    /** Goes back to the map, above where the person was. */
+    leave() {
+      if (!person) return;
+      Object.assign(goal, { x: person.at.x, z: person.at.z });
+      person.leave(); person = null;
+      city.close(false);
+      resize(); wake();
+    },
     remove() {
+      person?.leave();
       cancelAnimationFrame(frame);
       sizes.disconnect();
       watch.disconnect();

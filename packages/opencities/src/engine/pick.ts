@@ -4,7 +4,7 @@ import { pairs } from "./facades.ts";
 import { footing, type Ground } from "./hills.ts";
 
 /** An upright solid standing in for a building, for finding what someone tapped. */
-export type Solid = { id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3 };
+export type Solid = { id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean };
 
 const hull = (points: THREE.Vector2[]) => {
   const p = [...points].sort((a, b) => a.x - b.x || a.y - b.y), turn = (o: THREE.Vector2, a: THREE.Vector2, b: THREE.Vector2) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
@@ -12,23 +12,24 @@ const hull = (points: THREE.Vector2[]) => {
   return [...half(p).slice(0, -1), ...half([...p].reverse()).slice(0, -1)];
 };
 
-export function solidsOf(data: SceneData, ground: Ground): Solid[] {
+/** Only buildings with a map id can be tapped. `all` adds the others, which still stop people who walk. */
+export function solidsOf(data: SceneData, ground: Ground, all = false): Solid[] {
   const out: Solid[] = [];
-  const add = (id: string | 0, ring: THREE.Vector2[], low: number, high: number) => {
-    if (!id || ring.length < 3) return;
+  const add = (id: string | 0, ring: THREE.Vector2[], low: number, high: number, rough?: boolean) => {
+    if ((!id && !all) || ring.length < 3) return;
     const box = new THREE.Box3();
     for (const p of ring) box.expandByPoint(new THREE.Vector3(p.x, low, -p.y));
     box.max.y = high;
-    out.push({ id, ring, low, high, box });
+    out.push({ id: id || "", ring, low, high, box, rough });
   };
   for (const [id, height, ...flat] of data.buildings) { const ring = pairs(flat), { foot, rise } = footing(ground, ring); add(id, ring, foot, foot + rise + height / 2); }
   for (const p of data.parts ?? []) { const ring = pairs(p.slice(10) as number[]), { foot, rise } = footing(ground, ring); add(p[9], ring, foot + (p[1] ? p[1] / 2 + rise : 0), foot + rise + p[0] / 2); }
   for (const m of data.models ?? []) {
-    if (!m.id) continue;
+    if (!m.id && !all) continue;
     const sum = [0, 0, 0], points: THREE.Vector2[] = [];
     let high = 0;
     for (let i = 0; i < m.corners.length; i += 3) { for (const j of [0, 1, 2]) sum[j] += m.corners[i + j]; points.push(new THREE.Vector2(sum[0] / 10, sum[2] / 10)); high = Math.max(high, sum[1] / 10); }
-    add(m.id, hull(points), m.foot / 10, high);
+    add(m.id ?? 0, hull(points), m.foot / 10, high, true);
   }
   return out;
 }

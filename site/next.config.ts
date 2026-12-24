@@ -19,7 +19,7 @@ const config: NextConfig = {
       {
         source: "/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: ["default-src 'self'", `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'"].join("; ") },
+          { key: "Content-Security-Policy", value: ["default-src 'self'", `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self' blob:", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'"].join("; ") },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "microphone=(), camera=(), geolocation=()" },
@@ -27,11 +27,11 @@ const config: NextConfig = {
       },
       // Anyone may load the cities and the viewer from their own site.
       { source: "/places/:path*", headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] },
-      { source: "/opencities.js", headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] },
+      ...["/opencities.js", "/viewer/:file"].map((source) => ({ source, headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] })),
     ];
   },
-  // The music is kept outside the repository, because its license doesn't let others reuse it.
-  rewrites: async () => [{ source: "/music/:file", destination: "https://3aab9avraqevzutu.public.blob.vercel-storage.com/music/:file" }],
+  // The music and avatars are kept outside the repository, because their licenses don't let others reuse them.
+  rewrites: async () => ["/music/:file", "/avatars/:path*"].map((source) => ({ source, destination: `https://3aab9avraqevzutu.public.blob.vercel-storage.com${source}` })),
   turbopack: { root: join(import.meta.dirname, ".."), rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
 };
 

@@ -37,6 +37,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `places/<country>/<place>/models/<name>.json` | **Contributed 3D models** |
 | `places/<country>/<place>/street.json`, `intros.json` | Shops, raised buildings and short introductions for street level. Made by a command, so never edit them by hand |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
+| `packages/opencities/src/engine/explore` | Walking around a city: the avatar, collisions, streets up close and the small map. Loaded only when someone walks |
 | `packages/opencities/src/builder` | Turns open map data into a place |
 | `packages/opencities/src/check.mjs` | The checks |
 | `site/` | opencities.dev (Next.js) |
@@ -148,6 +149,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - **For a big city, download the map first.** The free service isn't meant for that much data. Get a `.osm.pbf` file of the area from [BBBike](https://download.bbbike.org/osm/bbbike/) or [Geofabrik](https://download.geofabrik.de/), keep it in `.cache/`, and add `--extract .cache/NewYork.osm.pbf`.
 - Then set `style` in `place.json` to one from `packages/opencities/src/engine/styles.ts`, or add a new style there.
 - Set the opening view so people see the best-known landmark first: `"view": { "at": [lat, lon], "facing": 90, "distance": 1500, "rise": 0.3 }`. `facing` is a compass direction in degrees, and `rise` is how far the camera looks down, from 0.07 to 1.45.
+- People start walking in the middle of that view. To choose a better spot, add `"walk": { "at": [lat, lon], "facing": 25 }`, at a well-known spot in the open where people see the skyline or a landmark right away, never beside a wall or in deep shade.
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - Improve two or three landmarks before opening the pull request.
 - A place can be at most 12 MB, or 18 MB when its reach is above 6000. `street.json` and `intros.json` load only at street level, so they don't count, but can be at most 6 MB together.
@@ -155,6 +157,8 @@ npm run new -- "Kyoto, Japan" --reach 3000
 ## Improve the look
 
 Read `STYLE.md` first. A change to the engine affects every city, so show before and after pictures of three cities. `node site/scripts/shots.mjs OUT_FOLDER` takes them while the site is running. It needs a browser, so run `npx playwright-core install chromium` once, or set `CHANNEL=chrome` to use your own Chrome.
+
+A change to walls, trees, cars or the ground is also seen from the street. Press "Walk around" and look at it from there too.
 
 ## Change words, or add a language
 

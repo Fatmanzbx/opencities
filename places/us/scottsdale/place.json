@@ -30,6 +30,13 @@
     "rise": 0.24,
     "lookUp": 60
   },
+  "walk": {
+    "at": [
+      33.513,
+      -111.938
+    ],
+    "facing": 275
+  },
   "heights": "Measured by the 2020 laser scan where possible, otherwise from OpenStreetMap or estimated",
   "counts": {
     "drawn": 6429,

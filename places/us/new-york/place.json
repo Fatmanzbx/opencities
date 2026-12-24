@@ -48,6 +48,13 @@
     "rise": 0.13,
     "lookUp": 190
   },
+  "walk": {
+    "at": [
+      40.7028,
+      -74.0163
+    ],
+    "facing": 25
+  },
   "sources": [
     {
       "name": "OpenStreetMap contributors",

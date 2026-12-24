@@ -40,6 +40,13 @@
     "rise": 0.345,
     "lookUp": 42
   },
+  "walk": {
+    "at": [
+      49.29825,
+      -123.1187
+    ],
+    "facing": 190
+  },
   "heights": "OpenStreetMap, 2025 LidarBC roof estimates and City of Vancouver survey sections. Other heights are estimated from floor counts and nearby buildings. Bridge approaches, roof details, decorations and colours are approximate.",
   "sources": [
     {
