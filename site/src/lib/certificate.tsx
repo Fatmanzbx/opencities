@@ -50,7 +50,7 @@ const sizeOf = (title: string) => { const word = Math.max(...title.split(/\s+/).
 
 /** The certificate as JPEG, which every site accepts and loads quickly. */
 export async function certificate(work: Certificate): Promise<Buffer> {
-  const [art, avatar, logo, type] = await Promise.all([picture(work), face(work.user), file("public/brand/logo.png").then((b) => sharp(b).resize(860, 860).png().toBuffer()).then((b) => url(b, "png")), fonts()]);
+  const [art, avatar, logo, type] = await Promise.all([picture(work), face(work.user), file("public/brand/logo-large.webp").then((b) => sharp(b).resize(860, 860).png().toBuffer()).then((b) => url(b, "png")), fonts()]);
   const size = sizeOf(work.title);
   const drawn = new ImageResponse(
     <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", position: "relative", width: "100%", height: "100%", padding: u(EDGE), color: INK, fontFamily: "Sans", fontSize: u(24) }}>

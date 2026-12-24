@@ -50,7 +50,7 @@ export default function About() {
             <h1 className="text-[clamp(2.75rem,6vw,4.25rem)] leading-none">An open-source 3D map that everyone can build</h1>
             <p className="max-w-2xl text-xl">The best 3D maps belong to companies, and developers can only rent them. OpenCities is open source, so you can download it, change it and use it in your own product. Anyone can improve it with the AI they already use.</p>
           </div>
-          <Image src="/brand/logo.png" alt="The OpenCities beaver, in a hard hat, holding the earth" width={230} height={230} priority unoptimized className="max-md:-order-1 max-md:size-28" />
+          <Image src="/brand/logo-large.webp" alt="The OpenCities logo, a tower of the Brooklyn Bridge against a clear sky" width={230} height={230} priority unoptimized className="max-md:-order-1 max-md:size-28" />
         </div>
         <div className="grid gap-5 md:grid-cols-2">
           <Part icon="open" tone="blue" title="What open source means here">

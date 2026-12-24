@@ -1,4 +1,4 @@
-<p align="center"><img src="art/mascot.png" width="180" alt="OpenCities logo: a beaver in a hard hat holding the earth"></p>
+<p align="center"><img src="site/public/brand/logo-large.webp" width="180" alt="OpenCities logo: a tower of the Brooklyn Bridge against a clear sky"></p>
 
 # OpenCities
 
