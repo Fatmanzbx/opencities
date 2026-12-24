@@ -478,7 +478,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras & { square
       hills?.draw(renderer, detail.small);
       await rest();
       detail.load(renderer, done);
-      past?.load(`${extras.base}/beyond${detail.small ? "-small" : ""}.webp`, done);
+      past?.load(`${extras.base}/beyond${detail.small ? "-small" : ""}.webp`, done, squares);
     },
     /** Keeps the sky and weather around the view. */
     follow(eye: THREE.Vector3, target: THREE.Vector3, distance: number) {

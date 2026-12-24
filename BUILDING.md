@@ -116,7 +116,7 @@ Every place must stay within these limits, measured by `npm run speed -- fr/pari
 | Page memory | 150 MB | 384 MB | 29 MB |
 | Map data before it opens | 2.5 MB | 3.5 MB | 1.6 MB |
 
-Times depend on the computer, so compare with Paris on the same one. The other three don't. Paris loads by squares today. The other places still load whole, and some are over these limits until they switch.
+Times depend on the computer, so compare with Paris on the same one. The other three don't. Paris and Yosemite load by squares today. The other places still load whole, and some are over these limits until they switch.
 
 How Paris got there, and what to keep doing:
 
@@ -125,8 +125,8 @@ How Paris got there, and what to keep doing:
 - **Work in short steps.** Anything longer than about 50 ms on a slow phone freezes the page. Give new work to `bringIn` as steps. Pausing after every tiny step is slow too: it took up almost half of Paris's opening time, so steps under 30 ms run together.
 - **Keep shapes once.** After a shape is on the graphics chip, `letGo` drops the page's copy. Whoever needs its corners later, such as someone walking on a roof, makes that one square again with `pieces()`.
 - **Use small numbers.** `compact` stores a corner in 36 to 40 bytes instead of 48 to 60. Positions stay exact.
-- **Unpack photos in the background,** with `picture` in `engine/detail.ts`.
-- **Prove that it looks the same.** Compare pictures of the opening view, from above, at street level, at sunset and at night. In Paris at most 0.007% of the pixels changed.
+- **Unpack photos in the background,** and show a tiny one first. `picture` in `engine/detail.ts` does the first, and `prepare.mjs` makes the tiny ones.
+- **Prove that it looks the same.** Compare pictures of the opening view, from above, at street level, at sunset and at night. In Paris at most 0.007% of the pixels changed, and in Yosemite none.
 
 Older lessons that still hold:
 

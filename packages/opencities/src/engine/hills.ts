@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { cornersOf } from "./corners.ts";
+import { picture } from "./detail.ts";
 import { beyondFragment, LIGHT, terrainFragment, terrainVertex } from "./shaders.ts";
 
 /** Real ground heights on a square grid, in decimeters above the sea. Each number is the change from the one before it, row by row from the north, which keeps the file small. */
@@ -47,18 +48,20 @@ export function footing(ground: Ground, ring: THREE.Vector2[]) {
 /** The hills, wearing the map's own colors until the photos arrive. `paint` holds the flat layers in the order they are painted. */
 export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry; color: string; over?: boolean }[], uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false) {
   const { half, across } = hills, up = heightsOf(hills), cell = (2 * half) / (across - 1);
-  const position = new Float32Array(across * across * 3), normal = new Float32Array(across * across * 3), index: number[] = [], n = new THREE.Vector3();
+  const position = new Float32Array(across * across * 3), normal = new Float32Array(across * across * 3), index = new Uint32Array((across - 1) ** 2 * 6);
+  let used = 0;
   const at = (i: number, j: number) => up[Math.min(across - 1, Math.max(0, j)) * across + Math.min(across - 1, Math.max(0, i))];
   for (let j = 0; j < across; j++) for (let i = 0; i < across; i++) {
     const k = (j * across + i) * 3;
-    position.set([i * cell - half, at(i, j), j * cell - half], k);
-    normal.set(n.set(at(i - 1, j) - at(i + 1, j), 2 * cell, at(i, j - 1) - at(i, j + 1)).normalize().toArray(), k);
-    if (i + 1 < across && j + 1 < across) { const a = j * across + i, d = a + across; index.push(a, d, a + 1, a + 1, d, d + 1); }
+    position[k] = i * cell - half; position[k + 1] = up[j * across + i]; position[k + 2] = j * cell - half;
+    const x = at(i - 1, j) - at(i + 1, j), z = at(i, j - 1) - at(i, j + 1), long = Math.sqrt(x * x + 4 * cell * cell + z * z);
+    normal[k] = x / long; normal[k + 1] = (2 * cell) / long; normal[k + 2] = z / long;
+    if (i + 1 < across && j + 1 < across) { const a = j * across + i, d = a + across; index[used++] = a; index[used++] = d; index[used++] = a + 1; index[used++] = a + 1; index[used++] = d; index[used++] = d + 1; }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(position, 3));
   g.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
-  g.setIndex(index);
+  g.setIndex(new THREE.BufferAttribute(index, 1));
   const map = { value: null as THREE.Texture | null };
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half } }, side: THREE.DoubleSide }));
   mesh.renderOrder = 5;
@@ -130,7 +133,7 @@ export function buildBeyond(beyond: Beyond, hills: Hills, ground: Ground, wild: 
   let gone = false;
   return {
     mesh,
-    load(url: string, done: () => void) { new THREE.TextureLoader().loadAsync(url).then((t) => { if (gone) return t.dispose(); photo.value = t; done(); }, () => {}); },
+    load(url: string, done: () => void, unpack = false) { picture(url, unpack).then((t) => { if (gone) return t.dispose(); photo.value?.dispose(); photo.value = t; done(); }, () => {}); },
     settle(step: number) { if (photo.value) seen.value += (1 - seen.value) * step; },
     dispose() { gone = true; photo.value?.dispose(); },
   };
