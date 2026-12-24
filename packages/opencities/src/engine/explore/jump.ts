@@ -1,7 +1,9 @@
 /** How high one jump goes, in meters: over the trees and onto low roofs. */
 export const HIGH = 25;
-/** How many jumps someone gets before landing. All of them together go higher than almost any building. */
+/** How many jumps in a row keep adding more. After that each one adds as much as the last, for as long as someone keeps going. */
 export const JUMPS = 10;
+/** As high as jumps go, in meters above the first one, so the city below never gets lost in the haze. */
+export const CEILING = 1000;
 /** How quickly people come down, in meters per second, every second. */
 export const FALL = 13.5;
 
@@ -12,4 +14,7 @@ export const glideOf = (nose: number) => nose > 0 ? { ahead: 50 + 35 * nose, sin
 export const reachOf = (n: number) => { const more = Math.max(0, n - 3); return n * HIGH + 5 * more * (more + 1); };
 
 /** The speed that takes the nth jump to its full height, whenever it is pressed. `up` is how far above the first jump's start someone already is. */
-export const launch = (up: number, n: number) => Math.sqrt(2 * FALL * Math.max(HIGH / 5, reachOf(n) - up));
+export const launch = (up: number, n: number) => {
+  const last = reachOf(JUMPS), to = n <= JUMPS ? reachOf(n) : Math.max(last, up + last - reachOf(JUMPS - 1));
+  return Math.sqrt(2 * FALL * Math.max(0.1, Math.min(CEILING - up, Math.max(HIGH / 5, to - up))));
+};

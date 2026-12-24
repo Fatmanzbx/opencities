@@ -5,7 +5,7 @@ import { pick, type Solid } from "../pick.ts";
 import { loadAvatar } from "./avatar.ts";
 import { worldOf } from "./collide.ts";
 import { roofsOf } from "./roofs.ts";
-import { FALL, glideOf, JUMPS, launch } from "./jump.ts";
+import { FALL, glideOf, launch } from "./jump.ts";
 import { streetNear } from "./street-near.ts";
 import { streetsOf } from "./streets.ts";
 
@@ -39,10 +39,9 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
     facing: () => yaw,
     /** A thumb stick, from -1 to 1 each way. */
     push(x: number, y: number) { sideways = x; forward = y; },
-    /** Again and again without landing, higher each time. */
+    /** Again and again without landing, on the way up, falling or gliding. */
     jump() {
       if (!air) { from = at.y; jumps = 0; }
-      if (jumps >= JUMPS) return;
       jumps++;
       rising = speed = launch(at.y - from, jumps);
       air = true;
