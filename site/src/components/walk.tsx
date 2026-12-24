@@ -2,6 +2,7 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 import type { CityView, ShopCard } from "opencities/engine";
 import type { Key } from "@/lib/language";
+import { Hours, useOpen } from "./hours";
 import { useText } from "./text";
 
 const KEY = "opencities-avatar", FOLDER = "/avatars";
@@ -151,13 +152,11 @@ function Move({ name, hint, icon, on, wide, busy, onPress }: { name: string; hin
   );
 }
 
-const KINDS = ["restaurant", "cafe", "fast_food", "clothes", "convenience", "hairdresser", "bar", "beauty", "pub", "bank", "supermarket", "pharmacy", "bakery"];
+export const KINDS = ["restaurant", "cafe", "fast_food", "clothes", "convenience", "hairdresser", "bar", "beauty", "pub", "bank", "supermarket", "pharmacy", "bakery"];
 /** What the map records about a shop. Google Maps opens only when someone follows the link. */
 function Shop({ shop, onClose }: { shop: ShopCard; onClose: () => void }) {
-  const { t, language } = useText(), { week, now } = shop;
-  // January 1, 2024 was a Monday.
-  const day = (d: number) => new Intl.DateTimeFormat(language, { weekday: "long", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + d)), time = (m: number) => new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1, 0, m % 1440));
-  const state = now && (now.at === undefined ? t("shop.always") : now.open ? t("shop.open", { time: time(now.at) }) : now.days ? t("shop.closed.day", { day: day((shop.day + now.days) % 7), time: time(now.at) }) : t("shop.closed", { time: time(now.at) }));
+  const { t } = useText(), open = useOpen(), { week, now } = shop;
+  const state = now && open(now, shop.day);
   const link = "font-medium text-[#9cc9ee] underline", place = shop.address ?? shop.at.join(",");
   return (
     <section aria-label={shop.name} className="absolute top-3 right-17 z-30 max-h-[calc(100%-8rem)] w-80 max-w-[calc(100%-5rem)] max-sm:top-17 max-sm:max-h-[calc(100%-20rem)] overflow-y-auto glass rounded-lg p-4 text-[15px]">
@@ -170,7 +169,7 @@ function Shop({ shop, onClose }: { shop: ShopCard; onClose: () => void }) {
         <a className={link} href={`https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `${shop.name}, ${place}` })}`} target="_blank" rel="noopener noreferrer">Google Maps</a>
         {shop.website && <a className={link} href={shop.website} target="_blank" rel="noopener noreferrer">{t("shop.website")}</a>}
       </p>
-      {week && <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[14px]">{week.map((spans, i) => <div key={i} className={`contents ${i === shop.day ? "font-semibold" : ""}`}><dt>{day(i)}</dt><dd>{spans.length ? spans.map(([a, b]) => (a === 0 && b >= 1440 ? t("shop.always") : `${time(a)} – ${time(b)}`)).join(", ") : t("shop.off")}</dd></div>)}</dl>}
+      {week && <Hours week={week} today={shop.day} className="mt-3 text-[14px]" />}
       <p className="mt-3 text-[13px]">{t(week ? "shop.source.hours" : "shop.source")}</p>
     </section>
   );

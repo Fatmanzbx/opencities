@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { piecesOf } from "../../packages/opencities/src/builder/about.mjs";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), ".."), from = join(site, "../places"), to = join(site, "public/places");
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
@@ -16,10 +17,13 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
   // A place that is still being built has no place.json yet.
   if (!existsSync(join(folder, "place.json"))) continue;
   const place = json(join(folder, "place.json"));
-  cpSync(folder, join(to, relative(from, folder)), { recursive: true, filter: (f) => !/\/(buildings|businesses|bridges|models)$/.test(f) });
+  cpSync(folder, join(to, relative(from, folder)), { recursive: true, filter: (f) => !/\/(buildings|businesses|bridges|models|about\.json)$/.test(f) });
   const read = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))) : []);
   const edits = { buildings: Object.fromEntries(read("buildings").map((b) => [b.id, b])), businesses: read("businesses") };
   writeFileSync(join(to, relative(from, folder), "edits.json"), JSON.stringify(edits));
+  // The building panel downloads one small piece of what is known, and never the whole file.
+  mkdirSync(join(to, relative(from, folder), "about"), { recursive: true });
+  piecesOf(folder).forEach((p, i) => writeFileSync(join(to, relative(from, folder), "about", `${i}.json`), JSON.stringify(p)));
   for (const who of place.maintainers ?? []) credit(who, place.id, "added");
   for (const kind of ["buildings", "bridges", "businesses"]) for (const x of read(kind)) {
     const p = credit(x.by, place.id, kind), sections = x.sections?.length ?? 0;

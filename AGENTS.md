@@ -22,6 +22,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm run roads -- places/us/boston` | Read a place's roads again, with overpasses and interchanges at the right heights. `npm run new` already does this |
 | `npm run landmark -- places/us/boston model.glb` | Put your own 3D model on the map, with full detail up close. See "Add a 3D model of a landmark" |
 | `npm run street -- places/us/boston` | Read a place's shops and introductions again. `npm run new` already does this |
+| `npm run about -- places/us/boston` | Read what the building panel says again: addresses, architects, heritage records and short Wikipedia stories. `npm run new` already does this |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -36,7 +37,8 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `places/<country>/<place>/businesses/<name>.json` | **Contributed businesses** |
 | `places/<country>/<place>/bridges/<name>.json` | **Contributed bridges** |
 | `places/<country>/<place>/models/<name>.json` | **Contributed 3D models** |
-| `places/<country>/<place>/street.json`, `intros.json` | Shops, raised buildings and short introductions for street level. Made by a command, so never edit them by hand |
+| `places/<country>/<place>/street.json` | Shops and raised buildings for street level. Made by a command, so never edit it by hand |
+| `places/<country>/<place>/intros.json`, `about.json` | What the building panel says: Wikipedia introductions, and architects, styles, addresses and heritage records from OpenStreetMap and Wikidata. Made by a command. To correct a fact, write a `buildings/<map id>.json`, which is shown instead |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
 | `packages/opencities/src/engine/explore` | Walking, driving and gliding around a city: the avatar, the car, collisions, streets up close, shop signs and the small map. Loaded only when someone walks |
 | `packages/opencities/src/builder` | Turns open map data into a place |
@@ -182,7 +184,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - People start walking in the middle of that view. To choose a better spot, add `"walk": { "at": [lat, lon], "facing": 25 }`, at a well-known spot in the open where people see the skyline or a landmark right away, never beside a wall or in deep shade.
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - Improve two or three landmarks before opening the pull request.
-- Opening a place can download at most 10 MB, counted after compression. `npm run check` measures it. `street.json` and `intros.json` load only at street level, so they don't count, but can be at most 6 MB together before compression.
+- Opening a place can download at most 10 MB, counted after compression. `npm run check` measures it. `street.json`, `intros.json` and `about.json` load later, so they don't count, but each can be at most 6 MB before compression.
 
 ## Improve the look
 

@@ -20,6 +20,8 @@ const HELP = `OpenCities: build our cities in 3D, together.
   opencities measure places/us/portland  Measure its heights, ground and trees with a public laser scan (US only)
   opencities roads places/us/portland    Read its roads again, with overpasses and interchanges at their right heights
   opencities street places/us/portland   Read its shops and introductions again, for street level ("new" already does this)
+  opencities about places/us/portland    Read what the building panel says: address, architect, story, heritage ("new" already does this)
+      --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
   opencities landmark places/us/portland model.glb
                                          Put your own 3D model on the map. Its full detail loads only up close
       --building w123456                  The map id of the building it replaces
@@ -100,6 +102,7 @@ async function create(query) {
   save("trees.bin", trees);
   say(`Built ${folder}: ${counts.drawn} buildings (${counts.recorded} with a recorded height, ${counts.floors} from their floors, ${counts.guessed} estimated), ${counts.trees} trees, ${Math.round(relief)} m from low to high ground.`);
   await (await import("../src/builder/street.mjs")).addStreet(folder, say);
+  await (await import("../src/builder/about.mjs")).addAbout(folder, say, { extract: values.extract }).catch((e) => say(`The building panel still works, with less to say (${e.message}). To try again: npm run about -- ${folder}`));
   say("See it with: npm run dev");
 }
 
@@ -115,6 +118,7 @@ try {
     if (newer.length) say(`Probably built since the scan, so check these by hand: ${newer.map(([id, was, now]) => `${id} (map ${Math.round(was)} m, scan ${Math.round(now)} m)`).join(", ")}`);
   } else if (command === "roads" && target) await (await import("../src/builder/refresh.mjs")).refreshRoads(target.replace(/\/$/, ""), say);
   else if (command === "street" && target) await (await import("../src/builder/street.mjs")).addStreet(target.replace(/\/$/, ""), say);
+  else if (command === "about" && target) await (await import("../src/builder/about.mjs")).addAbout(target.replace(/\/$/, ""), say, { extract: values.extract });
   else if (command === "landmark" && target && file) {
     const at = values.at?.split(",").map(Number), number = (k, usual) => { const n = values[k] === undefined ? usual : Number(values[k]); if (!Number.isFinite(n)) throw new Error(`--${k} must be a number.`); return n; };
     if (at && !(at.length === 2 && at.every(Number.isFinite))) throw new Error("--at must be \"lat, lon\".");

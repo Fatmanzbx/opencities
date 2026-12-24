@@ -73,7 +73,8 @@ What we have learned so far about building cities, towns and national parks, and
 
 ## Street level
 
-- **`npm run new` writes `street.json` and `intros.json`,** for a street-level view. Roaming around loads `street.json` for its shop signs. Nothing shows `intros.json` yet.
+- **`npm run new` writes `street.json` and `intros.json`,** for a street-level view. Roaming around loads `street.json` for its shop signs. The building panel shows `intros.json`.
+- **`about.json` fills in the building panel.** The site cuts it, `intros.json` and the shops inside each building into 64 pieces, so opening a building downloads only one of them. Wikidata's founding date counts as the year built only when every kind the entry has is plainly a building. In London, a third of the churches' dates disagreed with the map, and a museum's is when the institution began. Houses never show an address.
 - **Shops** come from OpenStreetMap: names, places, addresses and opening hours. Volunteers record them, so some are out of date and many have no hours.
 - **Ratings aren't saved.** Google's terms don't allow its ratings on another map.
 - **Introductions** need an article within 350 m of a building the map links to Wikidata, or within 120 m of one with the same name. A building with no name on the map gets none.
@@ -138,4 +139,4 @@ People can walk around every place, so the same data is also seen from eye level
 - **Roofs:** people jump very high and land on roofs, so `explore/roofs.ts` reads the roof that is drawn, not the recorded height.
 - **The car** (`explore/car.ts`, `drive.ts`, `jets.ts`) is an original design by Fatmanzbx, made by `site/scripts/art/car.mjs`. Jumping and gliding work the same on foot and in the car. Raised roads have railings that keep the car on, so a road that stops in midair shows up quickly when you drive it. The idea of jumping on jets of compressed air comes from a real car shown in October 2026, but nothing else is copied from it.
 - **Avatars** are kept outside this repository, like the music, because their license doesn't let others reuse them. The local site loads them from opencities.dev's storage. A person and an outfit are separate files on the same skeleton, so any head fits any outfit: `heads/a.glb` with `outfits/astronaut.glb` is the avatar `a+astronaut`.
-- **Ideas to try:** introductions from `intros.json`, better trees up close, and the ground of parks and plazas.
+- **Ideas to try:** better trees up close, and the ground of parks and plazas.
