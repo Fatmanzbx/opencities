@@ -4,6 +4,8 @@ import type { Solid } from "../pick.ts";
 const CELL = 32;
 /** How high a person can step up without jumping, in meters. */
 const STEP = 0.6;
+/** On a roof, people also get over its low edge and up its slope, even when running. */
+const CLIMB = 1.6;
 type Piece = { ax: number; ay: number; az: number; bx: number; by: number; bz: number; half: number };
 export type World = ReturnType<typeof worldOf>;
 
@@ -15,7 +17,7 @@ const inside = (s: Solid, x: number, z: number) => {
 };
 
 /** What a person can stand on and bump into: the ground, buildings and raised roads. Sorted into squares, so only the nearest are ever looked at. */
-export function worldOf(solids: Solid[], ground: Ground, decks: Deck[]) {
+export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s: Solid, x: number, z: number) => number = (s) => s.high) {
   const walls = new Map<string, Solid[]>(), roads = new Map<string, Piece[]>();
   const put = <T>(into: Map<string, T[]>, thing: T, x0: number, z0: number, x1: number, z1: number) => {
     for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) { const k = `${i},${j}`, l = into.get(k); if (l) l.push(thing); else into.set(k, [thing]); }
@@ -33,7 +35,12 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[]) {
     /** The highest thing under someone's feet: the ground, a roof or a bridge. */
     floor(x: number, y: number, z: number) {
       let up = ground(x, z);
-      for (const s of at(walls, x, z)) if (s.high > up && s.high <= y + STEP && inside(s, x, z)) up = s.high;
+      for (const s of at(walls, x, z)) {
+        // Far below or above this roof.
+        if (s.low > y + CLIMB || !inside(s, x, z)) continue;
+        const high = roof(s, x, z);
+        if (high > up && high <= y + (y > ground(x, z) + 2 ? CLIMB : STEP)) up = high;
+      }
       for (const r of at(roads, x, z)) {
         const dx = r.bx - r.ax, dz = r.bz - r.az, t = Math.max(0, Math.min(1, ((x - r.ax) * dx + (z - r.az) * dz) / (dx * dx + dz * dz || 1)));
         const high = r.ay + (r.by - r.ay) * t;
@@ -47,7 +54,7 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[]) {
       for (let round = 0; round < 3; round++) {
         let moved = false;
         for (const s of at(walls, p.x, p.z)) {
-          if (s.low > p.y + tall || s.high <= p.y + STEP) continue;
+          if (s.low > p.y + tall || s.high + 6 <= p.y) continue;
           let near = Infinity, nx = 0, nz = 0;
           const r = s.ring;
           for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
@@ -57,6 +64,9 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[]) {
           }
           const isIn = inside(s, p.x, p.z);
           if (!isIn && near >= radius) continue;
+          // Above this part of the roof there is no wall. From outside, look just past the edge.
+          const past = isIn || near < 1e-6 ? 0 : -(near + 0.4) / near, high = roof(s, p.x + nx * past, p.z + nz * past);
+          if (high <= p.y + (p.y > ground(p.x, p.z) + 2 ? CLIMB : STEP)) continue;
           const k = near > 1e-6 ? (isIn ? -(near + radius) : radius - near) / near : 0;
           p.x += nx * k; p.z += nz * k;
           moved = touched = true;

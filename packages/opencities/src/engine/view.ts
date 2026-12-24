@@ -81,6 +81,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   THREE.ColorManagement.enabled = false;
   const city = buildCity(data, STYLES[place.style] ?? STYLES.city, { base: folder, photos: place.photos }, (b) => howKnown(b, facts, edits));
   const solids = solidsOf(data, city.ground), flat = flatten(place.center);
+  let every: typeof solids | null = null;
+  const walls = () => (every ??= solidsOf(data, city.ground, true));
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
   const up = place.view?.lookUp ?? 40;
   const [homeX, homeY] = place.view?.at ? flat(place.view.at) : [0, 0];
@@ -292,7 +294,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     async explore(folder: string, avatar: string, at?: [lat: number, lon: number], facing = 0) {
       const { explorer } = await import("./explore/index.ts"), own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
       select(null);
-      const next = await explorer({ city, solids, decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own) } : { x: goal.x, z: goal.z, facing: goal.angle });
+      const next = await explorer({ city, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own) } : { x: goal.x, z: goal.z, facing: goal.angle });
       // The map was closed while the person loaded.
       if (gone()) { next.leave(); return null; }
       person?.leave();
@@ -305,7 +307,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     async map(canvas: HTMLCanvasElement, onGo?: () => void): Promise<SmallMap | null> {
       const { smallMap } = await import("./explore/map.ts"), who = person;
       if (!who || gone()) return null;
-      return smallMap(canvas, data, solids, (b) => ({ name: edits.buildings[b]?.name ?? facts[b]?.name, known: Boolean(facts[b]?.wikidata) }), place.reach, {
+      return smallMap(canvas, data, walls(), (b) => ({ name: edits.buildings[b]?.name ?? facts[b]?.name, known: Boolean(facts[b]?.wikidata) }), place.reach, {
         at: who.at, facing: who.facing,
         go(x, z) {
           who.go(x, z);

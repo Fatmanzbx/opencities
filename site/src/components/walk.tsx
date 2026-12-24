@@ -85,7 +85,7 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
         onPointerMove={(e) => { const f = from.current; if (f?.id !== e.pointerId) return; me.current?.look(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY; }}
         onPointerUp={(e) => { if (from.current?.id === e.pointerId) from.current = null; }} onPointerCancel={() => { from.current = null; }} />
       <button onClick={() => onStep(null)} className="absolute top-3 left-3 min-h-11 glass rounded-lg px-4 text-[15px] font-medium">← {t("walk.leave")}</button>
-      {help && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-12 mx-auto w-fit glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t("walk.keys")}</p>}
+      {help && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-12 mx-auto w-fit max-w-[calc(100%-36rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t("walk.keys")}</p>}
       <SmallMap city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
       {!big && <Stick onMove={(x, y) => me.current?.push(x, y)} />}
       <button onPointerDown={() => me.current?.jump()} aria-label={t("walk.jump")} className="absolute right-5 bottom-16 hidden size-16 place-items-center glass rounded-full pointer-coarse:grid"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5M5.500 11.500 12 5l6.500 6.500" /></svg></button>

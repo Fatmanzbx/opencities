@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { roofsOf } from "../src/engine/explore/roofs.ts";
 import { streetNear } from "../src/engine/explore/street-near.ts";
 import { worldOf } from "../src/engine/explore/collide.ts";
 
@@ -42,4 +43,17 @@ test("choosing a spot leads to the sidewalk of the nearest street, or onto a bri
   assert.ok(Math.abs(Math.abs(street.x) - 6.6) < 1e-6 && street.z === 5 && street.y === undefined);
   assert.equal(bridge.y, 10);
   assert.ok(Math.abs(bridge.z + 100) < 5);
+});
+test("people stand on the roof that is drawn: a flat one inside its edge, and a slope", () => {
+  const flat = [-10, 29, -10, 10, 29, -10, 10, 29, 10, -10, 29, -10, 10, 29, 10, -10, 29, 10];
+  const deck = worldOf([box(0, 30)], () => 0, [], roofsOf([flat])), at = { x: 0, y: 29, z: 0 };
+  assert.equal(deck.floor(0, 29.5, 0), 29);
+  assert.equal(deck.push(at, 0.35, 1.8), false);
+  // Rises from 30 meters in the west to 33 in the east, above the recorded height.
+  const slope = [-10, 30, -10, 10, 33, -10, 10, 33, 10, -10, 30, -10, 10, 33, 10, -10, 30, 10];
+  const roof = worldOf([box(0, 30)], () => 0, [], roofsOf([slope]));
+  assert.ok(Math.abs(roof.floor(0, 32, 2) - 31.5) < 1e-9);
+  const low = { x: -10.1, y: 0, z: 0 };
+  assert.equal(roof.push(low, 0.35, 1.8), true);
+  assert.equal(roof.floor(0, 0, 0), 0);
 });

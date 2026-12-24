@@ -437,6 +437,8 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     /** What a new surface needs to share the city's light, shadows and weather. */
     skin: { defines: extra.defines, uniforms: { ...extra.uniforms, ...sun } },
     spots,
+    /** Everything built, as triangle corners. */
+    shapes: () => standing.map((g) => g.getAttribute("position").array),
     /** Tints every building by how much is known about it, for people looking for something to improve. */
     setHelp(on: boolean) {
       help = on ? 1 : 0;

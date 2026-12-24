@@ -2,8 +2,12 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { buildLight } from "../light.ts";
 
-export type Clip = "idle" | "walk" | "cheer";
-const CLIPS: Clip[] = ["idle", "walk", "cheer"];
+export type Clip = "idle" | "walk" | "run" | "jump";
+const CLIPS: Clip[] = ["idle", "walk", "run", "jump"];
+/** Seconds into the jump clip: leaving the ground, tucked at the top, feet down, and standing again. */
+const OFF = 0.53, TOP = 0.83, DOWN = 1.1, UP = 1.85;
+/** How long a somersault takes, in seconds. */
+const SPIN = 0.75;
 type Light = ReturnType<typeof buildLight>["uniforms"];
 
 /** A person, about 1.7 meters tall. Every avatar has the same skeleton, so one set of movements fits all of them. */
@@ -27,20 +31,49 @@ export async function loadAvatar(folder: string, name: string) {
   dot.renderOrder = 11;
   owned.push(dot.geometry, dot.material);
   // Only the avatar uses these lights. The city has its own.
-  group.add(body, dot, sky, sun, sun.target);
+  // Somersaults turn around the hips, not the feet.
+  const middle = new THREE.Group();
+  middle.position.y = 0.9;
+  body.position.y -= 0.9;
+  middle.add(body);
+  group.add(middle, dot, sky, sun, sun.target);
   const mixer = new THREE.AnimationMixer(body), actions = Object.fromEntries(CLIPS.map((c, i) => [c, mixer.clipAction(clips[i].animations[0])])) as Record<Clip, THREE.AnimationAction>;
-  let now: Clip = "idle";
+  let now: Clip = "idle", landing = 0, spin = 0;
   actions.idle.play();
+  const change = (clip: Clip) => {
+    if (clip === now) return;
+    const quick = clip === "jump" ? 0.08 : 0.2;
+    actions[clip].reset().fadeIn(quick).play();
+    actions[now].fadeOut(quick);
+    now = clip;
+  };
   return {
     group,
     play(clip: Clip, speed = 1) {
+      // Someone who stands still after a jump straightens up first.
+      if (clip === "idle" && landing > 0) return;
+      landing = 0;
       actions[clip].timeScale = speed;
-      if (clip === now) return;
-      actions[clip].reset().fadeIn(0.2).play();
-      actions[now].fadeOut(0.2);
-      now = clip;
+      change(clip);
     },
+    /** In the air. `rise` goes from 1 at the start of a jump to 0 at the top, and `high` is how far below the ground is. */
+    fly(rise: number, high: number) {
+      landing = 0;
+      change("jump");
+      // The shadow stays on the ground, and shows where someone will land.
+      dot.position.y = 0.04 - high;
+      dot.scale.setScalar(1 + high / 12);
+      actions.jump.timeScale = 0;
+      actions.jump.time = rise > 0 ? TOP - (TOP - OFF) * Math.min(1, rise) : DOWN - (DOWN - TOP) * Math.min(1, high / 5);
+    },
+    land() { landing = (UP - DOWN) / 1.3; change("jump"); actions.jump.time = DOWN; actions.jump.timeScale = 1.3; },
+    flip() { spin = SPIN; },
     step(dt: number, light: Light) {
+      landing = Math.max(0, landing - dt);
+      if (now !== "jump" || landing) { dot.position.y = 0.04; dot.scale.setScalar(1); }
+      spin = Math.max(0, spin - dt);
+      const t = 1 - spin / SPIN;
+      middle.rotation.x = t * t * (3 - 2 * t) * Math.PI * 2;
       mixer.update(dt);
       const n = light.uNight.value, s = light.uShade.value, b = light.uBeam.value;
       sky.color.setRGB(s.x * 0.68 + n * 0.3, s.y * 0.71 + n * 0.24, s.z * 0.77 + n * 0.12);

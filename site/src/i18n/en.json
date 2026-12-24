@@ -39,7 +39,7 @@
   "walk.loading": "Getting ready...",
   "walk.failed": "That didn't load. Please try again.",
   "walk.leave": "Back to the map",
-  "walk.keys": "WASD or arrows to move, drag to look, Shift to run, Space to jump",
+  "walk.keys": "WASD or arrows to move, drag to look, Shift to run, Space to jump (up to 3 times in a row)",
   "walk.jump": "Jump",
   "walk.map": "Choose a street to go there",
   "walk.bigger": "Make the map bigger",

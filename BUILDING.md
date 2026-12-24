@@ -128,5 +128,7 @@ People can walk around every place, so the same data is also seen from eye level
 - **What comes from the map:** where streets run, how wide they are, building outlines, bridges, hills and trees.
 - **What is typical, not recorded:** sidewalks, lane lines, crosswalks, lamp posts and shopfronts.
 - **Collisions** use building outlines and bridges. People still pass through trees, lamp posts and cars.
+- **Buildings without a map id** can't be tapped, but they must still stop people who walk. `solidsOf(data, ground, true)` includes them.
+- **Roofs:** people jump up to 75 meters and land on roofs, so `explore/roofs.ts` reads the roof that is drawn, not the recorded height.
 - **Avatars** are kept outside this repository, like the music, because their license doesn't let others reuse them. The local site loads them from opencities.dev's storage.
 - **Ideas to try:** shopfronts from `street.json`, better trees up close, and the ground of parks and plazas.
