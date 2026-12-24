@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { type CityView, mountCity, type Picked, type Time } from "opencities/engine";
-import { Banner } from "./challenge";
 import { Music } from "./music";
 import { type Listed } from "@/lib/brand";
 import { Divider, WIDTH } from "./divider";
@@ -117,7 +116,7 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
                 </div>
               </>
             )}
-            {panel === "add" && <ContributePanel subject={subject} />}
+            {panel === "add" && <ContributePanel subject={subject} places={places} />}
             {panel === "use" && <UsePanel place={place} />}
             {panel === "picked" && picked && <PickedPanel picked={picked} place={place} />}
             {panel === "home" && <Footer />}
@@ -130,7 +129,6 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
           <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={exploring ? "hidden" : "absolute inset-0"} />
           {hint === "shown" && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
           {state !== "ready" && <p role="status" className="absolute inset-x-6 top-1/2 label text-center text-white">{state === "loading" ? t("map.loading", { place: place.name }) : /3D/.test(state) ? t("map.no3d") : t("map.failed", { place: place.name })}</p>}
-          {!full && <Banner places={places} onAdd={() => add("")} />}
           <button onClick={() => show("explore")} aria-label={t("map.choose", { place: place.name, where: where(place) })} className="absolute top-3 left-3 flex max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
             <span className="max-lg:hidden"><Ball /></span>
             <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>

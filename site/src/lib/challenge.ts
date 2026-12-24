@@ -1,5 +1,5 @@
-/** A month of building together. For a new one, change the id, the days and the goal. */
-export const CHALLENGE = { id: "2026-12", start: "2026-12-23", end: "2027-01-21", goal: 20 };
+/** A month of building together. For a new one, change the days and the goal. */
+export const CHALLENGE = { start: "2026-12-23", end: "2027-01-21", goal: 20 };
 export type Challenge = typeof CHALLENGE;
 
 /** How it is going on a day such as "2026-12-24", or null when none is running. Places count from the day they were added. */

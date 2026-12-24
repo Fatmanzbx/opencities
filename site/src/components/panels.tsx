@@ -5,20 +5,22 @@ import { T, useText } from "./text";
 import type { Key } from "@/lib/language";
 import { contributePrompt, usePrompt } from "@/lib/prompts";
 import { Copy, Share } from "./copy";
+import { Challenge } from "./challenge";
 
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="text-[2.5rem] leading-none max-sm:text-[2rem]">{children}</h2>;
 
 /** Both pages are the same: copy one prompt, paste it into your agent. */
-const Prompt = ({ title, text }: { title: string; text: string }) => {
+const Prompt = ({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) => {
   const { t } = useText();
   return <>
     <H>{title}</H>
+    {children}
     <p className="text-lg">{t("paste")}</p>
     <Copy label={t("copy.prompt")} text={text} />
   </>;
 };
 /** Names no city unless someone searched for a missing one, so adding and improving both stay open. */
-export const ContributePanel = ({ subject }: { subject: string }) => { const text = useText(); return <Prompt title={subject ? text.t("build.title", { name: subject }) : text.t("contribute")} text={contributePrompt(text, { missing: subject })} />; };
+export const ContributePanel = ({ subject, places }: { subject: string; places: Listed[] }) => { const text = useText(); return <Prompt title={subject ? text.t("build.title", { name: subject }) : text.t("contribute")} text={contributePrompt(text, { missing: subject })}><Challenge places={places} /></Prompt>; };
 export const UsePanel = ({ place }: { place: Listed }) => { const text = useText(); return <Prompt title={text.t("use")} text={usePrompt(text, place)} />; };
 
 const FACTS = new Set(["height", "floors", "year", "architect", "style", "use", "address", "material", "renovated"]);
