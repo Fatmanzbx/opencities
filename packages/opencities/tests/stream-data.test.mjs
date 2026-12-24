@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { buildingGeometry } from "../src/engine/build.ts";
 import { compact } from "../src/engine/corners.ts";
 import { applyEdits, howKnown } from "../src/engine/data.ts";
@@ -8,6 +9,7 @@ import { decksOf, groundOf } from "../src/engine/hills.ts";
 import { partGeometry } from "../src/engine/parts.ts";
 import { cut } from "../src/engine/squares.ts";
 import { STYLES } from "../src/engine/styles.ts";
+import { weightOfPlace } from "../src/weight.mjs";
 
 const folder = new URL("../../../places/us/philadelphia/", import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, folder), "utf8"));
@@ -54,13 +56,16 @@ test("Philadelphia square estimates cover their compact graphics data", () => {
     const g = compact(geometry);
     return [...Object.values(g.attributes), g.index].reduce((n, a) => n + a.array.byteLength, 0);
   };
+  let total = 0;
   for (const spot of spots) {
     const { b, p, t } = rows.get(spot.key);
     const blocks = { ...base, stadiums: [], buildings: b.map(([, ...row]) => row) };
-    const actual = bytes(buildingGeometry(blocks, ground, known, look.glass, b.map(([n]) => n)))
+    const actual = bytes(buildingGeometry(blocks, ground, known, look.glass, b.map(([n]) => n), true))
       + bytes(partGeometry([...p, ...t], known, ground, look.glass))
       + bytes(roads(spot.d ?? [], spot.o ?? []));
+    total += actual;
     assert.ok(spot.bytes >= actual, `${spot.key} estimates ${spot.bytes} but needs ${actual} bytes`);
     assert.ok(actual <= 2_100_000, `${spot.key} has ${actual} bytes of geometry to build`);
   }
+  assert.equal(weightOfPlace(fileURLToPath(folder)), total, "the checker counts the geometry drawn by the streamed viewer");
 });

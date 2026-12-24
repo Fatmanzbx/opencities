@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { build } from "esbuild";
 import sharp from "sharp";
 import { piecesOf } from "../../packages/opencities/src/builder/about.mjs";
+import { STREAMED } from "../../packages/opencities/src/streamed.mjs";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), ".."), from = join(site, "../places"), to = join(site, "public/places");
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
@@ -14,7 +15,6 @@ mkdirSync(to, { recursive: true });
 // The viewer's own code divides a map into squares, so the site and the viewer always agree.
 const { outputFiles: [engine] } = await build({ stdin: { contents: 'export { cut } from "./squares.ts"; export { applyEdits, howKnown } from "./data.ts"; export { STYLES } from "./styles.ts";', resolveDir: join(site, "../packages/opencities/src/engine"), loader: "ts" }, bundle: true, format: "esm", platform: "node", write: false });
 const { cut, applyEdits, howKnown, STYLES } = await import(`data:text/javascript;base64,${Buffer.from(engine.contents).toString("base64")}`);
-const STREAMED = new Set(["us/philadelphia"]);
 const integrity = (data) => `sha256-${createHash("sha256").update(data).digest("base64")}`;
 const list = [], credits = {}, works = {};
 // GitHub usernames ignore capitals, so the same person always lands on one line.
