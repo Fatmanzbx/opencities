@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import * as THREE from "three";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { flatten } from "../src/engine/data.ts";
@@ -8,7 +9,7 @@ import { worldOf } from "../src/engine/explore/collide.ts";
 import { nowIn, openNow, readHours } from "../src/engine/explore/hours.ts";
 import { signalsNear, streetOf } from "../src/engine/explore/posts.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
-import { hang } from "../src/engine/explore/shops.ts";
+import { hang, shopsOf } from "../src/engine/explore/shops.ts";
 
 const at = (hours, day, h, m = 0) => openNow(readHours(hours), [day, h * 60 + m]);
 test("opening hours", () => {
@@ -54,3 +55,24 @@ test("traffic lights stand beside a crossing, facing the drivers, and take turns
   assert.equal(signalsNear(roadsOf([[6, -400, 0, 400, 0], [6, 0, -400, 0, 400]]), 0, 0, 100).length, 0);
 });
 test("a lamp knows its own street", () => assert.equal(streetOf(roadsOf([[12, -400, 0, 400, 0], [6, 0, -400, 0, 400]]), [30, 8, 6, 12]).road, 0));
+
+test("a streamed shop sign follows its wall arriving, leaving and returning", (t) => {
+  const pen = { measureText: (text) => ({ width: text.length * 10 }), fillRect() {}, strokeRect() {}, fillText() {} };
+  const doc = globalThis.document;
+  globalThis.document = { createElement: () => ({ getContext: () => pen }) };
+  t.after(() => { if (doc) globalThis.document = doc; else delete globalThis.document; });
+  const renderer = { initTexture() {}, copyTextureToTexture() {} }, ground = () => 0, noRoof = () => -Infinity;
+  const empty = [], block = solidsOf({ buildings: [["w1", 20, -15, -15, 15, -15, 15, 15, -15, 15]] }, ground, true);
+  const world = worldOf(empty, ground, []), roads = roadsOf([[12, -100, -45, 100, -45]]);
+  const shops = shopsOf(new THREE.Scene(), world, roads, { shops: [{ id: "n1", kind: "cafe", name: "Cafe", at: [0, 0] }], timeZone: "UTC" }, (at) => at, {}, true);
+  t.after(() => shops.dispose());
+  const follow = (solids) => { world.setSolids(solids, noRoof); shops.follow(renderer, 0, 20, solids); };
+  follow(empty);
+  assert.equal(shops.count(), 0);
+  follow(block);
+  assert.equal(shops.count(), 1);
+  follow(empty);
+  assert.equal(shops.count(), 0);
+  follow(block);
+  assert.equal(shops.count(), 1);
+});

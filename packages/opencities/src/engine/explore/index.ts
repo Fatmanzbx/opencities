@@ -248,7 +248,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       } else poseAvatar(0);
       streets.follow(at.x, at.z);
       posts.follow(at.x, at.z, dt);
-      shops?.follow(renderer, at.x, at.z);
+      shops?.follow(renderer, at.x, at.z, street ? contact : undefined);
       lens = camera;
 
       aim.set(at.x, at.y + (driving ? 1.3 : 1.5), at.z);
