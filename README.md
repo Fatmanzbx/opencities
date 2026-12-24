@@ -77,7 +77,7 @@ npm test
 ## What is accurate, and what isn't yet
 
 - Outlines, streets and water come from OpenStreetMap.
-- Many heights in Chicago, Washington, San Francisco and Scottsdale were measured by public laser scans. Most in New York are recorded on the map or by the city. The rest come from the map or are estimated.
+- Many heights in Boston, Chicago, Washington, San Francisco and Scottsdale were measured by public laser scans. Most in New York are recorded on the map or by the city. The rest come from the map or are estimated.
 - Window patterns and most wall colors are typical of each place, not a record of each building.
 - A fact counts as checked only when a contributor added its source and date.
 
