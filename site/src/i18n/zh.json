@@ -39,7 +39,7 @@
   "walk.loading": "正在准备……",
   "walk.failed": "加载失败，请重试。",
   "walk.leave": "返回地图",
-  "walk.keys": "WASD 或方向键移动，拖动环顾，Shift 奔跑，空格跳跃（可连跳 3 次）",
+  "walk.keys": "WASD 或方向键移动，拖动环顾，Shift 奔跑，空格跳跃（连续按可跳得更高）",
   "walk.jump": "跳跃",
   "walk.map": "选择一条街道，立即前往",
   "walk.bigger": "放大地图",

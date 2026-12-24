@@ -39,7 +39,7 @@
   "walk.loading": "Preparando...",
   "walk.failed": "No se pudo cargar. Inténtalo de nuevo.",
   "walk.leave": "Volver al mapa",
-  "walk.keys": "WASD o flechas para moverte, arrastra para mirar, Mayús para correr, Espacio para saltar (hasta 3 veces seguidas)",
+  "walk.keys": "WASD o flechas para moverte, arrastra para mirar, Mayús para correr, Espacio para saltar (sigue pulsando para subir más)",
   "walk.jump": "Saltar",
   "walk.map": "Elige una calle para ir allí",
   "walk.bigger": "Agrandar el mapa",

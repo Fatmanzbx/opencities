@@ -39,7 +39,7 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
     facing: () => yaw,
     /** A thumb stick, from -1 to 1 each way. */
     push(x: number, y: number) { sideways = x; forward = y; },
-    /** Up to three times without landing. Each one adds the height of a full jump. */
+    /** Again and again without landing, higher each time. */
     jump() {
       if (!air) { from = at.y; jumps = 0; }
       if (jumps >= JUMPS) return;
@@ -89,7 +89,8 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
       eye.copy(aim).addScaledVector(back, away);
       eye.y = Math.max(eye.y, city.ground(eye.x, eye.z) + 0.3);
       camera.position.copy(eye);
-      camera.near = 0.3;
+      // High up nothing is close, and distant buildings would flicker.
+      camera.near = Math.max(0.3, (away - 5) * 0.5);
       camera.updateProjectionMatrix();
       camera.lookAt(hit.copy(aim));
       camera.updateMatrixWorld();

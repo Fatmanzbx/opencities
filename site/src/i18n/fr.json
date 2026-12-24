@@ -39,7 +39,7 @@
   "walk.loading": "Préparation...",
   "walk.failed": "Le chargement a échoué. Veuillez réessayer.",
   "walk.leave": "Retour à la carte",
-  "walk.keys": "WASD ou flèches pour bouger, glisser pour regarder, Maj pour courir, Espace pour sauter (jusqu’à 3 fois de suite)",
+  "walk.keys": "WASD ou flèches pour bouger, glisser pour regarder, Maj pour courir, Espace pour sauter (continuez d’appuyer pour monter plus haut)",
   "walk.jump": "Sauter",
   "walk.map": "Choisissez une rue pour y aller",
   "walk.bigger": "Agrandir la carte",

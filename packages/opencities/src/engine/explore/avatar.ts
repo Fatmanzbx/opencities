@@ -6,8 +6,6 @@ export type Clip = "idle" | "walk" | "run" | "jump";
 const CLIPS: Clip[] = ["idle", "walk", "run", "jump"];
 /** Seconds into the jump clip: leaving the ground, tucked at the top, feet down, and standing again. */
 const OFF = 0.53, TOP = 0.83, DOWN = 1.1, UP = 1.85;
-/** How long a somersault takes, in seconds. */
-const SPIN = 0.75;
 type Light = ReturnType<typeof buildLight>["uniforms"];
 
 /** A person, about 1.7 meters tall. Every avatar has the same skeleton, so one set of movements fits all of them. */
@@ -38,7 +36,7 @@ export async function loadAvatar(folder: string, name: string) {
   middle.add(body);
   group.add(middle, dot, sky, sun, sun.target);
   const mixer = new THREE.AnimationMixer(body), actions = Object.fromEntries(CLIPS.map((c, i) => [c, mixer.clipAction(clips[i].animations[0])])) as Record<Clip, THREE.AnimationAction>;
-  let now: Clip = "idle", landing = 0, spin = 0;
+  let now: Clip = "idle", landing = 0, left = 0;
   actions.idle.play();
   const change = (clip: Clip) => {
     if (clip === now) return;
@@ -62,18 +60,18 @@ export async function loadAvatar(folder: string, name: string) {
       change("jump");
       // The shadow stays on the ground, and shows where someone will land.
       dot.position.y = 0.04 - high;
-      dot.scale.setScalar(1 + high / 12);
+      dot.scale.setScalar(Math.min(8, 1 + high / 12));
       actions.jump.timeScale = 0;
       actions.jump.time = rise > 0 ? TOP - (TOP - OFF) * Math.min(1, rise) : DOWN - (DOWN - TOP) * Math.min(1, high / 5);
     },
     land() { landing = (UP - DOWN) / 1.3; change("jump"); actions.jump.time = DOWN; actions.jump.timeScale = 1.3; },
-    flip() { spin = SPIN; },
+    /** A somersault. Quick jumps add up to more turns. */
+    flip() { left += Math.PI * 2; },
     step(dt: number, light: Light) {
       landing = Math.max(0, landing - dt);
       if (now !== "jump" || landing) { dot.position.y = 0.04; dot.scale.setScalar(1); }
-      spin = Math.max(0, spin - dt);
-      const t = 1 - spin / SPIN;
-      middle.rotation.x = t * t * (3 - 2 * t) * Math.PI * 2;
+      left = Math.max(0, left - dt * (4 + left * 1.2));
+      middle.rotation.x = -left;
       mixer.update(dt);
       const n = light.uNight.value, s = light.uShade.value, b = light.uBeam.value;
       sky.color.setRGB(s.x * 0.68 + n * 0.3, s.y * 0.71 + n * 0.24, s.z * 0.77 + n * 0.12);
