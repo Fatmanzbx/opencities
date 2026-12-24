@@ -100,6 +100,8 @@ export function parksIn(map, center) {
   const { to } = project(center);
   return map.ground.filter((e) => e.type !== "node" && isGreen(e.tags ?? {})).map((e) => boxOf((e.geometry ?? e.members.flatMap((m) => m.geometry ?? [])).filter(Boolean).map(to))).filter((b) => Number.isFinite(b[0]));
 }
+/** An indoor arena is often mapped as a stadium. Nobody plays these under the open sky in a large one. */
+export const hasRoof = (t) => /basketball|hockey|volleyball|handball/.test(t.sport ?? "") && !/field_hockey|soccer|football|baseball|softball|athletics|rugby|cricket|tennis/.test(t.sport);
 const isGreen = (t) => t.natural === "wood" || (t.leisure !== "stadium" && Boolean(t.leisure || t.landuse));
 
 /** Whether the ground at a spot is a rock wall, steeper than about 48 degrees, where no tree stands. `up` takes half meters and gives meters. */
@@ -216,7 +218,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     if (about.name || about.year || about.wikidata) facts[id] = Object.fromEntries(Object.entries(about).filter(([, v]) => v !== undefined));
     // A contributed model stands here instead.
     if (replaced.has(id)) continue;
-    if ((t.building === "stadium" || t.leisure === "stadium") && b.size > 8000) { stadiums.push([Math.round(b.how && b.height >= 16 ? b.height : 26), ...ring.flat()]); continue; }
+    if ((t.building === "stadium" || t.leisure === "stadium") && !hasRoof(t) && b.size > 8000) { stadiums.push([Math.round(b.how && b.height >= 16 ? b.height : 26), ...ring.flat()]); continue; }
     let mine = pieces.length ? nearby(box).filter((q) => {
       if (q.used || q.box[0] > box[2] || q.box[2] < box[0] || q.box[1] > box[3] || q.box[3] < box[1]) return false;
       const c = middle(q.ring), pts = q.ring.map(([x, y]) => [x + (c[0] - x) * 0.06, y + (c[1] - y) * 0.06]);

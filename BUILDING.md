@@ -32,6 +32,7 @@ What we have learned so far about building cities, towns and national parks, and
   - **Check what the survey labels.** In Philadelphia, the [2015 Delaware Valley survey](https://www.fisheries.noaa.gov/inport/item/60138) has ground and bridge points but no points marked as roofs or vegetation in Center City. Save the original `trees.bin` and tree count before measuring. If the result reports zero buildings measured and zero trees, keep the original trees and describe which heights actually came from the scan in `place.json`. Check the collection date too. This survey's file name ends in 2017.
 
 - **Some scans mark only the ground.** King County's 2021 scan, which covers Seattle, sorts points into ground, bridges and everything else, with no roofs or plants. `npm run measure` then takes the highest point inside each outline as the roof, and keeps the trees `npm run new` planted. A tree that hangs over a small roof can make it read too high, so look at low houses under big trees.
+- **Look at every stadium.** The map calls indoor arenas stadiums too, and Seattle's Climate Pledge Arena first came out as an open bowl. `hasRoof` in `builder/scene.mjs` now tells them apart by the sport. A movable roof is worse: the scan sees its top and not the air below, so T-Mobile Park's became a solid tower. Give such a roof its own `buildings/<map id>.json` with a `base`.
 - **Compare two sources before you trust either.** Boston publishes its own roof heights, and 95% of them are within 1 m of the scan. Where they differ by a lot, one of them is usually older than the building.
 - **Use the city's own file.** New York publishes a roof height for every building, and `builder/records.mjs` uses it where the map has none. It supplied Citigroup Center, 383 Madison Avenue and others that would have been guesses. Add your city there if it publishes heights that anyone may use.
 - **Japan has PLATEAU,** the government's open 3D models of more than 200 cities. `builder/plateau.mjs` reads its building heights, which gave Tokyo 273,000 heights the map lacked. The map doesn't record PLATEAU's building numbers, so buildings are matched by where they stand. A shop at the foot of a tower can lie inside the tower's outline and pick up its height, so an outline counts only for a building that fills a good part of it.
@@ -130,7 +131,7 @@ How Paris got there, and what to keep doing:
 - **Keep shapes once.** After a shape is on the graphics chip, `letGo` drops the page's copy. Whoever needs its corners later, such as someone walking on a roof, makes that one square again with `pieces()`.
 - **Use small numbers.** `compact` stores a corner in 36 to 40 bytes instead of 48 to 60. Positions stay exact.
 - **Unpack photos in the background,** and show a tiny one first. `picture` in `engine/detail.ts` does the first, and `prepare.mjs` makes the tiny ones.
-- **Prove that it looks the same.** Compare pictures of the opening view, from above, at street level, at sunset and at night. Across all 13 places at most 0.05% of the pixels changed.
+- **Prove that it looks the same.** Compare pictures of the opening view, from above, at street level, at sunset and at night. Across the 13 places we had then, at most 0.05% of the pixels changed.
 
 Older lessons that still hold:
 

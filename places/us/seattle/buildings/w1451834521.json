@@ -1,0 +1,34 @@
+{
+ "id": "w1451834521",
+ "name": "T-Mobile Park roof",
+ "by": "william-wei-zhu",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/1451834521",
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://en.wikipedia.org/wiki/T-Mobile_Park"
+ ],
+ "notes": "The upper panel of the movable roof, parked open above the lower ones. The outline is the map's own and the top follows the 2021 laser scan. Its underside, where it meets the lower panels, and its color are estimates.",
+ "sections": [
+  {
+   "outline": [
+    [47.5907788,-122.3304411],
+    [47.591077,-122.3302224],
+    [47.5913857,-122.3301344],
+    [47.5916945,-122.3301479],
+    [47.5919659,-122.3302103],
+    [47.591954,-122.3313311],
+    [47.5916976,-122.3315012],
+    [47.5914025,-122.3315779],
+    [47.5910602,-122.3315734],
+    [47.5907952,-122.3315405]
+   ],
+   "base": 63.5,
+   "top": 76,
+   "roof": "pointed",
+   "roofHeight": 9,
+   "wall": "#c9ced1",
+   "windows": "none",
+   "roofColor": "#dfe2e3"
+  }
+ ]
+}

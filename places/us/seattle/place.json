@@ -81,7 +81,7 @@
       "name": "US Geological Survey 3DEP",
       "license": "Public domain",
       "url": "https://www.usgs.gov/3d-elevation-program",
-      "used": "Building heights, ground heights from the 2021 laser scan"
+      "used": "Building heights and ground heights from the 2021 laser scan"
     }
   ],
   "measured": "2026-12-24",
@@ -100,6 +100,7 @@
       47.6226,
       -122.352
     ],
-    "facing": 139
+    "facing": 139,
+    "rise": -0.2
   }
 }
