@@ -2,6 +2,7 @@ import { meaning } from "./gesture.ts";
 import * as THREE from "three";
 import { buildCity, type SceneData } from "./build.ts";
 import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Place } from "./data.ts";
+import type { Time } from "./light.ts";
 import { pick, shell, solidsOf } from "./pick.ts";
 import { STYLES } from "./styles.ts";
 
@@ -280,6 +281,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     select: (building: string | null) => select(building, true),
     /** Tints every building by how much is known about it. */
     needsHelp(show: boolean) { city.setHelp(show); wake(); },
+    /** Moves the sun, or brings out the moon and the city's lights. Places open in the afternoon. */
+    time(t: Time) { city.setTime(t); wake(); },
     weather(w: "rain" | "snow" | null) { city.setWeather(w); wake(); },
     remove() {
       cancelAnimationFrame(frame);

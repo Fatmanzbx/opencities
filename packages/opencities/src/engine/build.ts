@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { buildLight, type Time } from "./light.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { type Part, partGeometry, pitched } from "./parts.ts";
 import { buildDetail, type Extras } from "./detail.ts";
@@ -171,12 +172,12 @@ function roadGeometry(roads: SceneData["roads"]) {
 
 type Car = { points: THREE.Vector2[]; /** Set on a bridge, whose road leaves the ground. */ heights?: number[]; lengths: number[]; total: number; at: number; speed: number };
 
-function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUniform<number>) {
+function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUniform<number>, fade: THREE.IUniform<number> = { value: 1e9 }) {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
   g.setAttribute("aColor", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
   g.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(count), 1));
-  const m = new THREE.ShaderMaterial({ vertexShader: lightVertex, fragmentShader: lightFragment, uniforms: { uScale: scale, uLevel: level }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const m = new THREE.ShaderMaterial({ vertexShader: lightVertex, fragmentShader: lightFragment, uniforms: { uScale: scale, uLevel: level, uFade: fade }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const p = new THREE.Points(g, m);
   p.frustumCulled = false;
   p.renderOrder = 20;
@@ -186,8 +187,7 @@ function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUnif
 export function buildCity(data: SceneData, look: Look, extras: Extras, known: Known) {
   const scene = new THREE.Scene();
   const time = { value: 0 }, scale = { value: 1 }, ballpark = { value: 0.04 };
-  const horizon = { value: new THREE.Color(LIGHT.horizon) };
-  const clear = new THREE.Color(LIGHT.horizon), stormy = new THREE.Color(LIGHT.storm);
+  const light = buildLight();
   const storm = { value: 0 }, snow = { value: 0 };
   const tones = { value: ["#ff7a3d", "#ffc93c", "#5aa9ff", "#2fbf71"].map((c) => new THREE.Color(c)) }, helping = { value: 0 };
   let help = 0;
@@ -195,15 +195,15 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
 
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(40_000, 32, 16),
-    new THREE.ShaderMaterial({ vertexShader: skyVertex, fragmentShader: skyFragment, uniforms: { uSky: { value: new THREE.Color(LIGHT.sky) }, uMid: { value: new THREE.Color(LIGHT.mid) }, uHorizon: horizon, uStorm: storm }, side: THREE.BackSide, depthWrite: false }),
+    new THREE.ShaderMaterial({ vertexShader: skyVertex, fragmentShader: skyFragment, uniforms: { ...light.uniforms, uStorm: storm }, side: THREE.BackSide, depthWrite: false }),
   );
   sky.renderOrder = -10;
   scene.add(sky);
 
-  const sun = { uHorizon: horizon, uFar, uSnow: snow, uStorm: storm };
+  const sun = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm };
   // The stencil lets each patch of ground darken only once, however many shadows cross it.
   const shadowOf = (vertexShader: string, geometry: THREE.BufferGeometry) => {
-    const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { uStorm: storm, uFar, uGrown: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+    const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { ...light.uniforms, uStorm: storm, uFar, uGrown: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
     shadow.renderOrder = 6;
     scene.add(shadow);
     return shadow;
@@ -214,10 +214,10 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
   const extra = { defines: detail.defines, uniforms: detail.uniforms };
 
   // Flat layers are painted in order without depth, so they never flicker against each other.
-  const flat = (geometry: THREE.BufferGeometry, color: string, order: number, water = 0) => {
+  const flat = (geometry: THREE.BufferGeometry, color: string, order: number, water = 0, lamp = 0) => {
     const mesh = new THREE.Mesh(
       geometry,
-      new THREE.ShaderMaterial({ defines: extra.defines, vertexShader: flatVertex, fragmentShader: flatFragment, uniforms: { ...extra.uniforms, uHorizon: horizon, uFar, uSnow: snow, uColor: { value: new THREE.Color(color) }, uWater: { value: water }, uTime: time }, depthWrite: false, side: THREE.DoubleSide }),
+      new THREE.ShaderMaterial({ defines: extra.defines, vertexShader: flatVertex, fragmentShader: flatFragment, uniforms: { ...extra.uniforms, ...light.uniforms, uFar, uSnow: snow, uLamp: { value: lamp }, uColor: { value: new THREE.Color(color) }, uWater: { value: water }, uTime: time }, depthWrite: false, side: THREE.DoubleSide }),
     );
     mesh.renderOrder = order;
     mesh.frustumCulled = false;
@@ -229,20 +229,20 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
   let hills: ReturnType<typeof buildHills> | null = null;
   if (data.hills) {
     const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
-    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms });
+    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } });
     scene.add(hills.mesh);
   } else {
     flat(flatGeometry(data.green.map(pairs)), look.green, 2);
     if (data.water.length) flat(flatGeometry(data.water.map(pairs)), LIGHT.water, 3, 1);
     if (data.islands.length) flat(flatGeometry(data.islands.map(pairs)), look.green, 3.2);
     if (data.piers.length) flat(flatGeometry(data.piers.map(pairs)), look.ground, 3.5);
-    flat(roadGeometry(data.roads), look.road, 4);
+    flat(roadGeometry(data.roads), look.road, 4, 0, 1);
   }
 
   const colors = (list: string[]) => ({ value: list.map((c) => new THREE.Color(c)) });
   const { flat: plain, tiled } = look.tiles ? pitched(data.buildings, look.tiles) : { flat: data.buildings, tiled: [] };
   const blocks = buildingGeometry({ ...data, buildings: plain }, ground, known, look.glass), parts = [...(data.parts ?? []), ...tiled];
-  const lit = { uHorizon: horizon, uFar, uSnow: snow, uStorm: storm, uSky: { value: new THREE.Color(LIGHT.sky) }, uMid: { value: new THREE.Color(LIGHT.mid) }, uTone: tones, uHelp: helping, uWalls: colors(look.walls), uRoofs: colors(look.roofs) };
+  const lit = { ...light.uniforms, uFar, uSnow: snow, uStorm: storm, uTone: tones, uHelp: helping, uWalls: colors(look.walls), uRoofs: colors(look.roofs) };
   const stand = (geometry: THREE.BufferGeometry, defines: Record<string, number>) => {
     standing.push(geometry);
     if (!hills) shadowOf(shadowVertex, geometry).frustumCulled = false;
@@ -283,6 +283,29 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     scene.add(flood);
   }
 
+  // Street lamps on both sides of every street, nearest the center first. They are only drawn after dark.
+  const spots: [x: number, y: number, z: number, wide: number][] = [], glow = { value: 0 };
+  for (const [wide, ...line] of [...data.roads].sort((a, b) => Math.hypot(a[1], a[2]) - Math.hypot(b[1], b[2]))) {
+    if (spots.length > (detail.small ? 7000 : 20000)) break;
+    let next = 20, side = 1;
+    for (let i = 0; i + 3 < line.length; i += 2) {
+      const [ax, ay, bx, by] = [line[i] / 2, line[i + 1] / 2, line[i + 2] / 2, line[i + 3] / 2], long = Math.hypot(bx - ax, by - ay);
+      for (; next < long; next += wide >= 11 ? 26 : 38) {
+        const t = next / long, x = ax + (bx - ax) * t - ((by - ay) / long) * side * wide * 0.5, y = ay + (by - ay) * t + ((bx - ax) / long) * side * wide * 0.5;
+        spots.push([x, ground(x, -y) + 8, -y, wide]);
+        side = -side;
+      }
+      next -= long;
+    }
+  }
+  const lamps = lights(spots.length, scale, glow, uFar);
+  spots.forEach(([x, y, z, wide], i) => {
+    lamps.geometry.attributes.position.setXYZ(i, x, y, z);
+    lamps.geometry.attributes.aColor.setXYZ(i, 1, 0.66, 0.32);
+    lamps.geometry.attributes.aSize.setX(i, wide >= 11 ? 17 : 13);
+  });
+  scene.add(lamps);
+
   // Traffic on the main roads.
   const routes = data.roads.filter(([w, x, y]) => w >= 9 && Math.hypot(x, y) < 5000).map(([, ...r]) => pairs(r));
   const raised = new Map<THREE.Vector2[], number[]>();
@@ -307,7 +330,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
   }
   // Real car proportions, in the scene's half meters.
   const body = new THREE.BoxGeometry(3.8, 3, 9).translate(0, 1.6, 0);
-  const traffic = new THREE.InstancedMesh(body, new THREE.ShaderMaterial({ vertexShader: carVertex, fragmentShader: carFragment, uniforms: { uFar, uHorizon: horizon } }), cars.length);
+  const traffic = new THREE.InstancedMesh(body, new THREE.ShaderMaterial({ vertexShader: carVertex, fragmentShader: carFragment, uniforms: { ...light.uniforms, uFar } }), cars.length);
   traffic.frustumCulled = false;
   const paints = ["#f1f1ef", "#34363c", "#b8bcc3", "#8f2f28", "#3a557f"].map((c) => new THREE.Color(c));
   cars.forEach((_, i) => traffic.setColorAt(i, paints[i % paints.length]));
@@ -349,7 +372,9 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
       const x = a.x + (b.x - a.x) * t + dy * side, z = -(a.y + (b.y - a.y) * t - dx * side);
       const climb = c.heights ? (c.heights[s + 1] - c.heights[s]) / (c.lengths[s] || 1) : (ground(x + dx * 6, z - dy * 6) - ground(x - dx * 6, z + dy * 6)) / 12;
       seat.position.set(x, c.heights ? c.heights[s] + (c.heights[s + 1] - c.heights[s]) * t : ground(x, z), z);
-      seat.rotation.set(-Math.atan(climb), Math.atan2(dx, -dy), 0, "YXZ");
+      // The lights show which way a car is going.
+      const way = Math.sign(c.speed);
+      seat.rotation.set(-Math.atan(climb) * way, Math.atan2(dx * way, -dy * way), 0, "YXZ");
       seat.updateMatrix();
       traffic.setMatrixAt(i, seat.matrix);
     });
@@ -362,6 +387,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     scale,
     ballpark,
     far: uFar,
+    light: light.uniforms,
     /** Brings in the photos and trees, where a city has them. */
     load(renderer: THREE.WebGLRenderer, done: () => void) {
       hills?.draw(renderer, detail.small);
@@ -382,6 +408,9 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     setHelp(on: boolean) {
       help = on ? 1 : 0;
     },
+    setTime(t: Time) {
+      light.set(t);
+    },
     setWeather(w: "rain" | "snow" | null) {
       weather = w;
     },
@@ -396,7 +425,11 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
       toward(flakes.level, weather === "snow" ? 0.95 : 0);
       rain.o.visible = rain.level.value > 0.01;
       flakes.o.visible = flakes.level.value > 0.01;
-      horizon.value.copy(clear).lerp(stormy, storm.value);
+      light.settle(step, storm.value, detail.shade);
+      const night = light.uniforms.uNight.value;
+      ballpark.value = 0.04 + 0.5 * night;
+      glow.value = night * 0.85;
+      lamps.visible = night > 0.05;
     },
     update(dt: number) {
       time.value += dt;

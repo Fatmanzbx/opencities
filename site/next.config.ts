@@ -4,14 +4,16 @@ import type { NextConfig } from "next";
 const dev = process.env.NODE_ENV === "development";
 const open = [{ key: "Access-Control-Allow-Origin", value: "*" }];
 
+const CREDITS = ["./public/places/index.json", "./public/places/credits.json"];
+
 const config: NextConfig = {
   devIndicators: false,
   // Contributors' GitHub pictures come through this site, so visitors never contact GitHub.
   images: { remotePatterns: [{ protocol: "https", hostname: "github.com", pathname: "/*.png" }, { protocol: "https", hostname: "avatars.githubusercontent.com", pathname: "/u/**" }] },
   transpilePackages: ["opencities"],
   outputFileTracingRoot: join(import.meta.dirname, ".."),
-  // The MCP server reads these files when it answers.
-  outputFileTracingIncludes: { "/contributors": ["./public/places/index.json", "./public/places/credits.json"], "/api/mcp": ["./public/places/index.json", "./public/places/**/facts.json", "./public/places/**/edits.json"] },
+  // The contributor pages, the certificates and the MCP server read these files when they answer.
+  outputFileTracingIncludes: { "/contributors": CREDITS, "/contributors/**": CREDITS, "/certificates/**": [...CREDITS, "./assets/*.ttf", "../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf", "../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.ttf", "./public/brand/logo.png", "./public/places/**/preview.jpg"], "/api/mcp": ["./public/places/index.json", "./public/places/**/facts.json", "./public/places/**/edits.json"] },
   async headers() {
     return [
       {
