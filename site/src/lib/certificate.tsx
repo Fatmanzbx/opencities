@@ -61,7 +61,7 @@ export async function certificate(work: Certificate): Promise<Buffer> {
           <div style={{ display: "flex", fontSize: u(Math.min(size * 1.22, 1320 / work.user.length)), whiteSpace: "nowrap" }}>{work.user}</div>
           <div style={{ display: "flex", textWrap: "balance" }}>{work.title.slice(work.user.length + 1)}</div>
         </div>
-        <div style={{ display: "flex", lineHeight: 1.35, marginTop: u(24) }}>{work.made}</div>
+        <div style={{ display: "flex", lineHeight: 1.35, marginTop: u(24), maxWidth: u(550), textWrap: "balance" }}>{work.made}</div>
       </div>
       <div style={{ display: "flex", fontSize: u(20) }}>opencities.dev</div>
       {!art && <img src={logo} alt="" width={u(360)} height={u(360)} style={{ position: "absolute", left: u(675), top: u(135) }} />}
