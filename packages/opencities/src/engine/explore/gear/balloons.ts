@@ -29,17 +29,20 @@ export function balloonsOf(body: THREE.Object3D): Gear {
   holder.add(bunch);
   holder.visible = false;
   body.add(holder);
+  const palm = body.getObjectByName("LeftHand"), spot = new THREE.Vector3();
   let time = 0;
   return {
     lean: 0.12,
     before: pose.before,
-    after(open, worn, power, dt) {
+    after(open, worn, power, dt, { pace } = { up: 1, pace: 0 }) {
       time += dt;
-      pose.after(open);
+      // On the ground only the arm that holds them stays up, so the rest can run.
+      pose.after(open, /^Left(Shoulder|Arm|ForeArm|Hand)/, worn);
+      if (palm) holder.position.copy(body.worldToLocal(palm.getWorldPosition(spot))).y += 0.06;
       holder.visible = worn > 0.02;
       // They grow as they fill with air.
       bunch.scale.setScalar(Math.max(0.01, worn));
-      bunch.rotation.set(-0.1 - 0.22 * Math.min(1, power) + 0.05 * Math.sin(time * 1.7), 0, 0.07 * Math.sin(time * 1.1 + 1));
+      bunch.rotation.set(-0.1 - 0.22 * Math.min(1, Math.max(power, pace)) + 0.05 * Math.sin(time * 1.7), 0, 0.07 * Math.sin(time * 1.1 + 1));
     },
     nozzles() {},
     dispose() { holder.removeFromParent(); free(holder); },

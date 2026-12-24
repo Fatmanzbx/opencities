@@ -29,7 +29,7 @@ export function broomOf(body: THREE.Object3D): Gear {
   const end = new THREE.Vector3(0, 0, -1.4);
   let time = 0;
   return {
-    lean: 0.28,
+    lean: 0.28, glide: 0.12,
     trail: { color: [1, 0.86, 0.42], big: 0.1, fast: 2.5, many: 2 },
     before: pose.before,
     after(open, worn, _power, dt) {

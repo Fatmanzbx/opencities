@@ -28,7 +28,7 @@ export function poseOf(body: THREE.Object3D, set: (aim: Aim, side: (each: (name:
     at: (name: string) => spots.get(name)?.clone() ?? new THREE.Vector3(0, 1, 0),
     /** Undoes the pose, so the movement underneath carries on from where it was. */
     before() { bones.forEach((b, k) => b.quaternion.copy(moved[k])); },
-    /** Puts the pose over the movement, from 0 for none to 1 for all of it. */
-    after(open: number) { bones.forEach((b, k) => { moved[k].copy(b.quaternion); if (open > 0) b.quaternion.slerp(held[k], Math.min(1, open)); }); },
+    /** Puts the pose over the movement, from 0 for none to 1 for all of it. The bones that `part` names take at least `much` of it. */
+    after(open: number, part?: RegExp, much = 0) { bones.forEach((b, k) => { moved[k].copy(b.quaternion); const by = part?.test(b.name) ? Math.max(open, much) : open; if (by > 0) b.quaternion.slerp(held[k], Math.min(1, by)); }); },
   };
 }

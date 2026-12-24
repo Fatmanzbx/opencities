@@ -60,7 +60,7 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
   middle.rotation.order = "ZXY";
   group.add(middle, dot, sky, sun, sun.target);
   const mixer = new THREE.AnimationMixer(body), actions = Object.fromEntries(CLIPS.map((c, i) => [c, mixer.clipAction(clips[i].animations[0])])) as Record<Clip, THREE.AnimationAction>;
-  let now: Clip = "idle", landing = 0, left = 0, open = 0, tilt = 0, hovering = false, wearing = false, worn = 0, power = 0, burn = 0, nose = 0, tip = 0, lean = 0, bend = 0, bent = 0, seat: Seat | null = null, owed = 0;
+  let now: Clip = "idle", landing = 0, left = 0, open = 0, tilt = 0, hovering = false, wearing = false, worn = 0, power = 0, burn = 0, nose = 0, tip = 0, lean = 0, bend = 0, bent = 0, seat: Seat | null = null, owed = 0, up = 0, pace = 0;
   actions.idle.play();
   const change = (clip: Clip) => {
     if (clip === now) return;
@@ -82,8 +82,14 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
       jetpack.before();
       const moving = hold();
       jetpack.dispose(); jets.dispose();
+      // Fitted away from wherever the person is, because it measures the body where it stands.
+      const place = body.position.clone();
+      body.removeFromParent();
+      body.position.y += 0.9;
       put(rest);
       jetpack = gearOf(name, body); jets = jetsOf(renderer, lights, jetpack.trail?.color);
+      body.position.copy(place);
+      middle.add(body);
       put(moving);
       jetpack.after(0, 0, 0, 0);
       worn = owed = 0;
@@ -92,6 +98,9 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
     /** `forward` leans the whole body, in radians. */
     play(clip: Clip, speed = 1, forward = 0) {
       bend = forward;
+      pace = clip === "run" ? Math.min(1, speed / 1.8) : 0;
+      // What glides carries them, so their legs rest.
+      if (wearing && jetpack.glide !== undefined) { clip = "idle"; speed = 1; bend = pace * 0.12; }
       // Someone who stands still after a jump straightens up first.
       if (clip === "idle" && landing > 0) return;
       landing = 0;
@@ -110,7 +119,7 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
       actions.jump.time = rise > 0 ? TOP - (TOP - OFF) * Math.min(1, rise) : DOWN - (DOWN - TOP) * Math.min(1, high / 5);
     },
     land() { landing = (UP - DOWN) / 1.3; change("jump"); actions.jump.time = DOWN; actions.jump.timeScale = 1.3; },
-    /** `on` while the jetpack holds someone up, and `pack` while they wear it. `turn` leans from -1 to 1, `ahead` is how fast they fly, up to 1, and `push` is how hard it burns. */
+    /** `on` while the gear holds someone up, and `pack` while they have it with them, on the ground too. `turn` leans from -1 to 1, `ahead` is how fast they fly, up to 1, and `push` is how hard it burns. */
     hover(on: boolean, pack: boolean, turn: number, ahead: number, push: number) { hovering = on; wearing = pack; lean = turn; nose = ahead; power = push; },
     /** Sits down on something to ride, or stands up again with null. Whoever carries them moves the whole group. */
     sit(how: Seat | null) { seat = how; dot.visible = !how; if (how) { left = 0; change("idle"); } },
@@ -119,22 +128,26 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
     step(dt: number, light: Light) {
       const trail = jetpack.trail ?? { big: 0.34, fast: 15, many: 1 }, far = jetpack.lean ?? 0.8;
       landing = Math.max(0, landing - dt);
+      const glide = jetpack.glide, aloft = now === "jump" && !landing && !seat;
+      up += (Number(aloft) - up) * Math.min(1, dt * 7);
+      if (aloft) pace = 0;
       if (now !== "jump" || landing) { dot.position.y = 0.04; dot.scale.setScalar(1); }
       left = Math.max(0, left - dt * (4 + left * 1.2));
       open += (Number(hovering) - open) * Math.min(1, dt * 7);
       if (!hovering && open < 0.01) open = 0;
       worn += (Number(wearing) - worn) * Math.min(1, dt * 9);
       if (!wearing && worn < 0.01) worn = 0;
-      burn += ((wearing ? power : 0) - burn) * Math.min(1, dt * 10);
+      burn += ((!wearing ? 0 : aloft ? power : glide === undefined ? 0 : pace * 0.5) - burn) * Math.min(1, dt * 10);
       tip += (nose - tip) * Math.min(1, dt * 5);
       tilt += ((hovering ? lean : 0) - tilt) * Math.min(1, dt * 4);
       bent += (bend - bent) * Math.min(1, dt * 8);
+      middle.position.y = 0.9 + (seat ? 0 : (glide ?? 0) * worn);
       middle.rotation.x = seat ? 0 : -left + open * (0.06 + far * tip) + bent;
       middle.rotation.z = seat ? 0 : tilt * 0.6;
       for (const s of Object.values(seats)) s.before();
       jetpack.before();
       mixer.update(dt);
-      jetpack.after(seat ? 0 : open, seat ? 0 : worn, burn, dt);
+      jetpack.after(seat ? 0 : glide === undefined ? open : Math.max(open, worn), seat ? 0 : worn, burn, dt, { up, pace });
       // Only the way someone sits now is laid over, so the others let the movement through.
       for (const [how, s] of Object.entries(seats).reverse()) s.after(how === seat ? 1 : 0);
       jets.follow(group.position, dt);

@@ -37,6 +37,14 @@ test("every flying gear can be worn, shown, hidden and thrown away", () => {
     // Making it leaves the body as it was.
     bones.forEach((b, i) => assert.ok(b.quaternion.angleTo(rest[i]) < 1e-6, `${name} moved ${b.name}`));
     for (const [open, worn] of [[1, 1], [0.5, 0.5], [0, 0]]) { gear.before(); gear.after(open, worn, 1, 0.016); }
+    // On the ground it is seen, and stays above the ground.
+    gear.before(); gear.after(gear.glide === undefined ? 0 : 1, 1, 0, 0.016, { up: 0, pace: 1 });
+    body.updateMatrixWorld(true);
+    const box = new THREE.Box3();
+    let seen = false;
+    body.traverse((o) => { let on = o.isMesh; for (let p = o; p; p = p.parent) on &&= p.visible; if (on) { seen = true; box.expandByObject(o); } });
+    assert.ok(seen, `${name} is gone on the ground`);
+    assert.ok(box.min.y + (gear.glide ?? 0) > -0.05, `${name} sinks ${box.min.y.toFixed(2)} m into the ground`);
     gear.before();
     bones.forEach((b, i) => assert.ok(b.quaternion.angleTo(rest[i]) < 1e-6, `${name} left ${b.name} bent`));
     let puffs = 0;

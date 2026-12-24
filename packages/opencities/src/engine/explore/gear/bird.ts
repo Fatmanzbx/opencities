@@ -5,7 +5,7 @@ import { poseOf } from "./pose.ts";
 
 const WHITE = 0xf2f0ea, GREY = 0x8e98a6, DARK = 0x4d5663, YELLOW = 0xf0a92a;
 
-/** A big friendly bird that carries someone by the shoulders. */
+/** A big friendly bird. On the ground it walks beside someone with its wings folded, and in the air it carries them by the shoulders. */
 export function birdOf(body: THREE.Object3D): Gear {
   const pose = poseOf(body, (aim, side) => side((name, s) => {
     aim(`${name}Arm`, `${name}ForeArm`, s * 0.55, -1, 0.05);
@@ -39,30 +39,39 @@ export function birdOf(body: THREE.Object3D): Gear {
     wing.add(ball(0.46, 0.035, 0.3, s * 1.12, 0, -0.06, 12), GREY);
     for (let i = 0; i < 7; i++) wing.add(ball(0.085, 0.015, 0.3, 0, 0, -0.18).rotateY(-s * i * 0.05).translate(s * (0.18 + i * 0.18), -0.01, -0.22), i % 2 ? WHITE : GREY);
     for (let i = 0; i < 4; i++) wing.add(ball(0.24, 0.014, 0.07, s * 0.2, 0, 0).rotateY(s * (0.35 - i * 0.28)).translate(s * 1.42, -0.01, -0.1 + i * 0.04), DARK);
+    // Turned along its own length first, so that it folds flat against the side.
+    hinge.rotation.order = "YZX";
     hinge.position.set(s * 0.26, 0.14, 0.05);
     hinge.add(wing.mesh(12));
     bird.add(hinge);
     return { hinge, s };
   });
-  holder.position.set(0, up, (left.z + right.z) / 2);
+  const over = new THREE.Vector3(0, up, (left.z + right.z) / 2), beside = new THREE.Vector3(1.05, up - Math.min(left.y, right.y), 0.1);
   holder.add(bird);
   holder.visible = false;
   body.add(holder);
   const under = new THREE.Vector3(0, -0.3, -0.5);
-  let time = 0, beat = 0;
+  let beat = 0, step = 0;
   return {
     lean: 0.3,
     trail: { color: [0.96, 0.96, 0.94], big: 0.12, fast: 1.5, many: 0.12 },
     before: pose.before,
-    after(open, worn, power, dt) {
-      time += dt;
+    after(open, worn, power, dt, { up: air, pace } = { up: 1, pace: 0 }) {
+      const down = 1 - air;
+      step += dt * (3 + 9 * pace);
       // Rising beats fast, and gliding forward slowly.
       beat += dt * (5 + 7 * Math.min(1.2, power));
       pose.after(open);
       holder.visible = worn > 0.02;
       bird.scale.setScalar(Math.max(0.01, worn));
-      bird.position.y = 0.03 * Math.sin(beat);
-      for (const { hinge, s } of wings) hinge.rotation.z = s * (0.12 + 0.55 * Math.sin(beat));
+      holder.position.lerpVectors(beside, over, air);
+      bird.position.y = 0.03 * Math.sin(beat) * air + 0.07 * pace * down * Math.abs(Math.sin(step));
+      bird.rotation.z = 0.09 * pace * down * Math.sin(step);
+      for (const { hinge, s } of wings) {
+        hinge.rotation.set(-1.25 * down, s * 1.66 * down, s * (0.12 + 0.55 * Math.sin(beat)) * air);
+        hinge.scale.setScalar(1 - 0.4 * down);
+        hinge.position.x = s * (0.26 + 0.03 * down);
+      }
     },
     nozzles(each) { bird.updateWorldMatrix(true, false); const at = bird.localToWorld(under.clone()); each(at, new THREE.Vector3(0, -1, 0)); },
     dispose() { holder.removeFromParent(); free(holder); },

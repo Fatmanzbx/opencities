@@ -31,12 +31,12 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
   const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number) { const a = things.push(p, radius, tall), b = walls.push(p, radius, tall); return a || b; } };
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
   let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, soaring = false, above = 0, close = 0, jumps = 0, from = 0, speed = 1, sideways = 0, forward = 0;
-  /** `pack` is on from the moment someone asks to hover until they land or ask again. */
+  /** `pack` is on from the moment someone asks to hover until they land or ask again. `carry` is on while they have flying gear with them, on the ground too. */
   /** `high` is on from well above the ground until landing. `diving` is on while someone asks to come down. */
   let high = false, diving = false;
   /** The speed while hovering. It starts from how fast someone was already going, and changes gently. */
   let pace = 0;
-  let pack = false, driving = false, car: Ride | null = null, ride: RideName | null = null, coat: PaintName = "red", asked = 0, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
+  let pack = false, carry = false, driving = false, car: Ride | null = null, ride: RideName | null = null, coat: PaintName = "red", asked = 0, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
   const drive = driveOf(world), say = () => tell({ driving, hovering: pack, high, diving });
   /** Puts the person beside the nearest street or on the nearest bridge, never inside a building. */
   const go = (px: number, pz: number, exact = false) => {
@@ -108,7 +108,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
     hover() { hover(!pack); },
     /** Comes down fast for as long as it is on, falling or hovering. It does nothing on the ground, so holding the key to run doesn't cut a jump short. */
     dive(on: boolean) { const to = on && air; if (to !== diving) { diving = to; say(); } },
-    /** Changes how someone gets around, right where they are: on foot, on something to ride, or in the air with something to fly with. A ride is loaded when it is chosen. If that fails, everything stays as it was. */
+    /** Changes how someone gets around, right where they are: on foot, on something to ride, or with something to fly with. Nothing takes off by itself, and whoever is in the air stays there. A ride is loaded when it is chosen. If that fails, everything stays as it was. */
     async use(way: Way, paint: PaintName, url: string) {
       const turn = ++asked;
       if (isRide(way)) {
@@ -121,11 +121,13 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
           car = made; ride = way; coat = paint;
           city.scene.add(car.group, car.jets);
         }
+        carry = false;
         mount(true);
       } else {
         mount(false);
+        carry = isGear(way);
         avatar.wear(isGear(way) ? way : "jetpack");
-        hover(isGear(way));
+        if (!carry) hover(false);
       }
     },
     /** Tells someone each time driving or hovering starts or stops. */
@@ -172,7 +174,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       // A car can leave the edge of the map only as far as people can.
       if (driving) { at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z)); }
       // Rising takes the most power, and coming down fast almost none.
-      avatar.hover(hovering && !driving, pack && air && !driving, side, pace / 85, diving ? 0.2 : rising > 3 ? 1.2 : 0.7 + 0.3 * Math.min(1, Math.abs(pace) / 85));
+      avatar.hover(hovering && !driving, (carry || (pack && air)) && !driving, side, pace / 85, !pack ? 0 : diving ? 0.2 : rising > 3 ? 1.2 : 0.7 + 0.3 * Math.min(1, Math.abs(pace) / 85));
       const floor = driving ? drive.floor(at, turn) : world.floor(at.x, at.y, at.z);
       // Small drops, such as a slope, are walked down instead of fallen.
       if (!air && at.y > floor + 0.5) { air = true; from = at.y; jumps = 0; speed = 1; }

@@ -26,7 +26,7 @@ export function cloudOf(body: THREE.Object3D): Gear {
   const back = [new THREE.Vector3(-0.3, -0.05, -0.75), new THREE.Vector3(0.3, -0.05, -0.75)];
   let time = 0;
   return {
-    lean: 0.1,
+    lean: 0.1, glide: 0.52,
     trail: { color: [0.97, 0.98, 1], big: 0.5, fast: 1.2, many: 0.6 },
     before: pose.before,
     after(open, worn, _power, dt) {
