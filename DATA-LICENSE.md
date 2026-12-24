@@ -1,0 +1,70 @@
+# City data license
+
+This covers everything in `places/`. The code is under the [MIT License](LICENSE).
+
+City data is made available under the [Open Database License 1.0 (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/), because it is built on OpenStreetMap. Facts, shapes and businesses that people contribute here are under the same license.
+
+In short, you can use it for anything, including commercial work, if you:
+
+- **Credit it.** Show "© OpenStreetMap contributors" linked to openstreetmap.org/copyright, "OpenCities", and the other sources listed in that place's `place.json`. The viewer does this for you.
+- **Share improvements.** If you publish an improved version of the data, share it under the ODbL too. Your own app and images made from the map stay yours.
+
+This summary is not the license. Please read the full text.
+
+## Sources under other terms
+
+- **Washington, DC:** aerial photos, laser scan and 3D buildings from the District of Columbia (DC GIS, Office of Planning, CyberCity 3D), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped, recolored and simplified.
+- **Aerial photos elsewhere in the US:** USDA NAIP, public domain.
+- **Laser scans and US ground heights:** US Geological Survey, public domain.
+- **Ground heights in places made with `npm run new`:** [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), which combines several open sources.
+- **Landmark shapes** in San Francisco and Chicago come from the two MIT projects below, changed to fit this map.
+
+## Slop San Francisco (github.com/unable12/slop-sanfrancisco)
+
+MIT License
+
+Copyright (c) 2026 Mr.doob
+Copyright (c) 2026 Kamil (@unable0_) — San Francisco contributions
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Chicago Open World (github.com/AllStreets/Chicago-Open-World)
+
+MIT License
+
+Copyright (c) 2026 Connor Evans
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+

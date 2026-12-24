@@ -1,0 +1,12 @@
+import type { Look } from "./shaders.ts";
+
+/** Typical building materials for each kind of place. The map doesn't say what every real building is made of. Add one here if none fits your city. */
+export const STYLES: Record<string, Look> = {
+  city: { walls: ["#b9b2a4", "#a4694f", "#cdc3b1", "#97989a", "#d6cdbd", "#8f7a68"], roofs: ["#a6a5a2", "#8a8987", "#c9c6c0"], ground: "#a19e96", road: "#66666a", green: "#647b4c" },
+  newengland: { walls: ["#e9e5dc", "#a2553f", "#f0ede6", "#8e5344", "#d5cbb8", "#b7b9b5"], roofs: ["#6b6d70", "#84807a", "#54585c"], ground: "#98a07f", road: "#67676b", green: "#66804b", wild: "#6c7d58", tiles: ["#5d6166", "#6f6a65", "#4f5459", "#7a5a4c"] },
+  chicago: { walls: ["#8d97a0", "#b9b2a4", "#6f7f8c", "#a4694f", "#cfc8ba", "#7c8790"], roofs: ["#a6a5a2", "#8a8987", "#c9c6c0"], ground: "#9f9d98", road: "#626266", green: "#66794c" },
+  washington: { walls: ["#8e5344", "#a56c57", "#cdc3b1", "#b6aca0", "#a5a29c", "#7b8d98"], roofs: ["#bbb9b4", "#908e8b", "#d3d1cc"], ground: "#a5a198", road: "#66666a", green: "#637a48" },
+  "san-francisco": { walls: ["#e4dccf", "#d6c6ad", "#c7cdcc", "#d3b7a1", "#b5a491", "#ece6dc"], roofs: ["#aaa59d", "#8d8984", "#cbc6be"], ground: "#a19d96", road: "#67676b", green: "#647b4c" },
+  desert: { walls: ["#cdb496", "#b99a7b", "#dccbb3", "#a98a70", "#c4ab8e", "#e3d8c7"], roofs: ["#d9d4ca", "#c0b7a9", "#a97c5c"], ground: "#b3a288", road: "#6d6a68", green: "#73824f", tiles: ["#a8674a", "#b4785a", "#94614c", "#b08a6c", "#bfa184"] },
+  park: { walls: ["#8a6b50", "#7a5f49", "#a08a70", "#93765a", "#b3a48e", "#6d5a48"], roofs: ["#6b6d70", "#5c6b58", "#7a6a5a"], ground: "#a39f92", road: "#77756f", green: "#6d7f4d", tiles: ["#5c6b58", "#6b5d50", "#565b5e"] },
+};

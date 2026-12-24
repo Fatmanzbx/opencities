@@ -1,0 +1,268 @@
+import * as THREE from "three";
+import { buildCity, type SceneData } from "./build.ts";
+import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Place } from "./data.ts";
+import { pick, shell, solidsOf } from "./pick.ts";
+import { STYLES } from "./styles.ts";
+
+export type Picked = { type: "building"; id: string; known: number; facts: Facts; edit?: Edits["buildings"][string]; at: [lat: number, lon: number] } | { type: "business"; business: Business };
+export type Options = {
+  /** Such as "us/chicago". */
+  place: string;
+  /** Where the place folders are served. */
+  base?: string;
+  onPick?: (picked: Picked | null) => void;
+  onReady?: (city: CityView) => void;
+  onError?: (error: Error) => void;
+};
+export type CityView = Awaited<ReturnType<typeof start>>;
+const NEAREST = 90;
+/** How far the haze sits, so the city stays clear however far out the view is. */
+const hazeAt = (distance: number) => 1500 + distance * 4.5;
+
+/** Puts a 3D place inside an element that has a height. Returns a function that removes it. */
+export function mountCity(target: string | HTMLElement, options: Options) {
+  const el = typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;
+  if (!el) throw new Error(`No element matches ${target}`);
+  let stop = () => {}, gone = false;
+  start(el, options, () => gone).then((view) => {
+    if (gone) return view.remove();
+    stop = view.remove;
+    options.onReady?.(view);
+  }, (e: Error) => { if (!gone) options.onError?.(e); });
+  return () => { gone = true; stop(); };
+}
+
+async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", onPick }: Options, gone: () => boolean) {
+  const folder = `${base}/${id}`;
+  const get = async <T>(name: string, fallback?: T): Promise<T> => {
+    const r = await fetch(`${folder}/${name}`);
+    if (!r.ok) { if (fallback !== undefined) return fallback; throw new Error(`${id} could not be loaded (${r.status}).`); }
+    return r.json() as Promise<T>;
+  };
+  const [place, raw, facts, edits] = await Promise.all([get<Place>("place.json"), get<SceneData>("scene.json"), get<Record<string, Facts>>("facts.json", {}), get<Edits>("edits.json", { buildings: {}, businesses: [] })]);
+  if (gone()) throw new Error("Closed before it opened.");
+  const data = applyEdits(raw, edits, place.center);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const box = document.createElement("div");
+  box.style.cssText = "position:relative;width:100%;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";
+  const view = document.createElement("canvas");
+  view.tabIndex = 0;
+  view.setAttribute("role", "application");
+  view.setAttribute("aria-label", `3D map of ${place.name}. Arrow keys move, Shift with arrows turns and tilts, plus and minus zoom.`);
+  view.style.cssText = "display:block;width:100%;height:100%;cursor:grab;touch-action:none;opacity:0;transition:opacity .7s;outline-offset:-3px";
+  const credit = document.createElement("div");
+  // The map licenses require this credit wherever the city is shown.
+  credit.style.cssText = "position:absolute;right:0;bottom:0;padding:3px 8px;background:rgba(16,38,56,.8);color:#fff;font:600 11px/1.5 system-ui,sans-serif;border-top-left-radius:6px";
+  for (const [i, [text, url]] of [["OpenCities", "https://opencities.dev"], ...place.sources.filter((s) => !/public domain/i.test(s.license)).map((s) => [`© ${s.name}`, s.url])].entries()) {
+    const a = document.createElement("a");
+    Object.assign(a, { textContent: text, href: url, target: "_blank", rel: "noopener" });
+    a.style.cssText = "color:inherit;text-decoration:none";
+    if (i) credit.append(" | ");
+    credit.append(a);
+  }
+  box.append(view, credit);
+  el.append(box);
+
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: view, antialias: true, stencil: true, powerPreference: "high-performance" });
+  } catch {
+    box.remove();
+    throw new Error("This browser can't show 3D. Try turning on hardware acceleration.");
+  }
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  THREE.ColorManagement.enabled = false;
+  const city = buildCity(data, STYLES[place.style] ?? STYLES.city, { base: folder, photos: place.photos }, (b) => howKnown(b, facts, edits));
+  const solids = solidsOf(data, city.ground), flat = flatten(place.center);
+  const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
+  const up = place.view?.lookUp ?? 40;
+  const [homeX, homeY] = place.view?.at ? flat(place.view.at) : [0, 0];
+  const home = { angle: (-(place.view?.facing ?? 0) * Math.PI) / 180, rise: place.view?.rise ?? 0.34, distance: place.view?.distance ?? Math.min(2400, place.reach * 0.55), x: homeX / 2, z: -homeY / 2 };
+  const goal = { ...home }, cam = { ...home };
+
+  // The chosen building, and tags for businesses.
+  const glow = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: "#ffd21f", transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }));
+  glow.renderOrder = 22;
+  glow.visible = false;
+  city.scene.add(glow);
+  type Tag = { node: HTMLElement; at: THREE.Vector3 };
+  const tags: Tag[] = [], tagAt = (text: string, at: THREE.Vector3, color: string, tap?: () => void) => {
+    const node = document.createElement(tap ? "button" : "span");
+    node.textContent = text;
+    node.style.cssText = `position:absolute;left:0;top:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:8px;padding:5px 10px;background:${color};color:#102638;font:700 14px/1.3 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3);${tap ? "cursor:pointer" : "pointer-events:none"}`;
+    if (tap) node.addEventListener("click", tap);
+    box.append(node);
+    const tag = { node, at };
+    tags.push(tag);
+    return tag;
+  };
+  let chosen: Tag | null = null;
+  const select = (b: string | null, fly = false) => {
+    if (chosen) { chosen.node.remove(); tags.splice(tags.indexOf(chosen), 1); chosen = null; }
+    const mine = b ? solids.filter((s) => s.id === b) : [];
+    glow.visible = mine.length > 0;
+    glow.geometry.dispose();
+    if (b && mine.length) {
+      glow.geometry = shell(mine);
+      const all = mine.reduce((o, s) => o.union(s.box), new THREE.Box3()), c = all.getCenter(new THREE.Vector3()), name = edits.buildings[b]?.name ?? facts[b]?.name;
+      if (name) chosen = tagAt(name, new THREE.Vector3(c.x, all.max.y + 6, c.z), "#ffd21f");
+      if (fly) Object.assign(goal, { x: c.x, z: c.z, distance: Math.min(goal.distance, Math.max(420, all.max.y * 4)) });
+      const lat = place.center[0] - c.z / 111320, lon = place.center[1] + c.x / (111320 * Math.cos((place.center[0] * Math.PI) / 180));
+      onPick?.({ type: "building", id: b, known: howKnown(b, facts, edits), facts: facts[b] ?? {}, edit: edits.buildings[b], at: [Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6] });
+    } else onPick?.(null);
+    wake();
+  };
+  for (const b of edits.businesses) {
+    const [x, y] = flat(b.at), host = b.building ? solids.filter((s) => s.id === b.building) : [], ground = city.ground(x / 2, -y / 2);
+    tagAt(b.name, new THREE.Vector3(x / 2, host.length ? Math.min(ground + 14, Math.max(...host.map((s) => s.high)) + 3) : ground + 6, -y / 2), "#ffffff", () => onPick?.({ type: "business", business: b }));
+  }
+
+  const limit = () => {
+    goal.rise = Math.min(1.45, Math.max(0.07, goal.rise));
+    goal.distance = Math.min(place.reach * 1.9, Math.max(NEAREST, goal.distance));
+    const out = Math.hypot(goal.x, goal.z);
+    if (out > place.reach) { goal.x *= place.reach / out; goal.z *= place.reach / out; }
+  };
+  let width = 1, height = 1, frame = 0, before = 0, visible = true;
+  const resize = () => {
+    width = Math.max(1, box.clientWidth);
+    height = Math.max(1, box.clientHeight);
+    const ratio = Math.min(devicePixelRatio, 2);
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.fov = width < 640 && camera.aspect < 0.8 ? 54 : 38;
+    camera.setViewOffset(width, height, 0, -height * 0.1, width, height);
+    city.scale.value = (height * ratio) / (2 * Math.tan((camera.fov * Math.PI) / 360));
+  };
+  /** The ground's height around a spot, averaged so the view glides over hills instead of bouncing. */
+  const level = (x: number, z: number) => [[0, 0], [250, 0], [-250, 0], [0, 250], [0, -250], [180, 180], [-180, 180], [180, -180], [-180, -180]].reduce((sum, [a, b]) => sum + city.ground(x + a, z + b), 0) / 9;
+  const aim = () => {
+    look.set(cam.x, up + level(cam.x, cam.z), cam.z);
+    const across = Math.cos(cam.rise) * cam.distance;
+    camera.position.set(cam.x + Math.sin(cam.angle) * across, look.y + Math.sin(cam.rise) * cam.distance, cam.z + Math.cos(cam.angle) * across);
+    // Never inside a hill.
+    camera.position.y = Math.max(camera.position.y, city.ground(camera.position.x, camera.position.z) + 25);
+    camera.near = Math.max(4, cam.distance / 60);
+    camera.updateProjectionMatrix();
+    camera.lookAt(look);
+    camera.updateMatrixWorld();
+  };
+  const placeTags = () => {
+    const v = new THREE.Vector3(), used: [number, number, number][] = [];
+    for (const t of [...tags].sort((a, b) => Number(b === chosen) - Number(a === chosen))) {
+      v.copy(t.at).project(camera);
+      const x = (v.x * 0.5 + 0.5) * width, y = (-v.y * 0.5 + 0.5) * height, w = t.node.offsetWidth;
+      const show = v.z < 1 && x > 0 && x < width && y > 30 && y < height && (t === chosen || cam.distance < 1400) && !used.some(([a, b, c]) => Math.abs(a - x) < (c + w) / 2 + 6 && Math.abs(b - y) < 34);
+      t.node.style.visibility = show ? "visible" : "hidden";
+      if (!show) continue;
+      used.push([x, y, w]);
+      t.node.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+    }
+  };
+  const draw = (now: number) => {
+    const dt = Math.min(0.05, (now - before) / 1000 || 0), follow = still ? 1 : Math.min(1, dt * 9);
+    before = now;
+    for (const k of ["angle", "rise", "distance", "x", "z"] as const) cam[k] += (goal[k] - cam[k]) * follow;
+    aim();
+    city.far.value = hazeAt(cam.distance);
+    city.follow(camera.position, look, cam.distance);
+    city.settle(still ? 1 : Math.min(1, dt * 2.6));
+    city.update(still ? 0 : dt);
+    renderer.render(city.scene, camera);
+    placeTags();
+    if (!still && visible) frame = requestAnimationFrame(draw);
+  };
+  const wake = () => { cancelAnimationFrame(frame); before = performance.now(); frame = requestAnimationFrame(draw); };
+  const nudge = () => { limit(); if (still) wake(); };
+
+  const fingers = new Map<number, [number, number]>();
+  let walked = 0;
+  const two = () => { const [a, b] = [...fingers.values()]; return { gap: Math.hypot(a[0] - b[0], a[1] - b[1]), lean: Math.atan2(b[1] - a[1], b[0] - a[0]) }; };
+  /** Slides the map with the pointer, so the ground stays under it. */
+  const slide = (dx: number, dy: number) => {
+    const per = (2 * goal.distance * Math.tan((camera.fov * Math.PI) / 360)) / height, across = -dx * per, along = (-dy * per) / Math.max(0.35, Math.sin(goal.rise));
+    goal.x += Math.cos(goal.angle) * across + Math.sin(goal.angle) * along;
+    goal.z += -Math.sin(goal.angle) * across + Math.cos(goal.angle) * along;
+  };
+  const turnBy = (dx: number, dy: number) => { goal.angle -= dx * 0.006; goal.rise += dy * 0.005; };
+  const on = {
+    pointerdown: (e: PointerEvent) => { if (!fingers.size) walked = 0; else walked = 99; fingers.set(e.pointerId, [e.clientX, e.clientY]); view.setPointerCapture(e.pointerId); view.style.cursor = "grabbing"; },
+    pointermove: (e: PointerEvent) => {
+      const was = fingers.get(e.pointerId);
+      if (!was) return;
+      const dx = e.clientX - was[0], dy = e.clientY - was[1];
+      walked += Math.abs(dx) + Math.abs(dy);
+      if (fingers.size === 2) {
+        const a = two();
+        fingers.set(e.pointerId, [e.clientX, e.clientY]);
+        const b = two(), twist = b.lean - a.lean;
+        goal.distance *= a.gap / Math.max(1, b.gap);
+        goal.angle += Math.atan2(Math.sin(twist), Math.cos(twist));
+        slide(dx / 2, dy / 2);
+      } else {
+        fingers.set(e.pointerId, [e.clientX, e.clientY]);
+        if (e.buttons & 2 || e.metaKey || e.shiftKey || e.ctrlKey) turnBy(dx, dy);
+        else slide(dx, dy);
+      }
+      nudge();
+    },
+    pointerup: (e: PointerEvent) => {
+      fingers.delete(e.pointerId);
+      view.style.cursor = "grab";
+      // A drag never counts as a tap.
+      if (walked > 8 || fingers.size || e.button) return;
+      const r = view.getBoundingClientRect(), ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
+      select(pick(ray.ray, solids)?.id ?? null);
+    },
+    pointercancel: (e: PointerEvent) => void fingers.delete(e.pointerId),
+    contextmenu: (e: Event) => e.preventDefault(),
+    keydown: (e: KeyboardEvent) => {
+      const does: Record<string, () => void> = {
+        ArrowLeft: () => (e.shiftKey ? turnBy(-25, 0) : slide(60, 0)), ArrowRight: () => (e.shiftKey ? turnBy(25, 0) : slide(-60, 0)),
+        ArrowUp: () => (e.shiftKey ? turnBy(0, 16) : slide(0, 60)), ArrowDown: () => (e.shiftKey ? turnBy(0, -16) : slide(0, -60)),
+        "+": () => (goal.distance /= 1.2), "=": () => (goal.distance /= 1.2), "-": () => (goal.distance *= 1.2),
+      };
+      if (!does[e.key] || e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      does[e.key]();
+      nudge();
+    },
+  };
+  for (const [name, f] of Object.entries(on)) view.addEventListener(name, f as EventListener);
+  view.addEventListener("wheel", (e) => { e.preventDefault(); goal.distance *= Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.0035)); nudge(); }, { passive: false });
+  const sizes = new ResizeObserver(() => { resize(); wake(); });
+  sizes.observe(box);
+  const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); else cancelAnimationFrame(frame); });
+  watch.observe(box);
+  resize();
+  city.load(renderer, wake);
+  wake();
+  view.style.opacity = "1";
+
+  return {
+    place, facts, edits,
+    zoom(by: number) { goal.distance *= by; nudge(); },
+    turn() { goal.angle += Math.PI / 4; nudge(); },
+    tilt() { goal.rise = goal.rise > 0.9 ? home.rise : goal.rise > 0.5 ? 1.3 : 0.7; nudge(); },
+    reset() { Object.assign(goal, home, { angle: home.angle + Math.round((goal.angle - home.angle) / (2 * Math.PI)) * 2 * Math.PI }); nudge(); },
+    /** Moves the view to a latitude and longitude, from this many meters away. */
+    goTo(at: [lat: number, lon: number], distance = 800) { const [x, y] = flat(at); Object.assign(goal, { x: x / 2, z: -y / 2, distance }); nudge(); },
+    /** Highlights a building by its map id and moves to it. */
+    select: (building: string | null) => select(building, true),
+    /** Tints every building by how much is known about it. */
+    needsHelp(show: boolean) { city.setHelp(show); wake(); },
+    weather(w: "rain" | "snow" | null) { city.setWeather(w); wake(); },
+    remove() {
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      watch.disconnect();
+      glow.geometry.dispose();
+      city.dispose();
+      renderer.dispose();
+      box.remove();
+    },
+  };
+}

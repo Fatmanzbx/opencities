@@ -1,0 +1,34 @@
+// Reads heights, roofs, colors and materials that OpenStreetMap records for a building or one of its sections.
+import { area } from "./geo.mjs";
+
+export const LEVEL = 3.4;
+export const ROOFS = { pyramidal: 1, cone: 1, hipped: 1, side_hipped: 1, "half-hipped": 1, dome: 2, onion: 2, gabled: 3, skillion: 4 };
+const NAMES = { black: "#1d1f22", white: "#f0eeea", grey: "#8c8f92", gray: "#8c8f92", lightgray: "#c9c9c6", lightgrey: "#c9c9c6", darkgray: "#6b6e71", darkgrey: "#6b6e71", brown: "#7a5a46", red: "#9c4a3c", beige: "#d9ccb2", tan: "#c8b08c", yellow: "#d8bf73", orange: "#c47a4a", green: "#6f8a6a", blue: "#6a86a3", silver: "#b4b9bd", maroon: "#6e3530", cream: "#e8dfc8", pink: "#d3a69c" };
+const MATERIALS = { brick: "#97604e", limestone: "#cfc5b0", stone: "#cdc6b8", marble: "#e8e4db", concrete: "#bdb8ae", cement_block: "#b3afa6", masonry: "#bfb29f", metal: "#9aa3aa", steel: "#98a1a8", bronze: "#5d5344", granite: "#a9a39c", sandstone: "#c2a37f", wood: "#93765a", timber_framing: "#d8cdb9", plaster: "#dcd4c4", stucco: "#dcd0bb", copper: "#7fa08c", slate: "#5e6468", roof_tiles: "#a5654c", tile: "#a5654c" };
+
+export const number = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? (/['′]|ft/.test(v) ? n * 0.3048 : n) : null; };
+export const color = (v) => { const s = (v ?? "").toLowerCase().split(";")[0].trim(); return NAMES[s] ?? (/^#[0-9a-f]{6}$/.test(s) ? s : /^#[0-9a-f]{3}$/.test(s) ? "#" + [...s.slice(1)].map((c) => c + c).join("") : ""); };
+const material = (v) => MATERIALS[(v ?? "").toLowerCase().split(/[;/]/)[0]] ?? "";
+
+/** How tall, and how we know: 2 recorded, 1 worked out from its floors, 0 a guess. */
+export function heightOf(t, guess) {
+  const recorded = number(t.height);
+  if (recorded > 0) return [recorded, 2];
+  const floors = number(t["building:levels"]);
+  if (floors > 0) return [floors * LEVEL + (number(t["roof:height"]) ?? 0) + 0.6, 1];
+  return [guess, 0];
+}
+
+/** One section: [top, base, roof shape, roof height, slope bearing or 1 for a ridge across, look, wall color, roof color]. Heights are half meters. */
+export function rowOf(t, ring, top, base = 0) {
+  const roof = ROOFS[t["roof:shape"]] ?? 0, size = area(ring);
+  let rise = roof ? number(t["roof:height"]) ?? Math.min((top - base) * 0.4, Math.sqrt(size) * 0.3) : 0;
+  // Some mappers give the height without its tall roof.
+  if (rise > top - base + 1) { if (rise > 40) top = base + rise; else rise = top - base; }
+  rise = Math.min(rise, top - base);
+  const turn = roof === 4 ? Math.round(number(t["roof:direction"]) ?? 0) : t["roof:orientation"] === "across" ? 1 : 0;
+  // 0 picks a facade by height, 1 glass, 2 ribbon windows, 3 no windows.
+  const m = (t["building:material"] ?? "").toLowerCase(), slim = size < 45 || top - base < 2.6 || /monument|memorial|obelisk/i.test(`${t.name} ${t.historic} ${t.man_made}`);
+  const look = slim || /metal|bronze|copper/.test(m) ? 3 : /concrete.*glass|glass.*concrete/.test(m) ? 2 : /glass/.test(m) ? 1 : 0;
+  return [Math.round(top * 2), Math.round(base * 2), roof, Math.round(rise * 2), turn, look, color(t["building:colour"]) || material(m), color(t["roof:colour"]) || material(t["roof:material"])];
+}

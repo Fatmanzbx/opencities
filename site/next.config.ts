@@ -1,0 +1,32 @@
+import { join } from "node:path";
+import type { NextConfig } from "next";
+
+const dev = process.env.NODE_ENV === "development";
+const open = [{ key: "Access-Control-Allow-Origin", value: "*" }];
+
+const config: NextConfig = {
+  devIndicators: false,
+  transpilePackages: ["opencities"],
+  outputFileTracingRoot: join(import.meta.dirname, ".."),
+  // The MCP server reads these files when it answers.
+  outputFileTracingIncludes: { "/api/mcp": ["./public/places/index.json", "./public/places/**/facts.json", "./public/places/**/edits.json"] },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: ["default-src 'self'", `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'"].join("; ") },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "microphone=(), camera=(), geolocation=()" },
+        ],
+      },
+      // Anyone may load the cities and the viewer from their own site.
+      { source: "/places/:path*", headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] },
+      { source: "/opencities.js", headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] },
+    ];
+  },
+  turbopack: { root: join(import.meta.dirname, ".."), rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
+};
+
+export default config;

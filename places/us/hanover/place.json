@@ -1,0 +1,69 @@
+{
+  "id": "us/hanover",
+  "name": "Hanover",
+  "region": "New Hampshire",
+  "country": "United States",
+  "kind": "city",
+  "status": "draft",
+  "center": [
+    43.70235,
+    -72.28922
+  ],
+  "reach": 1900,
+  "population": 11260,
+  "populationSource": "https://www.openstreetmap.org/relation/2027183",
+  "qualifies": "Hanover has about 11,260 people.",
+  "osm": "relation/2027183",
+  "wikidata": "Q131908",
+  "style": "newengland",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    380,
+    874,
+    1995
+  ],
+  "counts": {
+    "mapped": 1437,
+    "drawn": 1437,
+    "recorded": 1,
+    "floors": 34,
+    "guessed": 1402,
+    "sections": 10,
+    "trees": 26763,
+    "mappedTrees": 45
+  },
+  "relief": 125,
+  "built": "2026-12-24",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos"
+    }
+  ],
+  "view": {
+    "at": [
+      43.7038,
+      -72.2885
+    ],
+    "facing": 0,
+    "distance": 750,
+    "rise": 0.38,
+    "lookUp": 20
+  }
+}

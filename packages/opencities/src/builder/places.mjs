@@ -1,0 +1,54 @@
+// Which places belong on the shared map, and how to look one up.
+import { getJson } from "./net.mjs";
+
+export const MIN_PEOPLE = 5000;
+const count = (n) => n.toLocaleString("en-US");
+
+/** The size rule. Pass what is known about a place and get a yes or no, with the reason in plain words. */
+export function qualifies({ name, kind, population = null, colleges = 0 }) {
+  if (kind === "park") return { ok: true, why: `${name} is a protected national or major park.` };
+  if (kind !== "city") return { ok: false, why: `${name} is not a city, a town or a major protected park. OpenCities doesn't take open countryside, single buildings or small local parks yet.` };
+  if (population >= MIN_PEOPLE) return { ok: true, why: `${name} has about ${count(population)} people.` };
+  if (colleges > 0) return { ok: true, why: `${name} is a college town.` };
+  if (population === null) return { ok: false, why: `No population figure was found for ${name}. Open an issue with an official source, and a maintainer can approve it.` };
+  return { ok: false, why: `${name} has about ${count(population)} people. The shared map takes towns of ${count(MIN_PEOPLE)} or more, college towns and major parks.` };
+}
+
+const TOWNS = new Set(["city", "town", "village", "borough", "suburb", "municipality", "hamlet", "quarter", "neighbourhood", "statistical", "city_district", "county"]);
+/** National parks and wilderness areas: classes 1 and 2 of the international list of protected areas. */
+export const isPark = (r) => { const t = r.extratags ?? {}; return r.type === "national_park" || t.boundary === "national_park" || (t.boundary === "protected_area" && /^(1|1a|1b|2)$/i.test(t.protect_class ?? "")) || /national park/i.test(t.protection_title ?? ""); };
+const isTown = (r) => TOWNS.has(r.addresstype) && (r.category === "place" || r.category === "boundary");
+const people = (r) => parseInt((r.extratags?.population ?? "").replace(/[ ,.]/g, ""), 10) || null;
+const search = (q) => getJson(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q, format: "jsonv2", limit: "8", extratags: "1", addressdetails: "1", "accept-language": "en" })}`);
+
+/** Finds a place by name in OpenStreetMap, with its people count from OpenStreetMap or Wikidata. */
+export async function lookUp(query) {
+  const found = await search(query), towns = found.filter(isTown);
+  const wantsPark = /\b(park|parc|parque|parco|nationalpark)\b/i.test(query);
+  const hit = (wantsPark && found.find(isPark)) || towns.find(people) || towns[0] || found.find(isPark) || found[0];
+  if (!hit) return null;
+  const kind = isTown(hit) && !(wantsPark && isPark(hit)) ? "city" : isPark(hit) ? "park" : "other";
+  const wikidata = hit.extratags?.wikidata ?? null;
+  let population = people(hit), populationSource = population ? `https://www.openstreetmap.org/${hit.osm_type}/${hit.osm_id}` : null;
+  if (!population && wikidata && kind === "city") {
+    const item = await getJson(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: "wbgetclaims", entity: wikidata, property: "P1082", format: "json" })}`).catch(() => null);
+    const year = (c) => c.qualifiers?.P585?.[0]?.datavalue?.value?.time ?? "";
+    const best = (item?.claims?.P1082 ?? []).filter((c) => c.mainsnak.datavalue).sort((a, b) => (b.rank === "preferred") - (a.rank === "preferred") || year(b).localeCompare(year(a)))[0];
+    if (best) [population, populationSource] = [Math.round(Number(best.mainsnak.datavalue.value.amount)), `https://www.wikidata.org/wiki/${wikidata}`];
+  }
+  const a = hit.address ?? {};
+  return { name: hit.name, region: a.state ?? a.province ?? a.region ?? null, country: a.country ?? null, code: a.country_code ?? "xx", center: [Number(hit.lat), Number(hit.lon)], kind, population, populationSource, wikidata, osm: `${hit.osm_type}/${hit.osm_id}` };
+}
+
+/** Where to center the map: "lat, lon", or the name of a spot such as "Yosemite Village". */
+export async function spot(text) {
+  const n = text.split(",").map(Number);
+  if (n.length === 2 && n.every(Number.isFinite)) return n;
+  const [hit] = await search(text);
+  if (!hit) throw new Error(`Nothing called "${text}" was found.`);
+  return [Number(hit.lat), Number(hit.lon)];
+}
+
+/** Meters from the center to the edge of the map. Larger places get larger maps. */
+export const reachOf = ({ kind, population }) => (kind === "park" ? 6000 : Math.round(Math.min(6000, Math.max(1500, 1000 * Math.sqrt((population ?? MIN_PEOPLE) / 3000))) / 100) * 100);
+export const slug = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

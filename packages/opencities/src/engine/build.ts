@@ -1,0 +1,414 @@
+import * as THREE from "three";
+import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
+import { type Part, partGeometry, pitched } from "./parts.ts";
+import { buildDetail, type Extras } from "./detail.ts";
+import { type Model, modelGeometry } from "./models.ts";
+import { type Beam3, landmarkGeometry, type Taper } from "./landmarks.ts";
+import { buildHills, type Deck, deckGeometry, footing, type Ground, groundOf, type Hills } from "./hills.ts";
+import { buildingFragment, buildingVertex, carFragment, carVertex, FACADE, fallFragment, fallVertex, flatFragment, flatVertex, LIGHT, lightFragment, lightVertex, type Look, shadowFragment, shadowVertex, skyFragment, skyVertex } from "./shaders.ts";
+
+/** Coordinates are half meters: east, then north, from the place's center. */
+export type SceneData = {
+  /** Meters from the center to the edge of the map. */
+  reach: number;
+  /** The id is the building's permanent OpenStreetMap id, such as w123, or 0 when it has none. */
+  buildings: [id: string | 0, height: number, ...ring: number[]][];
+  stadiums: [height: number, ...ring: number[]][];
+  /** Real sections of some buildings, which take the place of their plain blocks. */
+  parts?: Part[];
+  roads: [width: number, ...line: number[]][];
+  green: number[][];
+  water: number[][];
+  /** Set only where the sea is in view: everything outside it is water. */
+  land: number[][];
+  piers: number[][];
+  /** Land inside rivers and lakes. */
+  islands: number[][];
+  /** Set only where the ground isn't flat. Building heights then count from the ground under each one. */
+  hills?: Hills;
+  /** Bridges and raised freeways, for cities with hills. */
+  decks?: Deck[];
+  /** Landmarks redrawn from a laser scan. */
+  tapers?: Taper[];
+  beams?: Beam3[];
+  /** Buildings with their true walls and roofs, which take the place of their blocks. */
+  models?: Model[];
+  /** Where the blocks they replaced stood in the list, so every other block keeps its facade. */
+  gone?: number[];
+  /** No sea nearby, so the country beyond the map's edge is drawn as land. */
+  inland?: boolean;
+};
+
+const isBowl = ([height]: number[]) => height > 15;
+const fieldOf = (ring: THREE.Vector2[]) => {
+  const middle = ring.reduce((m, p) => m.add(p), new THREE.Vector2()).divideScalar(ring.length);
+  return ring.map((p) => p.clone().lerp(middle, 0.4));
+};
+
+const holds = (ring: THREE.Vector2[], x: number, y: number) => {
+  let inside = false;
+  ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside; });
+  return inside;
+};
+/** Small rooftop units are drawn only this close to the center, in meters. */
+const UNITS_WITHIN = 1600;
+
+export type Known = (id: string | 0) => number;
+
+function buildingGeometry(data: SceneData, ground: Ground, known: Known) {
+  let foot = 0;
+  const position: number[] = [], normal: number[] = [], wall: number[] = [], build: number[] = [];
+  type About = readonly [seed: number, kind: number, facade: number, height: number];
+  const put = (x: number, y: number, z: number, n: readonly number[], u: number, v: number, about: About) => {
+    position.push(x, y + foot, z);
+    normal.push(n[0], n[1], n[2]);
+    wall.push(u, v);
+    build.push(...about);
+  };
+  /** A box on a roof, turned to line up with the building. */
+  const box = (cx: number, cy: number, along: THREE.Vector2, long: number, deep: number, from: number, high: number, about: About) => {
+    const corner = (i: number, j: number) => [cx + (along.x * i * long - along.y * j * deep) / 2, cy + (along.y * i * long + along.x * j * deep) / 2];
+    const c = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+    c.forEach((a, i) => {
+      const b = c[(i + 1) % 4], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / len, 0, (b[0] - a[0]) / len];
+      for (const [p, up, u] of [[a, 0, 0], [b, 0, len], [b, high, len], [a, 0, 0], [b, high, len], [a, high, 0]] as const) put(p[0], from + up, -p[1], n, u, up, about);
+    });
+    for (const i of [0, 1, 2, 0, 2, 3]) put(c[i][0], from + high, -c[i][1], [0, 1, 0], 0, -1, about);
+  };
+  const gone = data.gone ?? [];
+  let before = 0;
+  data.buildings.forEach(([id, height, ...flat], nth) => {
+    while (before < gone.length && gone[before] <= nth + before) before++;
+    const index = nth + before;
+    const ring = pairs(flat);
+    const under = footing(ground, ring), h = height / 2 + under.rise;
+    foot = under.foot;
+    const k = known(id);
+    const s = (index * 7.31) % 97;
+    const facade = facadeOf(height / 2, rollOf(index, 1)), about = [s, k, facade, h] as const;
+    // Each long wall holds a whole number of windows. Short pieces of a curve share them.
+    let bays = 0;
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length];
+      const len = a.distanceTo(b);
+      const n = [(b.y - a.y) / len, 0, (b.x - a.x) / len];
+      const whole = len > BAY[facade] * 1.5, from = whole ? Math.ceil(bays) : bays;
+      const to = from + (whole ? Math.round(len / BAY[facade]) : len / BAY[facade]);
+      for (const [p, y, u] of [[a, 0, from], [b, 0, to], [b, h, to], [a, 0, from], [b, h, to], [a, h, from]] as const) put(p.x, y, -p.y, n, u, y, about);
+      bays = to;
+    });
+    // Most flat roofs sit a little below the top of the wall.
+    const deck = h > 7 ? h - 1 : h;
+    for (const tri of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of tri) put(ring[i].x, deck, -ring[i].y, [0, 1, 0], 0, -1, about);
+
+    // Lift housings and air handlers, sized to the roof and kept inside its edge.
+    const area = Math.abs(THREE.ShapeUtils.area(ring));
+    if (h <= 7 || area < 260) return;
+    let along = new THREE.Vector2(1, 0), longest = 0;
+    ring.forEach((a, i) => { const d = ring[(i + 1) % ring.length].clone().sub(a); if (d.length() > longest) { longest = d.length(); along = d.normalize(); } });
+    const xs = ring.map((p) => p.x), ys = ring.map((p) => p.y), left = Math.min(...xs), low = Math.min(...ys), wide = Math.max(...xs) - left, deep = Math.max(...ys) - low;
+    const fits = (x: number, y: number, a: number, b: number) => [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 0], [0, 1], [0, -1], [1, 0], [-1, 0]].every(([i, j]) => holds(ring, x + (along.x * i * a - along.y * j * b) / 2, y + (along.y * i * a + along.x * j * b) / 2));
+    const plant = [s, k, FACADE.plant, h] as const;
+    const size = Math.sqrt(area), cx = ring.reduce((n, p) => n + p.x, 0) / ring.length, cy = ring.reduce((n, p) => n + p.y, 0) / ring.length;
+    const main = [Math.min(34, size * (0.34 + 0.2 * rollOf(index, 2))), Math.min(20, size * (0.2 + 0.14 * rollOf(index, 3)))];
+    const housed = fits(cx, cy, main[0] + 3, main[1] + 3);
+    if (housed) box(cx, cy, along, main[0], main[1], deck, h > 60 ? 5.5 : 3.6, plant);
+    if (Math.hypot(cx, cy) > UNITS_WITHIN) return;
+    const units = Math.min(9, Math.round(area / 260));
+    for (let i = 0; i < units; i++) {
+      const x = left + wide * rollOf(index, 10 + i), y = low + deep * rollOf(index, 30 + i), a = 2.4 + 3 * rollOf(index, 50 + i), b = 2 + 1.6 * rollOf(index, 70 + i);
+      if (fits(x, y, a + 2.4, b + 2.4) && !(housed && Math.hypot(x - cx, y - cy) < (main[0] + a) / 2 + 1)) box(x, y, along, a, b, deck, 1.3 + rollOf(index, 90 + i), plant);
+    }
+  });
+  // Stands: an outside wall, then seating that slopes down to the field.
+  for (const [tall, ...flat] of data.stadiums.filter(isBowl)) {
+    const ring = pairs(flat), under = footing(ground, ring), height = tall + under.rise;
+    foot = under.foot;
+    const inner = fieldOf(ring);
+    ring.forEach((a, i) => {
+      const j = (i + 1) % ring.length;
+      const b = ring[j], len = a.distanceTo(b);
+      if (len < 0.01) return;
+      const out = [(b.y - a.y) / len, 0, (b.x - a.x) / len];
+      const slope = [-out[0] * 0.4, 0.9, -out[2] * 0.4];
+      for (const [p, y, u] of [[a, 0, 0], [b, 0, len], [b, height, len], [a, 0, 0], [b, height, len], [a, height, 0]] as const) put(p.x, y, -p.y, out, u / BAY[FACADE.piers], y, [11, 0, FACADE.piers, height]);
+      for (const [p, y] of [[a, height], [b, height], [inner[j], 2 + under.rise], [a, height], [inner[j], 2 + under.rise], [inner[i], 2 + under.rise]] as const) put(p.x, y, -p.y, slope, 0, -1, [11, 0, FACADE.piers, height]);
+    });
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
+  g.setAttribute("aWall", new THREE.Float32BufferAttribute(wall, 2));
+  g.setAttribute("aBuild", new THREE.Float32BufferAttribute(build, 4));
+  return g;
+}
+
+function flatGeometry(rings: THREE.Vector2[][]) {
+  const position: number[] = [];
+  for (const ring of rings) for (const tri of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of tri) position.push(ring[i].x, 0, -ring[i].y);
+  return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+}
+
+function roadGeometry(roads: SceneData["roads"]) {
+  const quads: THREE.Vector2[][] = [];
+  for (const [width, ...flat] of roads) {
+    const line = pairs(flat);
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [a, b] = [line[i], line[i + 1]];
+      const d = b.clone().sub(a);
+      if (d.lengthSq() < 0.01) continue;
+      // Run each piece slightly long so bends have no gaps.
+      const along = d.clone().normalize().multiplyScalar(width * 0.3);
+      const side = new THREE.Vector2(-d.y, d.x).normalize().multiplyScalar(width / 2);
+      const [p, q] = [a.clone().sub(along), b.clone().add(along)];
+      quads.push([p.clone().sub(side), q.clone().sub(side), q.clone().add(side), p.clone().add(side)]);
+    }
+  }
+  return flatGeometry(quads);
+}
+
+type Car = { points: THREE.Vector2[]; /** Set on a bridge, whose road leaves the ground. */ heights?: number[]; lengths: number[]; total: number; at: number; speed: number };
+
+function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUniform<number>) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+  g.setAttribute("aColor", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+  g.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(count), 1));
+  const m = new THREE.ShaderMaterial({ vertexShader: lightVertex, fragmentShader: lightFragment, uniforms: { uScale: scale, uLevel: level }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const p = new THREE.Points(g, m);
+  p.frustumCulled = false;
+  p.renderOrder = 20;
+  return p;
+}
+
+export function buildCity(data: SceneData, look: Look, extras: Extras, known: Known) {
+  const scene = new THREE.Scene();
+  const time = { value: 0 }, scale = { value: 1 }, ballpark = { value: 0.04 };
+  const horizon = { value: new THREE.Color(LIGHT.horizon) };
+  const clear = new THREE.Color(LIGHT.horizon), stormy = new THREE.Color(LIGHT.storm);
+  const storm = { value: 0 }, snow = { value: 0 };
+  const tones = { value: ["#ff7a3d", "#ffc93c", "#5aa9ff", "#2fbf71"].map((c) => new THREE.Color(c)) }, helping = { value: 0 };
+  let help = 0;
+  const uFar = { value: 6000 };
+
+  const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(40_000, 32, 16),
+    new THREE.ShaderMaterial({ vertexShader: skyVertex, fragmentShader: skyFragment, uniforms: { uSky: { value: new THREE.Color(LIGHT.sky) }, uMid: { value: new THREE.Color(LIGHT.mid) }, uHorizon: horizon, uStorm: storm }, side: THREE.BackSide, depthWrite: false }),
+  );
+  sky.renderOrder = -10;
+  scene.add(sky);
+
+  const sun = { uHorizon: horizon, uFar, uSnow: snow, uStorm: storm };
+  // The stencil lets each patch of ground darken only once, however many shadows cross it.
+  const shadowOf = (vertexShader: string, geometry: THREE.BufferGeometry) => {
+    const shadow = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader, fragmentShader: shadowFragment, uniforms: { uStorm: storm, uFar, uGrown: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }));
+    shadow.renderOrder = 6;
+    scene.add(shadow);
+    return shadow;
+  };
+  const standing: THREE.BufferGeometry[] = [];
+  const ground = groundOf(data.hills), decks = data.decks ?? [];
+  const detail = buildDetail(extras, scene, () => standing, sun, ground, Boolean(data.hills), shadowOf);
+  const extra = { defines: detail.defines, uniforms: detail.uniforms };
+
+  // Flat layers are painted in order without depth, so they never flicker against each other.
+  const flat = (geometry: THREE.BufferGeometry, color: string, order: number, water = 0) => {
+    const mesh = new THREE.Mesh(
+      geometry,
+      new THREE.ShaderMaterial({ defines: extra.defines, vertexShader: flatVertex, fragmentShader: flatFragment, uniforms: { ...extra.uniforms, uHorizon: horizon, uFar, uSnow: snow, uColor: { value: new THREE.Color(color) }, uWater: { value: water }, uTime: time }, depthWrite: false, side: THREE.DoubleSide }),
+    );
+    mesh.renderOrder = order;
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+  };
+  const coastal = !data.inland && data.land.length > 0;
+  flat(new THREE.PlaneGeometry(120_000, 120_000).rotateX(-Math.PI / 2), coastal ? LIGHT.water : (data.inland && look.wild) || look.ground, 0, coastal ? 1 : 0);
+  if (coastal) flat(flatGeometry(data.land.map(pairs)), look.ground, 1);
+  let hills: ReturnType<typeof buildHills> | null = null;
+  if (data.hills) {
+    const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
+    hills = buildHills(data.hills, [layer(data.land, look.ground), layer(data.green, look.green), layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms });
+    scene.add(hills.mesh);
+  } else {
+    flat(flatGeometry(data.green.map(pairs)), look.green, 2);
+    if (data.water.length) flat(flatGeometry(data.water.map(pairs)), LIGHT.water, 3, 1);
+    if (data.islands.length) flat(flatGeometry(data.islands.map(pairs)), look.green, 3.2);
+    if (data.piers.length) flat(flatGeometry(data.piers.map(pairs)), look.ground, 3.5);
+    flat(roadGeometry(data.roads), look.road, 4);
+  }
+
+  const colors = (list: string[]) => ({ value: list.map((c) => new THREE.Color(c)) });
+  const { flat: plain, tiled } = look.tiles ? pitched(data.buildings, look.tiles) : { flat: data.buildings, tiled: [] };
+  const blocks = buildingGeometry({ ...data, buildings: plain }, ground, known), parts = [...(data.parts ?? []), ...tiled];
+  const lit = { uHorizon: horizon, uFar, uSnow: snow, uStorm: storm, uSky: { value: new THREE.Color(LIGHT.sky) }, uMid: { value: new THREE.Color(LIGHT.mid) }, uTone: tones, uHelp: helping, uWalls: colors(look.walls), uRoofs: colors(look.roofs) };
+  const stand = (geometry: THREE.BufferGeometry, defines: Record<string, number>) => {
+    standing.push(geometry);
+    if (!hills) shadowOf(shadowVertex, geometry).frustumCulled = false;
+    const solid = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ defines: { ...defines, ...extra.defines }, vertexShader: buildingVertex, fragmentShader: buildingFragment, uniforms: { ...lit, ...extra.uniforms }, side: THREE.DoubleSide }));
+    solid.renderOrder = 10;
+    scene.add(solid);
+  };
+  stand(blocks, {});
+  if (parts.length) stand(partGeometry(parts, known, ground), { PAINT: 1 });
+  if (data.tapers || data.beams) stand(landmarkGeometry(data.tapers ?? [], data.beams ?? [], ground), { PAINT: 1 });
+  if (data.models) stand(modelGeometry(data.models, known), { PAINT: 1, MODEL: 1 });
+  if (decks.length) stand(deckGeometry(decks, look.road), { PAINT: 1 });
+
+  // Stadiums: an open bowl, a field and floodlights.
+  if (data.stadiums.length) {
+    if (!hills) flat(flatGeometry(data.stadiums.map(([h, ...r]) => (isBowl([h]) ? fieldOf(pairs(r)) : pairs(r)))), "#5f8746", 5);
+    const lamps: [number, number, number][] = [];
+    for (const [height, ...flatRing] of data.stadiums) {
+      const ring = pairs(flatRing);
+      const around = ring.reduce((n, a, i) => n + a.distanceTo(ring[(i + 1) % ring.length]), 0);
+      let next = 0, walked = 0;
+      ring.forEach((a, i) => {
+        const b = ring[(i + 1) % ring.length];
+        const len = a.distanceTo(b);
+        for (; next < walked + len; next += around / 9) {
+          const p = a.clone().lerp(b, (next - walked) / len);
+          lamps.push([p.x, height + 9 + ground(p.x, -p.y), -p.y]);
+        }
+        walked += len;
+      });
+    }
+    const flood = lights(lamps.length, scale, ballpark);
+    lamps.forEach((p, i) => {
+      flood.geometry.attributes.position.setXYZ(i, ...p);
+      flood.geometry.attributes.aColor.setXYZ(i, 0.92, 0.95, 1);
+      flood.geometry.attributes.aSize.setX(i, 46);
+    });
+    scene.add(flood);
+  }
+
+  // Traffic on the main roads.
+  const routes = data.roads.filter(([w, x, y]) => w >= 9 && Math.hypot(x, y) < 5000).map(([, ...r]) => pairs(r));
+  const raised = new Map<THREE.Vector2[], number[]>();
+  for (const [w, ...line] of decks) {
+    if (w < 9 || Math.hypot(line[0], line[1]) > 12_000) continue;
+    const route = pairs(line.filter((_, i) => i % 3 < 2));
+    raised.set(route, line.filter((_, i) => i % 3 === 2).map((up) => up / 2));
+    routes.push(route);
+  }
+  const cars: Car[] = [];
+  const weights = routes.map((points) => points.slice(1).map((p, i) => p.distanceTo(points[i])));
+  const totals = weights.map((w) => w.reduce((a, b) => a + b, 0));
+  const all = totals.reduce((a, b) => a + b, 0);
+  const wanted = Math.min(900, Math.round(all / 38));
+  let random = 7;
+  const rand = () => (random = (random * 16807) % 2147483647) / 2147483647;
+  while (cars.length < wanted) {
+    let pick = rand() * all;
+    let r = 0;
+    while (r < totals.length - 1 && pick > totals[r]) pick -= totals[r++];
+    cars.push({ points: routes[r], heights: raised.get(routes[r]), lengths: weights[r], total: totals[r], at: rand() * totals[r], speed: (rand() > 0.5 ? 1 : -1) * (9 + rand() * 7) });
+  }
+  // Real car proportions, in the scene's half meters.
+  const body = new THREE.BoxGeometry(3.8, 3, 9).translate(0, 1.6, 0);
+  const traffic = new THREE.InstancedMesh(body, new THREE.ShaderMaterial({ vertexShader: carVertex, fragmentShader: carFragment, uniforms: { uFar, uHorizon: horizon } }), cars.length);
+  traffic.frustumCulled = false;
+  const paints = ["#f1f1ef", "#34363c", "#b8bcc3", "#8f2f28", "#3a557f"].map((c) => new THREE.Color(c));
+  cars.forEach((_, i) => traffic.setColorAt(i, paints[i % paints.length]));
+  const seat = new THREE.Object3D();
+  scene.add(traffic);
+
+  // Weather: streaks for rain, flakes for snow.
+  const fall = (count: number, streak: boolean) => {
+    const per = streak ? 2 : 1;
+    const xyz = new Float32Array(count * per * 3), end = new Float32Array(count * per);
+    for (let i = 0; i < count; i++) {
+      const p = [(rand() - 0.5) * 1000, rand() * 320, (rand() - 0.5) * 1000];
+      for (let k = 0; k < per; k++) {
+        xyz.set(p, (i * per + k) * 3);
+        end[i * per + k] = k;
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(xyz, 3));
+    g.setAttribute("aEnd", new THREE.BufferAttribute(end, 1));
+    const level = { value: 0 };
+    const m = new THREE.ShaderMaterial({ vertexShader: fallVertex, fragmentShader: fallFragment, uniforms: { uTime: time, uSpeed: { value: streak ? 260 : 26 }, uLength: { value: streak ? 13 : 0 }, uDrift: { value: streak ? 0 : 9 }, uScale: scale, uLevel: level, uRound: { value: streak ? 0 : 1 } }, transparent: true, depthWrite: false });
+    const o = streak ? new THREE.LineSegments(g, m) : new THREE.Points(g, m);
+    o.frustumCulled = false;
+    o.renderOrder = 30;
+    scene.add(o);
+    return { o, level };
+  };
+  const rain = fall(5000, true), flakes = fall(6000, false);
+  let weather: "rain" | "snow" | null = null;
+
+  const drive = (dt: number) => {
+    cars.forEach((c, i) => {
+      c.at = (((c.at + c.speed * dt) % c.total) + c.total) % c.total;
+      let rest = c.at, s = 0;
+      while (s < c.lengths.length - 1 && rest > c.lengths[s]) rest -= c.lengths[s++];
+      const a = c.points[s], b = c.points[s + 1], t = c.lengths[s] ? rest / c.lengths[s] : 0;
+      const side = Math.sign(c.speed) * 3.4, dx = (b.x - a.x) / (c.lengths[s] || 1), dy = (b.y - a.y) / (c.lengths[s] || 1);
+      const x = a.x + (b.x - a.x) * t + dy * side, z = -(a.y + (b.y - a.y) * t - dx * side);
+      const climb = c.heights ? (c.heights[s + 1] - c.heights[s]) / (c.lengths[s] || 1) : (ground(x + dx * 6, z - dy * 6) - ground(x - dx * 6, z + dy * 6)) / 12;
+      seat.position.set(x, c.heights ? c.heights[s] + (c.heights[s + 1] - c.heights[s]) * t : ground(x, z), z);
+      seat.rotation.set(-Math.atan(climb), Math.atan2(dx, -dy), 0, "YXZ");
+      seat.updateMatrix();
+      traffic.setMatrixAt(i, seat.matrix);
+    });
+    traffic.instanceMatrix.needsUpdate = true;
+  };
+
+  return {
+    scene,
+    ground,
+    scale,
+    ballpark,
+    far: uFar,
+    /** Brings in the photos and trees, where a city has them. */
+    load(renderer: THREE.WebGLRenderer, done: () => void) {
+      hills?.draw(renderer, detail.small);
+      detail.load(renderer, done);
+    },
+    /** Keeps the sky and weather around the view. */
+    follow(eye: THREE.Vector3, target: THREE.Vector3, distance: number) {
+      sky.position.copy(eye);
+      detail.follow(eye);
+      const size = Math.max(1, distance / 430);
+      for (const w of [rain.o, flakes.o]) {
+        w.position.set(target.x, ground(target.x, target.z), target.z);
+        w.scale.setScalar(size);
+      }
+      traffic.visible = distance < 3500;
+    },
+    /** Tints every building by how much is known about it, for people looking for something to improve. */
+    setHelp(on: boolean) {
+      help = on ? 1 : 0;
+    },
+    setWeather(w: "rain" | "snow" | null) {
+      weather = w;
+    },
+    /** Moves the light and weather a step toward what was chosen. */
+    settle(step: number) {
+      const toward = (u: { value: number }, goal: number) => (u.value += (goal - u.value) * step);
+      detail.settle(step);
+      toward(helping, help);
+      toward(storm, weather ? 1 : 0);
+      toward(snow, weather === "snow" ? 1 : 0);
+      toward(rain.level, weather === "rain" ? 0.4 : 0);
+      toward(flakes.level, weather === "snow" ? 0.95 : 0);
+      rain.o.visible = rain.level.value > 0.01;
+      flakes.o.visible = flakes.level.value > 0.01;
+      horizon.value.copy(clear).lerp(stormy, storm.value);
+    },
+    update(dt: number) {
+      time.value += dt;
+      drive(dt);
+    },
+    dispose() {
+      detail.dispose();
+      hills?.dispose();
+      scene.traverse((o) => {
+        if (o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.LineSegments) {
+          o.geometry.dispose();
+          (o.material as THREE.Material).dispose();
+        }
+      });
+    },
+  };
+}

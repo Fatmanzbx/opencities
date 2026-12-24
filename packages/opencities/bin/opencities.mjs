@@ -1,0 +1,77 @@
+#!/usr/bin/env node
+// opencities new "Portland, Maine"       build a place
+// opencities check [folder]               check places before you open a pull request
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+
+const HELP = `OpenCities: build your city in 3D, together.
+
+  opencities new "Portland, Maine"       Build a city, town or national park from open map data
+      --at "Yosemite Village"             Center the map on a spot, or on "lat, lon"
+      --reach 3000                        Meters from the center to the edge (1000 to 6000)
+      --approved "issue link"             Skip the size rule once a maintainer has agreed
+  opencities check [places/us/portland]   Check one place, or all of them
+`;
+const { values, positionals: [command, target] } = parseArgs({ allowPositionals: true, options: { at: { type: "string" }, reach: { type: "string" }, approved: { type: "string" }, help: { type: "boolean", short: "h" } } });
+const say = (...m) => console.log(...m);
+
+async function create(query) {
+  const { lookUp, qualifies, reachOf, slug, spot } = await import("../src/builder/places.mjs");
+  const { buildScene, collegesIn, readMap } = await import("../src/builder/scene.mjs");
+  const { hillsFor, photosFor } = await import("../src/builder/ground.mjs");
+  const place = await lookUp(query);
+  if (!place) throw new Error(`Nothing called "${query}" was found. Try adding the state or country.`);
+  const center = (values.at ? await spot(values.at) : place.center).map((n) => Math.round(n * 1e5) / 1e5);
+  const reach = Math.min(6000, Math.max(1000, Number(values.reach) || reachOf(place)));
+  let rule = qualifies(place);
+  // A small town may still be a college town, which only the map can say.
+  const maybe = place.kind === "city" && !rule.ok;
+  if (!rule.ok && !maybe && !values.approved) throw new Error(rule.why);
+  say(`${place.name}, ${place.country}. Reading the map, which can take a few minutes for a big city...`);
+  const map = await readMap(center, reach, place.kind);
+  if (maybe) rule = qualifies({ ...place, colleges: collegesIn(map.ground) });
+  if (!rule.ok && !values.approved) throw new Error(rule.why);
+  say(rule.ok ? rule.why : `Approved in ${values.approved}.`);
+
+  const id = `${place.code}/${slug(place.name)}`, folder = join("places", id);
+  mkdirSync(folder, { recursive: true });
+  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map });
+  const { hills, relief } = await hillsFor(center, half, place.kind === "park" ? 24 : 32);
+  if (hills) {
+    scene.hills = hills;
+    // Hills are drawn only where there is land.
+    if (!scene.land.length) { const h = half * 2; scene.inland = true; scene.land = [[-h, -h, h, -h, h, h, -h, h]]; }
+  }
+  let photos = null;
+  if (place.code === "us") photos = await photosFor(center, reach, folder).catch((e) => (say(`No aerial photo: ${e.message}`), null));
+  const old = existsSync(join(folder, "place.json")) ? JSON.parse(readFileSync(join(folder, "place.json"), "utf8")) : {};
+  const today = new Date().toISOString().slice(0, 10);
+  const about = {
+    id, name: place.name, region: place.region, country: place.country, kind: place.kind, status: old.status ?? "draft", center, reach,
+    population: place.population, populationSource: place.populationSource, qualifies: rule.ok ? rule.why : `Approved in ${values.approved}`,
+    osm: place.osm, wikidata: place.wikidata, style: old.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old.maintainers ?? [], photos, counts, relief: Math.round(relief), built: today, ...(old.view && { view: old.view }),
+    sources: [
+      { name: "OpenStreetMap contributors", license: "ODbL-1.0", url: "https://www.openstreetmap.org/copyright", used: "Buildings, streets, water, parks" },
+      { name: "Terrain Tiles (Mapzen, hosted by AWS)", license: "Various open licenses", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", used: "Ground heights" },
+      ...(photos ? [{ name: "USDA NAIP through USGS", license: "Public domain", url: "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip", used: "Aerial photos" }] : []),
+    ],
+  };
+  const save = (name, data) => writeFileSync(join(folder, name), data);
+  save("place.json", JSON.stringify(about, null, 2) + "\n");
+  save("scene.json", JSON.stringify(scene));
+  save("facts.json", `{\n${Object.entries(facts).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}\n`);
+  save("trees.bin", trees);
+  say(`Built ${folder}: ${counts.drawn} buildings (${counts.recorded} with a recorded height, ${counts.floors} from their floors, ${counts.guessed} estimated), ${counts.trees} trees, ${Math.round(relief)} m from low to high ground.`);
+  say("See it with: npm run dev");
+}
+
+try {
+  if (values.help || !command) say(HELP);
+  else if (command === "new" && target) await create(target);
+  else if (command === "check") process.exitCode = (await import("../src/check.mjs")).check(target) ? 0 : 1;
+  else { say(HELP); process.exitCode = 1; }
+} catch (e) {
+  console.error(`\n${e.message}`);
+  process.exitCode = 1;
+}

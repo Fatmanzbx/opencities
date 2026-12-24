@@ -1,0 +1,10 @@
+name: Suggest a place
+description: A city or park you'd like someone to add, or a small place that needs approval
+body:
+  - type: input
+    id: name
+    attributes: { label: Place and country }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why does it belong on the map? }

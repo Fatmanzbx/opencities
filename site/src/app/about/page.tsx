@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import { Footer, Header } from "@/components/header";
+import { REPO } from "@/lib/brand";
+
+export const metadata: Metadata = { title: "About" };
+const a = "font-bold text-link underline";
+
+export default function About() {
+  return (
+    <>
+      <Header />
+      <main className="mx-auto grid max-w-2xl gap-6 px-5 py-10 text-lg [&_h2]:mt-4 [&_h2]:text-2xl [&_h2]:font-extrabold [&_li]:ml-5 [&_li]:list-disc [&_ul]:grid [&_ul]:gap-1.5">
+        <h1 className="text-4xl leading-tight font-extrabold">An open 3D map that everyone can build</h1>
+        <p>The best 3D maps belong to companies, and developers can only rent them. OpenCities is one you can download, change and use in your own product. Anyone can improve it with the AI they already use.</p>
+        <h2>What is real</h2>
+        <ul>
+          <li>Building outlines, streets and water come from OpenStreetMap.</li>
+          <li>Many heights in the first four cities were measured by public laser scans. The rest come from the map or are estimated.</li>
+          <li>Window patterns, and most wall colors, are typical of the place. They are not a record of each building.</li>
+          <li>Facts marked as checked have a source and a date from a contributor.</li>
+        </ul>
+        <h2>Which places belong here</h2>
+        <p>Towns of 5,000 people or more, college towns, and national or major protected parks, in any country.</p>
+        <h2>Who checks the work</h2>
+        <p>Every contribution passes automatic checks for its format, position, size and sources. Then a person reviews it on GitHub. New places stay marked as drafts until that review.</p>
+        <h2>Licenses</h2>
+        <p>The code is MIT. City data built from OpenStreetMap is ODbL. Some places include data under other open licenses, and <a className={a} href={`${REPO}/blob/main/DATA-LICENSE.md`}>the data license page</a> lists all of them.</p>
+        <Footer />
+      </main>
+    </>
+  );
+}

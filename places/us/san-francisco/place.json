@@ -1,0 +1,65 @@
+{
+  "id": "us/san-francisco",
+  "name": "San Francisco",
+  "region": "California",
+  "country": "United States",
+  "kind": "city",
+  "status": "reviewed",
+  "center": [
+    37.80090373,
+    -122.42493148
+  ],
+  "reach": 6000,
+  "population": 873965,
+  "populationSource": "2020 US Census",
+  "style": "san-francisco",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    1000,
+    2700,
+    6400
+  ],
+  "view": {
+    "at": [
+      37.7945,
+      -122.401
+    ],
+    "facing": 235,
+    "distance": 1700,
+    "rise": 0.3,
+    "lookUp": 90
+  },
+  "heights": "Measured by the 2023 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "counts": {
+    "drawn": 13511,
+    "named": 1550
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Building outlines, streets, water, parks"
+    },
+    {
+      "name": "USDA NAIP",
+      "license": "Public domain",
+      "url": "https://naip-usdaonline.hub.arcgis.com/",
+      "used": "Aerial photos"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and trees from the 2023 laser scan, and ground heights"
+    },
+    {
+      "name": "Slop San Francisco, Mr.doob and Kamil",
+      "license": "MIT",
+      "url": "https://github.com/unable12/slop-sanfrancisco",
+      "used": "Landmark shapes"
+    }
+  ]
+}

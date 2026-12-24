@@ -1,0 +1,11 @@
+name: Something is wrong
+description: A wrong height, shape, name or business
+body:
+  - type: input
+    id: where
+    attributes: { label: Where is it?, description: "On opencities.dev, click the building and copy its link" }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: "What is wrong, and how do you know?", description: Include a link to an official or open source if you have one }
+    validations: { required: true }

@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* From the logo: sky blue, hard hat yellow, deep navy ink. */
+:root {
+  color-scheme: light;
+  --page: #ffffff; --surface: #eef7ff; --ink: #102638; --muted: #47606f; --line: #cfe0ec; --code: #102638; --code-ink: #f3f9ff; --link: #0062ad;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --page: #0e1c28; --surface: #182c3c; --ink: #f1f7fb; --muted: #b0c4d2; --line: #2c4457; --code: #07121b; --code-ink: #e9f4fc; --link: #7cc8ff; }
+}
+@theme inline {
+  --font-sans: var(--font-nunito);
+  --color-page: var(--page); --color-surface: var(--surface); --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line); --color-code: var(--code); --color-code-ink: var(--code-ink); --color-link: var(--link);
+  --color-sky: #0a9bff; --color-hat: #ffcc14; --color-navy: #102638;
+}
+body { background: var(--page); color: var(--ink); font-family: var(--font-nunito), sans-serif; font-weight: 600; font-size: 17px; line-height: 1.5; }
+button, summary, select { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--color-sky); outline-offset: 2px; border-radius: 6px; }
+input, select { font: inherit; }

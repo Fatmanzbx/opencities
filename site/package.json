@@ -1,0 +1,15 @@
+{
+  "name": "opencities-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-data": "node scripts/prepare.mjs",
+    "dev": "npm run prepare-data && next dev -p 3517",
+    "build": "npm run prepare-data && next build",
+    "start": "next start -p 3517",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "next": "16.4.6", "opencities": "*", "react": "19.3.1", "react-dom": "19.3.1", "three": "0.188.0" },
+  "devDependencies": { "@tailwindcss/turbopack": "4.3.3", "@types/node": "^22", "@types/react": "^19", "@types/react-dom": "^19", "@types/three": "0.188.0", "esbuild": "^0.25.0", "playwright-core": "1.65.1", "tailwindcss": "4.3.3", "typescript": "^5" }
+}

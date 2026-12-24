@@ -1,0 +1,14 @@
+{
+  "name": "opencities",
+  "version": "0.1.0",
+  "description": "Open 3D cities and national parks, built from open map data.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "opencities": "bin/opencities.mjs" },
+  "exports": { "./engine": "./src/engine/index.ts" },
+  "files": ["bin", "src"],
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test tests/*.test.mjs" },
+  "dependencies": { "sharp": "^0.34.0" },
+  "peerDependencies": { "three": ">=0.180.0" }
+}

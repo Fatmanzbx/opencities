@@ -1,0 +1,59 @@
+{
+  "id": "us/washington",
+  "name": "Washington, DC",
+  "region": "District of Columbia",
+  "country": "United States",
+  "kind": "city",
+  "status": "reviewed",
+  "center": [
+    38.87099561,
+    -77.01106063
+  ],
+  "reach": 6000,
+  "population": 689545,
+  "populationSource": "2020 US Census",
+  "style": "washington",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    800,
+    2600,
+    6400
+  ],
+  "view": {
+    "at": [
+      38.8895,
+      -77.023
+    ],
+    "facing": 90,
+    "distance": 1500,
+    "rise": 0.3,
+    "lookUp": 40
+  },
+  "heights": "Measured by the 2024 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "counts": {
+    "drawn": 9620,
+    "named": 1425
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Building outlines, streets, water, parks"
+    },
+    {
+      "name": "DC GIS",
+      "license": "CC-BY-4.0",
+      "url": "https://opendata.dc.gov/",
+      "used": "Aerial photos of May 2023, the March 2024 laser scan, and 3D buildings by the Office of Planning and CyberCity 3D, cropped, recolored and simplified"
+    },
+    {
+      "name": "USDA NAIP",
+      "license": "Public domain",
+      "url": "https://naip-usdaonline.hub.arcgis.com/",
+      "used": "Aerial photos"
+    }
+  ]
+}

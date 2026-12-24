@@ -1,0 +1,45 @@
+// Polite requests to free public services: retried with a pause, and kept on disk so a second run asks for nothing.
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const AGENT = "3d-city-builder/0.1";
+export const cacheDir = process.env.OPENCITIES_CACHE ?? join(process.cwd(), ".cache");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function getBytes(url, { body, tries = 4, timeout = 200_000 } = {}) {
+  const file = join(cacheDir, createHash("sha256").update(url + (body ?? "")).digest("hex").slice(0, 32));
+  if (existsSync(file)) return readFileSync(file);
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(url, { method: body ? "POST" : "GET", body, headers: { "User-Agent": AGENT, ...(body && { "Content-Type": "application/x-www-form-urlencoded" }) }, signal: AbortSignal.timeout(timeout) });
+      if (r.ok) {
+        const bytes = Buffer.from(await r.arrayBuffer());
+        // The query service reports some failures inside a normal answer, so those are never kept.
+        if (!(body && /"remark": "runtime error/.test(bytes.subarray(-400).toString()))) { mkdirSync(cacheDir, { recursive: true }); writeFileSync(file, bytes); }
+        return bytes;
+      }
+      last = new Error(`${new URL(url).host} answered ${r.status}`);
+      if (r.status !== 429 && r.status < 500) break;
+    } catch (e) { last = e; }
+    if (i + 1 < tries) await wait(4000 * (i + 1));
+  }
+  throw last;
+}
+export const getJson = async (url, options) => JSON.parse((await getBytes(url, options)).toString("utf8"));
+
+const SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+/** Asks OpenStreetMap's query service, moving to a second server if the first is busy. */
+export async function overpass(query) {
+  const body = new URLSearchParams({ data: query }).toString();
+  let last;
+  for (const [i, server] of SERVERS.entries()) {
+    try {
+      const answer = await getJson(server, { body, tries: i ? 3 : 2 });
+      if (/runtime error/i.test(answer.remark ?? "")) throw new Error(answer.remark);
+      return answer.elements;
+    } catch (e) { last = e; }
+  }
+  throw new Error(`OpenStreetMap's query service is busy (${last.message}). Try again in a few minutes.`);
+}

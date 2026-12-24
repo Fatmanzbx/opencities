@@ -1,0 +1,45 @@
+import * as THREE from "three";
+import type { SceneData } from "./build.ts";
+import type { Part } from "./parts.ts";
+
+export type Source = { name: string; license: string; url: string; used: string };
+export type Place = { id: string; name: string; region: string | null; country: string; kind: "city" | "park"; status: "draft" | "reviewed"; center: [lat: number, lon: number]; reach: number; style: string; maintainers: string[]; photos: [number, number, number] | null; sources: Source[]; view?: { /** Where the view opens, if not at the center. */ at?: [lat: number, lon: number]; /** Degrees clockwise from north that the view faces. */ facing?: number; distance?: number; rise?: number; lookUp?: number }; heights?: string };
+/** What the open map says about a building. */
+export type Facts = { name?: string; height?: number; floors?: number; year?: string; architect?: string; use?: string; website?: string; wikidata?: string };
+/** One fact a contributor added, with where it came from and when they looked. */
+export type Checked = { value: string | number; source: string; checked: string };
+/** One piece of a building's shape. Meters, and corners as [latitude, longitude]. */
+export type Section = { outline: [lat: number, lon: number][]; base?: number; top: number; roof?: "flat" | "pointed" | "dome" | "gable" | "slope"; roofHeight?: number; slopeToward?: number; wall?: string; roofColor?: string; windows?: "auto" | "glass" | "bands" | "none" };
+export type BuildingEdit = { id: string; name: string; facts?: Record<string, Checked>; sections?: Section[]; by: string };
+export type Business = { id: string; name: string; category: string; at: [lat: number, lon: number]; building?: string; address?: string; website: string; hours?: string; source: string; checked: string; by: string };
+export type Edits = { buildings: Record<string, BuildingEdit>; businesses: Business[] };
+
+export const flatten = ([lat0, lon0]: [number, number]) => ([lat, lon]: [number, number]) => [Math.round((lon - lon0) * 111320 * Math.cos((lat0 * Math.PI) / 180) * 2), Math.round((lat - lat0) * 111320 * 2)];
+const ROOF = { flat: 0, pointed: 1, dome: 2, gable: 3, slope: 4 }, WINDOWS = { auto: 0, glass: 1, bands: 2, none: 3 };
+
+/** Puts contributors' building shapes in place of the ones from the open map. */
+export function applyEdits(scene: SceneData, edits: Edits, center: [number, number]): SceneData {
+  const shaped = Object.values(edits.buildings).filter((b) => b.sections?.length), ids = new Set<string | 0>(shaped.map((b) => b.id));
+  if (!shaped.length) return scene;
+  const to = flatten(center);
+  const parts = shaped.flatMap((b, i) => b.sections!.map((s): Part => {
+    let ring = s.outline.map(to);
+    if (THREE.ShapeUtils.area(ring.map(([x, y]) => new THREE.Vector2(x, y))) < 0) ring = ring.reverse();
+    return [Math.round(s.top * 2), Math.round((s.base ?? 0) * 2), ROOF[s.roof ?? "flat"], Math.round((s.roofHeight ?? 0) * 2), Math.round(s.slopeToward ?? 0), WINDOWS[s.windows ?? "auto"], s.wall ?? "", s.roofColor ?? "", 500_000 + i, b.id, ...ring.flat()];
+  }));
+  // Remember where the replaced blocks were, so every other building keeps its look.
+  const gone = [...(scene.gone ?? [])], old = new Set(gone);
+  let at = -1;
+  for (const [id] of scene.buildings) { do at++; while (old.has(at)); if (ids.has(id)) gone.push(at); }
+  return { ...scene, gone: gone.sort((a, b) => a - b), buildings: scene.buildings.filter(([id]) => !ids.has(id)), parts: [...(scene.parts ?? []).filter((p) => !ids.has(p[9])), ...parts], models: scene.models?.filter((m) => !ids.has(m.id ?? 0)) };
+}
+
+/** 3 a contributor checked it, 2 several facts on the map, 1 a name or one fact, 0 nothing yet. */
+export function howKnown(id: string | 0, facts: Record<string, Facts>, edits: Edits) {
+  if (!id) return 0;
+  if (edits.buildings[id]) return 3;
+  const f = facts[id];
+  if (!f) return 0;
+  return [f.name, f.year, f.architect, f.wikidata, f.website].filter(Boolean).length > 1 ? 2 : 1;
+}
+export const KNOWN = ["Nothing known yet", "A name or one fact", "Several facts", "Checked by a contributor"] as const;

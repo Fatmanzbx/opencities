@@ -1,0 +1,60 @@
+{
+  "id": "us/chicago",
+  "name": "Chicago",
+  "region": "Illinois",
+  "country": "United States",
+  "kind": "city",
+  "status": "reviewed",
+  "center": [
+    41.88639671,
+    -87.61990991
+  ],
+  "reach": 6000,
+  "population": 2746388,
+  "populationSource": "2020 US Census",
+  "style": "chicago",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    1200,
+    2900,
+    6400
+  ],
+  "view": {
+    "distance": 2000,
+    "rise": 0.34,
+    "lookUp": 120
+  },
+  "heights": "Measured by the 2017 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "counts": {
+    "drawn": 8094,
+    "named": 2411
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Building outlines, streets, water, parks"
+    },
+    {
+      "name": "USDA NAIP",
+      "license": "Public domain",
+      "url": "https://naip-usdaonline.hub.arcgis.com/",
+      "used": "Aerial photos"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and trees from the 2017 laser scan"
+    },
+    {
+      "name": "Chicago Open World, Connor Evans",
+      "license": "MIT",
+      "url": "https://github.com/AllStreets/Chicago-Open-World",
+      "used": "Landmark shapes"
+    }
+  ]
+}

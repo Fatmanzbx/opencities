@@ -1,0 +1,59 @@
+{
+  "id": "us/scottsdale",
+  "name": "Scottsdale",
+  "region": "Arizona",
+  "country": "United States",
+  "kind": "city",
+  "status": "reviewed",
+  "center": [
+    33.54082053,
+    -111.88236207
+  ],
+  "reach": 12000,
+  "population": 241361,
+  "populationSource": "2020 US Census",
+  "style": "desert",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    1100,
+    3600,
+    12800
+  ],
+  "view": {
+    "at": [
+      33.545,
+      -111.876
+    ],
+    "facing": 45,
+    "distance": 1900,
+    "rise": 0.24,
+    "lookUp": 60
+  },
+  "heights": "Measured by the 2020 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "counts": {
+    "drawn": 6429,
+    "named": 432
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Building outlines, streets, water, parks"
+    },
+    {
+      "name": "USDA NAIP",
+      "license": "Public domain",
+      "url": "https://naip-usdaonline.hub.arcgis.com/",
+      "used": "Aerial photos"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and trees from the 2020 laser scan, and ground heights"
+    }
+  ]
+}

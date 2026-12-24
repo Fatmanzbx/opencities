@@ -1,0 +1,131 @@
+// Checks every place, building and business before a pull request. The same checks run on GitHub.
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { area, inside, middle, project } from "./builder/geo.mjs";
+import { MIN_PEOPLE } from "./builder/places.mjs";
+
+const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[wr]\d+$/, NAME = /^[a-z0-9-]+$/;
+const CLOSED = /(^|\.)(google\.[a-z.]+|goo\.gl|apple\.com|bing\.com|yelp\.[a-z.]+|tripadvisor\.[a-z.]+)$/i;
+const FACTS = ["height", "floors", "year", "architect", "style", "use", "address", "material", "renovated"];
+const BUSINESS = ["id", "name", "category", "at", "building", "address", "website", "hours", "source", "checked", "by"];
+const FILES = /^(place\.json|scene\.json|facts\.json|trees\.bin|(near|mid|far)(-small)?\.webp)$/;
+
+const link = (v, what) => {
+  let u;
+  try { u = new URL(v); } catch { return `${what} must be a full web address`; }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return `${what} must be a web address`;
+  return CLOSED.test(u.hostname) ? `${what} can't be ${u.hostname}. Use the official website or an open source instead` : null;
+};
+const day = (v) => (DAY.test(v ?? "") && !Number.isNaN(Date.parse(v)) && Date.parse(v) <= Date.now() + 864e5 ? null : "needs a \"checked\" date such as 2026-12-23, not in the future");
+const spot = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) && Math.abs(v[0]) <= 90 && Math.abs(v[1]) <= 180;
+const text = (v, most) => typeof v === "string" && v.trim().length > 0 && v.length <= most;
+
+export function checkBuilding(b, file, { center, outlines }) {
+  const bad = [], say = (m) => m && bad.push(m);
+  if (!ID.test(b.id ?? "")) return ["\"id\" must be the building's map id, such as w123456"];
+  if (file !== `${b.id}.json`) say(`the file must be named ${b.id}.json`);
+  if (!text(b.name, 120)) say("needs a \"name\"");
+  if (!text(b.by, 60)) say("needs \"by\", your GitHub username");
+  for (const k of Object.keys(b)) if (!["id", "name", "by", "facts", "sections"].includes(k)) say(`"${k}" isn't a field we use`);
+  for (const [k, f] of Object.entries(b.facts ?? {})) {
+    if (!FACTS.includes(k)) say(`"${k}" isn't a fact we keep. Use ${FACTS.join(", ")}`);
+    if (typeof f?.value !== "number" && !text(f?.value, 200)) say(`${k} needs a "value"`);
+    say(link(f?.source, `${k}'s source`));
+    if (day(f?.checked)) say(`${k} ${day(f?.checked)}`);
+  }
+  if (!b.sections?.length && !Object.keys(b.facts ?? {}).length) say("needs at least one fact or one section");
+  const home = outlines.get(b.id);
+  if (!home) say(`${b.id} isn't a building on this map`);
+  if (b.sections && (!Array.isArray(b.sections) || b.sections.length > 400)) return [...bad, "\"sections\" must be a list of at most 400"];
+  const { to } = project(center);
+  (b.sections ?? []).forEach((s, i) => {
+    const at = `section ${i + 1}`;
+    if (!Array.isArray(s.outline) || s.outline.length < 3 || s.outline.length > 200 || !s.outline.every(spot)) return say(`${at} needs an "outline" of 3 to 200 [latitude, longitude] corners`);
+    const ring = s.outline.map(([lat, lon]) => to({ lat, lon }));
+    if (Math.abs(area(ring)) < 0.5) say(`${at} has almost no area`);
+    if (home && !ring.every((p) => home.some((r) => inside(p, r) || Math.hypot(p[0] - middle(r)[0], p[1] - middle(r)[1]) < 2 * 15 + Math.max(...r.map((q) => Math.hypot(q[0] - middle(r)[0], q[1] - middle(r)[1])))))) say(`${at} sits more than 15 m outside the real building`);
+    if (!(s.top > 0 && s.top <= 850)) say(`${at} needs a "top" in meters, up to 850`);
+    if (s.base !== undefined && !(s.base >= 0 && s.base < s.top)) say(`${at}'s "base" must be below its top`);
+    if (s.roofHeight !== undefined && !(s.roofHeight >= 0 && s.roofHeight <= s.top - (s.base ?? 0))) say(`${at}'s "roofHeight" must fit inside the section`);
+    if (s.roof && !["flat", "pointed", "dome", "gable", "slope"].includes(s.roof)) say(`${at}'s roof must be flat, pointed, dome, gable or slope`);
+    if (s.windows && !["auto", "glass", "bands", "none"].includes(s.windows)) say(`${at}'s windows must be auto, glass, bands or none`);
+    for (const c of ["wall", "roofColor"]) if (s[c] !== undefined && !HEX.test(s[c])) say(`${at}'s "${c}" must be a color such as #cdc3b1`);
+  });
+  const said = b.facts?.height?.value, tallest = Math.max(0, ...(b.sections ?? []).map((s) => s.top));
+  if (typeof said === "number" && tallest && Math.abs(said - tallest) > Math.max(3, said * 0.05)) say(`the shape is ${tallest} m tall, but the height fact says ${said} m`);
+  return bad;
+}
+
+export function checkBusiness(b, file, { center, reach, outlines }) {
+  const bad = [], say = (m) => m && bad.push(m);
+  if (!NAME.test(b.id ?? "") || file !== `${b.id}.json`) say("\"id\" must be simple, such as blue-bottle-ferry-building, and match the file name");
+  for (const k of Object.keys(b)) if (!BUSINESS.includes(k)) say(`"${k}" isn't a field we use. Phone numbers, reviews and ads stay out`);
+  for (const [k, n] of [["name", 100], ["category", 40], ["by", 60]]) if (!text(b[k], n)) say(`needs "${k}"`);
+  if (!spot(b.at)) say("needs \"at\", as [latitude, longitude]");
+  else { const { to } = project(center), p = to({ lat: b.at[0], lon: b.at[1] }); if (Math.hypot(...p) > reach * 2) say("is outside this map"); }
+  if (b.building !== undefined && !outlines.has(b.building)) say(`"building" ${b.building} isn't on this map`);
+  say(link(b.website, "website"));
+  say(link(b.source, "source"));
+  if (day(b.checked)) say(day(b.checked));
+  return bad;
+}
+
+/** Every building's outline by map id, in half meters. */
+export function outlinesOf(scene) {
+  const out = new Map(), pairs = (f) => { const r = []; for (let i = 0; i < f.length; i += 2) r.push([f[i], f[i + 1]]); return r; };
+  const add = (id, ring) => { if (id) out.set(id, [...(out.get(id) ?? []), ring]); };
+  for (const [id, , ...f] of scene.buildings) add(id, pairs(f));
+  for (const p of scene.parts ?? []) add(p[9], pairs(p.slice(10)));
+  for (const m of scene.models ?? []) {
+    const s = [0, 0, 0], xs = [], ys = [];
+    for (let i = 0; i < m.corners.length; i += 3) { for (const j of [0, 1, 2]) s[j] += m.corners[i + j]; xs.push(s[0] / 5); ys.push(s[2] / 5); }
+    const [a, b, c, d] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    add(m.id, [[a, b], [c, b], [c, d], [a, d]]);
+  }
+  return out;
+}
+
+export const placeFolders = (root = "places") => readdirSync(root).filter((c) => statSync(join(root, c)).isDirectory()).flatMap((c) => readdirSync(join(root, c)).filter((p) => statSync(join(root, c, p)).isDirectory()).map((p) => join(root, c, p)));
+
+export function checkPlace(folder) {
+  const bad = [], say = (where, m) => bad.push(`${where}: ${m}`), read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8"));
+  let place, scene, size = 0;
+  for (const f of readdirSync(folder)) {
+    if (f === "buildings" || f === "businesses" || f === ".DS_Store") continue;
+    if (!FILES.test(f)) say(f, "isn't a file we use. Places hold data only, never code");
+    else size += statSync(join(folder, f)).size;
+  }
+  try { place = read("place.json"); scene = read("scene.json"); if (existsSync(join(folder, "facts.json"))) read("facts.json"); } catch (e) { return { bad: [`${folder}: ${e.message}`], edits: 0 }; }
+  if (size > 12 * MB) say("size", `${(size / MB).toFixed(1)} MB is over the 12 MB limit for one place`);
+  if (place.id !== relative("places", folder).replaceAll("\\", "/") && !folder.endsWith(place.id)) say("place.json", "\"id\" must match its folder");
+  for (const k of ["name", "country", "style"]) if (!text(place[k], 100)) say("place.json", `needs "${k}"`);
+  if (!["city", "park"].includes(place.kind)) say("place.json", "\"kind\" must be city or park");
+  if (!spot(place.center)) say("place.json", "\"center\" must be [latitude, longitude]");
+  if (place.kind === "city" && !(place.population >= MIN_PEOPLE) && !/college town|^Approved in /.test(place.qualifies ?? "")) say("place.json", `needs ${MIN_PEOPLE.toLocaleString("en-US")} people or more, a college, or a maintainer's approval`);
+  if (!place.sources?.some((s) => /OpenStreetMap/.test(s.name))) say("place.json", "must credit OpenStreetMap in \"sources\"");
+  if (!scene.buildings?.length && place.kind === "city") say("scene.json", "has no buildings");
+  const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) };
+  let edits = 0;
+  for (const [kind, test] of [["buildings", checkBuilding], ["businesses", checkBusiness]]) {
+    if (!existsSync(join(folder, kind))) continue;
+    for (const f of readdirSync(join(folder, kind))) {
+      if (f === ".DS_Store") continue;
+      edits++;
+      if (!f.endsWith(".json")) { say(`${kind}/${f}`, "must be a .json file"); continue; }
+      try { for (const m of test(read(`${kind}/${f}`), f, about)) say(`${kind}/${f}`, m); } catch (e) { say(`${kind}/${f}`, `can't be read: ${e.message}`); }
+    }
+  }
+  return { bad, edits };
+}
+
+export function check(target) {
+  let ok = true;
+  for (const folder of target ? [target.replace(/\/$/, "")] : placeFolders()) {
+    const { bad, edits } = checkPlace(folder);
+    console.log(`${bad.length ? "✗" : "✓"} ${folder}${edits ? ` (${edits} contributed)` : ""}`);
+    for (const m of bad) console.log(`    ${m}`);
+    if (bad.length) ok = false;
+  }
+  console.log(ok ? "\nEverything passes. You can open a pull request." : "\nFix the lines above, then run it again.");
+  return ok;
+}
