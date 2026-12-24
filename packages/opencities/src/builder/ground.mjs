@@ -125,19 +125,31 @@ export function photosAt(country, [lat, lon]) {
 /** Brightens deep shade, and holds back sand and white roofs, which would burn out. Takes and gives a brightness from 0 to 255. */
 export const evenLight = (l) => (l < 90 ? 34 + l * 0.86 : l < 170 ? 111.4 + (l - 90) * 1.05 : 195.4 + (l - 170) * 0.5);
 
-/** Fills the parts of a photo that were never taken: deep water, or plain country where `onLand` says there is land. Evens out the light in the rest. The spots are given from 0 to 1, from the left and the top. */
-export async function fillGaps(photo, onLand = () => false, sea = [58, 82, 88], land = [112, 118, 94]) {
-  const { data, info } = await sharp(photo).ensureAlpha().raw().toBuffer({ resolveWithObject: true }), out = Buffer.alloc(info.width * info.height * 3), STEP = 8, known = new Map();
-  const under = (x, y) => { const k = Math.floor(y / STEP) * 10000 + Math.floor(x / STEP); if (!known.has(k)) known.set(k, onLand((x + 0.5) / info.width, (y + 0.5) / info.height)); return known.get(k) ? land : sea; };
-  for (let y = 0, i = 0, k = 0; y < info.height; y++) for (let x = 0; x < info.width; x++, i += 4, k += 3) {
-    if (data[i + 3] > 127) { const l = (data[i] + data[i + 1] + data[i + 2]) / 3, to = evenLight(l), gain = to / Math.max(l, 12); for (let c = 0; c < 3; c++) out[k + c] = Math.min(255, l < 12 ? to : data[i + c] * gain); }
-    else { const fill = under(x, y); for (let c = 0; c < 3; c++) out[k + c] = fill[c]; }
+/** Fills the parts of a photo that were never taken: deep water, or plain country where `onLand` says there is land. Evens out the light in the rest, and takes out its yellow cast. Deep shade has no color of its own, so it turns green where `wooded` says there are trees and gray elsewhere. The spots are given from 0 to 1, from the left and the top. */
+export async function fillGaps(photo, { onLand = () => false, wooded = () => false, sea = [58, 82, 88], land = [112, 118, 94] } = {}) {
+  const { data, info } = await sharp(photo).ensureAlpha().raw().toBuffer({ resolveWithObject: true }), { width, height } = info, out = Buffer.alloc(width * height * 3), STEP = 8, known = new Map();
+  /** What a small square is: whether it is land or wooded, and how to fill a gap in it. The server also leaves out pure white, so a small gap on land is a white roof. */
+  const square = (x, y) => {
+    const c = Math.floor(x / STEP), r = Math.floor(y / STEP), k = r * 10000 + c;
+    if (!known.has(k)) {
+      const spot = [((c + 0.5) * STEP) / width, ((r + 0.5) * STEP) / height], dry = onLand(...spot);
+      let seen = 0, all = 0;
+      for (let b = Math.max(0, (r - 1) * STEP); b < Math.min(height, (r + 2) * STEP); b++) for (let a = Math.max(0, (c - 1) * STEP); a < Math.min(width, (c + 2) * STEP); a++) { all++; if (data[(b * width + a) * 4 + 3] > 127) seen++; }
+      known.set(k, { fill: !dry ? sea : seen > all * 0.4 ? [236, 234, 230] : land, shade: wooded(...spot) ? [0.84, 1.1, 0.8] : [1, 1, 1.02] });
+    }
+    return known.get(k);
+  };
+  for (let y = 0, i = 0, k = 0; y < height; y++) for (let x = 0; x < width; x++, i += 4, k += 3) {
+    const { fill, shade } = square(x, y);
+    if (data[i + 3] <= 127) { for (let c = 0; c < 3; c++) out[k + c] = fill[c]; continue; }
+    const l = (data[i] + data[i + 1] + data[i + 2]) / 3, to = evenLight(l), own = Math.min(1, Math.max(0, (l - 25) / 60)), blue = l < 150 ? 1.1 : Math.max(1, 1.1 - (l - 150) / 500);
+    for (let c = 0; c < 3; c++) out[k + c] = Math.min(255, to * (own * (data[i + c] / Math.max(l, 1)) * [0.99, 0.97, blue][c] + (1 - own) * shade[c]));
   }
-  return sharp(out, { raw: { width: info.width, height: info.height, channels: 3 } }).png({ compressionLevel: 1 }).toBuffer();
+  return sharp(out, { raw: { width, height, channels: 3 } }).png({ compressionLevel: 1 }).toBuffer();
 }
 
 /** Aerial photos of the ground, where a country shares them openly. */
-export async function photosFor([lat0, lon0], reach, folder, { country = "us", year, beyond = null, onLand } = {}) {
+export async function photosFor([lat0, lon0], reach, folder, { country = "us", year, beyond = null, onLand, wooded } = {}) {
   const kx = METERS * Math.cos((lat0 * Math.PI) / 180), widths = [reach * 0.2, reach * 0.46, reach * 1.05].map(Math.round);
   let brighter = 1;
   const shots = await Promise.all(["near", "mid", "far"].map(async (name, k) => {
@@ -152,13 +164,13 @@ export async function photosFor([lat0, lon0], reach, folder, { country = "us", y
       for (const [x, y] of at) pieces.push({ input: await get(3, size / 2, 2, x, y), left: (x * size) / 2, top: (y * size) / 2 });
       return sharp({ create: { width: size, height: size, channels: 4, background: "#0000" } }).composite(pieces).png().toBuffer();
     };
-    const got = await (wide ? quarters() : get(1, size).catch(quarters).catch(() => get(2, size))).catch(() => get(3, size / 2)), own = Boolean(PHOTOS[country].box), photo = sharp(own ? await fillGaps(got, onLand && ((u, v) => onLand([(u * 2 - 1) * w * 2, (1 - v * 2) * w * 2]))) : got);
+    const got = await (wide ? quarters() : get(1, size).catch(quarters).catch(() => get(2, size))).catch(() => get(3, size / 2)), own = Boolean(PHOTOS[country].box), photo = sharp(own ? await fillGaps(got, { onLand: onLand && ((u, v) => onLand([(u * 2 - 1) * w * 2, (1 - v * 2) * w * 2])), wooded: wooded && ((u, v) => wooded([(u * 2 - 1) * w * 2, (1 - v * 2) * w * 2])) }) : got);
     const { channels } = await photo.stats();
     if (channels[0].stdev < 3) throw new Error("The photo came back blank.");
     // Photos are darker and bluer than the scene's afternoon light.
     const lift = own ? 1 : Math.min(1.25, 118 / ((channels[0].mean + channels[1].mean + channels[2].mean) / 3));
     if (name === "far") brighter = lift;
-    const lit = photo.linear([lift * 1.03, lift, lift * 0.95], [4, 3, 0]);
+    const lit = own ? photo : photo.linear([lift * 1.03, lift, lift * 0.95], [4, 3, 0]);
     return { name, wide, lit: await lit.removeAlpha().png({ compressionLevel: 1 }).toBuffer() };
   }));
   const EVEN = 40, raw = (b, size) => (size ? sharp(b).resize(size, size, { fit: "fill" }) : sharp(b)).removeAlpha().raw().toBuffer({ resolveWithObject: true });

@@ -180,7 +180,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 ```
 
 - **What qualifies:** towns of 5,000 people or more, college towns, and national or major protected parks, in any country. For anything else, open an issue first. If a maintainer agrees, add `--approved "issue link"`.
-- `--at` centers the map on a landmark or on `"lat, lon"`. Parks usually need it.
+- `--at` centers the map on a landmark or on `"lat, lon"`. Parks usually need it. South of the equator, write it with an equals sign, such as `"--at=-22.944,-43.193"`, because of the minus sign.
 - **National parks** also get their mountains beyond the edge, waterfalls and the names of peaks. Tapping a name opens its page, like a building's, and `?building=n6256710614` links to it. `places/us/yosemite` is the example, and `BUILDING.md` has what it taught us.
 - `--name` sets a shorter name, such as `--name London` when the map says Greater London.
 - `--reach` is the distance in meters from the center to the edge, from 1000 to 8000. Above 6000, a map may draw more buildings.

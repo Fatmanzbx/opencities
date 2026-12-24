@@ -336,7 +336,12 @@ export const terrainFragment = /* glsl */ `
     // Blades and clumps of grass, close up.
     real *= 1.0 + wild * (0.55 * (rough(vPos.xz * 3.0) - 0.5) + 0.3 * (rough(vPos.xz * 0.7) - 0.5)) * (1.0 - smoothstep(20.0, 160.0, vDist));
     // A photo from above is only a smear on a wall, so steep rock is drawn, in the color the photo has around it.
-    float wall = 1.0 - smoothstep(0.42, 0.66, n.y);
+    float steep = n.y;
+    #ifndef COUNTRY
+    // City ground is coarser, so the foot of a rock face is broken up, or it would follow the triangles.
+    steep += 0.34 * (rough(vPos.xz / 14.0) - 0.5);
+    #endif
+    float wall = 1.0 - smoothstep(0.42, 0.66, steep);
     // Brush, stones and grass, where the photo runs out of detail.
     real *= 1.0 + wild * (0.42 * (rough(vPos.xz / 3.5) - 0.5) + 0.34 * (rough(vPos.xz / 16.0 + 9.0) - 0.5)) * (1.0 - smoothstep(700.0, 3200.0, vDist));
     if (wall > 0.0) {

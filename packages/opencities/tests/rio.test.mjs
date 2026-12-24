@@ -48,11 +48,15 @@ test("Rio's photos and mountains stay in Rio", async () => {
 });
 
 test("a photo's gaps become sea or land, never white", async () => {
-  const see = Buffer.from([0, 0, 0, 0, 100, 100, 100, 255]), out = await sharp(await fillGaps(await sharp(see, { raw: { width: 2, height: 1, channels: 4 } }).png().toBuffer())).raw().toBuffer();
+  const see = Buffer.from([0, 0, 0, 0, 100, 100, 100, 255]), out = await sharp(await fillGaps(await sharp(see, { raw: { width: 2, height: 1, channels: 4 } }).png().toBuffer(), { wooded: () => false })).raw().toBuffer();
   assert.deepEqual([...out.subarray(0, 3)], [58, 82, 88]);
-  assert.ok(Math.abs(out[3] - evenLight(100)) < 1.5);
-  const dry = await sharp(await fillGaps(await sharp(see, { raw: { width: 2, height: 1, channels: 4 } }).png().toBuffer(), () => true)).raw().toBuffer();
-  assert.deepEqual([...dry.subarray(0, 3)], [112, 118, 94]);
+  assert.ok(Math.abs(out[3] - evenLight(100) * 0.99) < 1.5);
+  const dry = await sharp(await fillGaps(await sharp(see, { raw: { width: 2, height: 1, channels: 4 } }).png().toBuffer(), { onLand: () => true })).raw().toBuffer();
+  assert.deepEqual([...dry.subarray(0, 3)], [236, 234, 230], "a small gap on land is a white roof");
+  const blank = await sharp(await fillGaps(await sharp({ create: { width: 4, height: 4, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toBuffer(), { onLand: () => true })).raw().toBuffer();
+  assert.deepEqual([...blank.subarray(0, 3)], [112, 118, 94], "a large one is country without a photo");
+  const dark = await sharp(await fillGaps(await sharp({ create: { width: 4, height: 4, channels: 4, background: { r: 6, g: 6, b: 6, alpha: 1 } } }).png().toBuffer(), { onLand: () => true, wooded: () => true })).raw().toBuffer();
+  assert.ok(dark[1] > dark[0] && dark[1] > dark[2], "shade in the woods is green");
   // Brighter stays brighter.
   for (let l = 1; l < 256; l++) assert.ok(evenLight(l) > evenLight(l - 1) && evenLight(l) <= 255);
 });

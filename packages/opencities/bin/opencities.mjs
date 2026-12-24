@@ -95,9 +95,9 @@ async function create(query) {
   }
   // Photos from last time still fit when the map covers the same ground. Delete far.webp to get new ones.
   const same = old?.photos && old.reach === reach && String(old.center) === String(center) && old.photoYear === photo.year && ["near", "mid", "far", ...(beyond && !aerial?.box ? ["beyond"] : [])].every((n) => existsSync(join(folder, `${n}.webp`)));
-  const shores = scene.land.map((r) => insideOf(Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]]))), onLand = (q) => shores.some((on) => on(q));
+  const within = (rings) => { const all = (rings ?? []).map((r) => { const ring = Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]]), xs = ring.map((q) => q[0]), ys = ring.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), insideOf(ring)]; }); return (q) => all.some(([a, b, c, d, on]) => q[0] >= a && q[1] >= b && q[0] <= c && q[1] <= d && on(q)); }, onLand = within(scene.land), wooded = within(scene.green);
   let photos = same ? old.photos : null;
-  if (!same && aerial) photos = await photosFor(center, reach, folder, { ...photo, beyond, onLand }).catch((e) => (say(`No aerial photo: ${e.message}`), null));
+  if (!same && aerial) photos = await photosFor(center, reach, folder, { ...photo, beyond, onLand, wooded }).catch((e) => (say(`No aerial photo: ${e.message}`), null));
   const names = old?.names ?? (await namesOf(place.osm).catch(() => null));
   const today = new Date().toISOString().slice(0, 10);
   const about = {

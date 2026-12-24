@@ -18,7 +18,7 @@
     },
     "ja": {
       "name": "リオデジャネイロ",
-      "region": "リオ デ ジャネイロ"
+      "region": "リオデジャネイロ"
     },
     "de": {
       "name": "Rio de Janeiro",
@@ -67,7 +67,7 @@
     "recorded": 29174,
     "floors": 89,
     "guessed": 1251,
-    "sections": 8476,
+    "sections": 8424,
     "bridges": 578,
     "trees": 58985,
     "mappedTrees": 12032,
@@ -112,6 +112,12 @@
       "license": "CC BY 4.0",
       "url": "https://www.arcgis.com/home/item.html?id=124f1607b57d4292af5c0dfc2ff8572c",
       "used": "Bare ground (2019), heights and setbacks of buildings (2013), and houses that the map doesn't have"
+    },
+    {
+      "name": "OpenCities, original landmark shapes",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/rio.mjs",
+      "used": "Shapes of the Sugarloaf cable car, Arcos da Lapa, Candelária, Theatro Municipal and Copacabana Palace"
     },
     {
       "name": "Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro, Mosaico 2024",
