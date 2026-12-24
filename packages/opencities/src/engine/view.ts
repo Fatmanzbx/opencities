@@ -175,7 +175,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   THREE.ColorManagement.enabled = false;
   await breath();
   if (gone()) { renderer.dispose(); box.remove(); life.signal.throwIfAborted(); }
-  const extras = { base: folder, photos: place.photos, left: drivesLeft(place.id), first: Boolean(plan), stream: streaming };
+  const from = (a: [number, number]): [number, number] => { const [x, y] = flatten(place.center)(a); return [x / 2, y / 2]; }, { near, mid } = place.photoSpots ?? {};
+  const taken = { ...(near && { near: from(near) }), ...(mid && { mid: from(mid) }) }, looked = [near, mid, place.view?.at, place.walk?.at].flatMap((a) => (a ? [from(a)] : [])).map(([x, y]): [number, number] => [x, -y]);
+  const extras = { base: folder, photos: place.photos, spots: taken, ...(place.photoSpots && looked.length && { focus: looked }), left: drivesLeft(place.id), first: Boolean(plan), stream: streaming };
   const city = await buildCity(data, STYLES[place.style] ?? STYLES.city, extras, breath).catch((error) => {
     renderer.dispose(); box.remove(); throw error;
   });
@@ -193,7 +195,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   /** Everything people can bump into, once the whole map is here. */
   const walls = () => (every ??= streaming ? Array.from(held.values()).flatMap(({ rows }) => solidIn(rows, true)) : here.flatMap((rows) => solidIn(rows, true)));
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
-  const up = place.view?.lookUp ?? 40, park = place.kind === "park";
+  const up = place.view?.lookUp ?? 40, park = place.kind === "park", clear = city.clear ?? CLEAR;
   const home = homeOf(place);
   const goal = { ...home }, cam = { ...home };
 
@@ -409,8 +411,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     const dt = Math.max(0, Math.min(0.05, (now - before) / 1000 || 0)), follow = still ? 1 : Math.min(1, dt * 9);
     before = now;
     for (const k of ["angle", "rise", "distance", "x", "z"] as const) cam[k] += (goal[k] - cam[k]) * follow;
-    if (person) { look.copy(person.step(dt, camera)); city.far.value = park ? CLEAR : 3200; city.follow(camera.position, look, 60); }
-    else { aim(); city.far.value = Math.max(hazeAt(cam.distance), park ? CLEAR : 0); city.follow(camera.position, look, cam.distance); }
+    if (person) { look.copy(person.step(dt, camera)); city.far.value = park ? clear : 3200; city.follow(camera.position, look, 60); }
+    else { aim(); city.far.value = Math.max(hazeAt(cam.distance), park ? clear : 0); city.follow(camera.position, look, cam.distance); }
     updateDemand();
     if (changedSquares) {
       changedSquares = false;
@@ -659,7 +661,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       for (const step of city.first()) { step(); await breath(); life.signal.throwIfAborted(); }
       buildingStream = stream({ budget: city.closeUp.small ? 90_000_000 : 150_000_000, requests: 6, load: loadSquare, mount: mountSquare, change });
       aim();
-      city.far.value = Math.max(hazeAt(cam.distance), park ? CLEAR : 0);
+      city.far.value = Math.max(hazeAt(cam.distance), park ? clear : 0);
       updateDemand();
       // A stalled connection must not hold the usable ground map behind every retry.
       await whenSettled(buildingStream, 2500);

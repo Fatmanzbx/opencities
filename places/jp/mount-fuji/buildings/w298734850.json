@@ -1,0 +1,169 @@
+{
+  "id": "w298734850",
+  "name": "Gogoen Rest House",
+  "by": "william-wei-zhu",
+  "facts": {
+    "material": {
+      "value": "Timber front with balconies, under a red gable roof",
+      "source": "https://commons.wikimedia.org/wiki/Category:Fuji_Subaru_Line_5th_Station",
+      "checked": "2026-12-24"
+    }
+  },
+  "shapeSources": [
+    "https://commons.wikimedia.org/wiki/Category:Fuji_Subaru_Line_5th_Station",
+    "https://www.openstreetmap.org/way/298734850"
+  ],
+  "notes": "The front, balconies and roof follow openly licensed photos. No source gives the height, so it is estimated from the three floors in the photos.",
+  "sections": [
+    {
+      "outline": [
+        [
+          35.3946867,
+          138.7330575
+        ],
+        [
+          35.3944682,
+          138.732956
+        ],
+        [
+          35.3943941,
+          138.7331962
+        ],
+        [
+          35.3946126,
+          138.7332976
+        ]
+      ],
+      "top": 14.2,
+      "wall": "#7a5038",
+      "roofColor": "#9c3b35",
+      "windows": "bands",
+      "roof": "gable",
+      "roofHeight": 3.8
+    },
+    {
+      "outline": [
+        [
+          35.3947544,
+          138.7331431
+        ],
+        [
+          35.394672,
+          138.7331049
+        ],
+        [
+          35.3946113,
+          138.7333017
+        ],
+        [
+          35.3946936,
+          138.7333399
+        ]
+      ],
+      "top": 7.4,
+      "wall": "#6e4a36",
+      "roofColor": "#8d8a84",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          35.3944673,
+          138.7329591
+        ],
+        [
+          35.3944538,
+          138.7329529
+        ],
+        [
+          35.3943817,
+          138.7331868
+        ],
+        [
+          35.3943951,
+          138.7331931
+        ]
+      ],
+      "base": 3.3,
+      "top": 3.55,
+      "wall": "#8d6247",
+      "roofColor": "#8d6247",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          35.3944555,
+          138.7329537
+        ],
+        [
+          35.3944538,
+          138.7329529
+        ],
+        [
+          35.3943817,
+          138.7331868
+        ],
+        [
+          35.3943833,
+          138.7331876
+        ]
+      ],
+      "base": 3.55,
+      "top": 4.5,
+      "wall": "#8d6247",
+      "roofColor": "#8d6247",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          35.3944673,
+          138.7329591
+        ],
+        [
+          35.3944538,
+          138.7329529
+        ],
+        [
+          35.3943817,
+          138.7331868
+        ],
+        [
+          35.3943951,
+          138.7331931
+        ]
+      ],
+      "base": 6.6,
+      "top": 6.85,
+      "wall": "#8d6247",
+      "roofColor": "#8d6247",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          35.3944555,
+          138.7329537
+        ],
+        [
+          35.3944538,
+          138.7329529
+        ],
+        [
+          35.3943817,
+          138.7331868
+        ],
+        [
+          35.3943833,
+          138.7331876
+        ]
+      ],
+      "base": 6.85,
+      "top": 7.8,
+      "wall": "#8d6247",
+      "roofColor": "#8d6247",
+      "windows": "none"
+    }
+  ]
+}

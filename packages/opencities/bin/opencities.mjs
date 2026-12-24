@@ -38,7 +38,7 @@ const HELP = `OpenCities: build our cities in 3D, together.
       --credit "Project name"  --notes "What was estimated"
   opencities check [places/us/portland]   Check one place, or all of them
 `;
-const { values, positionals: [command, target, file] } = parseArgs({ allowPositionals: true, options: { at: { type: "string" }, reach: { type: "string" }, extract: { type: "string" }, approved: { type: "string" }, most: { type: "string" }, "photo-year": { type: "string" }, name: { type: "string" }, ...Object.fromEntries(["building", "by", "source", "license", "turn", "scale", "replaces", "credit", "notes"].map((k) => [k, { type: "string" }])), partly: { type: "boolean" }, help: { type: "boolean", short: "h" } } });
+const { values, positionals: [command, target, file] } = parseArgs({ allowPositionals: true, options: { at: { type: "string" }, reach: { type: "string" }, extract: { type: "string" }, approved: { type: "string" }, near: { type: "string" }, mid: { type: "string" }, most: { type: "string" }, "photo-year": { type: "string" }, name: { type: "string" }, ...Object.fromEntries(["building", "by", "source", "license", "turn", "scale", "replaces", "credit", "notes"].map((k) => [k, { type: "string" }])), partly: { type: "boolean" }, help: { type: "boolean", short: "h" } } });
 const say = (...m) => console.log(...m);
 
 async function create(query) {
@@ -48,7 +48,7 @@ async function create(query) {
   const { tallSpots, wideWater } = await import("../src/builder/bare.mjs");
   const { insideOf } = await import("../src/builder/geo.mjs");
   const { canopyFor } = await import("../src/builder/canopy.mjs");
-  const { LOCAL } = await import("../src/builder/sections.mjs");
+  const { LOCAL, TREELINE } = await import("../src/builder/sections.mjs");
   const { addRecords, cityGround, cityTrees, groundCredit, hasMountains, needsBare } = await import("../src/builder/records.mjs");
   const place = await lookUp(query);
   if (!place) throw new Error(`Nothing called "${query}" was found. Try adding the state or country.`);
@@ -60,6 +60,10 @@ async function create(query) {
   const center = (values.at ? await spot(values.at) : place.center).map((n) => Math.round(n * 1e5) / 1e5);
   const reach = Math.min(FURTHEST, Math.max(1000, Number(values.reach) || reachOf(place)));
   const most = Math.min(mostFor(FURTHEST), Number(values.most) || old?.most || mostFor(reach));
+  // On a wide map, the sharper photos can show the sights instead of whatever lies in the middle.
+  const spots = { ...old?.photoSpots };
+  for (const k of ["near", "mid"]) if (values[k]) spots[k] = await spot(values[k]);
+  const looked = Object.keys(spots).length ? [...Object.values(spots), ...[old?.view?.at, old?.walk?.at].filter(Boolean)] : [];
   let rule = qualifies(place);
   // A small town may still be a college town, which only the map can say.
   const maybe = place.kind === "city" && !rule.ok;
@@ -80,26 +84,29 @@ async function create(query) {
   if (records) say(`Added ${records.added} heights from official records.`);
   if (records?.differ?.length) say(`${records.differ.length} heights on the map are far from the official ones, so check these by hand: ${records.differ.slice(0, 25).join(", ")}`);
   const contributed = (kind) => { const from = join(folder, kind); return existsSync(from) ? readdirSync(from).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(from, f), "utf8"))) : []; };
+  if (looked.length) looked.push(...contributed("buildings").flatMap((b) => (b.sections?.length ? [b.sections[0].outline[0]] : [])));
   const bridges = contributed("bridges"), models = contributed("models");
   const park = place.kind === "park", mountains = park || hasMountains(center), aerial = photosAt(place.code, center);
   const known = await cityGround(center, box, say, map.ground.filter((e) => e.tags?.highway)).catch((e) => (say(`The country's own ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)), surveyor = known && groundCredit(center);
-  const { hills, relief, survey } = await hillsFor(center, halfOf(reach), stepFor(halfOf(reach), mountains ? 20 : 32), { survey: park && place.code === "us", say, known, tall: needsBare(center) ? tallSpots([...map.buildings, ...map.parts]) : null, lakes: needsBare(center) ? wideWater(map.ground, center) : [] });
+  // Summits whose height the map knows, for ground heights that blur them.
+  const peaks = park ? map.ground.filter((e) => e.type === "node" && e.tags?.natural === "peak" && Number(e.tags.ele) > 0).map((e) => ({ lat: e.lat, lon: e.lon, height: Number(e.tags.ele) })) : [];
+  const { hills, relief, survey } = await hillsFor(center, halfOf(reach), stepFor(halfOf(reach), mountains ? 20 : 32), { survey: park && place.code === "us", say, known, peaks, tall: needsBare(center) ? tallSpots([...map.buildings, ...map.parts]) : null, lakes: needsBare(center) ? wideWater(map.ground, center) : [] });
   // Mountains don't stop at the map's edge, so the country around a park, or a city like Rio de Janeiro, is drawn too.
   const beyond = mountains && hills && relief > 250 ? await beyondFor(center, hills).catch((e) => (say(`The country beyond the map couldn't be read: ${e.message}`), null)) : null;
   // No photo reaches past the city that took it.
   if (beyond && aerial?.box) beyond.bare = true;
-  const photo = { country: place.code, year: values["photo-year"] ?? old?.photoYear };
+  const photo = { country: place.code, year: values["photo-year"] ?? old?.photoYear, at: spots };
   const canopy = aerial?.leaves ? await canopyFor(center, halfOf(reach), parksIn(map, center), photo).catch((e) => (say(`Treetops couldn't be read from the aerial photo: ${e.message}`), null)) : null;
   // Without the counts, every peak and fall that Wikidata has is taken as equally known.
   const sights = park ? map.ground.filter((e) => e.type === "node" && (e.tags?.natural === "peak" || e.tags?.waterway === "waterfall") && e.tags.wikidata).map((e) => e.tags.wikidata) : [];
   const fame = await fameOf(sights).catch((e) => (say(`How well known each peak is couldn't be read, so they all count the same: ${e.message}`), Object.fromEntries(sights.map((q) => [q, 2]))));
-  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, models, planted: own?.list, canopy, beyond, fame, most, home: LOCAL[place.code]?.home, towers: LOCAL[place.code]?.towers, more: records?.houses });
+  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, models, planted: own?.list, canopy, beyond, fame, most, looked, treeline: TREELINE[id], home: LOCAL[place.code]?.home, towers: LOCAL[place.code]?.towers, more: records?.houses });
   if (hills) {
     // Hills are drawn only where there is land.
     if (!scene.land.length) { const h = half * 2; scene.inland = true; scene.land = [[-h, -h, h, -h, h, h, -h, h]]; }
   }
   // Photos from last time still fit when the map covers the same ground. Delete far.webp to get new ones.
-  const same = old?.photos && old.reach === reach && String(old.center) === String(center) && old.photoYear === photo.year && ["near", "mid", "far", ...(beyond && !aerial?.box ? ["beyond"] : [])].every((n) => existsSync(join(folder, `${n}.webp`)));
+  const same = old?.photos && old.reach === reach && String(old.center) === String(center) && old.photoYear === photo.year && JSON.stringify(old.photoSpots ?? {}) === JSON.stringify(spots) && ["near", "mid", "far", ...(beyond && !aerial?.box ? ["beyond"] : [])].every((n) => existsSync(join(folder, `${n}.webp`)));
   const within = (rings) => { const all = (rings ?? []).map((r) => { const ring = Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]]), xs = ring.map((q) => q[0]), ys = ring.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), insideOf(ring)]; }); return (q) => all.some(([a, b, c, d, on]) => q[0] >= a && q[1] >= b && q[0] <= c && q[1] <= d && on(q)); }, onLand = within(scene.land), wooded = within(scene.green);
   let photos = same ? old.photos : null;
   if (!same && aerial) photos = await photosFor(center, reach, folder, { ...photo, beyond, onLand, wooded }).catch((e) => (say(`No aerial photo: ${e.message}`), null));
@@ -108,7 +115,7 @@ async function create(query) {
   const about = {
     id, name: place.name, region: old?.region ?? place.region, country: place.country, ...(names && { names }), kind: place.kind, center, reach,
     population: place.population, populationSource: place.populationSource, qualifies: rule.ok ? rule.why : `Approved in ${values.approved}`,
-    osm: place.osm, wikidata: place.wikidata, style: old?.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old?.maintainers ?? [], photos, ...(photos && photo.year && { photoYear: photo.year }), ...(most !== mostFor(reach) && { most }), counts, relief: Math.round(relief), built: today, added: old ? old.added : today, ...(old?.view && { view: old.view }), ...(old?.walk && { walk: old.walk }), ...(old?.unfinished && { unfinished: old.unfinished }),
+    osm: place.osm, wikidata: place.wikidata, style: old?.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old?.maintainers ?? [], photos, ...(photos && photo.year && { photoYear: photo.year }), ...(looked.length && { photoSpots: spots }), ...(most !== mostFor(reach) && { most }), counts, relief: Math.round(relief), built: today, added: old ? old.added : today, ...(old?.view && { view: old.view }), ...(old?.walk && { walk: old.walk }), ...(old?.unfinished && { unfinished: old.unfinished }),
     sources: [
       { name: "OpenStreetMap contributors", license: "ODbL-1.0", url: "https://www.openstreetmap.org/copyright", used: "Buildings, streets, water, parks" },
       { name: "Terrain Tiles (Mapzen, hosted by AWS)", license: "Various open licenses", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", used: survey ? "The mountains beyond the map" : surveyor ? "Ground heights along the water" : "Ground heights" },

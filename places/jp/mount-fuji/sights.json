@@ -1,0 +1,17 @@
+{"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"2026-12-24",
+"sights":{
+"n3703211251":{"kind":"fall","name":"Shiraito Falls","at":[35.312991,138.5872234],"height":20,"wikidata":"Q38411","names":{"zh":"白系瀑布","es":"Catarata Shiraito","fr":"chutes de Shiraito","ja":"白糸の滝","de":"Shiraito-Wasserfall","it":"cascate Shiraito","ko":"시라이토 폭포"}},
+"n735512257":{"kind":"fall","name":"Otodome Falls","at":[35.3123845,138.5892128],"height":25,"wikidata":"Q38151","names":{"zh":"音止瀑布","fr":"chutes d'Otodome","ja":"音止めの滝","ko":"오토도메 폭포"}},
+"n599156790":{"kind":"peak","name":"Mount Hoei","at":[35.3429392,138.752078],"elevation":2693,"wikidata":"Q19900675","names":{"zh":"寶永山","fr":"mont Hōei","ja":"宝永山","de":"Hōei","ko":"호에이산"}},
+"n6369656489":{"kind":"peak","name":"Mount Omuro","at":[35.440833,138.653611],"elevation":1468,"wikidata":"Q11434369","names":{"zh":"大室山","ja":"大室山"}},
+"n1971563467":{"kind":"peak","name":"Mt. Mitsutōge","at":[35.5493699,138.8091716],"elevation":1785,"wikidata":"Q11353973","names":{"zh":"三峠","fr":"mont Mitsutōge","ja":"三つ峠"}},
+"n1259575952":{"kind":"peak","name":"Mt. Shakushi","at":[35.4851677,138.8662064],"elevation":1598,"wikidata":"Q11523566","names":{"ja":"杓子山"}},
+"n873531353":{"kind":"peak","name":"Kengamine","at":[35.3606812,138.7273506],"elevation":3776,"wikidata":"Q11397889","names":{"zh":"劍峰","fr":"Kengamine du mont Fuji","ja":"剣ヶ峰"}},
+"n1863871113":{"kind":"peak","name":"Mt.Ishiwari","at":[35.4504893,138.9013198],"elevation":1413,"wikidata":"Q31517170","names":{"ja":"石割山"}},
+"n3457816999":{"kind":"peak","name":"Hakusandake Peak","at":[35.3665692,138.729543],"elevation":3756,"wikidata":"Q31517251","names":{"ja":"白山岳"}},
+"n3045444677":{"kind":"peak","name":"Kofuji","at":[35.3735073,138.7791618],"elevation":1906,"wikidata":"Q31454848","names":{"ja":"小富士"}},
+"n5368075499":{"kind":"peak","name":"Mt. Kurotake","at":[35.5520497,138.7494224],"elevation":1793,"wikidata":"Q11678143","names":{"zh":"黑岳","ja":"黒岳"}},
+"n6246150825":{"kind":"peak","name":"十二ヶ岳","at":[35.5196577,138.691394],"elevation":1683,"wikidata":"Q114496052"},
+"n2803019281":{"kind":"peak","name":"Mt. Ryugatake","at":[35.4466419,138.5836659],"elevation":1485,"wikidata":"Q31691311","names":{"fr":"mont du Dragon","ja":"竜ケ岳"}},
+"n6369924730":{"kind":"peak","name":"Nount Igadono","at":[35.431582,138.6864709],"elevation":1485,"wikidata":"Q31454857","names":{"ja":"伊賀殿山"}}
+}}

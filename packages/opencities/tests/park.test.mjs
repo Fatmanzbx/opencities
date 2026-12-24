@@ -4,8 +4,10 @@ import { checkSights, checkWild } from "../src/check.mjs";
 import { labelled, match } from "../src/builder/sights.mjs";
 import { downhill, dropOn, fallsFrom, streamThrough } from "../src/builder/falls.mjs";
 import { inside, insideOf } from "../src/builder/geo.mjs";
-import { believable, stepsOf, toneOf } from "../src/builder/ground.mjs";
-import { nearRoads, tooSteep } from "../src/builder/scene.mjs";
+import { believable, PHOTOS, photosAt, raisePeaks, stepsOf, toneOf } from "../src/builder/ground.mjs";
+import { fromTiles, sharpen } from "../src/builder/japan.mjs";
+import sharp from "sharp";
+import { buildScene, nearRoads, tooSteep } from "../src/builder/scene.mjs";
 
 /** A plateau at 300 m, a wall at x = 0 that drops 200 m in 20 half meters, and a valley. */
 const wall = ([x]) => (x <= 0 ? 300 : x >= 20 ? 100 : 300 - x * 10);
@@ -98,4 +100,46 @@ test("a sight's page needs a name and a spot", () => {
   const file = (s) => ({ license: "ODbL", read: "2026-12-24", sights: { n1: { kind: "peak", name: "Bald Rock", at: [1, 2], ...s } } });
   assert.deepEqual(checkSights(file({})), []);
   for (const bad of [{ name: "" }, { at: [1] }, { kind: "hill" }, { website: "javascript:alert(1)" }] ) assert.equal(checkSights(file(bad)).length, 1);
+});
+
+test("a blurred summit is raised to its recorded height, and never lowered", () => {
+  const N = 101, up = Array.from({ length: N * N }, (_, k) => 3700 - Math.hypot((k % N) - 50, Math.floor(k / N) - 50) * 20), peak = { lat: 35.36, lon: 138.73 };
+  const raised = raisePeaks(up, N, 1000, [35.36, 138.73], [{ ...peak, height: 3776 }, { ...peak, height: 3776 }]);
+  assert.ok(Math.abs(Math.max(...raised) - 3776) < 0.01);
+  assert.equal(raised[0], up[0]);
+  for (const height of [3600, 4200, NaN]) assert.deepEqual(raisePeaks(up, N, 1000, [35.36, 138.73], [{ ...peak, height }]), up);
+});
+
+test("Fuji has photos, and Tokyo stays as it was", () => {
+  assert.equal(photosAt("jp", [35.425, 138.745]), PHOTOS.jp);
+  assert.equal(photosAt("jp", [35.68, 139.76]), null);
+});
+
+test("map tiles are joined in the right place", async () => {
+  // Each tile is one flat color made from its own numbers.
+  const tile = (z, x, y) => `${z}/${x}/${y}`, asked = [];
+  const read = async (address) => { asked.push(address); const [, x, y] = address.split("/").map(Number); return sharp({ create: { width: 256, height: 256, channels: 3, background: { r: x % 256, g: y % 256, b: 7 } } }).png().toBuffer(); };
+  const z = 14, all = 2 ** z, lon = (x) => (x / all) * 360 - 180, lat = (y) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / all))) * 180) / Math.PI;
+  const x = 14505, y = 6465, out = await fromTiles(tile, [lon(x), lat(y + 2), lon(x + 2), lat(y)], 64, [14, 14], read), at = (i, j) => [...out.subarray((j * 64 + i) * 3, (j * 64 + i) * 3 + 3)];
+  assert.ok(asked.every((a) => a.startsWith("14/")));
+  assert.deepEqual([at(5, 5), at(58, 5), at(5, 58), at(58, 58)], [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]].map(([a, b]) => [a % 256, b % 256, 7]));
+});
+
+test("a sharp photo adds detail to forest, and almost none to snow", () => {
+  const change = (v) => sharpen(Buffer.from([v, v, v]), Buffer.from([150, 150, 150]), Buffer.from([100, 100, 100]))[0] / v;
+  assert.ok(change(80) > 1.3);
+  assert.ok(change(200) < 1.13);
+  assert.equal(sharpen(Buffer.from([90, 80, 70]), Buffer.from([60, 60, 60]), Buffer.from([60, 60, 60])).toString("hex"), "5a5046");
+});
+
+test("above the tree line there are no trees, and huts are one low story", () => {
+  const across = 101, half = 1050, up = Array.from({ length: across * across }, (_, k) => 2000 + (k % across) * 10), at = (e, n) => ({ lat: 35 + n / 111320, lon: 138 + e / (111320 * Math.cos((35 * Math.PI) / 180)) });
+  const square = (e, n, r) => [at(e - r, n - r), at(e + r, n - r), at(e + r, n + r), at(e - r, n + r), at(e - r, n - r)], box = (id, e, r, tags) => ({ type: "way", id, tags, geometry: square(e, 0, r) });
+  const map = { buildings: [box(1, 600, 20, { building: "yes" }), box(2, -600, 20, { building: "yes" })], parts: [], ground: [box(3, 0, 900, { natural: "wood" })] };
+  const { scene, trees } = buildScene({ center: [35, 138], reach: 1000, kind: "park", map, hills: { half, across, low: 2000, steps: stepsOf(up, 2000) }, looked: [[35, 138]], treeline: 2500 });
+  const [hut, lodge] = ["w1", "w2"].map((id) => scene.buildings.find((b) => b[0] === id)[1] / 2);
+  assert.ok(hut < 5 && lodge > 7, `${hut} and ${lodge}`);
+  const east = Array.from(new Int16Array(trees.buffer, trees.byteOffset, trees.length / 2)).filter((_, i) => i % 3 === 0);
+  assert.ok(east.length > 500);
+  assert.ok(east.every((x) => x / 2 < 10), "none on the high side");
 });

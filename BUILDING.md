@@ -190,6 +190,12 @@ Philadelphia uses the same square files as Paris and Yosemite. In Philadelphia, 
   - **Labels** show the peaks and falls that the most Wikipedias write about, up to eight at once, and falls without an article by their height, and never through a hill.
   - **Every name opens a page.** `npm run sights` matches each peak and waterfall named on the map to its OpenStreetMap node, then to Wikidata. A sight without a `wikidata` tag still gets a page, with less to say, so adding the tag on OpenStreetMap helps everyone. The view turns to the side where the ground falls away, because a summit often stands far behind its famous wall, as El Capitan's does.
   - **Trees** stand nearest the roads and lowest in the valley first, because a park has more than can be drawn. They are conifers when the style says `conifers`.
+  - **A wide map needs to know where people look from.** On Mount Fuji's map, the summit and the lake viewpoints are 17 km apart, with forest in the middle. `--near` and `--mid` put the sharper photos on the sights, and `photoSpots` in `place.json` keeps them for the next rebuild. Buildings and trees are then fullest around those spots, the opening view and the walking start.
+  - **Clear air:** haze hides everything past about 14 km. `clear` in a style moves it further out, so Fuji can be seen from the lake.
+  - **Photos pieced together from many years look like a quilt.** Around Fuji, neighboring pieces of Japan's aerial photo come from different seasons, and one has clouds. `builder/japan.mjs` takes the color from one clear day of the Sentinel-2 satellite, and only the fine detail from the aerial photo. The snow on the summit is what lay there on May 17, 2023.
+  - **Summits come out low.** The open terrain tiles cut off sharp tops, so `raisePeaks` lifts each one to the height the map gives.
+  - **Trees stop at the tree line.** Add it to `TREELINE` in `builder/sections.mjs`, with its source. Buildings above it become one low story, because the usual estimates put office blocks beside Fuji's summit shrine.
+  - **In a park, mappers count the floors of hotels first.** Too few known heights would make every large building as tall as a hotel, so the builder ignores them when they are under 5 percent.
   - **Building heights** are nearly all estimates. `npm run measure` relies on a list of scans that leaves Yosemite out, though USGS has the 2019 scan as separate files.
 - **Hong Kong has its own country code,** `hk`, but the map files it under China. `countryOf` in `builder/places.mjs` sets it, because the code decides the folder, the side of the road people drive on and the name in each language. Macau would need the same.
 - **Places outside the US:** the builder uses the style's ground colors where it has no aerial photos. In Vancouver, we subtracted [LidarBC](https://lidar.gov.bc.ca/) ground heights from surface heights inside each footprint to estimate roofs. The City's [2009 survey](https://opendata.vancouver.ca/explore/dataset/building-footprints-2009/) separates wings of older landmarks. Check newer construction against the scan.
@@ -202,7 +208,7 @@ Philadelphia uses the same square files as Paris and Yosemite. In Philadelphia, 
 | `npm run measure` reads only US scans | Add other countries' public scans to `builder/scan.mjs`, or their official heights to `builder/records.mjs` |
 | Buildings newer than the scan keep their map height, which can be wrong | Official records, or a newer scan |
 | Window patterns, and most wall colors, are typical and not real | Read them from openly licensed photos, and record which ones are real |
-| Aerial photos cover only the lower 48 US states, France and Rio de Janeiro | Add a country to `PHOTOS` in `builder/ground.mjs` |
+| Aerial photos cover only the lower 48 US states, France, Rio de Janeiro and Mount Fuji | Add a country to `PHOTOS` in `builder/ground.mjs` |
 | Ground heights are 20 to 32 m apart, and outside US parks cliffs look soft. Arches, caves and overhangs can't be drawn | Finer ground near famous spots, separate models for them, and other countries' elevation surveys |
 | Outside the US, bridge road heights are estimated from the water they cross and a typical slope | Read them from other countries' scans |
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |

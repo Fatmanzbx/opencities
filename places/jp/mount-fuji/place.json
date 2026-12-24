@@ -1,0 +1,126 @@
+{
+  "id": "jp/mount-fuji",
+  "name": "Mount Fuji",
+  "region": "Yamanashi and Shizuoka",
+  "country": "Japan",
+  "names": {
+    "zh": {
+      "name": "富士山",
+      "region": "山梨县和静冈县"
+    },
+    "es": {
+      "name": "Monte Fuji",
+      "region": "Yamanashi y Shizuoka"
+    },
+    "fr": {
+      "name": "Mont Fuji",
+      "region": "Yamanashi et Shizuoka"
+    },
+    "ja": {
+      "name": "富士山",
+      "region": "山梨県・静岡県"
+    },
+    "de": {
+      "name": "Fuji",
+      "region": "Yamanashi und Shizuoka"
+    },
+    "pt": {
+      "name": "Monte Fuji",
+      "region": "Yamanashi e Shizuoka"
+    },
+    "it": {
+      "name": "Monte Fuji",
+      "region": "Yamanashi e Shizuoka"
+    },
+    "ko": {
+      "name": "후지산",
+      "region": "야마나시현·시즈오카현"
+    },
+    "hi": {
+      "name": "माउंट फ़ूजी",
+      "region": "यामानाशी और शिज़ुओका"
+    }
+  },
+  "kind": "park",
+  "center": [
+    35.425,
+    138.745
+  ],
+  "reach": 14000,
+  "population": null,
+  "populationSource": null,
+  "qualifies": "Mount Fuji is a protected national or major park.",
+  "osm": "relation/10621048",
+  "wikidata": "Q1137542",
+  "style": "fuji",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    2800,
+    6440,
+    14700
+  ],
+  "photoSpots": {
+    "near": [
+      35.507,
+      138.775
+    ],
+    "mid": [
+      35.3606,
+      138.7274
+    ]
+  },
+  "counts": {
+    "mapped": 72310,
+    "drawn": 44200,
+    "recorded": 3,
+    "floors": 84,
+    "guessed": 44113,
+    "sections": 35,
+    "bridges": 253,
+    "trees": 90085,
+    "mappedTrees": 85
+  },
+  "relief": 2087,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "view": {
+    "at": [
+      35.512,
+      138.757
+    ],
+    "facing": 189,
+    "distance": 4200,
+    "rise": 0.16,
+    "lookUp": 420
+  },
+  "walk": {
+    "at": [
+      35.52309,
+      138.74673
+    ],
+    "facing": 186,
+    "rise": -0.05
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2023, and GSI Japan photos edited by OpenCities",
+      "license": "Copernicus Sentinel data terms (free, full and open), and Public Data License 1.0 (Japan), compatible with CC BY 4.0",
+      "url": "https://maps.gsi.go.jp/development/ichiran.html",
+      "used": "Aerial photos"
+    }
+  ]
+}
