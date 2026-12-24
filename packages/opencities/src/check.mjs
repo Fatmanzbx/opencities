@@ -82,16 +82,18 @@ export function checkBusiness(b, file, { center, reach, outlines }) {
   return bad;
 }
 
-const BRIDGE = ["id", "name", "by", "type", "facts", "deck", "width", "color", "towerColor", "legs", "legThickness", "towerWidth", "crossbars", "braced", "cables", "lowest", "towers", "ends", "shapeSources", "notes"];
+const BRIDGE = ["id", "name", "by", "type", "facts", "deck", "width", "color", "towerColor", "legs", "legThickness", "towerWidth", "crossbars", "braced", "cables", "lowest", "stays", "backStays", "towers", "ends", "shapeSources", "notes"];
 export function checkBridge(b, file) {
   const bad = [], say = (m) => m && bad.push(m), size = (v, most) => typeof v === "number" && v > 0 && v <= most;
   if (!NAME.test(b.id ?? "") || file !== `${b.id}.json`) say("\"id\" must be simple, such as brooklyn-bridge, and match the file name");
   for (const k of Object.keys(b)) if (!BRIDGE.includes(k)) say(`"${k}" isn't a field we use`);
   for (const [k, n] of [["name", 120], ["by", 60]]) if (!text(b[k], n)) say(`needs "${k}"`);
-  if (!["suspension", "truss"].includes(b.type)) say("\"type\" must be suspension or truss");
+  if (!["suspension", "truss", "stayed"].includes(b.type)) say("\"type\" must be suspension, truss or stayed");
   if (!size(b.deck, 200)) say("needs \"deck\", the road's height over the water in meters");
   if (!size(b.width, 100)) say("needs \"width\" in meters");
   if (b.legs !== undefined && !(Number.isInteger(b.legs) && b.legs >= 2 && b.legs <= 6)) say("\"legs\" must be from 2 to 6");
+  if (b.stays !== undefined && !(Number.isInteger(b.stays) && b.stays >= 2 && b.stays <= 40)) say("\"stays\" must be from 2 to 40");
+  if (b.backStays !== undefined && !["middle", "sides"].includes(b.backStays)) say("\"backStays\" must be middle or sides");
   for (const c of ["color", "towerColor"]) if ((c === "color" || b[c] !== undefined) && !HEX.test(b[c] ?? "")) say(`"${c}" must be a color such as #a89b88`);
   if (!Array.isArray(b.towers) || b.towers.length < 2 || b.towers.length > 12 || !b.towers.every((t) => spot(t?.at) && t.top > b.deck && t.top <= 400)) say("needs \"towers\", at least two, each with \"at\" and a \"top\" above the road");
   if (!Array.isArray(b.ends) || b.ends.length !== 2 || !b.ends.every(spot)) say("needs \"ends\", the two spots where its cables or trusses meet the ground");

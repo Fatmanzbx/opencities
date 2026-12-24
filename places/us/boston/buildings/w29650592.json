@@ -1,0 +1,285 @@
+{
+  "id": "w29650592",
+  "name": "Old North Church",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 58,
+      "source": "https://en.wikipedia.org/wiki/Old_North_Church",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "1723",
+      "source": "https://en.wikipedia.org/wiki/Old_North_Church",
+      "checked": "2026-12-23"
+    },
+    "style": {
+      "value": "Georgian",
+      "source": "https://en.wikipedia.org/wiki/Old_North_Church",
+      "checked": "2026-12-23"
+    },
+    "use": {
+      "value": "Church",
+      "source": "https://en.wikipedia.org/wiki/Old_North_Church",
+      "checked": "2026-12-23"
+    },
+    "address": {
+      "value": "191–193 Salem Street",
+      "source": "https://en.wikipedia.org/wiki/Old_North_Church",
+      "checked": "2026-12-23"
+    }
+  },
+  "shapeSources": [
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://www.openstreetmap.org/way/29650592",
+    "https://en.wikipedia.org/wiki/Old_North_Church"
+  ],
+  "notes": "The tower's steps come from the laser scan, which misses the thin top of the steeple. That top follows the published height. Colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          42.3664217,
+          -71.0545074
+        ],
+        [
+          42.3663902,
+          -71.0545378
+        ],
+        [
+          42.3663363,
+          -71.0545803
+        ],
+        [
+          42.3663049,
+          -71.0546046
+        ],
+        [
+          42.3662106,
+          -71.0543858
+        ],
+        [
+          42.366242,
+          -71.0543554
+        ],
+        [
+          42.3662914,
+          -71.0543189
+        ],
+        [
+          42.3663273,
+          -71.0542946
+        ],
+        [
+          42.3663408,
+          -71.0543189
+        ]
+      ],
+      "top": 17.5,
+      "roof": "gable",
+      "roofHeight": 5,
+      "wall": "#97604e",
+      "roofColor": "#dddddd"
+    },
+    {
+      "outline": [
+        [
+          42.3662959,
+          -71.0543433
+        ],
+        [
+          42.3662914,
+          -71.0543676
+        ],
+        [
+          42.366269,
+          -71.0543797
+        ],
+        [
+          42.366251,
+          -71.0543676
+        ],
+        [
+          42.366242,
+          -71.0543554
+        ],
+        [
+          42.366242,
+          -71.0543433
+        ],
+        [
+          42.366242,
+          -71.0543311
+        ],
+        [
+          42.3662465,
+          -71.054325
+        ],
+        [
+          42.366251,
+          -71.0543129
+        ],
+        [
+          42.3662555,
+          -71.0543068
+        ],
+        [
+          42.3662645,
+          -71.0543068
+        ],
+        [
+          42.3662734,
+          -71.0543068
+        ],
+        [
+          42.3662824,
+          -71.0543068
+        ],
+        [
+          42.3662869,
+          -71.0543129
+        ],
+        [
+          42.3662914,
+          -71.0543189
+        ]
+      ],
+      "top": 13.5,
+      "roof": "pointed",
+      "roofHeight": 5,
+      "windows": "none",
+      "wall": "#97604e",
+      "roofColor": "#dddddd"
+    },
+    {
+      "outline": [
+        [
+          42.3663707,
+          -71.0546412
+        ],
+        [
+          42.366339,
+          -71.0545677
+        ],
+        [
+          42.3663933,
+          -71.0545248
+        ],
+        [
+          42.366425,
+          -71.0545983
+        ]
+      ],
+      "top": 26.5,
+      "wall": "#97604e",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          42.3663739,
+          -71.0546246
+        ],
+        [
+          42.3663513,
+          -71.0545721
+        ],
+        [
+          42.3663901,
+          -71.0545414
+        ],
+        [
+          42.3664127,
+          -71.0545939
+        ]
+      ],
+      "base": 26.5,
+      "top": 34,
+      "wall": "#efece4",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          42.3663796,
+          -71.0545595
+        ],
+        [
+          42.3663926,
+          -71.0545641
+        ],
+        [
+          42.3663994,
+          -71.0545798
+        ],
+        [
+          42.366396,
+          -71.0545973
+        ],
+        [
+          42.3663844,
+          -71.0546065
+        ],
+        [
+          42.3663714,
+          -71.0546019
+        ],
+        [
+          42.3663646,
+          -71.0545862
+        ],
+        [
+          42.366368,
+          -71.0545687
+        ]
+      ],
+      "base": 34,
+      "top": 39.5,
+      "wall": "#efece4",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          42.36638,
+          -71.0545637
+        ],
+        [
+          42.3663907,
+          -71.0545675
+        ],
+        [
+          42.3663962,
+          -71.0545804
+        ],
+        [
+          42.3663934,
+          -71.0545948
+        ],
+        [
+          42.366384,
+          -71.0546023
+        ],
+        [
+          42.3663733,
+          -71.0545985
+        ],
+        [
+          42.3663678,
+          -71.0545856
+        ],
+        [
+          42.3663706,
+          -71.0545712
+        ]
+      ],
+      "base": 39.5,
+      "top": 58,
+      "roof": "pointed",
+      "roofHeight": 17,
+      "wall": "#efece4",
+      "roofColor": "#efece4",
+      "windows": "none"
+    }
+  ]
+}

@@ -7,7 +7,15 @@ const NAMES = { black: "#1d1f22", white: "#f0eeea", grey: "#8c8f92", gray: "#8c8
 const MATERIALS = { brick: "#97604e", limestone: "#cfc5b0", stone: "#cdc6b8", marble: "#e8e4db", concrete: "#bdb8ae", cement_block: "#b3afa6", masonry: "#bfb29f", metal: "#9aa3aa", steel: "#98a1a8", bronze: "#5d5344", granite: "#a9a39c", sandstone: "#c2a37f", wood: "#93765a", timber_framing: "#d8cdb9", plaster: "#dcd4c4", stucco: "#dcd0bb", copper: "#7fa08c", slate: "#5e6468", roof_tiles: "#a5654c", tile: "#a5654c" };
 
 export const number = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? (/['′]|ft/.test(v) ? n * 0.3048 : n) : null; };
-export const color = (v) => { const s = (v ?? "").toLowerCase().split(";")[0].trim(); return NAMES[s] ?? (/^#[0-9a-f]{6}$/.test(s) ? s : /^#[0-9a-f]{3}$/.test(s) ? "#" + [...s.slice(1)].map((c) => c + c).join("") : ""); };
+/** Mappers often pick a pure color for a painted or tinted wall. In daylight the same wall looks calmer. */
+const calm = (hex) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), hi = Math.max(...c), lo = Math.min(...c), mid = (hi + lo) / 2, full = hi === lo ? 0 : (hi - lo) / (1 - Math.abs(2 * mid - 1));
+  if (full <= 0.45 || hi - lo < 0.2) return hex;
+  const light = Math.min(0.8, Math.max(0.3, mid)), k = ((1 - Math.abs(2 * light - 1)) * 0.42) / (hi - lo);
+  return "#" + c.map((v) => Math.round(Math.min(1, Math.max(0, light + (v - mid) * k)) * 255).toString(16).padStart(2, "0")).join("");
+};
+const plainColor = (v) => { const s = (v ?? "").toLowerCase().split(";")[0].trim(); return NAMES[s] ?? (/^#[0-9a-f]{6}$/.test(s) ? s : /^#[0-9a-f]{3}$/.test(s) ? "#" + [...s.slice(1)].map((c) => c + c).join("") : ""); };
+export const color = (v) => { const c = plainColor(v); return c && calm(c); };
 const material = (v) => MATERIALS[(v ?? "").toLowerCase().split(/[;/]/)[0]] ?? "";
 
 /** How tall, and how we know: 2 recorded, 1 worked out from its floors, 0 a guess. */

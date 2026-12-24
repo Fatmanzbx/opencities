@@ -1,0 +1,18 @@
+{
+  "id": "w117853075",
+  "name": "Winthrop Center",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 210.5,
+      "source": "https://en.wikipedia.org/wiki/Winthrop_Center",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "2023",
+      "source": "https://en.wikipedia.org/wiki/Winthrop_Center",
+      "checked": "2026-12-23"
+    }
+  },
+  "notes": "Newer than the laser scan. The height is that of the design approved in 2018."
+}

@@ -82,8 +82,35 @@ export function raise(lines, { touching, wet, ground, known = [], h }) {
   return { decks, heightAt: (p, within = 60) => { let best = within, v = null; for (const [k, q] of at) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < best) [best, v] = [d, up.get(k)]; } return v; } };
 }
 
+/** A bridge hung from its towers by straight cables. Each tower's legs lean together and join below its tip. */
+function shapeStayed(b, center) {
+  const { to } = project(center), beams = [], n1 = (v) => Math.round(v * 10) / 10, half = b.width / 2, count = b.stays ?? 12;
+  const beam = (color, thick, [x, y], z, [u, v], w) => beams.push([color, thick, n1(x), n1(y), n1(z * 2), n1(u), n1(v), n1(w * 2)]);
+  const stops = [b.ends[0], ...b.towers.map((t) => t.at), b.ends[1]].map(([lat, lon]) => to({ lat, lon })), first = stops[1], last = stops.at(-2), long = Math.hypot(last[0] - first[0], last[1] - first[1]) || 1;
+  const go = [(last[0] - first[0]) / long, (last[1] - first[1]) / long], along = (p) => (p[0] - first[0]) * go[0] + (p[1] - first[1]) * go[1];
+  // The road may slope, so its height runs straight through the towers' own.
+  const z0 = b.towers[0].deck ?? b.deck, z1 = b.towers.at(-1).deck ?? b.deck, road = (s) => z0 + ((z1 - z0) * s) / long, spot = (s, m) => [first[0] + go[0] * s - go[1] * m * 2, first[1] + go[1] * s + go[0] * m * 2];
+  b.towers.forEach((t, i) => {
+    const s = along(stops[i + 1]), deck = road(s), meet = deck + (t.top - deck) * 0.72, foot = half + 5, tint = b.towerColor ?? b.color;
+    // How far a leg is from the middle at some height.
+    const leg = (z) => Math.max(0, (foot * (meet - z)) / (meet - deck));
+    for (const m of [-1, 1]) { beam(tint, 1.7, spot(s, m * (foot - 3)), -2, spot(s, m * foot), deck); beam(tint, 1.7, spot(s, m * foot), deck, spot(s, 0), meet); }
+    beam(tint, 1.9, spot(s, 0), meet - 2, spot(s, 0), t.top);
+    beam(tint, 1.2, spot(s, -foot), deck - 3, spot(s, foot), deck - 3);
+    for (const side of [i, i + 2]) {
+      const end = along(stops[side]), outer = side === 0 || side === stops.length - 1, reach = outer ? end - s : (end - s) * 0.47;
+      for (let k = 1; k <= count; k++) {
+        const at = s + reach * (0.12 + (0.88 * k) / count), high = deck + (t.top - deck) * (0.3 + (0.55 * k) / count);
+        for (const m of outer && b.backStays === "middle" ? [0] : [-1, 1]) beam(b.color, 0.16, spot(at, m * half), road(at), spot(s, m * leg(high)), high);
+      }
+    }
+  });
+  return { beams, cables: [] };
+}
+
 /** The towers and cables, or trusses, of a contributed bridge, as beams the viewer draws. */
 export function shapeBridge(b, center, heightAt) {
+  if (b.type === "stayed") return shapeStayed(b, center);
   const { to } = project(center), spot = ([lat, lon]) => to({ lat, lon }), beams = [], cables = [];
   const stops = [b.ends[0], ...b.towers.map((t) => t.at), b.ends[1]].map(spot), tops = [null, ...b.towers.map((t) => t.top), null];
   const [first, last] = [stops[0], stops.at(-1)], long = Math.hypot(last[0] - first[0], last[1] - first[1]), side = [-(last[1] - first[1]) / long, (last[0] - first[0]) / long];

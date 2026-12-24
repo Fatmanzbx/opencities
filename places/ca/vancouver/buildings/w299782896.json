@@ -1,0 +1,18 @@
+{
+  "id": "w299782896",
+  "name": "Sun Tower",
+  "by": "gdilla",
+  "shapeSources": [
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2015",
+    "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/building-footprints-2009",
+    "https://www.openstreetmap.org/way/299782896"
+  ],
+  "notes": "City of Vancouver 2015 outline 6555214 and 2009 LiDAR heights above grade. Colours and windows are estimates. The dome and lantern divide the upper survey section in estimated proportions.",
+  "sections": [
+    {"outline":[[49.2809376,-123.1087174],[49.2811037,-123.1084665],[49.2810651,-123.1082073],[49.28106,-123.1081792],[49.280791,-123.1084903]],"top":35.31,"wall":"#e4c698","roofColor":"#ad9e8a","windows":"separate"},
+    {"outline":[[49.2811037,-123.1084665],[49.2810829,-123.1083265],[49.280991,-123.1083018],[49.2809468,-123.1083974],[49.2809613,-123.1085128],[49.2810551,-123.1085398]],"top":55.8,"wall":"#e4c698","roofColor":"#e4d6bc","windows":"separate","base":35.31},
+    {"outline":[[49.281108,-123.108469],[49.2810861,-123.1083213],[49.2809891,-123.1082953],[49.2809425,-123.1083961],[49.2809578,-123.1085179],[49.2810568,-123.1085464]],"top":56.04,"wall":"#e4d6bc","roofColor":"#e4d6bc","windows":"none","base":55.0},
+    {"outline":[[49.2811037,-123.1084665],[49.2810829,-123.1083265],[49.280991,-123.1083018],[49.2809468,-123.1083974],[49.2809613,-123.1085128],[49.2810551,-123.1085398]],"top":65.42,"wall":"#61998b","roofColor":"#61998b","windows":"none","roof":"dome","roofHeight":9.27,"base":55.8},
+    {"outline":[[49.2810386,-123.1084286],[49.281035,-123.1084048],[49.2810194,-123.1084006],[49.2810119,-123.1084168],[49.2810144,-123.1084365],[49.2810303,-123.1084411]],"top":67.32,"wall":"#61998b","roofColor":"#61998b","windows":"none","roof":"pointed","roofHeight":1.1,"base":64.92}
+  ]
+}

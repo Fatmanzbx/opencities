@@ -1,0 +1,37 @@
+{
+  "id": "w29551702",
+  "name": "Faneuil Hall",
+  "by": "william-wei-zhu",
+  "facts": {
+    "year": {
+      "value": "1742, rebuilt after a fire in 1761 and enlarged in 1806",
+      "source": "https://en.wikipedia.org/wiki/Faneuil_Hall",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "John Smibert; Charles Bulfinch",
+      "source": "https://en.wikipedia.org/wiki/Faneuil_Hall",
+      "checked": "2026-12-23"
+    },
+    "style": {
+      "value": "Georgian",
+      "source": "https://en.wikipedia.org/wiki/Faneuil_Hall",
+      "checked": "2026-12-23"
+    },
+    "material": {
+      "value": "Red brick with a slate roof",
+      "source": "https://en.wikipedia.org/wiki/Faneuil_Hall",
+      "checked": "2026-12-23"
+    },
+    "use": {
+      "value": "Visitor center and meeting hall",
+      "source": "https://www.nps.gov/bost/learn/historyculture/fh.htm",
+      "checked": "2026-12-23"
+    },
+    "address": {
+      "value": "1 Faneuil Hall Square",
+      "source": "https://www.nps.gov/bost/learn/historyculture/fh.htm",
+      "checked": "2026-12-23"
+    }
+  }
+}

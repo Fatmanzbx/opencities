@@ -1,0 +1,61 @@
+{
+  "id": "ca/vancouver",
+  "name": "Vancouver",
+  "region": "British Columbia",
+  "country": "Canada",
+  "kind": "city",
+  "center": [
+    49.283,
+    -123.119
+  ],
+  "reach": 5300,
+  "population": 662248,
+  "populationSource": "City of Vancouver, 2021 Census, https://vancouver.ca/news-calendar/our-city.aspx (checked 2026-12-24)",
+  "style": "vancouver",
+  "maintainers": [],
+  "photos": null,
+  "counts": {
+    "mapped": 54425,
+    "drawn": 26000,
+    "recorded": 2344,
+    "floors": 1800,
+    "guessed": 6038,
+    "sections": 4566,
+    "trees": 90980,
+    "mappedTrees": 39929,
+    "lidar": 15818,
+    "models": 4
+  },
+  "relief": 187,
+  "view": {
+    "at": [
+      49.28835,
+      -123.1126
+    ],
+    "facing": 210,
+    "distance": 1580,
+    "rise": 0.345,
+    "lookUp": 42
+  },
+  "heights": "OpenStreetMap, 2025 LidarBC roof estimates and City of Vancouver survey sections. Other heights are estimated from floor counts and nearby buildings. Bridge approaches, roof details, decorations and colours are approximate.",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Building outlines, roads, bridges, shoreline, parks, piers and names"
+    },
+    {
+      "name": "City of Vancouver",
+      "license": "Open Government Licence – Vancouver",
+      "url": "https://opendata.vancouver.ca/pages/licence/",
+      "used": "Contains information licensed under the Open Government Licence – Vancouver. Public trees, parks, shoreline (2002), building footprints (2015) and building parts (2009)."
+    },
+    {
+      "name": "LidarBC",
+      "license": "Open Government License – British Columbia",
+      "url": "https://pub.data.gov.bc.ca/license/OGL-vbc2.0.pdf",
+      "used": "Contains information licensed under the Open Government License – British Columbia. Terrain, bridge profiles and roof estimates from the 2025 LidarBC grids at https://lidar.gov.bc.ca/."
+    }
+  ]
+}

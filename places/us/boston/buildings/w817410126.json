@@ -1,0 +1,115 @@
+{
+  "id": "w817410126",
+  "name": "Longfellow Bridge tower",
+  "by": "william-wei-zhu",
+  "facts": {
+    "year": {
+      "value": "1906",
+      "source": "https://en.wikipedia.org/wiki/Longfellow_Bridge",
+      "checked": "2026-12-23"
+    },
+    "material": {
+      "value": "Stone, with Viking ship prows carved in granite",
+      "source": "https://en.wikipedia.org/wiki/Longfellow_Bridge",
+      "checked": "2026-12-23"
+    }
+  },
+  "shapeSources": [
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://www.openstreetmap.org/way/817410126",
+    "https://en.wikipedia.org/wiki/Longfellow_Bridge"
+  ],
+  "notes": "One of the four ornamental stone towers that gave the Salt-and-Pepper Bridge its name. Its height and rounded top come from the laser scan. Its color is estimated, and the carvings are left out.",
+  "sections": [
+    {
+      "outline": [
+        [
+          42.361719,
+          -71.0758604
+        ],
+        [
+          42.36171,
+          -71.0758483
+        ],
+        [
+          42.3617055,
+          -71.0758179
+        ],
+        [
+          42.361719,
+          -71.0757936
+        ],
+        [
+          42.361746,
+          -71.0757936
+        ],
+        [
+          42.3617594,
+          -71.0758118
+        ],
+        [
+          42.3617594,
+          -71.0758422
+        ],
+        [
+          42.3617504,
+          -71.0758665
+        ],
+        [
+          42.3617235,
+          -71.0758726
+        ]
+      ],
+      "top": 26,
+      "wall": "#b5ada0",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          42.361719,
+          -71.0758604
+        ],
+        [
+          42.36171,
+          -71.0758483
+        ],
+        [
+          42.3617055,
+          -71.0758179
+        ],
+        [
+          42.361719,
+          -71.0757936
+        ],
+        [
+          42.361746,
+          -71.0757936
+        ],
+        [
+          42.3617594,
+          -71.0758118
+        ],
+        [
+          42.3617594,
+          -71.0758422
+        ],
+        [
+          42.3617504,
+          -71.0758665
+        ],
+        [
+          42.3617235,
+          -71.0758726
+        ]
+      ],
+      "base": 26,
+      "top": 30,
+      "roof": "dome",
+      "roofHeight": 3,
+      "wall": "#b5ada0",
+      "roofColor": "#9a948a",
+      "windows": "none"
+    }
+  ]
+}

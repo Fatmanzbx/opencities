@@ -1,0 +1,173 @@
+{
+  "id": "w212124093",
+  "name": "Bunker Hill Monument",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 67.4,
+      "source": "https://www.nps.gov/bost/learn/historyculture/bhm.htm",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "1843",
+      "source": "https://www.nps.gov/bost/learn/historyculture/bhm.htm",
+      "checked": "2026-12-23"
+    },
+    "material": {
+      "value": "Granite",
+      "source": "https://www.nps.gov/bost/learn/historyculture/bhm.htm",
+      "checked": "2026-12-23"
+    },
+    "use": {
+      "value": "Monument",
+      "source": "https://www.nps.gov/bost/learn/historyculture/bhm.htm",
+      "checked": "2026-12-23"
+    }
+  },
+  "shapeSources": [
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://www.openstreetmap.org/way/212124093",
+    "https://www.nps.gov/bost/learn/historyculture/bhm.htm"
+  ],
+  "notes": "Color is estimated. The Park Service gives 221 feet. The laser scan reads 67.0 m.",
+  "sections": [
+    {
+      "outline": [
+        [
+          42.3763255,
+          -71.0607498
+        ],
+        [
+          42.3763031,
+          -71.0607316
+        ],
+        [
+          42.3763794,
+          -71.0607012
+        ],
+        [
+          42.376366,
+          -71.0607316
+        ]
+      ],
+      "top": 66.5,
+      "roof": "slope",
+      "roofHeight": 62,
+      "slopeToward": 107,
+      "windows": "none",
+      "wall": "#bcb7ac",
+      "roofColor": "#bcb7ac"
+    },
+    {
+      "outline": [
+        [
+          42.3764019,
+          -71.0608045
+        ],
+        [
+          42.3763255,
+          -71.0608349
+        ],
+        [
+          42.376339,
+          -71.0608045
+        ],
+        [
+          42.3763794,
+          -71.0607863
+        ]
+      ],
+      "top": 66.5,
+      "roof": "slope",
+      "roofHeight": 62,
+      "slopeToward": 287,
+      "windows": "none",
+      "wall": "#bcb7ac",
+      "roofColor": "#bcb7ac"
+    },
+    {
+      "outline": [
+        [
+          42.3763255,
+          -71.0607498
+        ],
+        [
+          42.376339,
+          -71.0608045
+        ],
+        [
+          42.3763255,
+          -71.0608349
+        ],
+        [
+          42.3763031,
+          -71.0607316
+        ]
+      ],
+      "top": 66.5,
+      "roof": "slope",
+      "roofHeight": 62,
+      "slopeToward": 197,
+      "windows": "none",
+      "wall": "#bcb7ac",
+      "roofColor": "#bcb7ac"
+    },
+    {
+      "outline": [
+        [
+          42.376339,
+          -71.0608045
+        ],
+        [
+          42.3763255,
+          -71.0607498
+        ],
+        [
+          42.376366,
+          -71.0607316
+        ],
+        [
+          42.3763794,
+          -71.0607863
+        ]
+      ],
+      "top": 67,
+      "roof": "pointed",
+      "roofHeight": 5,
+      "windows": "none",
+      "wall": "#bcb7ac",
+      "roofColor": "#bcb7ac"
+    },
+    {
+      "outline": [
+        [
+          42.3763929,
+          -71.0607559
+        ],
+        [
+          42.3764019,
+          -71.0608045
+        ],
+        [
+          42.3763794,
+          -71.0607863
+        ],
+        [
+          42.376366,
+          -71.0607316
+        ],
+        [
+          42.3763794,
+          -71.0607012
+        ]
+      ],
+      "top": 66.5,
+      "roof": "slope",
+      "roofHeight": 62,
+      "slopeToward": 17,
+      "windows": "none",
+      "wall": "#bcb7ac",
+      "roofColor": "#bcb7ac"
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "id": "w29869880",
+  "name": "Prudential Tower",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 276,
+      "source": "https://en.wikipedia.org/wiki/Prudential_Tower",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 52,
+      "source": "https://en.wikipedia.org/wiki/Prudential_Tower",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "1964",
+      "source": "https://en.wikipedia.org/wiki/Prudential_Tower",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "The Luckman Partnership",
+      "source": "https://en.wikipedia.org/wiki/Prudential_Tower",
+      "checked": "2026-12-23"
+    },
+    "use": {
+      "value": "Offices",
+      "source": "https://en.wikipedia.org/wiki/Prudential_Tower",
+      "checked": "2026-12-23"
+    },
+    "address": {
+      "value": "800 Boylston Street",
+      "source": "https://en.wikipedia.org/wiki/Prudential_Tower",
+      "checked": "2026-12-23"
+    }
+  },
+  "shapeSources": [
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://www.openstreetmap.org/way/29869880",
+    "https://en.wikipedia.org/wiki/Prudential_Tower"
+  ],
+  "notes": "The height includes the radio mast. The roof is 228 m. Widths come from the laser scan, and colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          42.3473281,
+          -71.0829173
+        ],
+        [
+          42.3468609,
+          -71.0826803
+        ],
+        [
+          42.3470181,
+          -71.0820968
+        ],
+        [
+          42.3474853,
+          -71.0823277
+        ]
+      ],
+      "top": 208,
+      "wall": "#98a0a3",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          42.3473038,
+          -71.0828679
+        ],
+        [
+          42.3468834,
+          -71.082654
+        ],
+        [
+          42.3470162,
+          -71.0821761
+        ],
+        [
+          42.3474366,
+          -71.08239
+        ]
+      ],
+      "base": 208,
+      "top": 228,
+      "wall": "#98a0a3",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          42.3471665,
+          -71.0825543
+        ],
+        [
+          42.3471329,
+          -71.0825372
+        ],
+        [
+          42.3471455,
+          -71.0824917
+        ],
+        [
+          42.3471791,
+          -71.0825088
+        ]
+      ],
+      "base": 228,
+      "top": 250,
+      "wall": "#8b9093",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          42.3471627,
+          -71.0825381
+        ],
+        [
+          42.3471476,
+          -71.0825304
+        ],
+        [
+          42.3471533,
+          -71.0825099
+        ],
+        [
+          42.3471684,
+          -71.0825176
+        ]
+      ],
+      "base": 250,
+      "top": 276,
+      "wall": "#8b9093",
+      "windows": "none"
+    }
+  ]
+}

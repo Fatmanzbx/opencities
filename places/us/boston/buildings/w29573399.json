@@ -1,0 +1,173 @@
+{
+  "id": "w29573399",
+  "name": "Quincy Market",
+  "by": "william-wei-zhu",
+  "facts": {
+    "year": {
+      "value": "1826",
+      "source": "https://en.wikipedia.org/wiki/Quincy_Market",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "Alexander Parris",
+      "source": "https://en.wikipedia.org/wiki/Quincy_Market",
+      "checked": "2026-12-23"
+    },
+    "style": {
+      "value": "Greek Revival",
+      "source": "https://en.wikipedia.org/wiki/Quincy_Market",
+      "checked": "2026-12-23"
+    },
+    "material": {
+      "value": "Granite",
+      "source": "https://en.wikipedia.org/wiki/Quincy_Market",
+      "checked": "2026-12-23"
+    },
+    "use": {
+      "value": "Marketplace",
+      "source": "https://en.wikipedia.org/wiki/Quincy_Market",
+      "checked": "2026-12-23"
+    }
+  },
+  "shapeSources": [
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://www.openstreetmap.org/way/29573399",
+    "https://en.wikipedia.org/wiki/Quincy_Market"
+  ],
+  "notes": "Heights come from the laser scan. Colors and window style are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          42.3600751,
+          -71.0555407
+        ],
+        [
+          42.3602368,
+          -71.0537962
+        ],
+        [
+          42.3603805,
+          -71.0538205
+        ],
+        [
+          42.3602188,
+          -71.0555832
+        ],
+        [
+          42.3601964,
+          -71.0558021
+        ],
+        [
+          42.3600526,
+          -71.0557777
+        ]
+      ],
+      "top": 14.5,
+      "roof": "gable",
+      "roofHeight": 4.5,
+      "wall": "#b9b4a9",
+      "roofColor": "#6f7376",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          42.360129,
+          -71.0549116
+        ],
+        [
+          42.3601523,
+          -71.0546583
+        ],
+        [
+          42.360295,
+          -71.0546824
+        ],
+        [
+          42.3602717,
+          -71.0549357
+        ]
+      ],
+      "top": 17.5,
+      "wall": "#b9b4a9",
+      "roofColor": "#6f7376",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          42.3602325,
+          -71.0547133
+        ],
+        [
+          42.3602546,
+          -71.0547303
+        ],
+        [
+          42.3602702,
+          -71.0547575
+        ],
+        [
+          42.360277,
+          -71.0547906
+        ],
+        [
+          42.3602738,
+          -71.0548247
+        ],
+        [
+          42.3602613,
+          -71.0548546
+        ],
+        [
+          42.3602412,
+          -71.0548758
+        ],
+        [
+          42.3602167,
+          -71.0548849
+        ],
+        [
+          42.3601915,
+          -71.0548807
+        ],
+        [
+          42.3601694,
+          -71.0548637
+        ],
+        [
+          42.3601538,
+          -71.0548365
+        ],
+        [
+          42.360147,
+          -71.0548034
+        ],
+        [
+          42.3601502,
+          -71.0547693
+        ],
+        [
+          42.3601627,
+          -71.0547394
+        ],
+        [
+          42.3601828,
+          -71.0547182
+        ],
+        [
+          42.3602073,
+          -71.0547091
+        ]
+      ],
+      "base": 17.5,
+      "top": 24,
+      "roof": "dome",
+      "roofHeight": 5.5,
+      "wall": "#b9b4a9",
+      "roofColor": "#7d8f88",
+      "windows": "none"
+    }
+  ]
+}

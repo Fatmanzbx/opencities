@@ -18,6 +18,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm install` | Set up. Needs Node 22 or later |
 | `npm run dev` | Open the site at http://localhost:3517. Run it again after changing files in `places/` |
 | `npm run new -- "Portland, Maine"` | Build a place from open map data |
+| `npm run measure -- places/us/boston` | Replace estimated heights with a public laser scan. US only, and right after `npm run new` |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -79,20 +80,20 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 - `windows` is `separate` (ordinary windows in a wall), `glass` (a glass front), `bands` (long strips), `none`, or `auto`, which picks a likely one. Choose one yourself if you know.
 - Colors are typical daylight colors. See `STYLE.md`.
 - Every section must stay within 15 meters of the building's outline on the map.
-- **Finding heights:** public laser scans are the best source for the height of each wing and tower. In the US, use the USGS 3D Elevation Program. Many cities elsewhere publish their own.
+- **Finding heights:** public laser scans are the best source for the height of each wing and tower. In the US, `npm run measure` reads the USGS 3D Elevation Program for every building at once. Many cities elsewhere publish their own.
 - **See it up close:** with the site running, `node site/scripts/shots.mjs pictures us/chicago/w123456` takes a picture from four sides. It needs a browser, as described under "Improve the look".
 
 ## Add a famous bridge
 
 `npm run new` raises every long bridge off the ground with estimated heights. To give one its towers and cables, write `bridges/<name>.json` and run the same `npm run new` command again. It is drawn when the place is built, so the first four cities don't support it yet.
 
-- `type` is `suspension` or `truss`.
+- `type` is `suspension`, `truss` or `stayed` (straight cables from the towers to the road). For `stayed`, each tower can have its own `deck` height, `stays` is the number of cables on each side of a tower, and `backStays` is `middle` or `sides`.
 - `deck` is the road's height over the water in meters, and `width` is the distance between the outer cables.
 - `towers` is a list of `{ "at": [lat, lon], "top": 82.9 }` in order from one side to the other. `ends` holds the two spots where the cables or trusses meet the road.
 - `legs`, `legThickness` (half a leg's width), `towerWidth` (between the outer legs, if wider than the road), `crossbars` (heights in meters) and `braced` shape the towers. `cables` lists how far each cable is from the middle.
 - `color`, `towerColor`, `facts`, `shapeSources` and `notes` work as they do for buildings.
 
-`places/us/new-york/bridges/` has four examples.
+`places/us/new-york/bridges/` has four examples, and `places/us/boston/bridges/` has a cable-stayed one.
 
 ## Add a business
 

@@ -1,0 +1,37 @@
+{
+  "id": "w29718019",
+  "name": "Massachusetts State House",
+  "by": "william-wei-zhu",
+  "facts": {
+    "year": {
+      "value": "1798",
+      "source": "https://en.wikipedia.org/wiki/Massachusetts_State_House",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "Charles Bulfinch",
+      "source": "https://en.wikipedia.org/wiki/Massachusetts_State_House",
+      "checked": "2026-12-23"
+    },
+    "style": {
+      "value": "Federal",
+      "source": "https://en.wikipedia.org/wiki/Massachusetts_State_House",
+      "checked": "2026-12-23"
+    },
+    "use": {
+      "value": "State capitol",
+      "source": "https://en.wikipedia.org/wiki/Massachusetts_State_House",
+      "checked": "2026-12-23"
+    },
+    "address": {
+      "value": "24 Beacon Street",
+      "source": "https://en.wikipedia.org/wiki/Massachusetts_State_House",
+      "checked": "2026-12-23"
+    },
+    "material": {
+      "value": "Dome gilded in 23-karat gold in 1997",
+      "source": "https://en.wikipedia.org/wiki/Massachusetts_State_House",
+      "checked": "2026-12-23"
+    }
+  }
+}

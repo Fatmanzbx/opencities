@@ -1,0 +1,68 @@
+{
+  "id": "zakim-bridge",
+  "name": "Leonard P. Zakim Bunker Hill Memorial Bridge",
+  "by": "william-wei-zhu",
+  "type": "stayed",
+  "facts": {
+    "height": {
+      "value": 82,
+      "source": "https://en.wikipedia.org/wiki/Leonard_P._Zakim_Bunker_Hill_Memorial_Bridge",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "2003",
+      "source": "https://en.wikipedia.org/wiki/Leonard_P._Zakim_Bunker_Hill_Memorial_Bridge",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "Concept by Christian Menn with Miguel Rosales",
+      "source": "https://en.wikipedia.org/wiki/Leonard_P._Zakim_Bunker_Hill_Memorial_Bridge",
+      "checked": "2026-12-23"
+    },
+    "material": {
+      "value": "Steel and prestressed concrete",
+      "source": "https://en.wikipedia.org/wiki/Leonard_P._Zakim_Bunker_Hill_Memorial_Bridge",
+      "checked": "2026-12-23"
+    }
+  },
+  "deck": 15,
+  "width": 38,
+  "color": "#eceae4",
+  "towerColor": "#d6d1c6",
+  "stays": 14,
+  "backStays": "middle",
+  "towers": [
+    {
+      "at": [
+        42.36949,
+        -71.06409
+      ],
+      "top": 100,
+      "deck": 20
+    },
+    {
+      "at": [
+        42.36795,
+        -71.06234
+      ],
+      "top": 91,
+      "deck": 10.5
+    }
+  ],
+  "ends": [
+    [
+      42.370212,
+      -71.06491
+    ],
+    [
+      42.367345,
+      -71.061653
+    ]
+  ],
+  "shapeSources": [
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://www.openstreetmap.org/way/508557869",
+    "https://en.wikipedia.org/wiki/Leonard_P._Zakim_Bunker_Hill_Memorial_Bridge"
+  ],
+  "notes": "Tower places, tops, cable layout and road heights come from the 2021 laser scan, in meters above the sea. The published 82 m is lower because it isn't measured from the sea. The number of cables, leg thickness and colors are estimated."
+}

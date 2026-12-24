@@ -1,0 +1,30 @@
+{
+  "id": "w223089079",
+  "name": "The Stack",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 162.3,
+      "source": "https://www.skyscrapercenter.com/building/the-stack/35667",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 38,
+      "source": "https://www.skyscrapercenter.com/building/the-stack/35667",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "2023",
+      "source": "https://www.skyscrapercenter.com/building/the-stack/35667",
+      "checked": "2026-12-23"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/223089079",
+    "https://www.skyscrapercenter.com/building/the-stack/35667"
+  ],
+  "notes": "The outline is from OpenStreetMap and the height is published. The real tower is a stack of shifted boxes, which is not modelled yet. Colours are estimates.",
+  "sections": [
+    {"outline":[[49.2874197,-123.1232828],[49.2870424,-123.1226975],[49.287267,-123.1223601],[49.2876398,-123.1229523]],"top":162.3,"wall":"#8caeba","windows":"glass"}
+  ]
+}
