@@ -50,7 +50,7 @@ async function create(query) {
   if (place.code === "us") photos = await photosFor(center, reach, folder).catch((e) => (say(`No aerial photo: ${e.message}`), null));
   const today = new Date().toISOString().slice(0, 10);
   const about = {
-    id, name: place.name, region: place.region, country: place.country, kind: place.kind, status: old?.status ?? "draft", center, reach,
+    id, name: place.name, region: place.region, country: place.country, kind: place.kind, center, reach,
     population: place.population, populationSource: place.populationSource, qualifies: rule.ok ? rule.why : `Approved in ${values.approved}`,
     osm: place.osm, wikidata: place.wikidata, style: old?.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old?.maintainers ?? [], photos, counts, relief: Math.round(relief), built: today, ...(old?.view && { view: old.view }),
     sources: [

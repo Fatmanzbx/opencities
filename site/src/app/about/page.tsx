@@ -72,7 +72,7 @@ export default function About() {
             <p>Towns of 5,000 people or more, college towns, and national or major protected parks, in any country.</p>
           </Part>
           <Part icon="shield" tone="blue" title="Who checks the work">
-            <p>Every contribution passes automatic checks for its format, position, size and sources. Then a person reviews it on GitHub. New places stay marked as drafts until that review.</p>
+            <p>Every contribution passes automatic checks for its format, position, size and sources. Then a person reviews it on GitHub.</p>
           </Part>
           <Part wide icon="linkedin" tone="gold" title="Feedback">
             <p>Have an idea, or something you don't like? <a className={a} href={LINKEDIN} target="_blank" rel="noopener noreferrer">Connect with William on LinkedIn</a> and share it.</p>

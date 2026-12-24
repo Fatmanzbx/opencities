@@ -31,7 +31,6 @@ export function PlaceCard({ place, current, onPick, onHover, lit }: { place: Lis
         <span className="block truncate text-lg leading-tight font-medium">{place.name}</span>
         <span className="block truncate text-[15px] leading-tight">{where(place)}</span>
       </span>
-      {place.status === "draft" && <span className="absolute top-2 right-2 rounded-lg glass label rounded-md px-2 py-0.5">Draft</span>}
     </button>
   );
 }

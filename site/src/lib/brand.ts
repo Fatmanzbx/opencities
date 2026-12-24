@@ -3,7 +3,7 @@ export const LINKEDIN = "https://www.linkedin.com/in/william-wei-zhu/";
 export const TAGLINE = "Build our cities in 3D, together.";
 export const SITE = "https://opencities.dev";
 export const REPO = "https://github.com/william-wei-zhu/opencities";
-export type Listed = { id: string; name: string; region: string | null; country: string; kind: "city" | "park"; status: "draft" | "reviewed"; center: [number, number]; buildings: number | null; edits: number; picture?: boolean; };
+export type Listed = { id: string; name: string; region: string | null; country: string; kind: "city" | "park"; center: [number, number]; buildings: number | null; edits: number; picture?: boolean; };
 export const where = (p: Listed) => (p.country === "United States" && p.region ? p.region : p.country);
 /** Letters only, without accents, so "sao paulo" finds São Paulo. */
 export const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();

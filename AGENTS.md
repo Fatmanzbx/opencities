@@ -117,7 +117,6 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - Set the opening view so people see the best-known landmark first: `"view": { "at": [lat, lon], "facing": 90, "distance": 1500, "rise": 0.3 }`. `facing` is a compass direction in degrees, and `rise` is how far the camera looks down, from 0.07 to 1.45.
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - Improve two or three landmarks before opening the pull request.
-- A new place stays `"status": "draft"`. Only a maintainer changes that.
 - A place can be at most 12 MB.
 
 ## Improve the look

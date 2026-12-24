@@ -4,14 +4,14 @@ import { type Listed, plain, search } from "@/lib/brand";
 import { PlaceCard } from "./card";
 import { Globe } from "./globe";
 
-const KINDS = [["all", "All"], ["city", "Cities"], ["park", "Parks"], ["draft", "Needs help"]] as const;
+const KINDS = [["all", "All"], ["city", "Cities"], ["park", "Parks"]] as const;
 
 /** Every place, on a globe and as pictures. */
 export function Explore({ places, current, onPick, onAdd, onClose }: { places: Listed[]; current: Listed; onPick: (p: Listed) => void; onAdd: (name: string) => void; onClose: () => void }) {
   const [query, setQuery] = useState(""), [kind, setKind] = useState<(typeof KINDS)[number][0]>("all"), [country, setCountry] = useState(""), [hover, setHover] = useState<string | null>(null), [dive, setDive] = useState<Listed | null>(null);
   const typed = useDeferredValue(query), box = useRef<HTMLDivElement>(null);
   const countries = useMemo(() => [...new Set(places.map((p) => p.country))].sort(), [places]);
-  const shown = useMemo(() => search(places, typed).filter((p) => (kind === "all" || (kind === "draft" ? p.status === "draft" : p.kind === kind)) && (!country || p.country === country)), [places, typed, kind, country]);
+  const shown = useMemo(() => search(places, typed).filter((p) => (kind === "all" || p.kind === kind) && (!country || p.country === country)), [places, typed, kind, country]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     addEventListener("keydown", key);

@@ -118,7 +118,7 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
           {state !== "ready" && <p role="status" className="absolute inset-x-6 top-1/2 label text-center text-white">{state === "loading" ? `Loading ${place.name}...` : state}</p>}
           <button onClick={() => show("explore")} aria-label={`${place.name}, ${where(place)}. Choose another place`} className="absolute top-3 left-3 flex max-w-[calc(100%-5.5rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
             <span className="max-lg:hidden"><Ball /></span>
-            <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}{place.status === "draft" ? ", draft" : ""}</span></span>
+            <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>
             <svg className="shrink-0 max-lg:size-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
           </button>
           <div className="absolute top-3 right-3 glass grid overflow-hidden rounded-lg">

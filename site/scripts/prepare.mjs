@@ -18,7 +18,7 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
   const read = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))) : []);
   const edits = { buildings: Object.fromEntries(read("buildings").map((b) => [b.id, b])), businesses: read("businesses") };
   writeFileSync(join(to, relative(from, folder), "edits.json"), JSON.stringify(edits));
-  list.push({ id: place.id, name: place.name, region: place.region, country: place.country, kind: place.kind, status: place.status, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, buildings: place.counts?.drawn ?? null, edits: Object.keys(edits.buildings).length + edits.businesses.length });
+  list.push({ id: place.id, name: place.name, region: place.region, country: place.country, kind: place.kind, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, buildings: place.counts?.drawn ?? null, edits: Object.keys(edits.buildings).length + edits.businesses.length });
 }
 const first = ["us/chicago", "us/san-francisco", "us/washington", "us/scottsdale"], rank = (p) => { const i = first.indexOf(p.id); return i < 0 ? 99 : i; };
 list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
