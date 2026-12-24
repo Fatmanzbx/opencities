@@ -1,0 +1,48 @@
+{
+  "id": "w42784982",
+  "name": "One Liberty Place",
+  "by": "Grimnoth",
+  "facts": {
+    "height": {
+      "value": 288,
+      "source": "https://www.skyscrapercenter.com/building/one-liberty-place/593",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "1987",
+      "source": "https://www.skyscrapercenter.com/building/one-liberty-place/593",
+      "checked": "2026-12-24"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/42784982",
+    "https://s3-us-west-2.amazonaws.com/usgs-lidar-public/USGS_LPC_DE_DelawareValley_HD_2015_LAS_2017/ept.json",
+    "https://commons.wikimedia.org/wiki/File:OneLibertyPlaceSpire.jpg",
+    "https://commons.wikimedia.org/wiki/File:OneLiberyPlacePhiladelphia.jpg"
+  ],
+  "notes": "The crossed wings follow the mapped building parts. The first setbacks and roof shoulders are estimated from the scan. The narrow spire uses the published architectural height. Glass shades, silver bands and intermediate ridge lines are approximate.",
+  "sections": [
+    {"outline": [[39.9523846, -75.16846], [39.9523168, -75.1679021], [39.9527551, -75.1678116], [39.9528229, -75.1683694]], "top": 10, "wall": "#5c839e", "windows": "glass"},
+    {"outline": [[39.9524436, -75.1684442], [39.9523761, -75.1678887], [39.9526955, -75.1678227], [39.952763, -75.1683783]], "top": 177, "wall": "#6b8fa5", "windows": "glass", "base": 9, "roofColor": "#718695"},
+    {"outline": [[39.9523754, -75.1683848], [39.9523254, -75.1679727], [39.9527637, -75.1678822], [39.9528137, -75.1682942]], "top": 177, "wall": "#6b8fa5", "windows": "glass", "base": 9, "roofColor": "#718695"},
+    {"outline": [[39.9525001, -75.1684302], [39.9524332, -75.1678793], [39.952639, -75.1678367], [39.9527059, -75.1683877]], "top": 220, "wall": "#5c839e", "windows": "glass", "base": 9, "roof": "gable", "roofHeight": 11, "roofColor": "#718695"},
+    {"outline": [[39.9523688, -75.168315], [39.9523356, -75.1680418], [39.9527704, -75.167952], [39.9528035, -75.1682251]], "top": 220, "wall": "#5c839e", "windows": "glass", "base": 9, "roof": "gable", "roofHeight": 11, "roofColor": "#718695"},
+    {"outline": [[39.9524433, -75.1683672], [39.9523941, -75.1679621], [39.9526958, -75.1678998], [39.952745, -75.1683049]], "top": 229, "wall": "#638ba7", "windows": "glass", "base": 174, "roof": "gable", "roofHeight": 16, "roofColor": "#718695"},
+    {"outline": [[39.9524356, -75.1683599], [39.9523885, -75.1679721], [39.9527035, -75.1679071], [39.9527506, -75.1682948]], "top": 229, "wall": "#638ba7", "windows": "glass", "base": 174, "roof": "gable", "roofHeight": 16, "roofColor": "#718695"},
+    {"outline": [[39.9525036, -75.1683013], [39.952467, -75.1680004], [39.9526356, -75.1679656], [39.9526721, -75.1682665]], "top": 239, "wall": "#5c839e", "windows": "glass", "base": 174, "roof": "gable", "roofHeight": 10, "roofColor": "#718695"},
+    {"outline": [[39.9524628, -75.1682653], [39.9524368, -75.1680512], [39.9526764, -75.1680017], [39.9527023, -75.1682158]], "top": 239, "wall": "#5c839e", "windows": "glass", "base": 174, "roof": "gable", "roofHeight": 10, "roofColor": "#718695"},
+    {"outline": [[39.9525224, -75.1682322], [39.9525014, -75.1680586], [39.9526167, -75.1680347], [39.9526378, -75.1682084]], "top": 246, "wall": "#7298ae", "windows": "glass", "base": 174, "roof": "gable", "roofHeight": 6, "roofColor": "#718695"},
+    {"outline": [[39.9525115, -75.1682167], [39.9524946, -75.1680778], [39.9526277, -75.1680503], [39.9526445, -75.1681892]], "top": 246, "wall": "#7298ae", "windows": "glass", "base": 174, "roof": "gable", "roofHeight": 6, "roofColor": "#718695"},
+    {"outline": [[39.952499, -75.1684328], [39.9524316, -75.1678772], [39.9526401, -75.1678342], [39.9527075, -75.1683897]], "top": 178.6, "wall": "#b7c4cb", "windows": "none", "base": 178},
+    {"outline": [[39.9523672, -75.1683171], [39.9523336, -75.1680404], [39.9527719, -75.1679499], [39.9528055, -75.1682265]], "top": 178.6, "wall": "#b7c4cb", "windows": "none", "base": 178},
+    {"outline": [[39.952499, -75.1684328], [39.9524316, -75.1678772], [39.9526401, -75.1678342], [39.9527075, -75.1683897]], "top": 187.6, "wall": "#b7c4cb", "windows": "none", "base": 187},
+    {"outline": [[39.9523672, -75.1683171], [39.9523336, -75.1680404], [39.9527719, -75.1679499], [39.9528055, -75.1682265]], "top": 187.6, "wall": "#b7c4cb", "windows": "none", "base": 187},
+    {"outline": [[39.952499, -75.1684328], [39.9524316, -75.1678772], [39.9526401, -75.1678342], [39.9527075, -75.1683897]], "top": 196.6, "wall": "#b7c4cb", "windows": "none", "base": 196},
+    {"outline": [[39.9523672, -75.1683171], [39.9523336, -75.1680404], [39.9527719, -75.1679499], [39.9528055, -75.1682265]], "top": 196.6, "wall": "#b7c4cb", "windows": "none", "base": 196},
+    {"outline": [[39.952499, -75.1684328], [39.9524316, -75.1678772], [39.9526401, -75.1678342], [39.9527075, -75.1683897]], "top": 205.6, "wall": "#b7c4cb", "windows": "none", "base": 205},
+    {"outline": [[39.9523672, -75.1683171], [39.9523336, -75.1680404], [39.9527719, -75.1679499], [39.9528055, -75.1682265]], "top": 205.6, "wall": "#b7c4cb", "windows": "none", "base": 205},
+    {"outline": [[39.952536, -75.1681938], [39.9525233, -75.1680896], [39.9526032, -75.1680731], [39.9526158, -75.1681773]], "top": 254, "wall": "#60798f", "windows": "none", "base": 240, "roof": "pointed", "roofHeight": 10},
+    {"outline": [[39.9525723, -75.1681187], [39.9525795, -75.1681255], [39.9525809, -75.168137], [39.9525757, -75.1681464], [39.9525668, -75.1681483], [39.9525596, -75.1681414], [39.9525582, -75.1681299], [39.9525635, -75.1681205]], "top": 273, "wall": "#81909a", "windows": "none", "base": 250},
+    {"outline": [[39.952571, -75.1681258], [39.9525748, -75.1681293], [39.9525755, -75.1681353], [39.9525727, -75.1681402], [39.9525682, -75.1681412], [39.9525644, -75.1681376], [39.9525637, -75.1681316], [39.9525664, -75.1681267]], "top": 288, "wall": "#b7c4cb", "windows": "none", "base": 273, "roof": "pointed", "roofHeight": 6}
+  ]
+}
