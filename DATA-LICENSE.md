@@ -11,6 +11,10 @@ In short, you can use it for anything, including commercial work, if you:
 
 This summary is not the license. Please read the full text.
 
+## Not included: the music
+
+The background music on opencities.dev is not in this repository and is not covered by the MIT License or the ODbL. It was made with ElevenLabs Music through Higgsfield for the site only. Please don't copy or reuse it.
+
 ## Sources under other terms
 
 - **Washington, DC:** aerial photos, laser scan and 3D buildings from the District of Columbia (DC GIS, Office of Planning, CyberCity 3D), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped, recolored and simplified.

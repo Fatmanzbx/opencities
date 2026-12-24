@@ -26,6 +26,8 @@ const config: NextConfig = {
       { source: "/opencities.js", headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] },
     ];
   },
+  // The music is kept outside the repository, because its license doesn't let others reuse it.
+  rewrites: async () => [{ source: "/music/:file", destination: "https://3aab9avraqevzutu.public.blob.vercel-storage.com/music/:file" }],
   turbopack: { root: join(import.meta.dirname, ".."), rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
 };
 
