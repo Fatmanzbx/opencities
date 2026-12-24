@@ -1,0 +1,77 @@
+# Building a great 3D place
+
+What we have learned so far about building cities, towns and national parks, and where the limits are. Read it before you add a place or change how places are made. [AGENTS.md](AGENTS.md) has the commands and file formats, and [STYLE.md](STYLE.md) has the look.
+
+**Add what you learn.** If something surprised you, put it here in the same pull request. If you remove a limit, move it out of the list.
+
+## The order that works
+
+1. **Build the base** with `npm run new`. It brings outlines, streets, water, parks, trees, ground heights and, in most of the US, aerial photos.
+2. **Read the summary it prints.** It says how many heights were recorded, worked out from floors, or estimated. In Hanover, 1,402 of 1,437 were estimated, so a skyline can look believable and still be wrong.
+3. **Pick a style** that matches the local materials. Color does more than detail to make a place feel like itself.
+4. **Set the opening view** on the landmark people know best.
+5. **Fix the skyline first.** The tallest and best-known buildings matter more than a hundred ordinary ones.
+6. **Get each shape right in this order:** height, setbacks, roof, wall color, windows.
+7. **Compare it with openly licensed photos**, from far away, up close and from four sides. Then look at it on a phone.
+
+## Heights
+
+- **Never trust one number.** One building in Washington was 166.5 m on the map and is really 48 m. If a height looks odd beside its neighbors, check it.
+- **Best to worst:** a public laser scan, an official record, a recorded height on the map, the number of floors, an estimate.
+- **When reading a laser scan:**
+  - Measure from the ground under the middle of the building. Streets slope, and roofs don't.
+  - Stay away from the edges, where points may belong to a wall or the building next door.
+  - A tower on a wide base shows up as two groups of heights. Split them into two sections.
+  - Compare the scan's date with the building's. A newer building isn't in it, or shows up as a construction site.
+  - Very tall, thin points are often cranes or masts.
+  - Some areas are left out on purpose. Washington's scan has gaps around the White House and the Capitol.
+
+## Shapes
+
+- The map often draws a landmark as one solid block. Salesforce Tower and Sutro Tower in San Francisco both came out that way and had to be redrawn from a scan.
+- A few correct sections look better than many guessed ones. Most buildings need fewer than ten.
+- Look for existing open models before you draw a landmark. Check the license, keep its notice in `DATA-LICENSE.md`, and test the model against a scan. An older model can be worse than a plain block.
+
+## Ground, photos and trees
+
+- **Hills:** the builder keeps ground heights only when a place has at least 25 m of relief. Flat places get sharper streets and shadows without them.
+- **Tall buildings lean in aerial photos,** and their shadows look like stains. Where you can, combine several summers to cancel both out. The viewer shows the photo only on low roofs for the same reason.
+- **Match photos to the scene's light.** They are usually too dark and too blue.
+- **Photo servers can shift or leave holes** in large requests. Ask in smaller pieces, turn off any "adjust aspect ratio" setting, and look at the result.
+- **Finding real trees:** plants reflect near infrared light strongly, and walls don't. That test removes most false trees from a scan.
+
+## Speed
+
+- Show the plain city first, then fade in photos and trees.
+- Save three photo sizes by distance, with smaller copies for phones.
+- Leave out small, unnamed buildings far from the center before you leave out anything people would notice.
+
+## By kind of place
+
+- **Big cities:** the skyline and the waterfront carry the view. Expect the map to have many recorded heights and real sections downtown, and few farther out.
+- **Towns:** expect almost no recorded heights. Pitched roofs, trees and the main street matter most. Fix the town hall, the church, the library and the campus by hand.
+- **National parks:** nobody has added one yet, so this comes from the code and not from experience. Center the map with `--at` on a valley or a famous viewpoint, because the middle of a park is often empty. Ground is sampled every 24 m instead of 32 m, and trails and streams are drawn. Please write down what you find.
+- **Places outside the US:** none have been added yet either. There is no aerial photo, so the ground uses the style's colors. Look for the country's own open photos and laser scans.
+
+## Limits today, and ideas to try
+
+| Limit | Ideas |
+| --- | --- |
+| Most heights in new places are estimates | A builder step that reads public laser scans, starting with the USGS 3D Elevation Program |
+| The scripts that added scans, real trees and scanned bridges to the first four cities aren't in this repo | Rebuild them as one command that works for any place |
+| Window patterns, and most wall colors, are typical and not real | Read them from openly licensed photos, and record which ones are real |
+| Aerial photos cover only the lower 48 US states | A list of open photo sources by country |
+| Ground heights are 24 to 32 m apart, so cliffs look soft. Arches, caves, overhangs and waterfalls can't be drawn | Finer ground near famous spots, or separate models for them |
+| New places have no raised bridges. In hilly places, roads stop at the water | Build bridges from the map's bridge tags and a scan |
+| Contributed buildings are stacked sections with five roof shapes, so curves and tapers are only approximate | Let people contribute a small 3D model, with a license and a size limit |
+| A place loads all at once. It is limited to 12 MB, 26,000 buildings and 6 km from the center (Scottsdale, made earlier, reaches 12 km) | Split places into tiles that load as you move, with less detail far away |
+| Trees share a few typical shapes and keep their leaves all year | Local species and seasons |
+| Automatic checks cover format, position, size and whether a source is listed. They can't tell whether a fact is true | A checker that opens each source and compares it with the fact |
+| Places don't update when the map changes | A scheduled job that finds changed buildings and opens a pull request |
+
+## Mistakes to avoid
+
+- **Don't rebuild Chicago, San Francisco, Scottsdale or Washington with `npm run new`.** Their scan detail would be replaced by estimates, so the command refuses.
+- **Don't edit `scene.json` by hand.** Put improvements in `buildings/`, which survives a rebuild.
+- **Don't hide a guess.** Say what you estimated in `notes`. An honest gap is better than a confident mistake.
+- **Don't trace Google, Apple or Bing,** even to check a shape. It would put the whole project's license at risk.

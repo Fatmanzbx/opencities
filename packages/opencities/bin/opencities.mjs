@@ -22,6 +22,10 @@ async function create(query) {
   const { hillsFor, photosFor } = await import("../src/builder/ground.mjs");
   const place = await lookUp(query);
   if (!place) throw new Error(`Nothing called "${query}" was found. Try adding the state or country.`);
+  const id = `${place.code}/${slug(place.name)}`, folder = join("places", id);
+  const old = existsSync(join(folder, "place.json")) ? JSON.parse(readFileSync(join(folder, "place.json"), "utf8")) : null;
+  // Only places made by this command have a "built" date. The first four hold laser scan detail it can't make again.
+  if (old && !old.built) throw new Error(`${place.name} was made with laser scans, and rebuilding it here would replace them with estimates. Improve its buildings instead, as described in AGENTS.md.`);
   const center = (values.at ? await spot(values.at) : place.center).map((n) => Math.round(n * 1e5) / 1e5);
   const reach = Math.min(6000, Math.max(1000, Number(values.reach) || reachOf(place)));
   let rule = qualifies(place);
@@ -34,7 +38,6 @@ async function create(query) {
   if (!rule.ok && !values.approved) throw new Error(rule.why);
   say(rule.ok ? rule.why : `Approved in ${values.approved}.`);
 
-  const id = `${place.code}/${slug(place.name)}`, folder = join("places", id);
   mkdirSync(folder, { recursive: true });
   const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map });
   const { hills, relief } = await hillsFor(center, half, place.kind === "park" ? 24 : 32);
@@ -45,12 +48,11 @@ async function create(query) {
   }
   let photos = null;
   if (place.code === "us") photos = await photosFor(center, reach, folder).catch((e) => (say(`No aerial photo: ${e.message}`), null));
-  const old = existsSync(join(folder, "place.json")) ? JSON.parse(readFileSync(join(folder, "place.json"), "utf8")) : {};
   const today = new Date().toISOString().slice(0, 10);
   const about = {
-    id, name: place.name, region: place.region, country: place.country, kind: place.kind, status: old.status ?? "draft", center, reach,
+    id, name: place.name, region: place.region, country: place.country, kind: place.kind, status: old?.status ?? "draft", center, reach,
     population: place.population, populationSource: place.populationSource, qualifies: rule.ok ? rule.why : `Approved in ${values.approved}`,
-    osm: place.osm, wikidata: place.wikidata, style: old.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old.maintainers ?? [], photos, counts, relief: Math.round(relief), built: today, ...(old.view && { view: old.view }),
+    osm: place.osm, wikidata: place.wikidata, style: old?.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old?.maintainers ?? [], photos, counts, relief: Math.round(relief), built: today, ...(old?.view && { view: old.view }),
     sources: [
       { name: "OpenStreetMap contributors", license: "ODbL-1.0", url: "https://www.openstreetmap.org/copyright", used: "Buildings, streets, water, parks" },
       { name: "Terrain Tiles (Mapzen, hosted by AWS)", license: "Various open licenses", url: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md", used: "Ground heights" },

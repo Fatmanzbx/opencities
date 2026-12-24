@@ -7,6 +7,8 @@ OpenCities is an open-source 3D map of real cities and national parks. People ca
 - **New places:** well-known cities or national parks with no folder in `places/` yet. Run `git pull` first, and check the open pull requests so two people don't build the same one.
 - **Places already here:** well-known buildings or attractions, from different cities, that are named in `facts.json` and have no file in `buildings/` yet.
 
+Before you add a place, or change how places are made, read [BUILDING.md](BUILDING.md). It has the lessons so far, the current limits and ideas to try. Add what you learn to it.
+
 Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 
 ## Commands
@@ -128,5 +130,6 @@ Read `STYLE.md` first. A change to the engine affects every city, so show before
 2. You looked at the result on the running site and compared it with your sources.
 3. The person you are helping has seen it and agrees.
 4. The pull request has a picture and lists the sources.
+5. If you learned something the next person should know, it is in `BUILDING.md`.
 
 Keep one pull request to one topic. A city, or a group of buildings in one area, is fine.

@@ -81,6 +81,10 @@ npm test
 - Window patterns and most wall colors are typical of each place, not a record of each building.
 - A fact counts as checked only when a contributor added its source and date.
 
+## Learn and improve
+
+[BUILDING.md](BUILDING.md) has what we have learned about building 3D places, the current limits, and ideas worth trying.
+
 ## Licenses
 
 The code is [MIT](LICENSE). The city data is mostly [ODbL](DATA-LICENSE.md): credit OpenStreetMap and OpenCities, and share improvements to the data under the same license. Keep the credit line that the viewer shows.
