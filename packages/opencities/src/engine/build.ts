@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { type Car, joined, lanesOf, moveCars, type Road, type Rules } from "./traffic.ts";
 import { buildLight, type Time } from "./light.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { type Part, partGeometry, pitched } from "./parts.ts";
@@ -192,7 +193,6 @@ function carGeometry() {
   return solid;
 }
 
-type Car = { points: THREE.Vector2[]; /** Set on a bridge, whose road leaves the ground. */ heights?: number[]; lengths: number[]; total: number; at: number; speed: number };
 
 function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUniform<number>, fade: THREE.IUniform<number> = { value: 1e9 }) {
   const g = new THREE.BufferGeometry();
@@ -334,7 +334,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
   scene.add(lamps);
 
   // Traffic on the main roads.
-  const routes = data.roads.filter(([w, x, y]) => w >= 9 && Math.hypot(x, y) < 5000).map(([, ...r]) => pairs(r));
+  const busy = (r: Road) => r[0] >= 9 && Math.hypot(r[1], r[2]) < 5000, streets = joined(data.roads.filter(busy)), routes = streets.map(([, ...r]) => pairs(r));
   const raised = new Map<THREE.Vector2[], number[]>();
   for (const [w, ...line] of decks) {
     if (w < 9 || Math.hypot(line[0], line[1]) > 12_000) continue;
@@ -353,7 +353,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     let pick = rand() * all;
     let r = 0;
     while (r < totals.length - 1 && pick > totals[r]) pick -= totals[r++];
-    cars.push({ points: routes[r], heights: raised.get(routes[r]), lengths: weights[r], total: totals[r], at: rand() * totals[r], speed: (rand() > 0.5 ? 1 : -1) * (9 + rand() * 7) });
+    cars.push({ points: routes[r], heights: raised.get(routes[r]), lengths: weights[r], total: totals[r], at: rand() * totals[r], speed: (rand() > 0.5 ? 1 : -1) * (9 + rand() * 7), now: 9, route: r });
   }
   // Real car proportions, in the scene's half meters.
   const body: THREE.BufferGeometry = new THREE.BoxGeometry(3.8, 3, 9).translate(0, 1.6, 0);
@@ -391,13 +391,14 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
   const rain = fall(5000, true), flakes = fall(6000, false);
   let weather: "rain" | "snow" | null = null;
 
+  let rules: Rules | null = null, lanes: Car[][] = [];
   const drive = (dt: number) => {
+    moveCars(cars, dt, rules, lanes);
     cars.forEach((c, i) => {
-      c.at = (((c.at + c.speed * dt) % c.total) + c.total) % c.total;
       let rest = c.at, s = 0;
       while (s < c.lengths.length - 1 && rest > c.lengths[s]) rest -= c.lengths[s++];
       const a = c.points[s], b = c.points[s + 1], t = c.lengths[s] ? rest / c.lengths[s] : 0;
-      const side = Math.sign(c.speed) * 3.4, dx = (b.x - a.x) / (c.lengths[s] || 1), dy = (b.y - a.y) / (c.lengths[s] || 1);
+      const side = Math.sign(c.speed) * (extras.left ? -3.4 : 3.4), dx = (b.x - a.x) / (c.lengths[s] || 1), dy = (b.y - a.y) / (c.lengths[s] || 1);
       const x = a.x + (b.x - a.x) * t + dy * side, z = -(a.y + (b.y - a.y) * t - dx * side);
       const climb = c.heights ? (c.heights[s + 1] - c.heights[s]) / (c.lengths[s] || 1) : (ground(x + dx * 6, z - dy * 6) - ground(x - dx * 6, z + dy * 6)) / 12;
       seat.position.set(x, c.heights ? c.heights[s] + (c.heights[s + 1] - c.heights[s]) * t : ground(x, z), z);
@@ -445,6 +446,10 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
       swap(index: number, detailed: boolean) { if (detailed) hidden.add(index); else hidden.delete(index); if (shapes) hideModels(shapes.geometry, hidden); },
     },
     spots,
+    /** The main streets in one piece each, as traffic follows them, and then all other streets. */
+    streets: () => [...streets, ...data.roads.filter((r) => !busy(r))],
+    /** Makes traffic stop at red lights and behind other cars, or not. */
+    obey(next: Rules | null) { rules = next; lanes = next ? lanesOf(cars) : []; },
     /** Hides the lights of the lamps in this list far below the ground, and shows all others. */
     dim(which: Set<number>) { const at = lamps.geometry.attributes.position as THREE.BufferAttribute; spots.forEach(([, y], i) => at.setY(i, which.has(i) ? -900 : y)); at.needsUpdate = true; },
     /** Everything built, as triangle corners. */

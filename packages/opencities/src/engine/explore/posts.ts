@@ -1,11 +1,10 @@
 import * as THREE from "three";
 import type { World } from "./collide.ts";
+import { GREEN, ROUND, YELLOW } from "../traffic.ts";
 import type { Piece, Roads } from "./roads.ts";
 
 export type LampSpot = readonly [x: number, y: number, z: number, wide: number];
 const REACH = 280, AGAIN = 70, MOST = 700;
-/** Seconds of green, yellow and all of it. The other street has the second half. */
-const GREEN = 11, YELLOW = 14, ROUND = 28;
 
 /** Joins colored pieces into one shape, so all posts of a kind are drawn at once. */
 function join(list: [g: THREE.BufferGeometry, color: string, lens?: number][]) {
@@ -43,13 +42,13 @@ const fragment = /* glsl */ `
     gl_FragColor = vec4(mix(c, uHorizon, smoothstep(uFar * 0.32, uFar * 1.25, vDist)), 1.0);
   }`;
 
-/** Where traffic lights stand: before each crossing of two main streets, on the driver's side. `turn` faces the drivers. */
-export function signalsNear(roads: Roads, x: number, z: number, far: number) {
+/** Where traffic lights stand: before each crossing of two main streets, on the side people drive on. `turn` faces the drivers. */
+export function signalsNear(roads: Roads, x: number, z: number, far: number, left = false) {
   const pieces = [...roads.near(x, z, far)], met = roads.crossings(pieces), out: { x: number; z: number; turn: number; first: boolean }[] = [];
   for (const p of pieces) for (const c of met.get(p.road) ?? []) for (const way of [-1, 1]) {
     const s = c.at - p.from + way * (c.half + 3);
     if (s < 0 || s > p.long) continue;
-    const side = -way * (p.width / 2 + 0.9), at = s - way * 0.6, px = p.ax + p.dx * at - p.dz * side, pz = p.az + p.dz * at + p.dx * side;
+    const side = (left ? way : -way) * (p.width / 2 + 0.9), at = s - way * 0.6, px = p.ax + p.dx * at - p.dz * side, pz = p.az + p.dz * at + p.dx * side;
     // Never in another street, and never two in one spot.
     if (Math.hypot(px - x, pz - z) > far || roads.edge(px, pz) < 0.4 || out.some((o) => Math.hypot(o.x - px, o.z - pz) < 2.5)) continue;
     out.push({ x: px, z: pz, turn: Math.atan2(p.dx * way, p.dz * way), first: c.first });
@@ -64,7 +63,7 @@ export function streetOf(roads: Roads, [x, , z, wide]: LampSpot) {
 }
 
 /** Street lamps with an arm over the road, and traffic lights that change. The shapes are by Fatmanzbx. Lights that would hang over a crossing go out through `dim`. */
-export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms: Record<string, THREE.IUniform>, spots: LampSpot[], dim: (which: Set<number>) => void) {
+export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms: Record<string, THREE.IUniform>, spots: LampSpot[], dim: (which: Set<number>) => void, left: boolean) {
   const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), pole = (h: number, r: number) => new THREE.CylinderGeometry(r * 0.7, r, h + 0.5, 7).translate(0, h / 2 - 0.25, 0);
   const lens = (y: number, c: string, n: number): [THREE.BufferGeometry, string, number] => [new THREE.CylinderGeometry(0.11, 0.11, 0.05, 12).rotateX(Math.PI / 2).translate(0, y, 0.19), c, n];
   const lamp = join([[pole(8.1, 0.09), "#3d4346"], [new THREE.CylinderGeometry(0.17, 0.2, 1.2, 8).translate(0, 0.1, 0), "#33383b"], [box(0.08, 0.08, 1.5, 0, 8.08, 0.7), "#3d4346"], [box(0.28, 0.12, 0.7, 0, 8.06, 1.5), "#4b5256"], [box(0.2, 0.03, 0.55, 0, 7.98, 1.5), "#d9d4c4", 3]]);
@@ -84,6 +83,7 @@ export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms
     first.setX(m.count, Number(one)); m.setMatrixAt(m.count++, seat.matrix);
   };
   return {
+    round,
     follow(x: number, z: number, dt: number) {
       round.value = (round.value + dt) % ROUND;
       if (Math.hypot(x - cx, z - cz) < AGAIN) return;
@@ -98,7 +98,7 @@ export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms
         if (!p || roads.edge(px, pz, p.road) < 0.3 || indoors(px, pz)) out.add(i);
         else put(kinds[0], px, pz, Math.atan2(ix, iz), false);
       });
-      for (const s of signalsNear(roads, x, z, REACH)) if (!indoors(s.x, s.z)) put(kinds[1], s.x, s.z, s.turn, s.first);
+      for (const s of signalsNear(roads, x, z, REACH, left)) if (!indoors(s.x, s.z)) put(kinds[1], s.x, s.z, s.turn, s.first);
       for (const { m, first } of kinds) { m.instanceMatrix.needsUpdate = true; first.needsUpdate = true; }
       dim(out);
     },

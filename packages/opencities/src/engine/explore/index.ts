@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { buildCity } from "../build.ts";
 import type { Deck } from "../hills.ts";
 import { pick, type Solid } from "../pick.ts";
+import { stopsOf } from "../traffic.ts";
 import { loadAvatar } from "./avatar.ts";
 import { type Car, loadCar } from "./car.ts";
 import { worldOf } from "./collide.ts";
@@ -14,7 +15,7 @@ import { type ShopFile, shopsOf } from "./shops.ts";
 import { streetNear } from "./street-near.ts";
 import { streetsOf } from "./streets.ts";
 
-type Setting = { city: ReturnType<typeof buildCity>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
+type Setting = { city: ReturnType<typeof buildCity>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** People drive on the left here. */ left: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
 /** Where someone starts, in the scene's meters. */
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean };
 const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
@@ -22,16 +23,16 @@ const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
 export type Doing = { driving: boolean; gliding: boolean };
 
 /** Someone in the city, on foot or in a car, seen from behind. */
-export async function explorer({ city, renderer, solids, decks, green, roads, reach, shops: file, spot }: Setting, folder: string, name: string, start: Start) {
+export async function explorer({ city, renderer, solids, decks, green, roads, reach, shops: file, spot, left }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name), world = worldOf(solids, city.ground, decks, roofsOf(city.shapes()));
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
   let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, soaring = false, above = 0, close = 0, jumps = 0, from = 0, speed = 1, sideways = 0, forward = 0;
   /** `wings` is on from the moment someone asks to glide until they land or ask again. */
-  let wings = false, driving = false, car: Car | null = null, coming: Promise<Car> | null = null, left = false, alone = 0, tell: (d: Doing) => void = () => {};
+  let wings = false, driving = false, car: Car | null = null, coming: Promise<Car> | null = null, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
   const drive = driveOf(world), say = () => tell({ driving, gliding: wings });
   /** Puts the person beside the nearest street or on the nearest bridge, never inside a building. */
   const go = (px: number, pz: number, exact = false) => {
-    const side = exact ? null : streetNear(roads, decks, px, pz, driving), facing = yaw;
+    const side = exact ? null : streetNear(roads, decks, px, pz, driving ? { left, facing: yaw } : undefined), facing = yaw;
     if (side) { at.set(side.x, side.y ?? world.ground(side.x, side.z), side.z); yaw = Math.cos(side.along - facing) < 0 ? side.along + Math.PI : side.along; }
     else at.set(px, world.ground(px, pz), pz);
     if (!driving) world.push(at, RADIUS, TALL);
@@ -52,10 +53,13 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
   go(start.x, start.z, start.exact);
   avatar.group.position.copy(at);
   city.scene.add(avatar.group);
-  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin), net = roadsOf(roads), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, world, surface, city.spots, city.dim);
+  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin), streetsNow = city.streets(), net = roadsOf(streetsNow), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, world, surface, city.spots, city.dim, left);
+  // Traffic follows the same lights that people see.
+  const met = net.crossings(net.pieces), long = new Map(net.pieces.map((p) => [p.road, p.from + p.long]));
+  city.obey({ stops: streetsNow.map((_, i) => (met.has(i) ? stopsOf(met.get(i)!, long.get(i)!) : [])), round: posts.round });
   let shops: ReturnType<typeof shopsOf> | null = null, lens: THREE.PerspectiveCamera | null = null;
   // Signs go up when the list arrives. Without it, the streets work as before.
-  void file.then((f) => { if (f && !left) shops = shopsOf(city.scene, world, net, f, spot, surface, city.closeUp.small); });
+  void file.then((f) => { if (f && !gone) shops = shopsOf(city.scene, world, net, f, spot, surface, city.closeUp.small); });
   const caster = new THREE.Raycaster();
 
   return {
@@ -77,7 +81,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       if (!driving && !car) {
         coming ??= loadCar(url, renderer, city.light);
         try { car = await coming; } catch (e) { coming = null; throw e; }
-        if (left) { car.dispose(); return; }
+        if (gone) { car.dispose(); return; }
         city.scene.add(car.group, car.jets);
       }
       // Asked for twice while it was loading.
@@ -85,7 +89,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       car!.group.visible = car!.jets.visible = driving;
       avatar.group.visible = !driving;
       if (driving) {
-        const side = air ? null : streetNear(roads, decks, at.x, at.z, true);
+        const side = air ? null : streetNear(roads, decks, at.x, at.z, { left, facing: turn - Math.PI });
         // From the sidewalk, the car starts on the road beside it.
         if (side && side.far < 14 && Math.abs((side.y ?? world.ground(side.x, side.z)) - at.y) < 3) go(at.x, at.z);
         else { drive.set(air ? WALK : 0, turn); drive.settle(at, turn); }
@@ -178,7 +182,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       camera.updateMatrixWorld();
       return aim;
     },
-    leave() { left = true; avatar.dispose(); car?.dispose(); streets.dispose(); posts.dispose(); shops?.dispose(); },
+    leave() { gone = true; city.obey(null); avatar.dispose(); car?.dispose(); streets.dispose(); posts.dispose(); shops?.dispose(); },
   };
 }
 

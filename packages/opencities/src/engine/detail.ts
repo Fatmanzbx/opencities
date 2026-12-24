@@ -3,7 +3,7 @@ import type { Ground } from "./hills.ts";
 import { treeFragment, treeShadowVertex, treeVertex } from "./shaders.ts";
 
 /** Where a place's photos and trees are, and half the width of each photo in meters. Null means the place has no photos. */
-export type Extras = { base: string; photos: [near: number, mid: number, far: number] | null };
+export type Extras = { /** Traffic drives on the left. */ left?: boolean; base: string; photos: [near: number, mid: number, far: number] | null };
 /** How far around the center shadows also fall on other buildings, in meters. */
 const SHADED = 1750;
 /** The same for the wider map that hilly cities use. */

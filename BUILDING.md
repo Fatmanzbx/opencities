@@ -132,7 +132,7 @@ People can walk around every place, so the same data is also seen from eye level
 - **What comes from the map:** where streets run, how wide they are, building outlines, bridges, hills and trees.
 - **What is typical, not recorded:** sidewalks, lane lines, crosswalks, lamp posts, traffic lights and shopfronts.
 - **Shop signs** (`explore/shops.ts`) are real names from `street.json`, hung on the nearest wall that faces a street. A shop with no free wall, or on another floor, gets no sign. The wall is our choice, so a sign can be a few meters from the real door. Opening hours show only when they are fully understood.
-- **Traffic lights** (`explore/posts.ts`) stand where two main streets cross, and change in turns. Traffic doesn't stop for them yet. They, the lamp shape, the signs and the opening hours come from Fatmanzbx.
+- **Traffic lights** (`explore/posts.ts`) stand where two main streets cross, and change in turns. While someone roams, traffic stops at red and waits behind other cars (`engine/traffic.ts`). Pieces of a main street are joined first, because the map often splits a street at every crossing. Countries that drive on the left are listed in the same file, by the code a place's id starts with. They, the lamp shape, the signs and the opening hours come from Fatmanzbx.
 - **Collisions** use building outlines and bridges. People still pass through trees, lamp posts, traffic lights and cars.
 - **Buildings without a map id** can't be tapped, but they must still stop people who walk. `solidsOf(data, ground, true)` includes them.
 - **Roofs:** people jump very high and land on roofs, so `explore/roofs.ts` reads the roof that is drawn, not the recorded height.

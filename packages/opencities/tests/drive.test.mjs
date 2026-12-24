@@ -42,7 +42,11 @@ test("a car keeps its speed through a jump, and the jets can turn it", () => {
 });
 test("a car starts in the lane, not on the sidewalk", () => {
   const roads = [[10, 0, -200, 0, 200]];
-  assert.equal(Math.abs(streetNear(roads, [], 9, 0, true).x), 2.5);
+  assert.equal(Math.abs(streetNear(roads, [], 9, 0, { left: false, facing: 0 }).x), 2.5);
+  // Facing north, the right lane is to the east. Facing south, or in Britain, it is to the west.
+  assert.equal(streetNear(roads, [], 9, 0, { left: false, facing: 0 }).x, 2.5);
+  assert.equal(streetNear(roads, [], 9, 0, { left: false, facing: Math.PI }).x, -2.5);
+  assert.equal(streetNear(roads, [], 9, 0, { left: true, facing: 0 }).x, -2.5);
   assert.ok(Math.abs(streetNear(roads, [], 9, 0).x) > 5);
 });
 test("a railing keeps a car on a bridge, and a jump goes over it", () => {
