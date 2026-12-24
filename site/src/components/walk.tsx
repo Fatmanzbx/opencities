@@ -1,11 +1,12 @@
 "use client";
 import { type RefObject, useEffect, useRef, useState } from "react";
+import { GEAR, type GearName, gearNamed, type PaintName, paintNamed, PAINTS, type RideName, rideNamed, RIDES } from "opencities/engine";
 import type { CityView, ShopCard } from "opencities/engine";
 import type { Key } from "@/lib/language";
 import { Hours, useOpen } from "./hours";
 import { useText } from "./text";
 
-const KEY = "opencities-avatar", FOLDER = "/avatars";
+const KEY = "opencities-avatar", KIT = "opencities-kit", FOLDER = "/avatars";
 const PEOPLE = ["a", "b", "c", "d", "e", "f", "g", "h", "i"], OUTFITS = ["hoodie", "hero", "aviator", "astronaut"] as const;
 type Outfit = (typeof OUTFITS)[number];
 /** People come in the hoodie, so only the other outfits are named. */
@@ -13,7 +14,21 @@ const nameOf = (person: string, outfit: Outfit) => (outfit === "hoodie" ? person
 const look = (person: string, outfit: Outfit) => `${FOLDER}/looks/${nameOf(person, outfit).replace("+", "-")}.webp`;
 type Walker = Awaited<ReturnType<CityView["explore"]>>;
 const KEYS: Record<string, string> = { KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right", ShiftLeft: "fast", ShiftRight: "fast" };
-const CAR = "M4 12.500 6 7.500h9l4 5M3 12.500h17.500V17H3ZM7 17v1.700M17 17v1.700M6.500 14.700h.01M17.500 14.700h.01", PERSON = "M13 3.200a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200ZM8 12l1.500-3.500L12.500 8l2 3 3 1.200M12 8.500l-1 5.500 3 2.500 1 4.500M11 14l-1 3.500L7.500 21";
+const HOVER = "M6.500 6a2 2 0 0 1 4 0v8h-4ZM13.500 6a2 2 0 0 1 4 0v8h-4ZM10.500 9h3M8.500 17v3.500M15.500 17v3.500";
+/** A small drawing of each thing to ride and to fly with. */
+const DRAWN: Record<RideName | GearName, string> = {
+  coupe: "M4 12.500 6 7.500h9l4 5M3 12.500h17.500V17H3ZM7 17v1.700M17 17v1.700M6.500 14.700h.01M17.500 14.700h.01",
+  carpet: "M2.500 11 17 7.500l4.500 4.500L7 15.500ZM2.500 11v1.800M4.800 13.200V15M7 15.500v1.800M17 7.500v-1.800M19.200 9.700V7.900M21.500 12v-1.800M8 11.800l8-2",
+  duck: "M7.500 8.500a3 3 0 1 1 5.800 1c-.300.800-.800 1.500-1.300 2h4.500c2 0 3.500-1 4-2.500.500 5-2.500 9-8 9-5 0-8.500-2.500-8.500-6 1.200.800 2.400 1 3.500.700ZM13.300 8l2.700.700-2.900 1M10 7.700h.01",
+  tub: "M2.500 11h19v1.500a5.500 5.500 0 0 1-5.500 5.500H8a5.500 5.500 0 0 1-5.500-5.500ZM7 18l-1 2.500M17 18l1 2.500M6 11V6.500a2 2 0 0 1 4 0M13 7.500h.01M16 5.500h.01M17.500 8.500h.01",
+  saucer: "M8 10.800a4 4 0 0 1 8 0M2.500 13c0-1.300 4.200-2.300 9.500-2.300s9.500 1 9.500 2.300-4.200 2.800-9.500 2.800-9.500-1.500-9.500-2.800ZM8.500 18.500l-1 2.300M15.500 18.500l1 2.300M12 19v2.300",
+  jetpack: HOVER,
+  balloons: "M8.500 3a3.200 3.900 0 1 0 0 7.800 3.200 3.900 0 0 0 0-7.800ZM16 4.500a2.900 3.500 0 1 0 0 7 2.900 3.500 0 0 0 0-7ZM8.500 10.800 12 21M16 11.500 12 21",
+  bird: "M2 8.500c3.500-2.500 6.500-1.500 8 2 1.500-4 5-5.500 9.500-4-2.500.800-4 2.500-4.500 5l3.500.800-4.500 1.700c-1.500 2-4 2.700-6.500 1.700M9.500 16.500l-1 3.500M12.500 16.800l.500 3.200",
+  broom: "M21 3 10 14M10 14l-2.500-2.500L3 16l5 5 4.500-4.500ZM5.500 13.500l5 5M8 16l-2.500 2.500",
+  cloud: "M7 18.500a4.200 4.200 0 0 1-.600-8.360 5.600 5.600 0 0 1 10.800-.940A4.700 4.700 0 0 1 17 18.500Z",
+};
+const PERSON = "M13 3.200a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200ZM8 12l1.500-3.500L12.500 8l2 3 3 1.200M12 8.500l-1 5.500 3 2.500 1 4.500M11 14l-1 3.500L7.500 21";
 
 /** The way in: the largest button on the page, with the people you can be standing on it. */
 export const WalkButton = ({ place, onClick }: { place: string; onClick: () => void }) => {
@@ -26,9 +41,18 @@ export const WalkButton = ({ place, onClick }: { place: string; onClick: () => v
   );
 };
 
+/** One choice among things to ride or to fly with. */
+const Tile = ({ name, drawn, on, onPick }: { name: string; drawn: string; on: boolean; onPick: () => void }) => (
+  <button onClick={onPick} aria-pressed={on} className={`flex flex-col items-center gap-1 rounded-md border-2 bg-white/10 px-0.5 pt-2 pb-1.5 text-[12px] leading-tight hover:border-white ${on ? "border-[#f3c56b]" : "border-transparent"}`}>
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={drawn} /></svg>
+    <span className="block w-full truncate text-center">{name}</span>
+  </button>
+);
+
 /** Choosing a person and an outfit, then walking around the city as them. */
 export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; onStep: (to: "walk" | null) => void }) {
   const { t } = useText(), [person, setPerson] = useState("a"), [outfit, setOutfit] = useState<Outfit>("hoodie"), [state, setState] = useState<"idle" | "loading" | "failed">("idle"), [help, setHelp] = useState(true);
+  const [ride, setRide] = useState<RideName>("coupe"), [coat, setCoat] = useState<PaintName>("red"), [gear, setGear] = useState<GearName>("jetpack");
   const [driving, setDriving] = useState(false), [hovering, setHovering] = useState(false), [high, setHigh] = useState(false), [diving, setDiving] = useState(false), [car, setCar] = useState<"idle" | "loading" | "failed">("idle");
   const [big, setBig] = useState(false), bigNow = useRef(big);
   const [shop, setShop] = useState<ShopCard | null>(null), shopNow = useRef(shop);
@@ -37,6 +61,8 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
   done.current = onStep;
   useEffect(() => {
     try { const [p, o] = (localStorage.getItem(KEY) ?? "").split("+"); if (PEOPLE.includes(p)) setPerson(p); setOutfit(OUTFITS.find((x) => x === o) ?? "hoodie"); } catch { /* storage is blocked */ }
+    // Something saved that we no longer have becomes the red coupe or the jetpack.
+    try { const k = JSON.parse(localStorage.getItem(KIT) ?? "{}") ?? {}; setRide(rideNamed(k.ride)); setCoat(paintNamed(k.paint)); setGear(gearNamed(k.gear)); } catch { /* storage is blocked, or holds something else */ }
     const held = city.current;
     return () => { me.current = null; held?.leave(); };
   }, [city]);
@@ -46,9 +72,9 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
   const start = async () => {
     const a = nameOf(person, outfit);
     setState("loading");
-    try { localStorage.setItem(KEY, a); } catch { /* storage is blocked */ }
+    try { localStorage.setItem(KEY, a); localStorage.setItem(KIT, JSON.stringify({ ride, paint: coat, gear })); } catch { /* storage is blocked */ }
     try {
-      const walker = await city.current?.explore(FOLDER, a);
+      const walker = await city.current?.explore(FOLDER, a, undefined, 0, { ride, paint: coat, gear });
       if (!walker) return setState("failed");
       me.current = walker;
       walker.watch((now) => { setDriving(now.driving); setHovering(now.hovering); setHigh(now.high); setDiving(now.diving); });
@@ -113,6 +139,17 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
           </button>
         ))}
       </div>
+      <h3 className="mt-3 mb-1.5 text-[15px] font-semibold">{t("walk.ride")}</h3>
+      <div role="group" aria-label={t("walk.ride")} className="grid grid-cols-5 gap-2">
+        {RIDES.map((r) => <Tile key={r} name={t(`walk.ride.${r}`)} drawn={DRAWN[r]} on={r === ride} onPick={() => setRide(r)} />)}
+      </div>
+      {ride === "coupe" && <div role="group" aria-label={t("walk.paint")} className="mt-2 flex gap-2">
+        {(Object.keys(PAINTS) as PaintName[]).map((c) => <button key={c} onClick={() => setCoat(c)} aria-pressed={c === coat} aria-label={t(`walk.paint.${c}`)} title={t(`walk.paint.${c}`)} className={`size-9 rounded-full border-2 hover:border-white ${c === coat ? "border-[#f3c56b]" : "border-white/25"}`} style={{ background: PAINTS[c] }} />)}
+      </div>}
+      <h3 className="mt-3 mb-1.5 text-[15px] font-semibold">{t("walk.gear")}</h3>
+      <div role="group" aria-label={t("walk.gear")} className="grid grid-cols-5 gap-2">
+        {GEAR.map((g) => <Tile key={g} name={t(`walk.gear.${g}`)} drawn={DRAWN[g]} on={g === gear} onPick={() => setGear(g)} />)}
+      </div>
       <button disabled={!ready || state === "loading"} onClick={start} className="mt-3 min-h-12 w-full rounded-lg bg-[#f3c56b] text-lg font-semibold text-black hover:brightness-105 disabled:opacity-60">{t("walk.start")}</button>
       {(state !== "idle" || !ready) && <p role="status" className="mt-3 text-[15px]">{t(state === "failed" ? "walk.failed" : "walk.loading")}</p>}
     </div>
@@ -125,16 +162,16 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
         onPointerMove={(e) => { const f = from.current; if (!f && e.pointerType === "mouse") e.currentTarget.style.cursor = shopAt(e) ? "pointer" : ""; if (f?.id !== e.pointerId) return; f.far += Math.hypot(e.clientX - f.x, e.clientY - f.y); me.current?.look(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY; }}
         onPointerUp={(e) => { const f = from.current; if (f?.id !== e.pointerId) return; from.current = null; if (f.far < 8) setShop(shopAt(e)); }} onPointerCancel={() => { from.current = null; }} />
       <button onClick={() => onStep(null)} className="absolute top-3 left-3 min-h-11 glass rounded-lg px-4 text-[15px] font-medium">← {t("walk.leave")}</button>
-      {help && !shop && <p role="note" className="pointer-events-none absolute inset-x-3 top-3 mx-auto w-fit max-w-[calc(100%-30rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t(driving ? "walk.keys.drive" : "walk.keys")}</p>}
-      {help && !big && !shop && <p role="note" className="pointer-events-none absolute inset-x-6 top-52 mx-auto hidden w-fit landscape:top-3 landscape:max-w-[calc(100%-25rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t(driving ? "walk.touch.drive" : "walk.touch")}</p>}
+      {help && !shop && <p role="note" className="pointer-events-none absolute inset-x-3 top-3 mx-auto w-fit max-w-[calc(100%-30rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t(driving ? (ride === "coupe" ? "walk.keys.drive" : "walk.keys.ride") : "walk.keys")}</p>}
+      {help && !big && !shop && <p role="note" className="pointer-events-none absolute inset-x-6 top-52 mx-auto hidden w-fit landscape:top-3 landscape:max-w-[calc(100%-25rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t(driving ? (ride === "coupe" ? "walk.touch.drive" : "walk.touch.ride") : "walk.touch")}</p>}
       <SmallMap city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
       {shop && !big && <Shop key={shop.id} shop={shop} onClose={() => { setShop(null); area.current?.focus({ preventScroll: true }); }} />}
       {!big && <Stick onMove={(x, y) => me.current?.push(x, y)} />}
       {!big && <div role="group" aria-label={t("walk.moves")} className="absolute right-3 bottom-12 flex gap-2 pointer-coarse:right-4 pointer-coarse:bottom-14 pointer-coarse:grid pointer-coarse:grid-cols-2">
         {/* First, so the other buttons stay where they are when it comes and goes. */}
         {high && <Move name={t("walk.down")} hint={t("walk.shift")} wide on={diving} onPress={() => me.current?.dive(true)} onRelease={() => me.current?.dive(false)} icon="M12 5v14M5.500 12.500 12 19l6.500-6.500" />}
-        <Move name={t(driving ? "walk.roam" : "walk.drive")} hint="F" busy={car === "loading"} onPress={swap} icon={driving ? PERSON : CAR} />
-        <Move name={t("walk.hover")} hint="H" on={hovering} onPress={() => me.current?.hover()} icon="M6.500 6a2 2 0 0 1 4 0v8h-4ZM13.500 6a2 2 0 0 1 4 0v8h-4ZM10.500 9h3M8.500 17v3.500M15.500 17v3.500" />
+        <Move name={t(driving ? "walk.roam" : "walk.drive")} hint="F" busy={car === "loading"} onPress={swap} icon={driving ? PERSON : DRAWN[ride]} />
+        <Move name={t("walk.hover")} hint="H" on={hovering} onPress={() => me.current?.hover()} icon={driving ? HOVER : DRAWN[gear]} />
         <Move name={t("walk.jump")} hint={t("walk.space")} wide onPress={() => me.current?.jump()} icon="M12 19V5M5.500 11.500 12 5l6.500 6.500" />
       </div>}
       {car === "failed" && <p role="alert" className="absolute inset-x-6 top-1/3 mx-auto w-fit glass rounded-lg px-4 py-2 text-[15px]">{t("walk.failed")}</p>}

@@ -4,7 +4,8 @@ import type { Deck } from "../hills.ts";
 import { pick, type Solid } from "../pick.ts";
 import { type Body, stopsOf } from "../traffic.ts";
 import { loadAvatar } from "./avatar.ts";
-import { type Car, loadCar } from "./car.ts";
+import { gearNamed, type Kit, paintNamed, rideNamed } from "./kit.ts";
+import { loadRide, type Ride } from "./rides/index.ts";
 import { worldOf } from "./collide.ts";
 import { roofsNear } from "./roofs.ts";
 import { driveOf } from "./drive.ts";
@@ -23,9 +24,11 @@ const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
 /** What someone is doing, for the buttons on the screen. */
 export type Doing = { driving: boolean; hovering: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean };
 
-/** Someone in the city, on foot or in a car, seen from behind. */
-export async function explorer({ city, renderer, solids, decks, green, roads, reach, shops: file, spot, left }: Setting, folder: string, name: string, start: Start) {
-  const avatar = await loadAvatar(folder, name, renderer, city.light), walls = worldOf(solids, city.ground, decks, roofsNear(city.pieces())), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
+/** Someone in the city, on foot or on something to ride, seen from behind. */
+export async function explorer({ city, renderer, solids, decks, green, roads, reach, shops: file, spot, left }: Setting, folder: string, name: string, start: Start, kit: Kit = {}) {
+  // Anything left out, or not a choice we have, is the red coupe and the jetpack.
+  const ride = rideNamed(kit.ride), coat = paintNamed(kit.paint), gear = gearNamed(kit.gear);
+  const avatar = await loadAvatar(folder, name, renderer, city.light, gear), walls = worldOf(solids, city.ground, decks, roofsNear(city.pieces())), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
   /** Buildings, and also trees, posts and cars. */
   const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number) { const a = things.push(p, radius, tall), b = walls.push(p, radius, tall); return a || b; } };
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
@@ -35,7 +38,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
   let high = false, diving = false;
   /** The speed while hovering. It starts from how fast someone was already going, and changes gently. */
   let pace = 0;
-  let pack = false, driving = false, car: Car | null = null, coming: Promise<Car> | null = null, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
+  let pack = false, driving = false, car: Ride | null = null, coming: Promise<Ride> | null = null, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
   const drive = driveOf(world), say = () => tell({ driving, hovering: pack, high, diving });
   /** Puts the person beside the nearest street or on the nearest bridge, never inside a building. */
   const go = (px: number, pz: number, exact = false) => {
@@ -92,7 +95,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
     /** Changes between walking and driving, right where someone is. The car is loaded the first time. */
     async drive(url: string) {
       if (!driving && !car) {
-        coming ??= loadCar(url, renderer, city.light);
+        coming ??= loadRide(ride, coat, url, renderer, city.light);
         try { car = await coming; } catch (e) { coming = null; throw e; }
         if (gone) { car.dispose(); return; }
         city.scene.add(car.group, car.jets);
@@ -100,7 +103,9 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       // Asked for twice while it was loading.
       driving = !driving;
       car!.group.visible = car!.jets.visible = driving;
-      avatar.group.visible = !driving;
+      // On an open ride, the person is seen sitting on it.
+      avatar.group.visible = !driving || Boolean(car!.seat);
+      avatar.sit(driving ? car!.sit ?? null : null);
       if (driving) {
         const side = air ? null : streetNear(roads, decks, at.x, at.z, { left, facing: turn - Math.PI });
         // From the sidewalk, the car starts on the road beside it.
@@ -170,8 +175,8 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       } else if (air) avatar.fly(rising / speed, at.y - floor);
       else if (going) avatar.play("run", fast === RUN ? 1.8 : 1.1, fast === RUN ? 0.16 : -0.1);
       else avatar.play("idle");
-      avatar.group.position.copy(at);
-      avatar.group.rotation.y = turn;
+      if (driving && car!.seat) { car!.seat.getWorldPosition(avatar.group.position); car!.seat.getWorldQuaternion(avatar.group.quaternion); }
+      else { avatar.group.position.copy(at); avatar.group.rotation.set(0, turn, 0); }
       avatar.step(dt, city.light);
       // Cars see the person, or the whole length of the car.
       who.length = 0;
@@ -197,7 +202,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       // In quickly, so a wall never fills the view, and out slowly.
       away += (room - away) * Math.min(1, dt * (room < away ? 30 : 3));
       // With no room behind, the person would fill the view.
-      avatar.group.visible = !driving && away > 1.5;
+      avatar.group.visible = (!driving || Boolean(car?.seat)) && away > 1.5;
       if (car) car.group.visible = driving && away > 3;
       eye.copy(aim).addScaledVector(back, away);
       eye.y = Math.max(eye.y, city.ground(eye.x, eye.z) + 0.3);

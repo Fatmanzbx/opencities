@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { buildLight } from "../light.ts";
-import { jetpackOf } from "./jetpack.ts";
+import { gearOf } from "./gear/index.ts";
+import type { GearName } from "./kit.ts";
+import { poseOf } from "./gear/pose.ts";
 import { jetsOf } from "./jets.ts";
 
 export type Clip = "idle" | "run" | "jump";
@@ -21,7 +23,7 @@ function wear(outfit: THREE.Object3D, head: THREE.Object3D) {
 }
 
 /** A person, about 1.7 meters tall. Every avatar has the same skeleton, so one set of movements fits all of them. A name such as "a+astronaut" puts person "a" in another outfit. */
-export async function loadAvatar(folder: string, name: string, renderer: THREE.WebGLRenderer, lights: Light) {
+export async function loadAvatar(folder: string, name: string, renderer: THREE.WebGLRenderer, lights: Light, gear: GearName = "jetpack") {
   const loader = new GLTFLoader(), [person, outfit] = name.split("+");
   const [{ scene: body }, head, ...clips] = await Promise.all([loader.loadAsync(`${folder}/${outfit ? `outfits/${outfit}` : person}.glb`), outfit ? loader.loadAsync(`${folder}/heads/${person}.glb`) : null, ...CLIPS.map((c) => loader.loadAsync(`${folder}/clips/${c}.glb`))]);
   if (head) wear(body, head.scene);
@@ -46,7 +48,7 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
   const middle = new THREE.Group();
   middle.position.y = 0.9;
   body.updateMatrixWorld(true);
-  const jetpack = jetpackOf(body), jets = jetsOf(renderer, lights);
+  const jetpack = gearOf(gear, body), jets = jetsOf(renderer, lights, jetpack.trail?.color), seats = seatsOf(body), trail = jetpack.trail ?? { big: 0.34, fast: 15, many: 1 }, far = jetpack.lean ?? 0.8;
   body.position.y -= 0.9;
   middle.add(body);
   // Leaning into a turn comes after leaning forward.
@@ -54,7 +56,7 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
   owned.push(jetpack, jets);
   group.add(middle, dot, sky, sun, sun.target);
   const mixer = new THREE.AnimationMixer(body), actions = Object.fromEntries(CLIPS.map((c, i) => [c, mixer.clipAction(clips[i].animations[0])])) as Record<Clip, THREE.AnimationAction>;
-  let now: Clip = "idle", landing = 0, left = 0, open = 0, tilt = 0, hovering = false, wearing = false, worn = 0, power = 0, burn = 0, nose = 0, tip = 0, lean = 0, bend = 0, bent = 0;
+  let now: Clip = "idle", landing = 0, left = 0, open = 0, tilt = 0, hovering = false, wearing = false, worn = 0, power = 0, burn = 0, nose = 0, tip = 0, lean = 0, bend = 0, bent = 0, seat: Seat | null = null, owed = 0;
   actions.idle.play();
   const change = (clip: Clip) => {
     if (clip === now) return;
@@ -88,6 +90,8 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
     land() { landing = (UP - DOWN) / 1.3; change("jump"); actions.jump.time = DOWN; actions.jump.timeScale = 1.3; },
     /** `on` while the jetpack holds someone up, and `pack` while they wear it. `turn` leans from -1 to 1, `ahead` is how fast they fly, up to 1, and `push` is how hard it burns. */
     hover(on: boolean, pack: boolean, turn: number, ahead: number, push: number) { hovering = on; wearing = pack; lean = turn; nose = ahead; power = push; },
+    /** Sits down on something to ride, or stands up again with null. Whoever carries them moves the whole group. */
+    sit(how: Seat | null) { seat = how; dot.visible = !how; if (how) { left = 0; change("idle"); } },
     /** A somersault. Quick jumps add up to more turns. */
     flip() { left += Math.PI * 2; },
     step(dt: number, light: Light) {
@@ -102,13 +106,18 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
       tip += (nose - tip) * Math.min(1, dt * 5);
       tilt += ((hovering ? lean : 0) - tilt) * Math.min(1, dt * 4);
       bent += (bend - bent) * Math.min(1, dt * 8);
-      middle.rotation.x = -left + open * (0.06 + 0.8 * tip) + bent;
-      middle.rotation.z = tilt * 0.6;
+      middle.rotation.x = seat ? 0 : -left + open * (0.06 + far * tip) + bent;
+      middle.rotation.z = seat ? 0 : tilt * 0.6;
+      for (const s of Object.values(seats)) s.before();
       jetpack.before();
       mixer.update(dt);
-      jetpack.after(open, worn, burn, dt);
+      jetpack.after(seat ? 0 : open, seat ? 0 : worn, burn, dt);
+      // Only the way someone sits now is laid over, so the others let the movement through.
+      for (const [how, s] of Object.entries(seats).reverse()) s.after(how === seat ? 1 : 0);
       jets.follow(group.position, dt);
-      if (burn > 0.15 && worn > 0.5) jetpack.nozzles((at, way) => { for (let i = 0; i < (burn > 0.8 ? 2 : 1); i++) jets.puff(at, way, 0.34); });
+      // Slow trails, such as wisps and feathers, come less than once a step.
+      owed = burn > 0.15 && worn > 0.5 && !seat ? owed + trail.many * (burn > 0.8 ? 2 : 1) : 0;
+      for (; owed >= 1; owed--) jetpack.nozzles((at, way) => jets.puff(at, way, trail.big, trail.fast));
       jets.step(dt, group.position, 0.04 - dot.position.y);
       const n = light.uNight.value, s = light.uShade.value, b = light.uBeam.value;
       sky.color.setRGB(s.x * 0.68 + n * 0.3, s.y * 0.71 + n * 0.24, s.z * 0.77 + n * 0.12);
@@ -121,5 +130,33 @@ export async function loadAvatar(folder: string, name: string, renderer: THREE.W
       sun.position.copy(light.uSun.value).applyAxisAngle(new THREE.Vector3(0, 1, 0), -group.rotation.y);
     },
     dispose() { mixer.stopAllAction(); group.removeFromParent(); jets.points.removeFromParent(); owned.forEach((o) => o.dispose()); },
+  };
+}
+
+/** The ways to sit on something. */
+export type Seat = "cross" | "astride" | "bench";
+function seatsOf(body: THREE.Object3D) {
+  return {
+    // Legs folded, hands on the knees.
+    cross: poseOf(body, (aim, side) => side((name, s) => {
+      aim(`${name}UpLeg`, `${name}Leg`, s * 0.85, -0.12, 0.55);
+      aim(`${name}Leg`, `${name}Foot`, -s * 0.9, -0.1, 0.35);
+      aim(`${name}Arm`, `${name}ForeArm`, s * 0.45, -0.85, 0.3);
+      aim(`${name}ForeArm`, `${name}Hand`, s * 0.2, -0.55, 0.8);
+    })),
+    // A leg on each side, hands forward.
+    astride: poseOf(body, (aim, side) => side((name, s) => {
+      aim(`${name}UpLeg`, `${name}Leg`, s * 0.62, -0.5, 0.6);
+      aim(`${name}Leg`, `${name}Foot`, s * 0.1, -0.95, -0.2);
+      aim(`${name}Arm`, `${name}ForeArm`, s * 0.25, -0.8, 0.5);
+      aim(`${name}ForeArm`, `${name}Hand`, -s * 0.2, -0.45, 0.85);
+    })),
+    // As on a chair with the legs out in front, hands on the sides.
+    bench: poseOf(body, (aim, side) => side((name, s) => {
+      aim(`${name}UpLeg`, `${name}Leg`, s * 0.16, -0.05, 1);
+      aim(`${name}Leg`, `${name}Foot`, s * 0.04, -0.22, 1);
+      aim(`${name}Arm`, `${name}ForeArm`, s * 0.55, -0.75, 0.3);
+      aim(`${name}ForeArm`, `${name}Hand`, s * 0.25, -0.35, 0.85);
+    })),
   };
 }

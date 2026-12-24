@@ -55,17 +55,17 @@ function surroundings(renderer: THREE.WebGLRenderer, light: Light) {
 
 type Parts = Map<string, THREE.BufferGeometry>;
 /** The sculpted body from scripts/art/car.mjs, with wheels that turn. */
-function coupe(parts: Parts, env: THREE.Texture) {
+function coupe(parts: Parts, env: THREE.Texture, color: string) {
   const root = new THREE.Group(), body = new THREE.Group();
   root.add(body);
   const base = { envMap: env, vertexColors: true }, tail = new THREE.MeshBasicMaterial({ color: "#7d1512" });
   const metal = new THREE.MeshStandardMaterial({ envMap: env, color: "#74787d", metalness: 1, roughness: 0.3, side: THREE.DoubleSide }), rubber = new THREE.MeshStandardMaterial({ envMap: env, color: "#1c1c1e", roughness: 0.9, envMapIntensity: 0.4 }), iron = new THREE.MeshStandardMaterial({ envMap: env, color: "#6d6f73", metalness: 0.9, roughness: 0.45 }), caliper = new THREE.MeshStandardMaterial({ envMap: env, color: "#d9a21b", roughness: 0.45 });
   const materials: Record<string, THREE.Material> = {
     // Colored paint under a clear, shiny coat.
-    paint: new THREE.MeshPhysicalMaterial({ ...base, color: "#a5160f", metalness: 0.25, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.85 }),
+    paint: new THREE.MeshPhysicalMaterial({ ...base, color, metalness: 0.25, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.85 }),
     glass: new THREE.MeshPhysicalMaterial({ ...base, color: "#0d1216", roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.1 }),
     dark: new THREE.MeshStandardMaterial({ ...base, color: "#17181a", roughness: 0.6, envMapIntensity: 0.6 }),
-    seams: new THREE.MeshBasicMaterial({ color: "#240504" }),
+    seams: new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(0.2) }),
     metal: new THREE.MeshStandardMaterial({ ...base, color: "#c9ccd0", metalness: 1, roughness: 0.2 }),
     plate: new THREE.MeshStandardMaterial({ ...base, roughness: 0.5 }), lamps: new THREE.MeshBasicMaterial({ color: "#fff7e2" }), tails: tail,
   };
@@ -105,12 +105,12 @@ function headlights(light: Record<string, THREE.IUniform>) {
 const UNDER = [[-0.72, 0.95], [0.72, 0.95], [-0.72, -1.85], [0.72, -1.85]], BACK = [-0.45, 0.45];
 
 /** The car, with jets of compressed air that lift it off the road. */
-export async function loadCar(url: string, renderer: THREE.WebGLRenderer, light: Light) {
+export async function loadCar(url: string, renderer: THREE.WebGLRenderer, light: Light, color = "#a5160f") {
   const parts = await loadParts(url);
   let env = surroundings(renderer, light), seen = "", since = 0, spin = 0, left = 0, lean = 0, nose = 0, dip = 0, burst = 0, was = 0;
   const look = () => light.uMid.value.getHexString() + light.uDisc.value.x.toFixed(1);
   seen = look();
-  const { root, wheels, tail, materials } = coupe(parts, env), group = new THREE.Group(), pivot = new THREE.Group(), jets = jetsOf(renderer, light);
+  const { root, wheels, tail, materials } = coupe(parts, env, color), group = new THREE.Group(), pivot = new THREE.Group(), jets = jetsOf(renderer, light);
   // Rolls turn around the middle of the car, not its wheels.
   pivot.position.y = 0.62; root.position.y = -0.62; pivot.rotation.order = "YXZ";
   pivot.add(root);
