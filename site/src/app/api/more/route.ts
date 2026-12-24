@@ -29,10 +29,10 @@ export async function GET(request: Request) {
   const kept = getCache({ namespace: "exa" }), day = `asked-${new Date().toISOString().slice(0, 10)}`, asked = Number((await kept.get(day).catch(() => 0)) ?? 0);
   if (asked >= DAILY) return no(429);
   await kept.set(day, asked + 1, { ttl: 2 * 86400 }).catch(() => {});
-  const about = { name, address, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), language };
+  const about = { name, address, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), language, known: piece[building]?.story?.en?.text };
   try {
     const r = await fetch("https://api.exa.ai/search", { method: "POST", headers: { "x-api-key": key, "Content-Type": "application/json" }, body: JSON.stringify(questionFor(about)), signal: AbortSignal.timeout(20_000), cache: "no-store" });
     if (!r.ok) { console.error(`Exa answered ${r.status}`); return no(502); }
-    return Response.json({ facts: checked(await r.json() as Reply, about) }, { headers: { "Cache-Control": `public, max-age=3600, s-maxage=${WEEK}` } });
+    return Response.json(checked(await r.json() as Reply, about), { headers: { "Cache-Control": `public, max-age=3600, s-maxage=${WEEK}` } });
   } catch (e) { console.error(`Exa didn't answer: ${(e as Error).name}`); return no(502); }
 }

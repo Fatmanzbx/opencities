@@ -1,19 +1,31 @@
 // What Exa finds on the web about one building, and the checks a fact must pass before anyone sees it.
-export type Found = { text: string; url: string };
-export type Asked = { name: string; address?: string; city: string; language: string };
-type Page = { url: string; text?: string };
-export type Reply = { results?: Page[]; output?: { content?: { facts?: { text?: string }[] }; grounding?: { field: string; citations?: { url: string }[] }[] } };
+type Sourced = { url: string };
+/** One surprising fact, one short story, and what is worth seeing inside. Any of them can be missing. */
+export type Found = { surprise?: Sourced & { text: string }; story?: Sourced & { title: string; text: string }; inside: (Sourced & { name: string; text: string })[] };
+/** `known` is what the panel already says, so it isn't said twice. */
+export type Asked = { name: string; address?: string; city: string; language: string; known?: string };
+type Content = { surprise?: string; story?: { title?: string; text?: string }; inside?: { name?: string; text?: string }[] };
+export type Reply = { results?: { url: string; text?: string }[]; output?: { content?: Content; grounding?: { field: string; citations?: { url: string }[] }[] } };
 
 /** Homes for sale, reviews and people's profiles have no place here. Wikipedia is already in the story above. */
 export const SKIPPED = ["rightmove.co.uk", "zoopla.co.uk", "onthemarket.com", "lovetorent.co.uk", "zillow.com", "realtor.com", "redfin.com", "trulia.com", "apartments.com", "streeteasy.com", "yelp.com", "tripadvisor.com", "tripadvisor.co.uk", "linkedin.com", "facebook.com", "instagram.com", "wikipedia.org", "exa.ai"];
 const LANGUAGE: Record<string, string> = { en: "English", zh: "Simplified Chinese", es: "Spanish", fr: "French", ja: "Japanese" };
 
-export function questionFor({ name, address, city, language }: Asked) {
+const says = (description: string) => ({ type: "string", description });
+
+export function questionFor({ name, address, city, language, known }: Asked) {
   const where = [address, city].filter(Boolean).join(", ");
   return {
-    query: `${name}, ${where}: building history, what is inside now, news`, type: "auto", numResults: 8, excludeDomains: SKIPPED,
-    systemPrompt: `Write about the building "${name}" at ${where} only. Skip pages about other buildings with a similar name. Use only what the pages say. Never mention residents, private people, crimes by living people, reviews, prices, or homes for sale or rent. Write in ${LANGUAGE[language] ?? "English"}, in plain words with no advertising.`,
-    outputSchema: { type: "object", required: ["facts"], properties: { facts: { type: "array", maxItems: 4, description: "Different facts, most interesting first: recent news, what is inside now, history, films or events. Empty if no page is clearly about this building.", items: { type: "object", required: ["text"], properties: { text: { type: "string", description: "One plain sentence under 30 words" } } } } } },
+    query: `surprising stories, secrets and little-known history of ${name}, ${where}, and what to see inside`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
+    systemPrompt: `You write short, lively museum labels about the building "${name}" at ${where} only. Skip pages about other buildings with a similar name. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards, amenities or business news.${known ? ` The reader already knows this, so don't repeat it: ${known}` : ""} Never mention residents, living private people, suicides, crimes by living people, reviews, prices, or homes for sale or rent. No advertising words. Write in ${LANGUAGE[language] ?? "English"}.`,
+    outputSchema: {
+      type: "object", required: ["surprise", "story", "inside"],
+      properties: {
+        surprise: says("The single most surprising true thing about this building, that people would repeat to a friend. One vivid sentence under 30 words with a concrete detail. Empty if nothing is surprising."),
+        story: { type: "object", required: ["title", "text"], properties: { title: says("A headline under 7 words"), text: says("A true episode from its past with a person, an accident, a secret, a rivalry or a film. 2 short sentences, under 50 words. Different from the surprise. Empty if there is none.") } },
+        inside: { type: "array", maxItems: 4, description: "Specific things a visitor can see, eat or do inside this building now. Nothing on the outside, and no generic amenities such as offices, gyms, lounges or meeting rooms. Empty if visitors can't go in.", items: { type: "object", required: ["name", "text"], properties: { name: says("Its name, under 6 words"), text: says("What makes it worth seeing, under 14 words") } } },
+      },
+    },
     contents: { text: { maxCharacters: 12000 } },
   };
 }
@@ -23,14 +35,20 @@ const plain = (s: string) => ` ${s.normalize("NFD").replace(/[\u0300-\u036f]/g, 
 const namesOf = (name: string) => [name.replace(/\s*\([^)]*\)/g, ""), ...[...name.matchAll(/\(([^)]*)\)/g)].map((m) => m[1])].map((n) => plain(n).replace(/^ the /, " ")).filter((n) => n.trim().length > 2);
 const allowed = (url: string) => { try { const { protocol, hostname: h } = new URL(url); return /^https?:$/.test(protocol) && !SKIPPED.some((d) => h === d || h.endsWith(`.${d}`)); } catch { return false; } };
 
-/** Keeps a fact only if a page it came from names this building, or its address, and has every year the fact mentions. */
-export function checked(reply: Reply, { name, address }: Asked): Found[] {
-  const pages = new Map((reply.results ?? []).map((r) => [r.url, r.text ?? ""])), names = [...namesOf(name), ...(address ? [plain(address)] : [])], found: Found[] = [];
-  for (const [i, { text }] of (reply.output?.content?.facts ?? []).entries()) {
-    if (typeof text !== "string" || !text.trim() || text.length > 400) continue;
-    const years = text.match(/(?<!\d)(?:1\d{3}|20\d{2})(?!\d)/g) ?? [], cited = (reply.output?.grounding ?? []).filter((g) => g.field === `facts[${i}].text`).flatMap((g) => g.citations ?? []);
-    const from = cited.find(({ url }) => { const page = pages.get(url); return page && allowed(url) && names.some((n) => plain(page).includes(n)) && years.every((y) => page.includes(y)); });
-    if (from) found.push({ text: text.trim(), url: from.url });
-  }
-  return found.slice(0, 4);
+/** "4,000", "4.000" and "4 000" are one number. */
+const numbers = (s: string) => s.replace(/(?<=\d)[,.\u00a0\u202f ](?=\d{3}(?!\d))/g, "");
+
+/** Keeps something only if a page it came from names this building, or its address, and has every number it mentions. */
+export function checked({ results, output }: Reply, { name, address }: Asked): Found {
+  const pages = new Map((results ?? []).map((r) => [r.url, r.text ?? ""])), names = [...namesOf(name), ...(address ? [plain(address)] : [])], { surprise, story, inside } = output?.content ?? {};
+  const from = (field: string, ...said: (string | undefined)[]) => {
+    if (!said.every((s) => typeof s === "string" && s.trim() && s.length <= 500)) return undefined;
+    const figures = numbers(said.join(" ")).match(/\d{2,}/g) ?? [];
+    return (output?.grounding ?? []).filter((g) => g.field === field).flatMap((g) => g.citations ?? []).find(({ url }) => { const page = pages.get(url); return page && allowed(url) && names.some((n) => plain(page).includes(n)) && figures.every((n) => new RegExp(`(?<!\\d)${n}(?!\\d)`).test(numbers(page))); })?.url;
+  };
+  const one = from("surprise", surprise), two = from("story.text", story?.title, story?.text);
+  return {
+    ...(one && { surprise: { text: surprise!.trim(), url: one } }), ...(two && { story: { title: story!.title!.trim(), text: story!.text!.trim(), url: two } }),
+    inside: (inside ?? []).slice(0, 4).flatMap((x, i) => { const url = from(`inside[${i}].text`, x.name, x.text); return url ? [{ name: x.name!.trim(), text: x.text!.trim(), url }] : []; }),
+  };
 }

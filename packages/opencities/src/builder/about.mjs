@@ -133,8 +133,8 @@ export function piecesOf(folder) {
   for (const id of new Set([...Object.keys(about.buildings), ...Object.keys(intros), ...inside.keys()])) {
     const b = { ...about.buildings[id] }, story = {}, own = facts[id]?.name?.toLowerCase();
     for (const k of ["architect", "style", "heritage", "named"]) if (b[k]) { b[k] = b[k].map((q) => about.names[q]).filter(Boolean); if (!b[k].length) delete b[k]; }
-    // "Named after: shard" says nothing. A person's or a place's name does.
-    if (b.named) { b.named = b.named.filter((n) => /^\p{Lu}/u.test(n.en)); if (!b.named.length) delete b.named; }
+    // "Named after: shard" says nothing. A person's or a place's name does, if it is in the building's own: Chrysler the company has since been renamed Stellantis.
+    if (b.named) { b.named = b.named.filter((n) => /^\p{Lu}/u.test(n.en) && n.en.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 3 && own?.includes(w))); if (!b.named.length) delete b.named; }
     if (intros[id]) story.en = { text: two(intros[id].text), url: intros[id].url };
     for (const [l, all] of Object.entries(about.stories)) if (all[id]) story[l] = { text: two(all[id].text, l), url: all[id].url };
     const shops = (inside.get(id) ?? []).filter((s) => s.name.toLowerCase() !== own).sort((x, y) => x.name.localeCompare(y.name)).map(({ name, kind, website }) => tidy({ name, kind, website }));
