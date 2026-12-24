@@ -1,0 +1,56 @@
+{
+  "id": "w620786342",
+  "name": "259 George Street",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 193,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 48,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "1982",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8640138, 151.2060345],
+        [-33.8641441, 151.2061967],
+        [-33.864216, 151.2061967],
+        [-33.8642339, 151.2061913],
+        [-33.8642519, 151.2067052],
+        [-33.8640543, 151.2069486],
+        [-33.8639734, 151.206954],
+        [-33.8637668, 151.206716],
+        [-33.8637578, 151.2063374]
+      ],
+      "top": 7.5
+    },
+    {
+      "outline": [
+        [-33.8638881, 151.2066673],
+        [-33.8638791, 151.2063319],
+        [-33.8639554, 151.2062346],
+        [-33.8640677, 151.2062346],
+        [-33.8641441, 151.2063265],
+        [-33.8641531, 151.2066619],
+        [-33.8640767, 151.2067538],
+        [-33.8639689, 151.2067593]
+      ],
+      "top": 193
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/620786342",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. Its height was 182 m on our map, mostly from the number of floors, and is now the published one. Its sections were stretched to match."
+}

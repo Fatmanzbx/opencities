@@ -1,0 +1,41 @@
+{
+  "id": "w387741744",
+  "name": "Greenland Centre",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 237,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 67,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2021",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8747936, 151.207338],
+        [-33.874825, 151.2073326],
+        [-33.8748609, 151.2078789],
+        [-33.8748205, 151.2078843],
+        [-33.874816, 151.2078086],
+        [-33.8746004, 151.2078248],
+        [-33.874578, 151.2073542]
+      ],
+      "top": 237
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/387741744",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. Its height was 225 m on our map, mostly from the number of floors, and is now the published one."
+}

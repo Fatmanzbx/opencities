@@ -63,9 +63,9 @@
     "recorded": 1221,
     "floors": 14389,
     "guessed": 10390,
-    "sections": 2038,
+    "sections": 2605,
     "bridges": 5793,
-    "trees": 52235,
+    "trees": 52195,
     "mappedTrees": 2650
   },
   "relief": 383,
@@ -94,6 +94,12 @@
       "license": "ODbL-1.0",
       "url": "https://www.openstreetmap.org/copyright",
       "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
     },
     {
       "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",

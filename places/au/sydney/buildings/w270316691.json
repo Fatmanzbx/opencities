@@ -1,0 +1,89 @@
+{
+  "id": "w270316691",
+  "name": "Citigroup Centre",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 243,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 50,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2000",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8720223, 151.2071325],
+        [-33.8728173, 151.2071595],
+        [-33.8728352, 151.2071649],
+        [-33.8728532, 151.2071812],
+        [-33.8728622, 151.2072028],
+        [-33.8728802, 151.2072028],
+        [-33.87297, 151.2079979],
+        [-33.8729475, 151.208052],
+        [-33.8724669, 151.2080682],
+        [-33.872422, 151.2080466],
+        [-33.8723861, 151.2076355],
+        [-33.8721705, 151.207668],
+        [-33.8720402, 151.2076734]
+      ],
+      "top": 14
+    },
+    {
+      "outline": [
+        [-33.8728577, 151.2073488],
+        [-33.8728891, 151.2073434],
+        [-33.8729341, 151.207787],
+        [-33.8729071, 151.2077924],
+        [-33.8729116, 151.207841],
+        [-33.8728667, 151.2078465],
+        [-33.8728712, 151.2078843],
+        [-33.8727409, 151.207933],
+        [-33.8725837, 151.207933],
+        [-33.8725747, 151.2078681],
+        [-33.8725388, 151.2078681],
+        [-33.8724894, 151.2073975],
+        [-33.8725298, 151.2073921],
+        [-33.8725253, 151.2073488],
+        [-33.872678, 151.2072839],
+        [-33.8728083, 151.2072947],
+        [-33.8728128, 151.2073272],
+        [-33.8728577, 151.2073218]
+      ],
+      "top": 206
+    },
+    {
+      "outline": [
+        [-33.8727432, 151.2076125],
+        [-33.8727362, 151.2076091],
+        [-33.8727333, 151.2076006],
+        [-33.8727362, 151.2075922],
+        [-33.8727432, 151.2075887],
+        [-33.8727501, 151.2075922],
+        [-33.872753, 151.2076006],
+        [-33.8727501, 151.2076091]
+      ],
+      "base": 206,
+      "top": 243,
+      "roof": "pointed",
+      "roofHeight": 22.2,
+      "wall": "#c9cccd",
+      "roofColor": "#c9cccd",
+      "windows": "none"
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/270316691",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. The published height includes what stands on the roof. The roof's own height is the one on OpenStreetMap, and a plain mast stands for the rest, so its shape is not real."
+}

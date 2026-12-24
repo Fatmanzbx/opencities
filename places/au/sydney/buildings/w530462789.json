@@ -1,0 +1,40 @@
+{
+  "id": "w530462789",
+  "name": "Parkline Place",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 155,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 39,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2024",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8726152, 151.2087011],
+        [-33.8727589, 151.2086903],
+        [-33.8727409, 151.2082413],
+        [-33.8729925, 151.2082305],
+        [-33.8730823, 151.2090959],
+        [-33.8726511, 151.2091446]
+      ],
+      "top": 155
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/530462789",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. Its height was 133 m on our map, mostly from the number of floors, and is now the published one."
+}

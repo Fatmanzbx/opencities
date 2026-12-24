@@ -1,0 +1,59 @@
+{
+  "id": "w232507341",
+  "name": "Century Tower",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 183,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 50,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "1997",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8753415, 151.2078465],
+        [-33.8753281, 151.2078302],
+        [-33.8753056, 151.2074083],
+        [-33.8754763, 151.2073921],
+        [-33.8754718, 151.2073164],
+        [-33.8755931, 151.207311],
+        [-33.87562, 151.2078302]
+      ],
+      "top": 175.3
+    },
+    {
+      "outline": [
+        [-33.8753595, 151.2074895],
+        [-33.8755616, 151.2074732],
+        [-33.8755706, 151.2076463],
+        [-33.8753685, 151.2076625]
+      ],
+      "top": 176.3
+    },
+    {
+      "outline": [
+        [-33.8754044, 151.2075219],
+        [-33.8755167, 151.2075111],
+        [-33.8755212, 151.2076085],
+        [-33.8754089, 151.2076193]
+      ],
+      "top": 183
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/232507341",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. Its height was 191 m on our map, mostly from the number of floors, and is now the published one. Its sections were stretched to match."
+}

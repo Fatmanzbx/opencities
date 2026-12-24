@@ -1,0 +1,70 @@
+{
+  "id": "w387742502",
+  "name": "ANZ Tower",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 195,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 46,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2013",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8720133, 151.2084685],
+        [-33.8720178, 151.2083224],
+        [-33.8724759, 151.2083062],
+        [-33.8724804, 151.2083657],
+        [-33.8725837, 151.2083603],
+        [-33.8726017, 151.2087011],
+        [-33.8724849, 151.2087065],
+        [-33.8724984, 151.2088255],
+        [-33.8720582, 151.2085063],
+        [-33.8720986, 151.2084901],
+        [-33.8720897, 151.2084685]
+      ],
+      "top": 186.7
+    },
+    {
+      "outline": [
+        [-33.8723636, 151.2087281],
+        [-33.8720582, 151.2085063],
+        [-33.8720986, 151.2084901],
+        [-33.8721346, 151.2084685],
+        [-33.872175, 151.2084577],
+        [-33.8722199, 151.2084468],
+        [-33.8722558, 151.2084468],
+        [-33.8722918, 151.2084577],
+        [-33.8723277, 151.2084685],
+        [-33.8723591, 151.2084901],
+        [-33.8723951, 151.2085172],
+        [-33.872422, 151.2085442],
+        [-33.8724445, 151.2085821],
+        [-33.872458, 151.2086145],
+        [-33.8724759, 151.2086524],
+        [-33.8724804, 151.2086794],
+        [-33.8724849, 151.2087065],
+        [-33.8724894, 151.2087443],
+        [-33.8724939, 151.2087822],
+        [-33.8724984, 151.2088255]
+      ],
+      "top": 195
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/387742502",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. Its height was 164 m on our map, mostly from the number of floors, and is now the published one. Its sections were stretched to match."
+}

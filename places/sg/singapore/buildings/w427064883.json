@@ -1,0 +1,145 @@
+{
+ "id": "w427064883",
+ "name": "South Beach Residences",
+ "by": "william-wei-zhu",
+ "facts": {
+  "height": {
+   "value": 218,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore",
+   "checked": "2026-12-24"
+  },
+  "floors": {
+   "value": 45,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore",
+   "checked": "2026-12-24"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/427064883",
+  "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Singapore"
+ ],
+ "notes": "The outline and sections are the map's own. Its floors made the tower 153.5 m tall, so everything above 40 m is stretched to the published height, and the steps in between are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     1.294184,
+     103.855807
+    ],
+    [
+     1.29373,
+     103.855551
+    ],
+    [
+     1.293623,
+     103.85574
+    ],
+    [
+     1.294081,
+     103.855996
+    ]
+   ],
+   "top": 17.5,
+   "windows": "glass",
+   "roofColor": "#3a3b3c"
+  },
+  {
+   "outline": [
+    [
+     1.294301,
+     103.856122
+    ],
+    [
+     1.294409,
+     103.855933
+    ],
+    [
+     1.294364,
+     103.855906
+    ],
+    [
+     1.29426,
+     103.856095
+    ]
+   ],
+   "base": 101.5,
+   "top": 107.2,
+   "windows": "bands",
+   "wall": "#8c8f92",
+   "roofColor": "#6f8a6a"
+  },
+  {
+   "outline": [
+    [
+     1.294364,
+     103.855906
+    ],
+    [
+     1.294184,
+     103.855807
+    ],
+    [
+     1.294081,
+     103.855996
+    ],
+    [
+     1.29426,
+     103.856095
+    ]
+   ],
+   "top": 218,
+   "windows": "bands",
+   "wall": "#c9c9c6",
+   "roofColor": "#7a5a46"
+  },
+  {
+   "outline": [
+    [
+     1.294301,
+     103.856122
+    ],
+    [
+     1.294543,
+     103.856257
+    ],
+    [
+     1.294651,
+     103.856068
+    ],
+    [
+     1.294409,
+     103.855933
+    ]
+   ],
+   "top": 213,
+   "windows": "bands",
+   "wall": "#c9c9c6",
+   "roofColor": "#7a5a46"
+  },
+  {
+   "outline": [
+    [
+     1.294301,
+     103.856122
+    ],
+    [
+     1.294409,
+     103.855933
+    ],
+    [
+     1.294364,
+     103.855906
+    ],
+    [
+     1.29426,
+     103.856095
+    ]
+   ],
+   "base": 149.8,
+   "top": 155.5,
+   "windows": "bands",
+   "wall": "#8c8f92",
+   "roofColor": "#6f8a6a"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "w500190166",
+  "name": "88 Walker Street",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 181,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 47,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2023",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney",
+      "checked": "2026-12-24"
+    }
+  },
+  "sections": [
+    {
+      "outline": [
+        [-33.8386321, 151.2087497],
+        [-33.8384254, 151.208793],
+        [-33.8383805, 151.2084955],
+        [-33.8383805, 151.2084739],
+        [-33.8385871, 151.2084306]
+      ],
+      "top": 181
+    }
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/500190166",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Sydney"
+  ],
+  "notes": "The outline is from OpenStreetMap. Its height was 170.5 m on our map, mostly from the number of floors, and is now the published one."
+}

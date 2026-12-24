@@ -88,6 +88,24 @@ test("contributed bridges", () => {
   assert.ok(beams.every((m) => m.slice(1).every(Number.isFinite)));
 });
 
+test("an arch bridge", () => {
+  const arch = { top: 134, foot: 8, thick: 18, endThick: 57, apart: 30, panels: 28 };
+  const b = { id: "arch", name: "Arch", by: "someone", type: "arch", deck: 52, width: 48, color: "#70777b", arch, towers: [{ at: at(-280, 0), top: 89 }, { at: at(280, 0), top: 89 }], ends: [at(-250, 0), at(250, 0)], shapeSources: ["https://example.org/arch"] };
+  assert.deepEqual(checkBridge(b, "arch.json"), []);
+  assert.match(checkBridge({ ...b, arch: undefined }, "arch.json").join(), /needs "arch"/);
+  assert.match(checkBridge({ ...b, arch: { ...arch, top: 40 } }, "arch.json").join(), /needs "arch"/);
+  assert.match(checkBridge({ ...b, type: "truss" }, "arch.json").join(), /only for bridges/);
+  const { beams, cables } = shapeBridge(b, center, () => 52), steel = beams.filter((m) => m[1] <= 1);
+  assert.equal(cables.length, 0);
+  assert.ok(beams.every((m) => m.slice(1).every(Number.isFinite)));
+  // Heights are in half meters. The steel reaches exactly from its feet to the published top.
+  assert.equal(Math.max(...steel.flatMap((m) => [m[4], m[7]])), 268);
+  assert.equal(Math.min(...steel.flatMap((m) => [m[4], m[7]])), 16);
+  // Four stone towers, and nothing from one side to the other at the height of the traffic.
+  assert.equal(beams.length - steel.length, 4);
+  assert.ok(steel.every((m) => Math.abs(m[3] - m[6]) < 40 || [m[4], m[7]].every((z) => z > 120 || z < 98)));
+});
+
 test("contributed businesses", () => {
   const shop = { id: "shop", name: "Shop", category: "cafe", at: at(10, 10), building: "w1", website: "https://shop.example", source: "https://shop.example/about", checked: "2026-12-01", by: "someone" };
   assert.deepEqual(checkBusiness(shop, "shop.json", about), []);

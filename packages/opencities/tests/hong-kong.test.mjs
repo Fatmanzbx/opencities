@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { settle, unpack } from "../src/builder/bare.mjs";
+import { settle, unpack } from "../src/builder/gedtm.mjs";
 import { shapeBridge } from "../src/builder/bridges.mjs";
 import { countryOf } from "../src/builder/places.mjs";
 import { typicalBy } from "../src/builder/scene.mjs";

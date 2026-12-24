@@ -72,6 +72,7 @@ npm run dev                               # http://localhost:3517
 npm run new -- "Hanover, New Hampshire"   # build a place
 npm run check                             # check places before a pull request
 npm test
+npm run speed -- us/hanover               # print how fast a place loads, with the site running
 ```
 
 ## What is accurate, and what isn't yet

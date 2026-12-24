@@ -1,0 +1,23 @@
+{
+  "id": "w423824984",
+  "name": "International Tower Three",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 168,
+      "source": "https://en.wikipedia.org/wiki/International_Towers",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2016",
+      "source": "https://en.wikipedia.org/wiki/International_Towers",
+      "checked": "2026-12-24"
+    },
+    "architect": {
+      "value": "Rogers Stirk Harbour + Partners",
+      "source": "https://en.wikipedia.org/wiki/International_Towers",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "The shape is from OpenStreetMap."
+}
