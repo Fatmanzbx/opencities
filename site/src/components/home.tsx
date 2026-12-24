@@ -201,7 +201,7 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
               </>}
               <TimeOfDay time={time} onChange={pass} />
               <Weather sky={sky} onChange={change} />
-              <Music />
+              <Music place={id} />
             </div>
           </div>
         </div>

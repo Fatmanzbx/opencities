@@ -33,7 +33,7 @@ const config: NextConfig = {
     ];
   },
   // The music and avatars are kept outside the repository, because their licenses don't let others reuse them.
-  rewrites: async () => ["/music/:file", "/avatars/:path*"].map((source) => ({ source, destination: `https://3aab9avraqevzutu.public.blob.vercel-storage.com${source}` })),
+  rewrites: async () => ["/music/:path*", "/avatars/:path*"].map((source) => ({ source, destination: `https://3aab9avraqevzutu.public.blob.vercel-storage.com${source}` })),
   turbopack: { root: join(import.meta.dirname, ".."), rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
 };
 
