@@ -11,6 +11,6 @@
     "check": "node packages/opencities/bin/opencities.mjs check",
     "dev": "npm run dev -w site",
     "build": "npm run build -w site",
-    "test": "npm test -w opencities"
+    "test": "npm test -w opencities && npm test -w site"
   }
 }

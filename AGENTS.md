@@ -4,7 +4,7 @@ This file is for AI coding agents and for people. It tells you everything you ne
 
 OpenCities is an open-source 3D map of real cities and national parks. People can add a city, town, national park, building or business, improve an area, fix a mistake, or make every city look better. If the person you are helping hasn't chosen, suggest a few of each:
 
-- **New places:** well-known cities or national parks with no folder in `places/` yet. Run `git pull` first, and check the open pull requests so two people don't build the same one.
+- **New places:** well-known cities or national parks with no folder in `places/` yet. Run `git pull` first, and check the open pull requests so two people don't build the same one. The site counts new places toward a monthly challenge, set in `site/src/lib/challenge.ts`, by the `added` date in `place.json`.
 - **Places already here:** well-known buildings or attractions, from different cities, that are named in `facts.json` and have no file in `buildings/` yet.
 
 Before you add a place, or change how places are made, read [BUILDING.md](BUILDING.md). It has the lessons so far, the current limits and ideas to try. Add what you learn to it.

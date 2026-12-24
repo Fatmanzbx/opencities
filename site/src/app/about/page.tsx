@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Footer, Header } from "@/components/header";
-import { LINKEDIN, REPO } from "@/lib/brand";
+import { BUILDERS, REPO } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "About" };
 const a = "font-medium text-link underline";
@@ -75,7 +75,7 @@ export default function About() {
             <p>Every contribution passes automatic checks for its format, position, size and sources. Then a person reviews it on GitHub.</p>
           </Part>
           <Part wide icon="linkedin" tone="gold" title="Feedback">
-            <p>Have an idea, or something you don't like? <a className={a} href={LINKEDIN} target="_blank" rel="noopener noreferrer">Connect with William on LinkedIn</a> and share it.</p>
+            <p>Have an idea, or something you don't like? Share it on LinkedIn with <a className={a} href={BUILDERS[0].linkedin} target="_blank" rel="noopener noreferrer">{BUILDERS[0].name}</a> or <a className={a} href={BUILDERS[1].linkedin} target="_blank" rel="noopener noreferrer">{BUILDERS[1].name}</a>.</p>
           </Part>
           <Part wide icon="license" tone="green" title="Licenses">
             <p className="max-w-3xl">The code is MIT. City data built from OpenStreetMap is ODbL. Some places include data under other open licenses, and <a className={a} href={`${REPO}/blob/main/DATA-LICENSE.md`} target="_blank" rel="noopener noreferrer">the data license page</a> lists all of them. The globe uses NASA's Blue Marble pictures and Natural Earth borders, both public domain.</p>
