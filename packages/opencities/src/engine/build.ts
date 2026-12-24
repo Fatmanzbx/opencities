@@ -2,11 +2,13 @@ import * as THREE from "three";
 import { type Car, clearAhead, joined, lanesOf, moveCars, type Road, type Rules } from "./traffic.ts";
 import { buildLight, type Time } from "./light.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
+import { cornersOf } from "./corners.ts";
 import { type Part, partGeometry, pitched } from "./parts.ts";
 import { buildDetail, type Extras } from "./detail.ts";
 import { hideModels, type Model, modelGeometry } from "./models.ts";
 import { type Beam3, landmarkGeometry, type Taper } from "./landmarks.ts";
-import { buildHills, type Deck, deckGeometry, footing, type Ground, groundOf, type Hills } from "./hills.ts";
+import { buildFalls, type Fall } from "./falls.ts";
+import { type Beyond, buildBeyond, buildHills, type Deck, deckGeometry, footing, type Ground, groundOf, type Hills } from "./hills.ts";
 import { buildingFragment, buildingVertex, carFragment, carVertex, FACADE, fallFragment, fallVertex, flatFragment, flatVertex, LIGHT, lightFragment, lightVertex, type Look, shadowFragment, shadowVertex, skyFragment, skyVertex } from "./shaders.ts";
 
 /** Coordinates are half meters: east, then north, from the place's center. */
@@ -28,6 +30,11 @@ export type SceneData = {
   islands: number[][];
   /** Set only where the ground isn't flat. Building heights then count from the ground under each one. */
   hills?: Hills;
+  /** The mountains around a park, too far to visit. Heights count from the same zero as the hills. */
+  beyond?: Beyond;
+  falls?: Fall[];
+  /** Named peaks: name, east, north, meters above the sea, and how many Wikipedias know it. */
+  peaks?: [name: string, x: number, y: number, up: number, known?: number][];
   /** Bridges and raised freeways, for cities with hills. */
   decks?: Deck[];
   /** One color for the sides of each deck, or "" for concrete. */
@@ -65,13 +72,15 @@ export type Known = (id: string | 0) => number;
 
 function buildingGeometry(data: SceneData, ground: Ground, known: Known, glass?: number) {
   let foot = 0;
-  const position: number[] = [], normal: number[] = [], wall: number[] = [], build: number[] = [];
+  const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4 });
   type About = readonly [seed: number, kind: number, facade: number, height: number];
   const put = (x: number, y: number, z: number, n: readonly number[], u: number, v: number, about: About) => {
-    position.push(x, y + foot, z);
-    normal.push(n[0], n[1], n[2]);
-    wall.push(u, v);
-    build.push(...about);
+    all.start();
+    all.add(x, y + foot, z);
+    all.add(n[0], n[1], n[2]);
+    all.add(u, v);
+    all.add(about[0], about[1], about[2], about[3]);
+    all.end();
   };
   /** A box on a roof, turned to line up with the building. */
   const box = (cx: number, cy: number, along: THREE.Vector2, long: number, deep: number, from: number, high: number, about: About) => {
@@ -143,12 +152,7 @@ function buildingGeometry(data: SceneData, ground: Ground, known: Known, glass?:
       for (const [p, y] of [[a, height], [b, height], [inner[j], 2 + under.rise], [a, height], [inner[j], 2 + under.rise], [inner[i], 2 + under.rise]] as const) put(p.x, y, -p.y, slope, 0, -1, [11, 0, FACADE.piers, height]);
     });
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
-  g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
-  g.setAttribute("aWall", new THREE.Float32BufferAttribute(wall, 2));
-  g.setAttribute("aBuild", new THREE.Float32BufferAttribute(build, 4));
-  return g;
+  return all.done();
 }
 
 function flatGeometry(rings: THREE.Vector2[][]) {
@@ -232,7 +236,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
   };
   const standing: THREE.BufferGeometry[] = [];
   const ground = groundOf(data.hills), decks = data.decks ?? [];
-  const detail = buildDetail(extras, scene, () => standing, sun, ground, Boolean(data.hills), shadowOf);
+  const detail = buildDetail({ ...extras, town: look.photo, conifers: look.conifers }, scene, () => standing, sun, ground, Boolean(data.hills), shadowOf);
   const extra = { defines: detail.defines, uniforms: detail.uniforms };
 
   // Flat layers are painted in order without depth, so they never flicker against each other.
@@ -251,7 +255,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
   let hills: ReturnType<typeof buildHills> | null = null;
   if (data.hills) {
     const layer = (rings: number[][], color: string) => ({ geometry: flatGeometry(rings.map(pairs)), color });
-    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } });
+    hills = buildHills(data.hills, [layer(data.land, look.ground), { ...layer(data.green, look.green), over: true }, layer(data.water, LIGHT.water), layer(data.islands, look.green), layer(data.piers, look.ground), { geometry: roadGeometry(data.roads), color: look.road, over: true }, { ...layer(data.stadiums.map(([, ...r]) => r), "#5f8746"), over: true }], { ...sun, ...extra.uniforms, uRoadColor: { value: new THREE.Color(look.road) } }, Boolean(data.beyond), Boolean(look.country));
     scene.add(hills.mesh);
   } else {
     flat(flatGeometry(data.green.map(pairs)), look.green, 2);
@@ -260,6 +264,10 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     if (data.piers.length) flat(flatGeometry(data.piers.map(pairs)), look.ground, 3.5);
     flat(roadGeometry(data.roads), look.road, 4, 0, 1);
   }
+
+  const past = data.beyond && data.hills ? buildBeyond(data.beyond, data.hills, ground, look.wild ?? look.green, sun) : null;
+  if (past) scene.add(past.mesh);
+  if (data.falls?.length) scene.add(buildFalls(data.falls, ground, sun, time, scale));
 
   const colors = (list: string[]) => ({ value: list.map((c) => new THREE.Color(c)) });
   const { flat: plain, tiled } = look.tiles ? pitched(data.buildings, look.tiles) : { flat: data.buildings, tiled: [] };
@@ -310,7 +318,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
 
   // Street lamps on both sides of every street, nearest the center first. They are only drawn after dark.
   const spots: [x: number, y: number, z: number, wide: number][] = [], glow = { value: 0 };
-  for (const [wide, ...line] of [...data.roads].sort((a, b) => Math.hypot(a[1], a[2]) - Math.hypot(b[1], b[2]))) {
+  for (const [wide, ...line] of (look.country ? [] : [...data.roads]).sort((a, b) => Math.hypot(a[1], a[2]) - Math.hypot(b[1], b[2]))) {
     if (spots.length > (detail.small ? 7000 : 20000)) break;
     let next = 20, side = 1;
     for (let i = 0; i + 3 < line.length; i += 2) {
@@ -430,6 +438,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     load(renderer: THREE.WebGLRenderer, done: () => void) {
       hills?.draw(renderer, detail.small);
       detail.load(renderer, done);
+      past?.load(`${extras.base}/beyond${detail.small ? "-small" : ""}.webp`, done);
     },
     /** Keeps the sky and weather around the view. */
     follow(eye: THREE.Vector3, target: THREE.Vector3, distance: number) {
@@ -452,6 +461,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
       swap(index: number, detailed: boolean) { if (detailed) hidden.add(index); else hidden.delete(index); if (shapes) hideModels(shapes.geometry, hidden); },
     },
     spots,
+    country: Boolean(look.country),
     /** The main streets in one piece each, as traffic follows them, and then all other streets. */
     streets: () => [...streets, ...data.roads.filter((r) => !busy(r))],
     /** Where each car is while someone roams, and which way it goes. */
@@ -463,7 +473,13 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     /** Hides the lights of the lamps in this list far below the ground, and shows all others. */
     dim(which: Set<number>) { const at = lamps.geometry.attributes.position as THREE.BufferAttribute; spots.forEach(([, y], i) => at.setY(i, which.has(i) ? -900 : y)); at.needsUpdate = true; },
     /** Everything built, as triangle corners. */
-    shapes: () => standing.map((g) => g.getAttribute("position").array),
+    shapes: () => standing.map((g) => {
+      const at = g.getAttribute("position").array, order = g.index?.array;
+      if (!order) return at;
+      const all = new Float32Array(order.length * 3);
+      for (let i = 0; i < order.length; i++) for (let k = 0; k < 3; k++) all[i * 3 + k] = at[order[i] * 3 + k];
+      return all;
+    }),
     /** Tints every building by how much is known about it, for people looking for something to improve. */
     setHelp(on: boolean) {
       help = on ? 1 : 0;
@@ -478,6 +494,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     settle(step: number) {
       const toward = (u: { value: number }, goal: number) => (u.value += (goal - u.value) * step);
       detail.settle(step);
+      past?.settle(step);
       toward(helping, help);
       toward(storm, weather ? 1 : 0);
       toward(snow, weather === "snow" ? 1 : 0);
@@ -499,6 +516,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     dispose() {
       detail.dispose();
       hills?.dispose();
+      past?.dispose();
       for (const c of [near, far]) { c.body.dispose(); c.paint.dispose(); }
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.LineSegments) {

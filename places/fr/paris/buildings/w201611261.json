@@ -1,0 +1,13 @@
+{
+  "id": "w201611261",
+  "name": "Notre-Dame",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 96,
+      "source": "https://fr.wikipedia.org/wiki/Cath%C3%A9drale_Notre-Dame_de_Paris",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "Height of the spire. The two towers are 69 m tall."
+}

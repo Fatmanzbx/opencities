@@ -175,13 +175,15 @@ npm run new -- "Kyoto, Japan" --reach 3000
 
 - **What qualifies:** towns of 5,000 people or more, college towns, and national or major protected parks, in any country. For anything else, open an issue first. If a maintainer agrees, add `--approved "issue link"`.
 - `--at` centers the map on a landmark or on `"lat, lon"`. Parks usually need it.
+- **National parks** also get their mountains beyond the edge, waterfalls and the names of peaks. `places/us/yosemite` is the example, and `BUILDING.md` has what it taught us.
 - `--name` sets a shorter name, such as `--name London` when the map says Greater London.
 - `--reach` is the distance in meters from the center to the edge, from 1000 to 8000. Above 6000, a map may draw more buildings.
+- `--most` draws more buildings in a dense city, up to 44200. `--photo-year` picks an older aerial photo in France, when the newest shows a building site or an event. Both are kept in `place.json`.
 - The free map service is sometimes busy. Wait a few minutes and run the same command again. Finished downloads are kept, so it continues where it stopped.
 - **For a big city, download the map first.** The free service isn't meant for that much data. Get a `.osm.pbf` file of the area from [BBBike](https://download.bbbike.org/osm/bbbike/) or [Geofabrik](https://download.geofabrik.de/), keep it in `.cache/`, and add `--extract .cache/NewYork.osm.pbf`.
 - Then set `style` in `place.json` to one from `packages/opencities/src/engine/styles.ts`, or add a new style there.
 - Set the opening view so people see the best-known landmark first: `"view": { "at": [lat, lon], "facing": 90, "distance": 1500, "rise": 0.3 }`. `facing` is a compass direction in degrees, and `rise` is how far the camera looks down, from 0.07 to 1.45.
-- People start walking in the middle of that view. To choose a better spot, add `"walk": { "at": [lat, lon], "facing": 25 }`, at a well-known spot in the open where people see the skyline or a landmark right away, never beside a wall or in deep shade.
+- People start walking in the middle of that view. To choose a better spot, add `"walk": { "at": [lat, lon], "facing": 25 }`, with `"rise": -0.2` to look up at something tall, at a well-known spot in the open where people see the skyline or a landmark right away, never beside a wall or in deep shade.
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - Improve two or three landmarks before opening the pull request.
 - Opening a place can download at most 10 MB, counted after compression. `npm run check` measures it. `street.json`, `intros.json` and `about.json` load later, so they don't count, but each can be at most 6 MB before compression.
@@ -189,6 +191,8 @@ npm run new -- "Kyoto, Japan" --reach 3000
 ## Improve the look
 
 Read `STYLE.md` first. A change to the engine affects every city, so show before and after pictures of three cities. `node site/scripts/shots.mjs OUT_FOLDER` takes them while the site is running. It needs a browser, so run `npx playwright-core install chromium` once, or set `CHANNEL=chrome` to use your own Chrome.
+
+Keep it light for every place: read "Speed" in `BUILDING.md`, share corners between triangles, and time Paris and London before and after.
 
 A change to walls, trees, cars or the ground is also seen from the street. Press "Roam around" and look at it from there too.
 

@@ -31,7 +31,7 @@ export async function addLandmark(folder, file, o, say = () => {}) {
   const json = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = json("place.json"), scene = json("scene.json"), outlines = outlinesOf(scene), facts = existsSync(join(folder, "facts.json")) ? json("facts.json") : {};
   if (!outlines.has(o.building)) throw new Error(`${o.building} isn't on this map. Click the building on the site to find its id.`);
   if (existsSync(join(folder, "buildings", `${o.building}.json`)) && json(`buildings/${o.building}.json`).sections?.length) throw new Error(`Someone already shaped this building in buildings/${o.building}.json, and its sections would hide the model. Take out its sections first, and say so in the pull request.`);
-  const id = o.id ?? o.name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const id = o.id ?? o.name.toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const { soup, ...pictures } = await readGlb(readFileSync(file)), turned = moved(soup, { scale: o.scale, turn: o.turn }), first = boxOf(turned.position), p = project(place.center);
   let at = o.at, by = [0, 0, 0];
   if (!at) {
@@ -53,7 +53,7 @@ export async function addLandmark(folder, file, o, say = () => {}) {
   // The map often names only one part of a landmark, or gives the height of its lowest roof.
   const known = (facts[o.building] = { ...facts[o.building], name: o.name }), height = known.height;
   if (height && Math.abs(height - box.high[1]) > box.high[1] * 0.1) delete known.height;
-  writeFileSync(join(folder, "facts.json"), JSON.stringify(facts));
+  writeFileSync(join(folder, "facts.json"), `{\n${Object.entries(facts).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}\n`);
   if (!place.sources.some((q) => o.source.startsWith(q.url))) { place.sources.push({ name: o.credit ?? o.by, license: o.license, url: o.source, used: `Shape of ${o.name}` }); writeFileSync(join(folder, "place.json"), `${JSON.stringify(place, null, 2)}\n`); }
   say(`${o.name} is on the map: ${Math.round(size[0])} by ${Math.round(size[2])} meters, and ${Math.round(box.high[1])} meters tall.`);
   if (height && Math.abs(height - box.high[1]) > height * 0.1) say(`The map says it is ${height} meters tall. Check which is right, and use --scale if the model isn't in meters.`);

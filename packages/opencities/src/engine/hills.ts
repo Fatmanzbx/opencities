@@ -1,8 +1,10 @@
 import * as THREE from "three";
-import { LIGHT, terrainFragment, terrainVertex } from "./shaders.ts";
+import { beyondFragment, LIGHT, terrainFragment, terrainVertex } from "./shaders.ts";
 
 /** Real ground heights on a square grid, in decimeters above the sea. Each number is the change from the one before it, row by row from the north, which keeps the file small. */
 export type Hills = { half: number; across: number; steps: number[] };
+/** Coarse heights around the hills, which leave a hole for them: `ring` is how many squares wide it is on each side. */
+export type Beyond = Hills & { ring: number };
 /** A raised road, or a bridge cable when it is under 2 meters wide: width, then east, north and up for each point, in half meters. */
 export type Deck = [width: number, ...line: number[]];
 /** The ground's height in meters at a place in the scene. */
@@ -42,7 +44,7 @@ export function footing(ground: Ground, ring: THREE.Vector2[]) {
 }
 
 /** The hills, wearing the map's own colors until the photos arrive. `paint` holds the flat layers in the order they are painted. */
-export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry; color: string; over?: boolean }[], uniforms: Record<string, THREE.IUniform>) {
+export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry; color: string; over?: boolean }[], uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false) {
   const { half, across } = hills, up = heightsOf(hills), cell = (2 * half) / (across - 1);
   const position = new Float32Array(across * across * 3), normal = new Float32Array(across * across * 3), index: number[] = [], n = new THREE.Vector3();
   const at = (i: number, j: number) => up[Math.min(across - 1, Math.max(0, j)) * across + Math.min(across - 1, Math.max(0, i))];
@@ -57,7 +59,7 @@ export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry
   g.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
   g.setIndex(index);
   const map = { value: null as THREE.Texture | null };
-  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1 }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half } }, side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half } }, side: THREE.DoubleSide }));
   mesh.renderOrder = 5;
   mesh.frustumCulled = false;
   let target: THREE.WebGLRenderTarget | null = null;
@@ -97,6 +99,39 @@ export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry
     dispose() {
       target?.dispose();
     },
+  };
+}
+
+/** The mountains past the map's edge. A strip closes the gap where the coarse ground meets the fine. */
+export function buildBeyond(beyond: Beyond, hills: Hills, ground: Ground, wild: string, uniforms: Record<string, THREE.IUniform>) {
+  const { half, across, ring } = beyond, up = heightsOf(beyond), cell = (2 * half) / (across - 1), last = across - 1 - ring;
+  const position: number[] = [], normal: number[] = [], index: number[] = [], n = new THREE.Vector3();
+  const at = (i: number, j: number) => up[Math.min(across - 1, Math.max(0, j)) * across + Math.min(across - 1, Math.max(0, i))];
+  for (let j = 0; j < across; j++) for (let i = 0; i < across; i++) {
+    position.push(i * cell - half, at(i, j), j * cell - half);
+    normal.push(...n.set(at(i - 1, j) - at(i + 1, j), 2 * cell, at(i, j - 1) - at(i, j + 1)).normalize().toArray());
+    if (i + 1 < across && j + 1 < across && !(i >= ring && i < last && j >= ring && j < last)) { const a = j * across + i, d = a + across; index.push(a, d, a + 1, a + 1, d, d + 1); }
+  }
+  const coarse = groundOf(beyond), fine = hills.across - 1;
+  for (const [x0, z0, x1, z1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (let k = 0; k <= fine; k++) {
+    const x = hills.half * (x0 + ((x1 - x0) * k) / fine), z = hills.half * (z0 + ((z1 - z0) * k) / fine), a = position.length / 3;
+    position.push(x, ground(x, z), z, x, coarse(x, z), z);
+    normal.push(0, 1, 0, 0, 1, 0);
+    if (k < fine) index.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
+  }
+  const g = new THREE.BufferGeometry(), photo = { value: null as THREE.Texture | null }, seen = { value: 0 };
+  g.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
+  g.setIndex(index);
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: terrainVertex, fragmentShader: beyondFragment, uniforms: { ...uniforms, uBeyond: photo, uSeen: seen, uWild: { value: new THREE.Color(wild) }, uHalf: { value: half } }, side: THREE.DoubleSide }));
+  mesh.renderOrder = 5;
+  mesh.frustumCulled = false;
+  let gone = false;
+  return {
+    mesh,
+    load(url: string, done: () => void) { new THREE.TextureLoader().loadAsync(url).then((t) => { if (gone) return t.dispose(); photo.value = t; done(); }, () => {}); },
+    settle(step: number) { if (photo.value) seen.value += (1 - seen.value) * step; },
+    dispose() { gone = true; photo.value?.dispose(); },
   };
 }
 

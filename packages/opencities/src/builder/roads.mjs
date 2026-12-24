@@ -22,11 +22,13 @@ const LONG = 160;
 const AROUND = 500;
 /** The radius of a rounded hilltop and dip, in meters, and how far each way a dip is looked at. */
 const CREST = 700, DIP = 1100, SPAN = 36;
+/** A typical height for a bridge over a river inland, above the ground heights around it. */
+const INLAND = 4;
 const STEP = 12, CELL = 24;
 
 const yes = (v) => Boolean(v) && v !== "no";
 /** A raised road is as wide as its recorded lanes, or typical for its kind. */
-export const widthOf = (t) => { const n = Number.parseInt(t.lanes ?? "", 10), k = t.highway; return n > 0 && n < 13 ? Math.max(5, n * 3.5 + (/^(motorway|trunk)/.test(k) ? 1.5 : 0.5)) : /^(motorway|trunk)$/.test(k) ? 12 : Math.min(ROADS[k], 11); };
+export const widthOf = (t) => { if (t.across) return t.across; const n = Number.parseInt(t.lanes ?? "", 10), k = t.highway; return n > 0 && n < 13 ? Math.max(5, n * 3.5 + (/^(motorway|trunk)/.test(k) ? 1.5 : 0.5)) : /^(motorway|trunk)$/.test(k) ? 12 : Math.min(ROADS[k], 11); };
 const slopeOf = (k) => (/^(motorway|trunk)$/.test(k) ? FAST : SLOW);
 const push = (map, k, v) => { const l = map.get(k); if (l) l.push(v); else map.set(k, [v]); };
 
@@ -66,10 +68,10 @@ export function levels(ways, { to, ground = () => 0, wet = () => false, known = 
   for (const w of ways) {
     const t = w.tags, line = w.geometry ?? [], bridge = yes(t.bridge) || (line.length > 1 && line.every(Boolean) && known.some((b) => b.whole && line.every((q) => b.near(to(q))))), layer = Number.parseInt(t.layer ?? "", 10) || 0;
     // Part of a road can lie outside a downloaded map.
-    if (line.length > 1 && line.every(Boolean)) all.push({ kind: t.highway, width: widthOf(t), bridge, layer: bridge ? Math.max(1, layer) : layer, points: line.map((q, i) => node(q, w.nodes?.[i] ?? `${q.lat},${q.lon}`)) });
+    if (line.length > 1 && line.every(Boolean)) all.push({ kind: t.highway, width: widthOf(t), bridge, loose: t.loose, layer: bridge ? Math.max(1, layer) : layer, points: line.map((q, i) => node(q, w.nodes?.[i] ?? `${q.lat},${q.lon}`)) });
   }
   const link = (a, b, l) => { const d = Math.hypot(V[a].x - V[b].x, V[a].y - V[b].y); if (d < 1e-6) return; V[a].out.push([b, d, l]); V[b].out.push([a, d, l]); };
-  const segs = all.flatMap((l) => (l.segs = l.points.slice(1).map((q, i) => ({ l, a: V[l.points[i]], b: V[q], cuts: [] })))), crossed = crossingsOf(segs);
+  const segs = all.flatMap((l) => (l.segs = l.points.slice(1).map((q, i) => ({ l, a: V[l.points[i]], b: V[q], cuts: [] })))), crossed = crossingsOf(segs).filter(([s, t]) => !s.l.loose && !t.l.loose); // A bridge closed to cars has no road leading up to it, so it meets the streets at its ends instead of passing over them.
 
   // Most of a city is nowhere near a bridge.
   for (const l of all) l.points.slice(1).forEach((q, i) => link(l.points[i], q, l));
@@ -116,7 +118,7 @@ export function levels(ways, { to, ground = () => 0, wet = () => false, known = 
     for (const v of list) {
       let far = null;
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const o of lay.get(`${i + a},${j + b}`) ?? []) {
-        if (o <= v) continue;
+        if (o <= v || here[v].some((l) => l.loose) || here[o].some((l) => l.loose)) continue;
         const d = Math.hypot(V[o].x - V[v].x, V[o].y - V[v].y);
         if (d > (wide[v] + wide[o]) / 2 + 1 || direct.has(v * N + o) || direct.has(o * N + v)) continue;
         far ??= walk(V, [v], 160);
@@ -264,7 +266,9 @@ function floors(V, here, { wet, known }) {
   const group = (start, is, seen) => { const g = [start]; seen[start] = 1; for (let n = 0; n < g.length; n++) for (const [o] of V[g[n]].out) if (is[o] && !seen[o]) { seen[o] = 1; g.push(o); } return g; };
   const long = (g) => { let [a, b, c, d] = [Infinity, Infinity, -Infinity, -Infinity]; for (const k of g) { a = Math.min(a, V[k].x); b = Math.min(b, V[k].y); c = Math.max(c, V[k].x); d = Math.max(d, V[k].y); } return Math.hypot(c - a, d - b); };
   const want = V.map((v) => v.g), done = new Uint8Array(V.length), overSea = new Uint8Array(V.length);
-  V.forEach((_, i) => { if (sea[i] && !overSea[i]) { const g = group(i, sea, overSea), told = known.find((b) => g.some((k) => b.near([V[k].x, V[k].y]))), up = told?.height ?? OVER.find(([m]) => long(g) >= m)[1]; for (const k of g) want[k] = Math.max(want[k], up); } });
+  V.forEach((_, i) => { if (sea[i] && !overSea[i]) { const g = group(i, sea, overSea), told = known.find((b) => g.some((k) => b.near([V[k].x, V[k].y]))), level = Math.max(0, g.reduce((l, k) => Math.min(l, V[k].g), Infinity)), usual = OVER.find(([m]) => long(g) >= m)[1];
+    // The sea is at zero, but a river inland has its own level, and its banks are often nearly as high as its bridges.
+    const up = told?.height ?? (level > 2 ? level + Math.min(usual, INLAND) : usual); for (const k of g) want[k] = Math.max(want[k], up); } });
   V.forEach((_, i) => {
     if (!isBridge[i] || done[i]) return;
     const g = group(i, isBridge, done), stays = long(g) >= LONG;

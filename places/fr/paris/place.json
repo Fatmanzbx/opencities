@@ -1,0 +1,115 @@
+{
+  "id": "fr/paris",
+  "name": "Paris",
+  "region": "Île-de-France",
+  "country": "France",
+  "names": {
+    "zh": {
+      "name": "巴黎",
+      "region": "法兰西岛大区"
+    },
+    "es": {
+      "name": "París",
+      "region": "Isla de Francia"
+    },
+    "fr": {
+      "name": "Paris",
+      "region": "Île-de-France"
+    },
+    "ja": {
+      "name": "パリ",
+      "region": "イル＝ド＝フランス地域圏"
+    }
+  },
+  "kind": "city",
+  "center": [
+    48.8635,
+    2.3225
+  ],
+  "reach": 3300,
+  "population": 2165423,
+  "populationSource": "https://www.openstreetmap.org/relation/71525",
+  "qualifies": "Paris has about 2,165,423 people.",
+  "osm": "relation/71525",
+  "wikidata": "Q90",
+  "style": "paris",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    660,
+    1518,
+    3465
+  ],
+  "photoYear": "2021",
+  "most": 44200,
+  "counts": {
+    "mapped": 57636,
+    "drawn": 44200,
+    "recorded": 43402,
+    "floors": 326,
+    "guessed": 472,
+    "sections": 39058,
+    "bridges": 197,
+    "trees": 59262,
+    "mappedTrees": 90198,
+    "canopy": 19262
+  },
+  "relief": 50,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "IGN, BD TOPO",
+      "license": "Licence Ouverte 2.0",
+      "url": "https://geoservices.ign.fr/bdtopo",
+      "used": "Heights of buildings up to the gutter, and what their roofs and walls are made of"
+    },
+    {
+      "name": "Ville de Paris, Les arbres",
+      "license": "ODbL-1.0",
+      "url": "https://opendata.paris.fr/explore/dataset/les-arbres/",
+      "used": "Positions and heights of trees"
+    },
+    {
+      "name": "IGN, BD ORTHO",
+      "license": "Licence Ouverte 2.0",
+      "url": "https://geoservices.ign.fr/bdortho",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "william-wei-zhu",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities",
+      "used": "Shapes of the Eiffel Tower, the Louvre, Notre-Dame, the Arc de Triomphe and Sacré-Cœur"
+    }
+  ],
+  "view": {
+    "at": [
+      48.8575,
+      2.2985
+    ],
+    "facing": 112,
+    "distance": 1500,
+    "rise": 0.24
+  },
+  "walk": {
+    "at": [
+      48.8617,
+      2.2893
+    ],
+    "facing": 130
+  }
+}

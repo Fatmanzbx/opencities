@@ -81,6 +81,17 @@ npm test
 - Window patterns and most wall colors are typical of each place, not a record of each building.
 - A fact counts as checked only when a contributor added its source and date.
 
+## Keep every place fast
+
+Every city and park uses the same viewer, so these rules apply to all of them:
+
+- **Keep the opening light.** A place downloads at most 10 MB before it opens. `npm run check` measures it.
+- **Load detail only up close.** Add a landmark with `npm run landmark`, which makes a light shape for the map and a detailed one that waits until someone comes near.
+- **Store each corner once.** Walls and roofs share their corners, which takes about a quarter less memory. `npm test` checks this.
+- **Test the biggest places.** After changing the viewer, open Paris and London and compare how long they take.
+
+[BUILDING.md](BUILDING.md#speed) explains how.
+
 ## Learn and improve
 
 [BUILDING.md](BUILDING.md) has what we have learned about building 3D places, the current limits, and ideas worth trying.

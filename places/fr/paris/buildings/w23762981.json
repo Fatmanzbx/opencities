@@ -1,0 +1,18 @@
+{
+  "id": "w23762981",
+  "name": "Sacré-Cœur",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 84,
+      "source": "https://en.wikipedia.org/wiki/Sacr%C3%A9-C%C5%93ur,_Paris",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": 1914,
+      "source": "https://en.wikipedia.org/wiki/Sacr%C3%A9-C%C5%93ur,_Paris",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "Height of the bell tower. The great dome is about 83 m tall. The year is when it was completed."
+}
