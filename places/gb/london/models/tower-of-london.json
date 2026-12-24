@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/terminum-labs/boris-bikes/blob/main/src/models/tower_of_london.js",
   "license": "MIT",
+  "near": true,
   "replaces": [
     "w369136185",
     "w193463784",

@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/terminum-labs/boris-bikes/blob/main/src/models/albert_memorial.js",
   "license": "MIT",
+  "near": true,
   "replaces": [
     "w372965959",
     "w372965960",

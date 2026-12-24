@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/terminum-labs/boris-bikes/blob/main/src/models/southwark_cathedral.js",
   "license": "MIT",
+  "near": true,
   "replaces": [
     "w1370727573",
     "w1370681011",

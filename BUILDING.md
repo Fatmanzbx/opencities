@@ -40,6 +40,7 @@ What we have learned so far about building cities, towns and national parks, and
 - The map often draws a landmark as one solid block. Salesforce Tower and Sutro Tower in San Francisco both came out that way and had to be redrawn from a scan.
 - A few correct sections look better than many guessed ones. Most buildings need fewer than ten.
 - Look for existing open models before you draw a landmark. Check the license, keep its notice in `DATA-LICENSE.md`, and test the model against a scan. An older model can be worse than a plain block.
+- Put detail where people are close enough to see it. `npm run landmark` keeps a light shape in the city and loads the full one only nearby, so detail never slows down the first view.
 - **Simplify by distance, not by triangle count.** London's landmarks may move by at most about 30 cm. A fixed number of triangles cut 6 m off the top of St Paul's.
 - **Set windows slightly behind the wall** before simplifying, or they show through it as dark patches.
 - **The map may cut a bridge in pieces.** The road through Tower Bridge's towers is tagged as a passage through a building, which the builder normally leaves out.
@@ -111,7 +112,7 @@ What we have learned so far about building cities, towns and national parks, and
 | Outside the US, bridge road heights are estimated from the water they cross and a typical slope | Read them from other countries' scans |
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
 | Freeways in trenches are drawn at street level | Cut the ground open along them |
-| Contributed models are drawn only when a place is built with `npm run new`, so the cities made from laser scans can't use them yet | Add them to a finished `scene.json` with a command of their own |
+| Landmarks have a detailed version up close, but the buildings around them are plain at every distance | Load detailed walls, shopfronts and street furniture block by block, the same way |
 | A place loads all at once. It is limited to a 10 MB download, and to 26,000 buildings and 6 km from the center, or about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km) | Split places into tiles that load as you move, with less detail far away |
 | Trees share a few typical shapes and keep their leaves all year | Local species and seasons |
 | Automatic checks cover format, position, size and whether a source is listed. They can't tell whether a fact is true | A checker that opens each source and compares it with the fact |

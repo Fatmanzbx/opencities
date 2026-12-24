@@ -1,7 +1,7 @@
 // Checks every place, building and business before a pull request. The same checks run on GitHub.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { area, inside, project } from "./builder/geo.mjs";
 import { MIN_PEOPLE } from "./builder/places.mjs";
 import { CLOSED } from "./sources.mjs";
@@ -188,12 +188,13 @@ export function checkNear(ids, files, read) {
   for (const f of files) if (!wanted.includes(f)) bad.push(`${f} belongs to no model with "near": true`);
   for (const f of wanted) {
     if (!files.includes(f)) { bad.push(`${f} is missing`); continue; }
-    const bytes = read(f), size = gzipSync(bytes).length;
+    const file = read(f), size = file.length;
     if (size > 600 * 1024) bad.push(`${f} downloads ${Math.round(size / 1024)} KB, over the 600 KB limit. Simplify it`);
     try {
-      const long = bytes.readUInt32LE(0), h = JSON.parse(bytes.subarray(4, 4 + long).toString());
+      const bytes = gunzipSync(file, { maxOutputLength: 20 * MB }), long = bytes.readUInt32LE(0), h = JSON.parse(bytes.subarray(4, 4 + long).toString());
       if (h.faces > 130_000) bad.push(`${f} has ${h.faces} triangles, over the limit of 130,000`);
       if (4 + long + h.faces * 9 + h.corners * 15 + h.drawn * 4 + h.picture !== bytes.length) bad.push(`${f} is cut short`);
+      else if (h.corners > 260_000) bad.push(`${f} has ${h.corners} corners, over the limit of 260,000`);
     } catch { bad.push(`${f} can't be read`); }
   }
   return bad;

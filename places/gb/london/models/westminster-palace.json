@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/terminum-labs/boris-bikes/blob/main/src/models/westminster_palace.js",
   "license": "MIT",
+  "near": true,
   "replaces": [
     "w367642700",
     "r5465171",

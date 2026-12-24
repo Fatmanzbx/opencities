@@ -204,7 +204,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     // The highlight fades to an outline, so the building's own colors show.
     glow.material.opacity = still ? 0 : 0.42 * Math.max(0, Math.min(1, 2.2 - (now - chosenAt) / 900));
     edge.material.opacity = still ? 0.6 : Math.max(0.3, Math.min(1, 3 - (now - chosenAt) / 1200));
-    close?.step(renderer, camera.position);
+    close?.step(renderer, camera);
     renderer.render(city.scene, camera);
     placeTags();
     if ((!still || person) && visible) frame = requestAnimationFrame(draw);

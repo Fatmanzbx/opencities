@@ -3,6 +3,7 @@
 // opencities measure [folder]             measure its heights with a public laser scan
 // opencities roads [folder]               read its roads again, with overpasses at their right heights
 // opencities street [folder]             read its shops and introductions again, for street level
+// opencities landmark [folder] model.glb   put your own 3D model on the map, with full detail up close
 // opencities check [folder]               check places before you open a pull request
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,9 +20,18 @@ const HELP = `OpenCities: build our cities in 3D, together.
   opencities measure places/us/portland  Measure its heights, ground and trees with a public laser scan (US only)
   opencities roads places/us/portland    Read its roads again, with overpasses and interchanges at their right heights
   opencities street places/us/portland   Read its shops and introductions again, for street level ("new" already does this)
+  opencities landmark places/us/portland model.glb
+                                         Put your own 3D model on the map. Its full detail loads only up close
+      --building w123456                  The map id of the building it replaces
+      --name "Example Tower"  --by your-github-username
+      --source "https://..."  --license MIT
+      --at "lat, lon"                     Where the model's own origin goes (the building's middle if left out)
+      --turn 30  --scale 1                Turn it clockwise in degrees, or resize it
+      --replaces w1,w2  --partly          Other blocks it stands in for, or that it covers only one wing
+      --credit "Project name"  --notes "What was estimated"
   opencities check [places/us/portland]   Check one place, or all of them
 `;
-const { values, positionals: [command, target] } = parseArgs({ allowPositionals: true, options: { at: { type: "string" }, reach: { type: "string" }, extract: { type: "string" }, approved: { type: "string" }, name: { type: "string" }, help: { type: "boolean", short: "h" } } });
+const { values, positionals: [command, target, file] } = parseArgs({ allowPositionals: true, options: { at: { type: "string" }, reach: { type: "string" }, extract: { type: "string" }, approved: { type: "string" }, name: { type: "string" }, ...Object.fromEntries(["building", "by", "source", "license", "turn", "scale", "replaces", "credit", "notes"].map((k) => [k, { type: "string" }])), partly: { type: "boolean" }, help: { type: "boolean", short: "h" } } });
 const say = (...m) => console.log(...m);
 
 async function create(query) {
@@ -105,7 +115,11 @@ try {
     if (newer.length) say(`Probably built since the scan, so check these by hand: ${newer.map(([id, was, now]) => `${id} (map ${Math.round(was)} m, scan ${Math.round(now)} m)`).join(", ")}`);
   } else if (command === "roads" && target) await (await import("../src/builder/refresh.mjs")).refreshRoads(target.replace(/\/$/, ""), say);
   else if (command === "street" && target) await (await import("../src/builder/street.mjs")).addStreet(target.replace(/\/$/, ""), say);
-  else if (command === "check") process.exitCode = (await import("../src/check.mjs")).check(target) ? 0 : 1;
+  else if (command === "landmark" && target && file) {
+    const at = values.at?.split(",").map(Number), number = (k, usual) => { const n = values[k] === undefined ? usual : Number(values[k]); if (!Number.isFinite(n)) throw new Error(`--${k} must be a number.`); return n; };
+    if (at && !(at.length === 2 && at.every(Number.isFinite))) throw new Error("--at must be \"lat, lon\".");
+    await (await import("../src/builder/landmark.mjs")).addLandmark(target.replace(/\/$/, ""), file, { ...values, at, turn: number("turn", 0), scale: number("scale", 1), replaces: values.replaces?.split(",").map((s) => s.trim()) }, say);
+  } else if (command === "check") process.exitCode = (await import("../src/check.mjs")).check(target) ? 0 : 1;
   else { say(HELP); process.exitCode = 1; }
 } catch (e) {
   console.error(`\n${e.message}`);

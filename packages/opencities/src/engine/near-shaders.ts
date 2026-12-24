@@ -2,24 +2,26 @@ import { fog, sunlight } from "./shaders.ts";
 
 export const nearVertex = /* glsl */ `
   attribute vec4 aColor; attribute vec2 aPicture; attribute float aKind;
-  varying vec3 vPos; varying vec3 vNear; varying vec3 vNormal2; varying vec4 vColor2; varying vec2 vPicture; varying float vDist; flat varying int vKind;
+  varying vec3 vPos; varying vec3 vNear; varying vec3 vNormal2; varying vec4 vColor2; varying vec2 vPicture; varying float vDist; flat varying int vKind; flat varying int vSpot;
   void main() {
     vec4 at = modelMatrix * vec4(position, 1.0);
-    vPos = at.xyz; vNear = position * modelMatrix[0][0]; vNormal2 = normal; vColor2 = aColor; vPicture = aPicture;
-    vKind = int(aKind + 0.5);
+    vPos = at.xyz; vNear = position * modelMatrix[0][0]; vNormal2 = normal; vColor2 = aColor; vPicture = aPicture * 32.0;
+    int kind = int(aKind + 0.5);
+    vKind = kind & 15; vSpot = kind >> 4;
     vec4 mv = viewMatrix * at;
     vDist = -mv.z;
     gl_Position = projectionMatrix * mv;
   }
 `;
 
-/** 0 stone blocks, 1 smooth stone, 2 brick, 3 slate and lead, 4 paint, 5 metal, 6 gold, 7 dull things, 8 glass, 9 lamps, 10 a picture. */
+/** 0 stone blocks, 1 smooth stone, 2 brick, 3 slate and lead, 4 paint, 5 metal, 6 gold, 7 dull things, 8 glass, 9 lamps, 10 a picture that is lit after dark, 11 any other picture. */
 export const nearFragment = /* glsl */ `
   ${fog}
   ${sunlight}
   uniform vec3 uTone[4]; uniform float uHelp; uniform float uStorm; uniform vec3 uSky; uniform vec3 uMid;
   uniform sampler2D uSheet; uniform sampler2D uOwnMap; uniform mat4 uOwnView; uniform float uOwnCell; uniform float uFoot;
-  varying vec3 vPos; varying vec3 vNear; varying vec3 vNormal2; varying vec4 vColor2; varying vec2 vPicture; varying float vDist; flat varying int vKind;
+  varying vec3 vPos; varying vec3 vNear; varying vec3 vNormal2; varying vec4 vColor2; varying vec2 vPicture; varying float vDist; flat varying int vKind; flat varying int vSpot;
+  uniform vec4 uSpots[16];
   float hash(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
   float noise(vec3 p) {
     vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -39,13 +41,24 @@ export const nearFragment = /* glsl */ `
     vec3 flat2 = normalize(cross(dFdx(vPos), dFdy(vPos)));
     if (dot(flat2, eye) < 0.0) flat2 = -flat2;
     if (dot(n, flat2) < 0.0) n = -n;
-    float open = clamp(vColor2.a * 255.0 / 248.0, 0.0, 1.0), px = max(length(dFdx(vNear)), length(dFdy(vNear))), rough = 0.9, shine = 0.0, lamp = 0.0;
+    float open = clamp(vColor2.a * 255.0 / 248.0, 0.0, 1.0), px = max(length(dFdx(vNear)), length(dFdy(vNear))), rough = 0.9, shine = 0.0, lamp = 0.0, cover = 1.0;
     bool wall = abs(n.y) < 0.6;
     vec2 along = normalize(vec2(-n.z, n.x) + 1e-5), at = vec2(dot(vNear.xz, along), vNear.y);
-    if (vKind == 10) {
-      vec4 c = texture2D(uSheet, vPicture);
-      if (c.a < 0.35) discard;
-      paint = c.rgb; rough = 0.5; lamp = 0.9;
+    if (vKind >= 10) {
+      // A picture can repeat. From far away it stays inside its own spot on the sheet.
+      vec4 spot = uSpots[vSpot]; vec2 dx = dFdx(vPicture), dy = dFdy(vPicture); float wide = max(1.0, 8.0 * max(length(dx), length(dy)));
+      vec4 c = textureGrad(uSheet, spot.xy + fract(vPicture) * spot.zw, dx * spot.zw / wide, dy * spot.zw / wide);
+      // Smaller than that, a pattern would shimmer, so it fades to its average.
+      float blur = smoothstep(1.0, 3.0, wide);
+      if (blur > 0.0) {
+        vec4 all = vec4(0.0);
+        for (int i = 0; i < 16; i++) { vec4 one = textureGrad(uSheet, spot.xy + (vec2(float(i % 4), float(i / 4)) + 0.5) * 0.25 * spot.zw, vec2(spot.z * 0.125, 0.0), vec2(0.0, spot.w * 0.125)); all += vec4(one.rgb * one.a, one.a); }
+        c = mix(c, vec4(all.rgb / max(all.a, 0.001), all.a / 16.0), blur);
+      }
+      // Up close the edge of a cutout is sharp. Far away a mesh lets part of the light through.
+      cover = mix(clamp((c.a - 0.5) / max(fwidth(c.a), 0.001) + 0.5, 0.0, 1.0), c.a, max(blur, smoothstep(0.02, 0.1, max(length(dx), length(dy)))));
+      if (cover < 0.05) discard;
+      paint *= c.rgb; rough = 0.5; lamp = 0.9;
     } else if (vKind <= 3 || vKind == 7) {
       // Weather: broad patches, streaks under ledges, and a fine grain up close.
       float broad = noise(vNear * 0.21) * 0.6 + noise(vNear * 0.9) * 0.4, grain = 1.0 - smoothstep(0.03, 0.12, px);
@@ -114,6 +127,6 @@ export const nearFragment = /* glsl */ `
       else if (vKind == 8) lit += warm * lamp * uNight * 0.7;
       else lit += paint * vec3(1.0, 0.72, 0.42) * uNight * (0.22 + 0.5 * exp(-max(over, 0.0) / 22.0)) * mix(0.35, 1.0, open) * (0.65 - 0.35 * n.y);
     }
-    gl_FragColor = vec4(haze(lit, vDist), 1.0);
+    gl_FragColor = vec4(haze(lit, vDist), cover);
   }
 `;

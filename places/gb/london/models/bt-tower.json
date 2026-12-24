@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/terminum-labs/boris-bikes/blob/main/src/models/bt_tower.js",
   "license": "MIT",
+  "near": true,
   "replaces": [
     "w192156426"
   ],

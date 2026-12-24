@@ -20,6 +20,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm run new -- "Portland, Maine"` | Build a place from open map data |
 | `npm run measure -- places/us/boston` | Replace estimated heights with a public laser scan. US only, and right after `npm run new` |
 | `npm run roads -- places/us/boston` | Read a place's roads again, with overpasses and interchanges at the right heights. `npm run new` already does this |
+| `npm run landmark -- places/us/boston model.glb` | Put your own 3D model on the map, with full detail up close. See "Add a 3D model of a landmark" |
 | `npm run street -- places/us/boston` | Read a place's shops and introductions again. `npm run new` already does this |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
@@ -103,17 +104,44 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 
 ## Add a 3D model of a landmark
 
-For a shape that sections can't describe, write `models/<name>.json` and run the same `npm run new` command again. The model takes the place of the plain block, and it survives a rebuild. `places/gb/london/models/` has 30 examples.
+For a shape that sections can't describe, put your own 3D model on the map. This works in every place, including the ones made from laser scans:
 
-A landmark can also have a detailed version, which loads only when someone comes within about 480 meters. Keep the light model, add `"near": true` to it, and put `<id>.bin` and a smaller `<id>-small.bin` for phones in the place's `near/` folder. Each can download at most 600 KB and have at most 130,000 triangles. They don't count toward the 10 MB limit. `packages/opencities/src/engine/near.ts` reads the format. Big Ben, St Paul's and Tower Bridge are examples.
+```bash
+npm run landmark -- places/us/chicago tower.glb --building w123456 --name "Example Tower" --by your-github-username --source "https://github.com/you/tower" --license MIT
+```
 
-- `building` is the landmark's map id. `replaces` lists any other map ids the model stands in for. Add `"partly": true` when it covers only one wing, so the rest of the building stays.
+The command makes three versions of the model, puts them on the map in place of the plain block, and adds your source to `place.json`:
+
+- **From far away:** a light shape that loads with the city, in `models/<id>.json`.
+- **Up close:** the full shape, textures and shading, in `near/<id>.bin`. It loads only when someone comes within about 600 meters, and it doesn't count toward the 10 MB limit.
+- **Up close on a phone:** a smaller file, `near/<id>-small.bin`.
+
+So a city can have many detailed landmarks and still open quickly. `places/gb/london` has 30 examples.
+
+**Preparing the model**
+
+- Export it as one glTF Binary file (`.glb`), with its pictures inside and without Draco or Meshopt compression. Blender can do this.
+- Use meters, with up as +Y, east as +X and north as -Z. Put its base at height 0. Use `--scale` and `--turn` (clockwise degrees) if it was made another way.
+- Its origin goes in the middle of the building. Use `--at "lat, lon"` to put it somewhere else.
+- Name the materials after what they are, because the name decides the surface: `brick`, `ashlar` (stone blocks), `stone`, `concrete`, `slate`, `lead`, `copper`, `metal`, `gold`, `glass`, `paint` or `lamp`. Stone joints, bricks and weathering are drawn for you, so plain colors are enough.
+- Use pictures for things such as clock faces and signs. A texture can repeat, up to 32 times across one triangle, and a model can have 16 pictures.
+- Use as much detail as you like. The command simplifies it to about 120,000 triangles, and `npm run check` allows at most 600 KB for each file.
+
+**Before you open the pull request**
+
+- The command prints the model's height beside the map's. Compare it with a source, because an open model can be wrong.
+- Look at it on the site from far away and up close, and after dark.
+- Never use a model traced or copied from Google, Apple or another closed map. The license must be an open one. Keep the project's notice in `DATA-LICENSE.md`.
+
+**Other options, and the fields in `models/<id>.json`**
+
+- `building` is the landmark's map id. `replaces` lists any other map ids the model stands in for. Add `"partly": true` (`--partly`) when it covers only one wing, so the rest of the building stays. Check that the wing's old block doesn't show through.
 - `at` is the model's own spot, as `[lat, lon]`.
 - `corners` holds `[east, up, north]` for each corner in whole decimeters from that spot. Each corner is written as the difference from the one before it.
 - `faces` is a list of `["#cdc3b1", "stone", 0, 1, 2, ...]`: a color, a kind (`plain`, `windows`, `glass`, `stone` or `bands`), then three corner numbers for each triangle.
 - A bridge also needs `road`, with its `height` above the map's zero, its `width`, and the two `ends`, so the map's own road runs across it.
 - `source`, `license` and `notes` are required. The license must be an open one. Credit the project in `sources` in `place.json`, and keep its notice in `DATA-LICENSE.md`.
-- One model can be at most 600 KB. Compare its height with a source, because an open model can be wrong.
+- `near` is true when the model has a detailed version. One light model can be at most 600 KB.
 
 ## Add a business
 
