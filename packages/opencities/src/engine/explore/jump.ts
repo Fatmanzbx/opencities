@@ -5,6 +5,9 @@ export const JUMPS = 10;
 /** How quickly people come down, in meters per second, every second. */
 export const FALL = 13.5;
 
+/** Gliding, in meters per second: level, slow with the nose up, and fast in a dive. `nose` goes from -1 for up to 1 for down. */
+export const glideOf = (nose: number) => nose > 0 ? { ahead: 50 + 35 * nose, sink: 6 + 22 * nose } : { ahead: 50 + 25 * nose, sink: 6 + 2 * nose };
+
 /** How high n jumps in a row go. The first three add the same height, and each later one adds 10 meters more than the one before. */
 export const reachOf = (n: number) => { const more = Math.max(0, n - 3); return n * HIGH + 5 * more * (more + 1); };
 

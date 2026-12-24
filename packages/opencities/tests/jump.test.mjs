@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FALL, HIGH, JUMPS, launch, reachOf } from "../src/engine/explore/jump.ts";
+import { FALL, glideOf, HIGH, JUMPS, launch, reachOf } from "../src/engine/explore/jump.ts";
 
 test("every jump reaches its full height, whenever it is pressed", () => {
   for (const wait of [0.2, 1, 1.9, 3]) {
@@ -17,4 +17,8 @@ test("two and three jumps go two and three times as high, and later ones add mor
   assert.deepEqual([1, 2, 3].map(reachOf), [HIGH, 2 * HIGH, 3 * HIGH]);
   for (let n = 4; n <= JUMPS; n++) assert.ok(reachOf(n) - reachOf(n - 1) > reachOf(n - 1) - reachOf(n - 2));
   assert.ok(reachOf(JUMPS) > 500);
+});
+test("gliding always goes much farther than it drops, and a dive is the fastest", () => {
+  for (const nose of [-1, -0.5, 0, 0.5, 1]) { const { ahead, sink } = glideOf(nose); assert.ok(sink > 0 && ahead / sink > 2.5); }
+  assert.ok(glideOf(1).ahead > glideOf(0).ahead && glideOf(0).ahead > glideOf(-1).ahead);
 });

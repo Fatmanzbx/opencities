@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { buildLight } from "../light.ts";
+import { wingsOf } from "./wings.ts";
 
-export type Clip = "idle" | "walk" | "run" | "jump";
-const CLIPS: Clip[] = ["idle", "walk", "run", "jump"];
+export type Clip = "idle" | "run" | "jump";
+const CLIPS: Clip[] = ["idle", "run", "jump"];
 /** Seconds into the jump clip: leaving the ground, tucked at the top, feet down, and standing again. */
 const OFF = 0.53, TOP = 0.83, DOWN = 1.1, UP = 1.85;
 type Light = ReturnType<typeof buildLight>["uniforms"];
@@ -32,11 +33,17 @@ export async function loadAvatar(folder: string, name: string) {
   // Somersaults turn around the hips, not the feet.
   const middle = new THREE.Group();
   middle.position.y = 0.9;
+  body.updateMatrixWorld(true);
+  const glider = wingsOf(body);
+  glider.wings.position.y = -0.9;
   body.position.y -= 0.9;
-  middle.add(body);
+  middle.add(body, glider.wings);
+  // Leaning into a turn comes after lying flat.
+  middle.rotation.order = "ZXY";
+  owned.push(glider.wings.geometry, glider.wings.material);
   group.add(middle, dot, sky, sun, sun.target);
   const mixer = new THREE.AnimationMixer(body), actions = Object.fromEntries(CLIPS.map((c, i) => [c, mixer.clipAction(clips[i].animations[0])])) as Record<Clip, THREE.AnimationAction>;
-  let now: Clip = "idle", landing = 0, left = 0;
+  let now: Clip = "idle", landing = 0, left = 0, open = 0, tilt = 0, gliding = false, lean = 0, bend = 0, bent = 0;
   actions.idle.play();
   const change = (clip: Clip) => {
     if (clip === now) return;
@@ -47,7 +54,9 @@ export async function loadAvatar(folder: string, name: string) {
   };
   return {
     group,
-    play(clip: Clip, speed = 1) {
+    /** `forward` leans the whole body, in radians. */
+    play(clip: Clip, speed = 1, forward = 0) {
+      bend = forward;
       // Someone who stands still after a jump straightens up first.
       if (clip === "idle" && landing > 0) return;
       landing = 0;
@@ -56,6 +65,7 @@ export async function loadAvatar(folder: string, name: string) {
     },
     /** In the air. `rise` goes from 1 at the start of a jump to 0 at the top, and `high` is how far below the ground is. */
     fly(rise: number, high: number) {
+      bend = 0;
       landing = 0;
       change("jump");
       // The shadow stays on the ground, and shows where someone will land.
@@ -65,14 +75,23 @@ export async function loadAvatar(folder: string, name: string) {
       actions.jump.time = rise > 0 ? TOP - (TOP - OFF) * Math.min(1, rise) : DOWN - (DOWN - TOP) * Math.min(1, high / 5);
     },
     land() { landing = (UP - DOWN) / 1.3; change("jump"); actions.jump.time = DOWN; actions.jump.timeScale = 1.3; },
+    /** Opens or closes the wings. `turn` leans from -1 to 1. */
+    glide(on: boolean, turn = 0) { gliding = on; lean = turn; },
     /** A somersault. Quick jumps add up to more turns. */
     flip() { left += Math.PI * 2; },
     step(dt: number, light: Light) {
       landing = Math.max(0, landing - dt);
       if (now !== "jump" || landing) { dot.position.y = 0.04; dot.scale.setScalar(1); }
       left = Math.max(0, left - dt * (4 + left * 1.2));
-      middle.rotation.x = -left;
+      open += (Number(gliding) - open) * Math.min(1, dt * 7);
+      if (!gliding && open < 0.01) open = 0;
+      tilt += ((gliding ? lean : 0) - tilt) * Math.min(1, dt * 4);
+      bent += (bend - bent) * Math.min(1, dt * 8);
+      middle.rotation.x = -left + open * 1.3 + bent;
+      middle.rotation.z = tilt * 0.6;
+      glider.before();
       mixer.update(dt);
+      glider.after(open);
       const n = light.uNight.value, s = light.uShade.value, b = light.uBeam.value;
       sky.color.setRGB(s.x * 0.68 + n * 0.3, s.y * 0.71 + n * 0.24, s.z * 0.77 + n * 0.12);
       // After dark, the light from streets and shops comes from below.

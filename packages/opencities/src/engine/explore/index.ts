@@ -5,20 +5,20 @@ import { pick, type Solid } from "../pick.ts";
 import { loadAvatar } from "./avatar.ts";
 import { worldOf } from "./collide.ts";
 import { roofsOf } from "./roofs.ts";
-import { FALL, JUMPS, launch } from "./jump.ts";
+import { FALL, glideOf, JUMPS, launch } from "./jump.ts";
 import { streetNear } from "./street-near.ts";
 import { streetsOf } from "./streets.ts";
 
 type Setting = { city: ReturnType<typeof buildCity>; solids: Solid[]; decks: Deck[]; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number };
 /** Where someone starts, in the scene's meters. */
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean };
-const RADIUS = 0.35, TALL = 1.8, WALK = 10, RUN = 28;
+const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45;
 
 /** Someone in the city, seen from behind. */
 export async function explorer({ city, solids, decks, green, roads, reach }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name), world = worldOf(solids, city.ground, decks, roofsOf(city.shapes()));
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
-  let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, above = 0, jumps = 0, from = 0, speed = 1, sideways = 0, forward = 0;
+  let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, soaring = false, above = 0, close = 0, jumps = 0, from = 0, speed = 1, sideways = 0, forward = 0;
   /** Puts the person beside the nearest street or on the nearest bridge, never inside a building. */
   const go = (px: number, pz: number, exact = false) => {
     const side = exact ? null : streetNear(roads, decks, px, pz), facing = yaw;
@@ -51,7 +51,7 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
     look(dx: number, dy: number) { yaw -= dx * 0.005; pitch = Math.max(-0.5, Math.min(1.2, pitch + dy * 0.004)); },
     /** Moves the person one step, and puts the camera behind them. */
     step(dt: number, camera: THREE.PerspectiveCamera) {
-      const ahead = Number(held.has("up")) - Number(held.has("down")) + forward, side = Number(held.has("right")) - Number(held.has("left")) + sideways, going = Math.hypot(ahead, side) > 0.15, fast = held.has("fast") || Math.hypot(sideways, forward) > 0.92 ? RUN : WALK;
+      const ahead = Number(held.has("up")) - Number(held.has("down")) + forward, side = Number(held.has("right")) - Number(held.has("left")) + sideways, gliding = air && held.has("glide") && rising < 3 && (soaring || at.y - world.floor(at.x, at.y, at.z) > 4), going = !gliding && Math.hypot(ahead, side) > 0.15, fast = held.has("fast") || Math.hypot(sideways, forward) > 0.92 ? RUN : WALK;
       if (going) {
         const way = Math.atan2(-Math.sin(yaw) * ahead + Math.cos(yaw) * side, -Math.cos(yaw) * ahead - Math.sin(yaw) * side), off = Math.atan2(Math.sin(way - turn), Math.cos(way - turn));
         turn += off * Math.min(1, dt * 12);
@@ -60,13 +60,25 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
         for (let i = 0; i < n; i++) { at.x += (Math.sin(way) * fast * dt) / n; at.z += (Math.cos(way) * fast * dt) / n; world.push(at, RADIUS, TALL); }
         at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
       }
+      soaring = gliding;
+      if (gliding) {
+        // Left and right turn, forward dives, and back slows down.
+        const { ahead: pace, sink } = glideOf(Math.max(-1, Math.min(1, ahead)));
+        yaw -= side * 1.1 * dt;
+        const off = yaw + Math.PI - turn, n = Math.ceil((pace * dt) / 0.25);
+        turn += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 6);
+        rising += (-sink - rising) * Math.min(1, dt * 2.5);
+        for (let i = 0; i < n; i++) { at.x -= (Math.sin(yaw) * pace * dt) / n; at.z -= (Math.cos(yaw) * pace * dt) / n; world.push(at, RADIUS, TALL); }
+        at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
+      }
+      avatar.glide(gliding, side);
       const floor = world.floor(at.x, at.y, at.z);
       // Small drops, such as a slope, are walked down instead of fallen.
       if (!air && at.y > floor + 0.5) { air = true; from = at.y; jumps = 0; speed = 1; }
-      if (air) { rising -= FALL * dt; at.y += rising * dt; if (rising <= 0 && at.y <= floor) { at.y = floor; air = false; if (!going) avatar.land(); } } else at.y = floor;
+      if (air) { if (!gliding) rising -= FALL * dt; at.y += rising * dt; if (rising <= 0 && at.y <= floor) { at.y = floor; air = false; if (!going) avatar.land(); } } else at.y = floor;
       if (!air) rising = 0;
       if (air) avatar.fly(rising / speed, at.y - floor);
-      else if (going) avatar.play(fast === RUN ? "run" : "walk", fast === RUN ? 1.5 : 2.4);
+      else if (going) avatar.play("run", fast === RUN ? 1.8 : 1.1, fast === RUN ? 0.16 : -0.1);
       else avatar.play("idle");
       avatar.group.position.copy(at);
       avatar.group.rotation.y = turn;
@@ -76,7 +88,8 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
       aim.set(at.x, at.y + 1.5, at.z);
       // High up, the camera moves back and looks down a little, to show the city.
       above += (Math.min(3, Math.max(0, at.y - floor) / 25) - above) * Math.min(1, dt * 5);
-      const far = 4.6 + 5 * Math.sqrt(above), down = Math.min(1.2, pitch + above * 0.12);
+      close += (Number(gliding) - close) * Math.min(1, dt * 2);
+      const far = (4.6 + 5 * Math.sqrt(above)) * (1 - 0.4 * close), down = Math.min(1.2, pitch + above * 0.12);
       const back = new THREE.Vector3(Math.sin(yaw) * Math.cos(down), Math.sin(down), Math.cos(yaw) * Math.cos(down));
       ray.set(aim, back);
       const wall = pick(ray, world.between(at.x, at.z, at.x + back.x * (far + 0.5), at.z + back.z * (far + 0.5))), hit = new THREE.Vector3();
