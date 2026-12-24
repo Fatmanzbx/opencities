@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { roofsOf } from "../src/engine/explore/roofs.ts";
+import { roofsNear, roofsOf } from "../src/engine/explore/roofs.ts";
 import { streetNear } from "../src/engine/explore/street-near.ts";
 import { worldOf } from "../src/engine/explore/collide.ts";
 
@@ -56,4 +56,16 @@ test("people stand on the roof that is drawn: a flat one inside its edge, and a 
   const low = { x: -10.1, y: 0, z: 0 };
   assert.equal(roof.push(low, 0.35, 1.8), true);
   assert.equal(roof.floor(0, 0, 0), 0);
+});
+
+test("roofs are only worked out around a person, and give the same height", () => {
+  let made = 0;
+  const slab = (x, up) => [x, up, 0, x + 40, up, 0, x + 40, up, 40, x, up, 0, x + 40, up, 40, x, up, 40], piece = (x, up) => ({ x0: x, z0: 0, x1: x + 40, z1: 40, corners: () => { made++; return slab(x, up); } });
+  const roof = roofsNear(Array.from({ length: 30 }, (_, i) => piece(i * 50, 20 + i))), solid = { id: "w1", ring: [], low: 0, high: 60, box: null };
+  assert.equal(roof(solid, 10, 10), 20);
+  assert.equal(roof(solid, 60, 10), 21);
+  assert.equal(roof(solid, 61, 11), 21);
+  assert.equal(made, 2);
+  // Between the pieces nothing is drawn, so the recorded height counts.
+  assert.equal(roof(solid, 45, 10), 60);
 });

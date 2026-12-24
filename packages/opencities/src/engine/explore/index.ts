@@ -6,7 +6,7 @@ import { type Body, stopsOf } from "../traffic.ts";
 import { loadAvatar } from "./avatar.ts";
 import { type Car, loadCar } from "./car.ts";
 import { worldOf } from "./collide.ts";
-import { roofsOf } from "./roofs.ts";
+import { roofsNear } from "./roofs.ts";
 import { driveOf } from "./drive.ts";
 import { diveOf, FALL, hoverOf, launch } from "./jump.ts";
 import { postsOf } from "./posts.ts";
@@ -25,7 +25,7 @@ export type Doing = { driving: boolean; hovering: boolean; /** Well above the gr
 
 /** Someone in the city, on foot or in a car, seen from behind. */
 export async function explorer({ city, renderer, solids, decks, green, roads, reach, shops: file, spot, left }: Setting, folder: string, name: string, start: Start) {
-  const avatar = await loadAvatar(folder, name, renderer, city.light), walls = worldOf(solids, city.ground, decks, roofsOf(city.shapes())), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
+  const avatar = await loadAvatar(folder, name, renderer, city.light), walls = worldOf(solids, city.ground, decks, roofsNear(city.pieces())), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
   /** Buildings, and also trees, posts and cars. */
   const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number) { const a = things.push(p, radius, tall), b = walls.push(p, radius, tall); return a || b; } };
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();

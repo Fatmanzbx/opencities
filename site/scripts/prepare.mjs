@@ -2,6 +2,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { build } from "esbuild";
 import { piecesOf } from "../../packages/opencities/src/builder/about.mjs";
 
@@ -9,6 +10,11 @@ const site = join(dirname(fileURLToPath(import.meta.url)), ".."), from = join(si
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
 rmSync(to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
+// The viewer's own code divides a map into squares, so the site and the viewer always agree.
+const { outputFiles: [engine] } = await build({ stdin: { contents: 'export { cut } from "./squares.ts"; export { applyEdits } from "./data.ts"; export { STYLES } from "./styles.ts";', resolveDir: join(site, "../packages/opencities/src/engine"), loader: "ts" }, bundle: true, format: "esm", platform: "node", write: false });
+const { cut, applyEdits, STYLES } = await import(`data:text/javascript;base64,${Buffer.from(engine.contents).toString("base64")}`);
+/** Places that load a square at a time. The others still load whole. */
+const SQUARES = new Set(["fr/paris"]);
 const list = [], credits = {}, works = {};
 // GitHub usernames ignore capitals, so the same person always lands on one line.
 const credit = (user, place, kind) => { const u = (credits[user.toLowerCase()] ??= { user, places: {} }), p = (u.places[place] ??= {}); p[kind] = (p[kind] ?? 0) + 1; return p; };
@@ -23,6 +29,16 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
   for (const kind of ["buildings", "bridges", "businesses", "models"]) if (existsSync(join(folder, kind))) for (const f of readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json"))) { const x = json(join(folder, kind, f)); works[`${place.id}/${kind}/${f.slice(0, -5)}`] = { name: x.name, id: kind === "models" ? x.building : x.id ?? f, size: x.faces?.reduce((n, q) => n + q.length, 0) ?? x.sections?.length ?? 0 }; }
   const edits = { buildings: Object.fromEntries(read("buildings").map((b) => [b.id, b])), businesses: read("businesses") };
   writeFileSync(join(to, relative(from, folder), "edits.json"), JSON.stringify(edits));
+  if (SQUARES.has(place.id)) {
+    const { base, spots, rows } = cut(applyEdits(json(join(folder, "scene.json")), edits, place.center), STYLES[place.style]?.tiles);
+    const files = [["base", JSON.stringify(base)], ...[...rows].map(([key, r]) => [key, JSON.stringify(r)])], hash = createHash("sha256");
+    for (const [name, text] of files) hash.update(name).update(text);
+    // The folder is named after what is in it, so browsers can keep the files for good.
+    const made = hash.digest("hex").slice(0, 12), into = join(to, relative(from, folder), "squares", made);
+    mkdirSync(into, { recursive: true });
+    for (const [name, text] of files) writeFileSync(join(into, `${name}.json`), text);
+    writeFileSync(join(to, relative(from, folder), "place.json"), JSON.stringify({ ...place, squares: { made, spots } }));
+  }
   // The building panel downloads one small piece of what is known, and never the whole file.
   mkdirSync(join(to, relative(from, folder), "about"), { recursive: true });
   piecesOf(folder).forEach((p, i) => writeFileSync(join(to, relative(from, folder), "about", `${i}.json`), JSON.stringify(p)));

@@ -3,7 +3,7 @@ import type { Ground } from "./hills.ts";
 import { treeFragment, treeShadowVertex, treeVertex } from "./shaders.ts";
 
 /** Where a place's photos and trees are, and half the width of each photo in meters. Null means the place has no photos. */
-export type Extras = { /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Traffic drives on the left. */ left?: boolean; base: string; photos: [near: number, mid: number, far: number] | null };
+export type Extras = { /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Traffic drives on the left. */ left?: boolean; /** The place loads a square at a time. */ squares?: boolean; base: string; photos: [near: number, mid: number, far: number] | null };
 /** How far around the center shadows also fall on other buildings, in meters. */
 const SHADED = 1750;
 /** The same for the wider map that hilly cities use. */
@@ -58,7 +58,13 @@ function treeGeometry(fine: boolean, conifer = false) {
 }
 
 /** Photos, trees and shadows between buildings. The plain city shows first, and this fades in when it arrives. */
-export function buildDetail({ base, photos, conifers, town = 1 }: Extras & { town?: number }, scene: THREE.Scene, blocks: () => THREE.BufferGeometry[], light: Uniforms, ground: Ground, hilly: boolean, shadowOf: (vertexShader: string, geometry: THREE.BufferGeometry) => THREE.Mesh) {
+/** Whether pictures can be unpacked away from the page's own work, right side up. Older versions of Safari and Firefox can't turn them. */
+const UNPACKS = () => {
+  const agent = navigator.userAgent, safari = /^((?!chrome|android).)*safari/i.test(agent) ? Number(/Version\/(\d+)/.exec(agent)?.[1] ?? 0) : Infinity, firefox = Number(/Firefox\/(\d+)/.exec(agent)?.[1] ?? Infinity);
+  return typeof createImageBitmap === "function" && safari >= 17 && firefox >= 98;
+};
+
+export function buildDetail({ base, photos, conifers, squares, town = 1 }: Extras & { town?: number }, scene: THREE.Scene, blocks: () => THREE.BufferGeometry[], light: Uniforms, ground: Ground, hilly: boolean, shadowOf: (vertexShader: string, geometry: THREE.BufferGeometry) => THREE.Mesh) {
   const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
   blank.needsUpdate = true;
   const small = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
@@ -91,6 +97,25 @@ export function buildDetail({ base, photos, conifers, town = 1 }: Extras & { tow
     shaded.value = 1;
     if (!maps.has(mapName)) { maps.set(mapName, target); owned.push(target); }
   };
+
+  const picture = async (url: string) => {
+    if (!squares || !UNPACKS()) return new THREE.TextureLoader().loadAsync(url);
+    const t = new THREE.Texture<ImageBitmap>(await new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" }).loadAsync(url));
+    t.flipY = false;
+    t.needsUpdate = true;
+    return t;
+  };
+  const photosFrom = (renderer: THREE.WebGLRenderer) => (photos ? (["far", "mid", "near"] as const) : []).map(async (name) => {
+    const t = await picture(`${base}/${name}${small ? "-small" : ""}.webp`), own = `uPhoto${name[0].toUpperCase()}${name.slice(1)}`;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    if (gone) return t.dispose();
+    renderer.initTexture(t);
+    // The graphics chip has it now, and the unpacked picture is large.
+    if (typeof ImageBitmap === "function" && t.image instanceof ImageBitmap) t.image.close();
+    uniforms[own].value.dispose();
+    owned.push(t);
+    uniforms[own].value = t;
+  });
 
   const shade = () => {
     if (!drawer || gone) return;
@@ -144,15 +169,7 @@ export function buildDetail({ base, photos, conifers, town = 1 }: Extras & { tow
     load(renderer: THREE.WebGLRenderer, done: () => void) {
       drawer = renderer;
       shade();
-      const loader = new THREE.TextureLoader();
-      const photo = (name: "near" | "mid" | "far") => loader.loadAsync(`${base}/${name}${small ? "-small" : ""}.webp`).then((t) => {
-        t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-        if (gone) return t.dispose();
-        renderer.initTexture(t);
-        owned.push(t);
-        uniforms[`uPhoto${name[0].toUpperCase()}${name.slice(1)}`].value = t;
-      });
-      Promise.all([...(photos ? [photo("far"), photo("mid"), photo("near")] : []), fetch(`${base}/trees.bin`).then((r) => { if (!r.ok) throw new Error(`Trees: ${r.status}`); return r.arrayBuffer(); })])
+      Promise.all([...photosFrom(renderer), fetch(`${base}/trees.bin`).then((r) => { if (!r.ok) throw new Error(`Trees: ${r.status}`); return r.arrayBuffer(); })])
         .then((all) => {
           const list = all.at(-1) as ArrayBuffer;
           if (gone) return;
@@ -161,6 +178,8 @@ export function buildDetail({ base, photos, conifers, town = 1 }: Extras & { tow
           done();
         }, () => {}); // Without them the plain city stays.
     },
+    /** Gets the photos again after the graphics chip lost them. */
+    again(renderer: THREE.WebGLRenderer, done: () => void) { if (loaded) void Promise.all(photosFrom(renderer)).then(done, () => {}); },
     settle(step: number) {
       if (!loaded) return;
       if (photos) ready.value += (1 - ready.value) * step;

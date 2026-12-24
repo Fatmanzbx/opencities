@@ -20,7 +20,7 @@ export function roofsOf(lists: ArrayLike<number>[]) {
       }
     }
   });
-  /** How high a building's roof is at a spot, or its recorded height where nothing is drawn. */
+  /** How high a building's roof is drawn at a spot, or minus infinity where nothing is. */
   return (s: Solid, x: number, z: number) => {
     const l = cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? [];
     let up = -Infinity;
@@ -31,6 +31,29 @@ export function roofsOf(lists: ArrayLike<number>[]) {
       const y = p[k + 1] + (p[k + 4] - p[k + 1]) * u + (p[k + 7] - p[k + 1]) * v;
       if (y > up && y > s.low && y <= s.high + EXTRA) up = y;
     }
+    return up;
+  };
+}
+
+/** A piece of the city: how far it reaches, and its triangle corners, made when someone gets there. */
+export type Piece = { x0: number; z0: number; x1: number; z1: number; corners: () => ArrayLike<number> };
+/** How many pieces are remembered around a person. */
+const KEPT = 12;
+
+/** How high a building's roof is at a spot, or its recorded height where nothing is drawn. Only looks at the pieces around that spot, so a whole city is never held at once. */
+export function roofsNear(pieces: Piece[]) {
+  const made = new Map<Piece, ReturnType<typeof roofsOf>>();
+  return (s: Solid, x: number, z: number) => {
+    let up = -Infinity;
+    for (const p of pieces) {
+      if (x < p.x0 || x > p.x1 || z < p.z0 || z > p.z1) continue;
+      const roof = made.get(p) ?? roofsOf([p.corners()]);
+      // The latest goes last, so the first is the one nobody has needed for longest.
+      made.delete(p);
+      made.set(p, roof);
+      up = Math.max(up, roof(s, x, z));
+    }
+    while (made.size > KEPT) made.delete(made.keys().next().value!);
     return up === -Infinity && !s.rough ? s.high : up;
   };
 }

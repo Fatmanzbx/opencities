@@ -17,7 +17,7 @@ for (const id of wanted) {
   await page.evaluate(async ([place, zoom]) => {
     document.body.innerHTML = '<div id="city" style="position:fixed;inset:0"></div>';
     const { mountCity } = await import("/opencities.js");
-    await new Promise((done, fail) => mountCity("#city", { place, base: "/places", onReady: (c) => { c.zoom(zoom); done(); }, onError: fail }));
+    await new Promise((done, fail) => mountCity("#city", { place, base: "/places", onReady: (c) => { c.zoom(zoom); c.complete().then(done); }, onError: fail }));
     document.querySelector("#city a").parentElement.remove();
   }, [id, Number(process.env.ZOOM) || 0.62]);
   await page.waitForTimeout(5000);
