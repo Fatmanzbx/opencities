@@ -3,7 +3,6 @@ import type { Box3 } from "three";
 type Point = { x: number; z: number };
 type Square = { key: string; bytes: number; bounds: Box3 };
 
-/** Four meters covers a fast step. Extra room accounts for the car and the sides of raised roads. */
 const SAFE = 36;
 export const STREET_MARGIN = 120;
 export const streetDistance = ({ bounds: { min, max } }: Square, { x, z }: Point) =>

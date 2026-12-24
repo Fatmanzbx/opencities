@@ -72,8 +72,6 @@ function surface(area, at, before, after, mode) {
 
 function blend(a, b, meters, seam) {
   const t = Math.max(0, Math.min(1, (meters - seam + OVERLAP) / (2 * OVERLAP)));
-  // Stay above either surface through the crossfade. Away from it, only the
-  // active scene matters, so the asphalt settles onto the local street.
   const delta = Math.max(0, 1 - Math.abs(2 * t - 1));
   const smooth = t * t * (3 - 2 * t);
   const joined = a + (b - a) * smooth;
