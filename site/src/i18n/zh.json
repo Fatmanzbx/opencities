@@ -29,6 +29,8 @@
   "tool.turn": "旋转",
   "tool.tilt": "倾斜",
   "tool.reset": "回到初始视角",
+  "tool.more": "更多",
+  "tool.less": "收起",
   "weather": "天气",
   "weather.sunny": "晴天",
   "weather.rainy": "下雨",

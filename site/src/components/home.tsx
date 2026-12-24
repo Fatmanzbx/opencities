@@ -29,6 +29,7 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
   // The weather and time of day stay the same from one city to the next.
   const [sky, setSky] = useState<Sky>(null), skyNow = useRef<Sky>(null);
   const change = (to: Sky) => { skyNow.current = to; setSky(to); city.current?.weather(to); };
+  const [more, setMore] = useState(false);
   // Shown once, the first time someone touches the map.
   const [hint, setHint] = useState<"new" | "shown" | "done">("new");
   useEffect(() => { if (hint !== "shown") return; const t = setTimeout(() => setHint("done"), 5000); return () => clearTimeout(t); }, [hint]);
@@ -134,16 +135,20 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
             <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>
             <svg className="shrink-0 max-lg:size-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
           </button>
-          <div className="absolute top-3 right-3 glass grid rounded-lg short:grid-cols-2 [&>button:first-child]:rounded-t-lg [&>button:last-child]:rounded-b-lg">
+          <div className={`absolute top-3 right-3 glass grid rounded-lg [&>button:first-child]:rounded-t-lg ${more ? "short:grid-cols-2" : ""}`}>
             <Tool name={t(full ? "tool.leave" : "tool.full")} d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} onClick={() => fill(!full)} />
             <Tool name={t("tool.in")} d="M12 5v14M5 12h14" onClick={() => city.current?.zoom(0.7)} />
             <Tool name={t("tool.out")} d="M5 12h14" onClick={() => city.current?.zoom(1.4)} />
-            <Tool name={t("tool.turn")} d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" onClick={() => city.current?.turn()} wide />
-            <Tool name={t("tool.tilt")} d="M4 17l8 4 8-4M4 12l8 4 8-4-8-4z" onClick={() => city.current?.tilt()} />
-            <Tool name={t("tool.reset")} d="M4 11l8-7 8 7M6 10v9h12v-9" onClick={() => city.current?.reset()} />
-            <TimeOfDay time={time} onChange={pass} />
-            <Weather sky={sky} onChange={change} />
-            <Music />
+            {/* The rest is optional, so it stays folded away. Music keeps playing when it is. */}
+            <button onClick={() => setMore(!more)} aria-expanded={more} aria-label={t(more ? "tool.less" : "tool.more")} title={t(more ? "tool.less" : "tool.more")} className={`grid size-11 place-items-center ${more ? "" : "rounded-b-lg"}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={more ? 1.8 : 3} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={more ? "M5 15l7-7 7 7" : "M5 12h.01M12 12h.01M19 12h.01"} /></svg></button>
+            <div className={`${more ? "contents" : "hidden"} [&>button:last-child]:rounded-b-lg`}>
+              <Tool name={t("tool.turn")} d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" onClick={() => city.current?.turn()} wide />
+              <Tool name={t("tool.tilt")} d="M4 17l8 4 8-4M4 12l8 4 8-4-8-4z" onClick={() => city.current?.tilt()} />
+              <Tool name={t("tool.reset")} d="M4 11l8-7 8 7M6 10v9h12v-9" onClick={() => city.current?.reset()} />
+              <TimeOfDay time={time} onChange={pass} />
+              <Weather sky={sky} onChange={change} />
+              <Music />
+            </div>
           </div>
         </div>
       </div>

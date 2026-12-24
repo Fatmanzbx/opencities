@@ -29,6 +29,8 @@
   "tool.turn": "Tourner",
   "tool.tilt": "Incliner",
   "tool.reset": "Revenir au début",
+  "tool.more": "Plus",
+  "tool.less": "Moins",
   "weather": "Météo",
   "weather.sunny": "Ensoleillé",
   "weather.rainy": "Pluvieux",

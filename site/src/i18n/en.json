@@ -29,6 +29,8 @@
   "tool.turn": "Turn",
   "tool.tilt": "Tilt",
   "tool.reset": "Back to the start",
+  "tool.more": "More",
+  "tool.less": "Fewer",
   "weather": "Weather",
   "weather.sunny": "Sunny",
   "weather.rainy": "Rainy",

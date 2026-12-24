@@ -29,6 +29,8 @@
   "tool.turn": "回転",
   "tool.tilt": "傾ける",
   "tool.reset": "最初の位置に戻る",
+  "tool.more": "もっと見る",
+  "tool.less": "閉じる",
   "weather": "天気",
   "weather.sunny": "晴れ",
   "weather.rainy": "雨",
