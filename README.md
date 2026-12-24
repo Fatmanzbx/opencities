@@ -87,7 +87,7 @@ npm test
 
 ## Contributors
 
-[Everyone who has built OpenCities, and what they added](https://opencities.dev/contributors). The page updates itself when a pull request is merged. Each contribution also gets a certificate to share, with a picture of what was built.
+[Everyone who has built OpenCities, and what they added](https://opencities.dev/contributors). The page updates itself when a pull request is merged, and each person gets a certificate to share.
 
 ## Licenses
 

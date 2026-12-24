@@ -1,29 +1,23 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { brotliDecompressSync } from "node:zlib";
 import { ImageResponse } from "next/og";
-import { type Clip, still } from "opencities/still";
 import sharp from "sharp";
 import { NAME } from "./brand";
-import type { Work } from "./contributors";
+import type { Certificate } from "./contributors";
 
 /** The size that LinkedIn, X and others show in full. Drawn at twice this. */
 export const SIZE = { width: 1200, height: 630 };
 const WIDE = 760, HIGH = 540, FOOT = 90;
 const PAPER = "#eeeae1", INK = "#16140f", QUIET = "#625d52", RULE = "#c4bdae";
-/** White card on warm paper, like an architect's model. */
-const MODEL = { card: "#f6f2ea", ground: "#dad5ca", water: "#7fa6c4", green: "#b9c4a2", road: "#efeae1", back: PAPER };
-
 /** Files listed for the certificates in next.config.ts. Without the comment inside, the build would pack the whole project with them. */
 const file = (...path: string[]) => readFile(join(/*turbopackIgnore: true*/ process.cwd(), ...path));
 const url = (data: Buffer, type: string) => `data:image/${type};base64,${data.toString("base64")}`;
 
 /** The picture on the right. Its left side melts into the paper. */
-async function picture({ picture: p }: Work) {
+async function picture({ picture: p }: Certificate) {
   if (!p) return null;
   const width = WIDE * 2, height = HIGH * 2;
-  const shot = "model" in p ? await still(JSON.parse(brotliDecompressSync(await file(".clips", `${p.model}.json.br`)).toString()) as Clip, { width, height, paper: MODEL }) : await sharp(await file("public/places", p.place, "preview.jpg")).resize(width, height, { fit: "cover" }).toBuffer();
-  const pixels = await sharp(shot).removeAlpha().raw().toBuffer(), paper = [0xee, 0xea, 0xe1], end = width * 0.44;
+  const pixels = await sharp(await file("public/places", p, "preview.jpg")).resize(width, height, { fit: "cover" }).removeAlpha().raw().toBuffer(), paper = [0xee, 0xea, 0xe1], end = width * 0.44;
   let grain = 7;
   for (let x = 0; x < end; x++) {
     const t = x / end, keep = t * t * t * (t * (t * 6 - 15) + 10);
@@ -55,17 +49,9 @@ const fonts = () => Promise.all([
 /** Long names get smaller letters, so any name fits in four lines. */
 const sizeOf = (title: string) => { const word = Math.max(...title.split(/\s+/).map((w) => w.length)); return Math.min([[14, 92], [26, 80], [44, 66], [70, 52], [110, 42]].find(([n]) => title.length <= n)?.[1] ?? 34, Math.floor(1010 / word)); };
 
-let last: Promise<unknown> = Promise.resolve();
-/** The certificate as JPEG, which every site accepts and loads quickly. Drawn one at a time, because drawing keeps the computer busy and a request for someone's picture would run out of time meanwhile. */
-export function certificate(work: Work): Promise<Buffer> {
-  const next = last.then(() => draw(work));
-  last = next.catch(() => {});
-  return next;
-}
-
-async function draw(work: Work): Promise<Buffer> {
-  const avatar = await face(work.user);
-  const [image, logo, type] = await Promise.all([picture(work), file("public/brand/logo.png").then((b) => sharp(b).resize(860, 860).png().toBuffer()).then((b) => url(b, "png")), fonts()]);
+/** The certificate as JPEG, which every site accepts and loads quickly. */
+export async function certificate(work: Certificate): Promise<Buffer> {
+  const [image, avatar, logo, type] = await Promise.all([picture(work), face(work.user), file("public/brand/logo.png").then((b) => sharp(b).resize(860, 860).png().toBuffer()).then((b) => url(b, "png")), fonts()]);
   const title = work.title.length > 130 ? `${work.title.slice(0, 127).trim()}...` : work.title, u = (n: number) => n * 2;
   const drawn = new ImageResponse(
     <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", color: INK, fontFamily: "Sans" }}>
