@@ -1,4 +1,4 @@
-{"source":"OpenStreetMap contributors, Wikidata and Wikipedia","license":"ODbL","storyLicense":"CC BY-SA 4.0","read":"2026-12-24",
+{"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"2026-12-24",
 "names":{
 "Q5604":{"en":"Frank Lloyd Wright","zh":"弗兰克·劳埃德·赖特","ja":"フランク・ロイド・ライト","ko":"프랭크 로이드 라이트","hi":"फ़्रैंक लॉयड राइट"}
 },
@@ -1074,32 +1074,4 @@
 "w999282246":{"address":"5888 North Longmore Road"},
 "w999282250":{"address":"6005 North Longmore Road"},
 "w999282252":{"address":"5801 North Longmore Road"}
-},
-"stories":{
-"zh":{
-
-},
-"es":{
-"w221928541":{"text":"El Casino Arizona​ es un casino ubicado en la Reserva de Salt River Pima-Maricopa en Scottsdale, Arizona al oeste de los Estados Unidos. La propiedad está a 48 pies (14,6 metros) de altura. El Casino Arizona es propiedad y está operado por la comunidad indígena Pima-Maricopa del río de la sal (SRPMIC) de forma independiente. El Casino Arizona cubre 20 acres.","url":"https://es.wikipedia.org/wiki/Casino_Arizona"}
-},
-"fr":{
-"r2451357":{"text":"Spiral House ou David and Gladys Wright House est une villa organique construite en 1952 par l'architecte américain Frank Lloyd Wright, pour son fils David Wright, à Phoenix en Arizona aux États-Unis.","url":"https://fr.wikipedia.org/wiki/David_and_Gladys_Wright_House"}
-},
-"ja":{
-
-},
-"de":{
-
-},
-"pt":{
-
-},
-"it":{
-
-},
-"ko":{
-
-},
-"hi":{
-
-}}}
+}}

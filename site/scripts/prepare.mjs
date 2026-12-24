@@ -47,7 +47,7 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
   for (const [name, text] of files) writeFileSync(join(into, `${name}.json`), text);
   // Tiny photos to look at while the real ones load.
   if (place.photos) await Promise.all(["near", "mid", "far"].map((n) => sharp(join(folder, `${n}-small.webp`)).resize(512).webp({ quality: 60 }).toFile(join(to, relative(from, folder), `${n}-first.webp`))));
-  // The map needs only the names and heights of a park's sights. Their stories come with the page someone opens.
+  // The map needs only the names and heights of a park's sights.
   if (existsSync(join(folder, "sights.json"))) writeFileSync(join(to, relative(from, folder), "sights.json"), JSON.stringify({ sights: Object.fromEntries(Object.entries(json(join(folder, "sights.json")).sights).map(([k, { kind, name, at, height, elevation, names }]) => [k, { kind, name, at, height, elevation, names }])) }));
   const squares = { made, spots, ...(stream && { stream, baseIntegrity: integrity(baseText), sceneIntegrity: integrity(scene) }) };
   writeFileSync(join(to, relative(from, folder), "place.json"), JSON.stringify({ ...place, squares }));

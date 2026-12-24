@@ -1,4 +1,4 @@
-{"source":"OpenStreetMap contributors, Wikidata and Wikipedia","license":"ODbL","storyLicense":"CC BY-SA 4.0","read":"2026-12-24",
+{"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"2026-12-24",
 "names":{
 "Q1066442":{"en":"Charles Moore","zh":"查尔斯·摩尔","es":"Charles Willard Moore","fr":"Charles Willard Moore","ja":"チャールズ・W・ムーア","de":"Charles Willard Moore","pt":"Charles W. Moore","ko":"찰스 무어"},
 "Q18345509":{"en":"Chad Floyd"},
@@ -402,33 +402,4 @@
 "w907338973":{"address":"36 Low Road"},
 "w907338974":{"address":"34 Low Road"},
 "w910299376":{"address":"33 Tuck Mall"}
-},
-"stories":{
-"zh":{
-
-},
-"es":{
-"w837183231":{"text":"El Museo de arte Hood (en inglés, Hood Museum of Art) se encuentra en Hanover (Nuevo Hampshire), Estados Unidos. Fundado en 1772, en la actualidad pertenece al Dartmouth College, una universidad privada. Su edificio actual, diseñado por los arquitectos Charles Willard Moore y Chad Floyd, se inauguró en 1985​ y alberga tanto las colecciones permanentes como temporales.","url":"https://es.wikipedia.org/wiki/Museo_de_arte_Hood"}
-},
-"fr":{
-"w262924499":{"text":"Le Hopkins Center for the Arts est un centre culturel situé sur le campus de Dartmouth College, une prestigieuse université de Hanover (New Hampshire). Le bâtiment fut dessiné par l'architecte Wallace K. Harrison qui s'inspira d'un autre centre culturel, le Lincoln Center de New York. Il abrite les départements universitaires de théâtre, musique et cinéma.","url":"https://fr.wikipedia.org/wiki/Hopkins_Center_for_the_Arts"},
-"w837183231":{"text":"Le Hood Museum of Art est l'un des plus anciens musées des États-Unis. Il fait partie du campus du Dartmouth College dans le New Hampshire et est en relation avec le Hopkins Center for the Arts.","url":"https://fr.wikipedia.org/wiki/Hood_Museum_of_Art"}
-},
-"ja":{
-
-},
-"de":{
-
-},
-"pt":{
-
-},
-"it":{
-
-},
-"ko":{
-
-},
-"hi":{
-
-}}}
+}}
