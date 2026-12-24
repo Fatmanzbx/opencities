@@ -30,6 +30,13 @@
     "rise": 0.3,
     "lookUp": 90
   },
+  "walk": {
+    "at": [
+      37.776,
+      -122.4337
+    ],
+    "facing": 60
+  },
   "heights": "Measured by the 2023 laser scan where possible, otherwise from OpenStreetMap or estimated",
   "counts": {
     "drawn": 13511,

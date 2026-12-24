@@ -25,6 +25,13 @@
     "rise": 0.34,
     "lookUp": 120
   },
+  "walk": {
+    "at": [
+      41.8668,
+      -87.6085
+    ],
+    "facing": 320
+  },
   "heights": "Measured by the 2017 laser scan where possible, otherwise from OpenStreetMap or estimated",
   "counts": {
     "drawn": 8094,

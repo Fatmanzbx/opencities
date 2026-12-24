@@ -10,13 +10,13 @@ import { streetsOf } from "./streets.ts";
 type Setting = { city: ReturnType<typeof buildCity>; solids: Solid[]; decks: Deck[]; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number };
 /** Where someone starts, in the scene's meters. */
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean };
-const RADIUS = 0.35, TALL = 1.8, WALK = 1.9, RUN = 6, JUMP = 4.6;
+const RADIUS = 0.35, TALL = 1.8, WALK = 6, RUN = 16, /** About 25 meters high, over the trees and onto low roofs. */ JUMP = 26, FALL = 13.5;
 
 /** Someone in the city, seen from behind. */
 export async function explorer({ city, solids, decks, green, roads, reach }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name), world = worldOf(solids, city.ground, decks);
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
-  let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, sideways = 0, forward = 0;
+  let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, above = 0, sideways = 0, forward = 0;
   /** Puts the person beside the nearest street or on the nearest bridge, never inside a building. */
   const go = (px: number, pz: number, exact = false) => {
     const side = exact ? null : streetNear(roads, decks, px, pz), facing = yaw;
@@ -24,7 +24,7 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
     else at.set(px, world.ground(px, pz), pz);
     world.push(at, RADIUS, TALL);
     // Looking down the street, whichever way is closer to where they looked before.
-    pitch = 0.12; turn = yaw + Math.PI; away = 4.6; rising = 0; air = false;
+    pitch = 0.12; turn = yaw + Math.PI; away = 4.6; rising = 0; above = 0; air = false;
   };
   go(start.x, start.z, start.exact);
   avatar.group.position.copy(at);
@@ -53,19 +53,22 @@ export async function explorer({ city, solids, decks, green, roads, reach }: Set
       const floor = world.floor(at.x, at.y, at.z);
       // Small drops, such as a slope, are walked down instead of fallen.
       if (!air && at.y > floor + 0.5) air = true;
-      if (air) { rising -= 11 * dt; at.y += rising * dt; if (at.y <= floor) { at.y = floor; air = false; } } else at.y = floor;
+      if (air) { rising -= FALL * dt; at.y += rising * dt; if (rising <= 0 && at.y <= floor) { at.y = floor; air = false; } } else at.y = floor;
       if (!air) rising = 0;
-      avatar.play(going ? "walk" : "idle", going && fast === RUN ? 1.9 : 1);
+      avatar.play(going ? "walk" : "idle", going ? (fast === RUN ? 3 : 1.9) : 1);
       avatar.group.position.copy(at);
       avatar.group.rotation.y = turn;
       avatar.step(dt, city.light);
       streets.follow(at.x, at.z);
 
       aim.set(at.x, at.y + 1.5, at.z);
-      const back = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+      // High up, the camera moves back and looks down a little, to show the city.
+      above += (Math.min(1, Math.max(0, at.y - floor) / 25) - above) * Math.min(1, dt * 5);
+      const far = 4.6 + above * 5, down = Math.min(1.2, pitch + above * 0.12);
+      const back = new THREE.Vector3(Math.sin(yaw) * Math.cos(down), Math.sin(down), Math.cos(yaw) * Math.cos(down));
       ray.set(aim, back);
-      const wall = pick(ray, world.between(at.x, at.z, at.x + back.x * 5, at.z + back.z * 5)), hit = new THREE.Vector3();
-      let room = 4.6;
+      const wall = pick(ray, world.between(at.x, at.z, at.x + back.x * (far + 0.5), at.z + back.z * (far + 0.5))), hit = new THREE.Vector3();
+      let room = far;
       if (wall) { const d = distanceTo(ray, wall); if (d < room + 0.4) room = Math.max(0.8, d - 0.4); }
       // In quickly, so a wall never fills the view, and out slowly.
       away += (room - away) * Math.min(1, dt * (room < away ? 30 : 3));
