@@ -61,5 +61,12 @@
       "url": "https://github.com/terminum-labs/boris-bikes",
       "used": "Shapes of 30 landmarks"
     }
-  ]
+  ],
+  "walk": {
+    "at": [
+      51.5014,
+      -0.1198
+    ],
+    "facing": 262
+  }
 }

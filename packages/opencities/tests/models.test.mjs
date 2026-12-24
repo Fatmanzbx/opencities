@@ -6,6 +6,7 @@ import { cornersOf, coverOf, isOpen, placeModel, replacedBy, roadsOver } from ".
 import { levels } from "../src/builder/roads.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
 import { checkModel } from "../src/check.mjs";
+import { solidsOf } from "../src/engine/pick.ts";
 
 // Points are written in meters east and north of the center.
 const center = [40, -75], p = project(center), at = (x, y) => { const q = p.from([x * 2, y * 2]); return [q.lat, q.lon]; };
@@ -70,4 +71,10 @@ test("a road runs level through the towers of a contributed bridge", () => {
   const r = levels(ways.filter((w) => isOpen(w, known, p)), { to: (q) => p.to(q).map((v) => v / 2), ground: ([x]) => (Math.abs(x) < 100 ? 4 : 9), wet: ([x]) => Math.abs(x) < 100, known });
   const middle = r.lines.flatMap((l) => l.path).filter((v) => Math.abs(r.V[v].x) < 45).map((v) => r.h[v]);
   assert.ok(middle.length > 4 && middle.every((v) => Math.abs(v - 13) < 0.5), String(middle));
+});
+
+test("people walk through a contributed bridge, and can still tap it", () => {
+  const road = { height: 13, width: 16, ends: [at(-160, 0), at(160, 0)] }, solids = (m, all) => solidsOf({ buildings: [], models: [placeModel(m, center, () => 0)] }, () => 0, all).length;
+  assert.deepEqual([solids({ ...model, road }, false), solids({ ...model, road }, true)], [1, 0]);
+  assert.deepEqual([solids(model, false), solids(model, true)], [1, 1]);
 });

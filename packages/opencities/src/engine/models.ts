@@ -3,7 +3,7 @@ import { BAY } from "./facades.ts";
 import { FACADE } from "./shaders.ts";
 
 /** A building's true shape: walls and roof as triangles. Corners are east, up and north in decimeters, each written as the change from the one before it. */
-export type Model = { name?: string; id?: string; /** The street, in decimeters. */ foot: number; corners: number[]; faces: [color: string, kind: keyof typeof KINDS, ...corner: number[]][] };
+export type Model = { /** People can walk through it, as on a bridge. */ open?: boolean; name?: string; id?: string; /** The street, in decimeters. */ foot: number; corners: number[]; faces: [color: string, kind: keyof typeof KINDS, ...corner: number[]][] };
 /** Plain walls have no windows. */
 const KINDS = { plain: FACADE.plain, windows: FACADE.punched, glass: FACADE.glass, stone: FACADE.piers, bands: FACADE.ribbon } as const;
 /** Faces that meet more gently than this share their light, so domes look round. */

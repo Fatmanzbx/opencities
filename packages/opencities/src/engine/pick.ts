@@ -25,7 +25,8 @@ export function solidsOf(data: SceneData, ground: Ground, all = false): Solid[] 
   for (const [id, height, ...flat] of data.buildings) { const ring = pairs(flat), { foot, rise } = footing(ground, ring); add(id, ring, foot, foot + rise + height / 2); }
   for (const p of data.parts ?? []) { const ring = pairs(p.slice(10) as number[]), { foot, rise } = footing(ground, ring); add(p[9], ring, foot + (p[1] ? p[1] / 2 + rise : 0), foot + rise + p[0] / 2); }
   for (const m of data.models ?? []) {
-    if (!m.id && !all) continue;
+    // People walk along the road of a bridge, through its towers.
+    if (all ? m.open : !m.id) continue;
     const sum = [0, 0, 0], points: THREE.Vector2[] = [];
     let high = 0;
     for (let i = 0; i < m.corners.length; i += 3) { for (const j of [0, 1, 2]) sum[j] += m.corners[i + j]; points.push(new THREE.Vector2(sum[0] / 10, sum[2] / 10)); high = Math.max(high, sum[1] / 10); }
