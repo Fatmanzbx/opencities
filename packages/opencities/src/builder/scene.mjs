@@ -5,10 +5,12 @@ import { readExtract } from "./extract.mjs";
 import { fallsFrom } from "./falls.mjs";
 import { overpass } from "./net.mjs";
 import { layOut, levels, ROADS } from "./roads.mjs";
-import { heightOf, number, rowOf } from "./sections.mjs";
+import { heightOf, number, ROOFS, rowOf, solemn, STONE } from "./sections.mjs";
+import { cut, slits, piecesOf, roofRow, sharedWalls } from "./mansard.mjs";
 import { cornersOf, coverOf, isOpen, placeModel, replacedBy, roadsOver } from "./models.mjs";
 import { clip, clipLine, join, landFrom } from "./shapes.mjs";
 
+const BOAT = /^(boat|houseboat|ship)$/;
 const PATHS = { path: 1.6, footway: 1.6, track: 2.6, cycleway: 2 };
 /** The most buildings a map draws. Past this, the smallest ones far from the center are left out. */
 export const MOST = 26000;
@@ -33,7 +35,7 @@ export async function readMap(center, reach, kind, { trees = true, extract } = {
   const questions = [
     ['way["building"]', 'relation["building"]'],
     ['way["building:part"]', 'relation["building:part"]'],
-    [`way["highway"~"^(${roads})$"]`],
+    [`way["highway"~"^(${roads})$"]`, 'way["highway"~"^(service|footway|cycleway)$"]["bridge"]["name"]', 'way["man_made"="bridge"]["name"]'],
     ['way["natural"~"^(water|wood|coastline)$"]', 'relation["natural"~"^(water|wood)$"]', 'way["landuse"~"^(forest|grass|recreation_ground|cemetery|meadow)$"]', 'relation["landuse"="forest"]', 'way["leisure"~"^(park|golf_course|garden|pitch|stadium)$"]', 'relation["leisure"~"^(park|golf_course|stadium)$"]', 'way["man_made"="pier"]', 'way["waterway"~"^(river|stream)$"]', ...(kind === "park" ? ['node["waterway"="waterfall"]'] : [])],
     // Skipped where the city's own list of trees is used.
     ...(trees ? [['node["natural"~"^(tree|peak)$"]', 'way["amenity"~"^(university|college)$"]', 'relation["amenity"~"^(university|college)$"]', 'node["amenity"~"^(university|college)$"]']] : []),
@@ -42,8 +44,32 @@ export async function readMap(center, reach, kind, { trees = true, extract } = {
   const c = p.from([-k * BEYOND, -k * BEYOND]), d = p.from([k * BEYOND, k * BEYOND]), answers = extract ? readExtract(extract, questions, box, [c.lat, c.lon, d.lat, d.lon]) : [];
   // One question at a time, as the free service asks.
   if (!extract) for (const parts of questions) answers.push(await overpass(`[out:json][timeout:180][maxsize:1000000000];(${parts.map((q) => `${q}(${box.map((n) => n.toFixed(5)).join(",")});`).join("")});out body geom;`));
-  const [buildings, parts, ...ground] = answers;
+  const [buildings, parts, ways, ...ground] = answers;
+  ground.unshift(bridgesIn(ways, kind, p));
   return { buildings, parts, ground: ground.flat(), beyond: Boolean(extract) };
+}
+/**
+ * The roads, and one deck for each named bridge that is closed to cars, as wide as its outline on the map.
+ * Paths beside a road of the same name belong to that road's bridge.
+ */
+export function bridgesIn(ways, kind, p) {
+  const isRoad = (w) => ROADS[w.tags.highway] || (kind === "park" && PATHS[w.tags.highway]), roads = ways.filter(isRoad);
+  const open = new Set(roads.filter((w) => w.tags.bridge).map((w) => w.tags.name)), closed = new Map();
+  const line = (w) => w.geometry.filter(Boolean).map((q) => p.to(q).map((v) => v / 2)), far = (l) => Math.hypot(l[0][0] - l.at(-1)[0], l[0][1] - l.at(-1)[1]);
+  for (const w of ways) if (w.tags.highway && !isRoad(w) && w.tags.bridge && !open.has(w.tags.name) && line(w).length > 1) closed.set(w.tags.name, [...(closed.get(w.tags.name) ?? []), w]);
+  const decks = [...closed].flatMap(([name, all]) => {
+    const outline = ways.find((w) => w.tags.man_made === "bridge" && w.tags.name === name);
+    if (!outline) return all.map((w) => ({ ...w, tags: { ...w.tags, highway: "pedestrian", loose: true } }));
+    const ring = line(outline), middle = [0, 1].map((k) => (Math.min(...ring.map((q) => q[k])) + Math.max(...ring.map((q) => q[k]))) / 2);
+    const longest = Math.max(...all.map((w) => far(line(w)))), whole = all.filter((w) => far(line(w)) > longest * 0.8);
+    // Of the lanes and paths that cross all of it, the one nearest its middle stands for the bridge.
+    const off = (w) => { const [a, b] = [line(w)[0], line(w).at(-1)]; return Math.abs((b[0] - a[0]) * (a[1] - middle[1]) - (a[0] - middle[0]) * (b[1] - a[1])) / far([a, b]); };
+    const best = whole.sort((a, b) => off(a) - off(b))[0];
+    // A bridge in pieces, or one with branches, keeps them all.
+    if (far(ring.reduce((l, a) => { for (const b of ring) if (far([a, b]) > far(l)) l = [a, b]; return l; }, [ring[0], ring[0]])) > longest * 1.35) return all.map((w) => ({ ...w, tags: { ...w.tags, highway: "pedestrian", loose: true } }));
+    return [{ ...best, tags: { ...best.tags, highway: "pedestrian", loose: true, across: Math.max(3, Math.min(40, Math.round((area(ring.map((q) => q.map((v) => v * 2))) / longest) * 2) / 2)) } }];
+  });
+  return [...roads, ...decks];
 }
 export const collegesIn = (ground) => new Set(ground.filter((e) => /^(university|college)$/.test(e.tags?.amenity ?? "") && e.tags.name).map((e) => e.tags.name)).size;
 
@@ -57,6 +83,12 @@ const ribbon = ([w, ...l]) => {
 };
 
 const median = (list) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
+/** A section with its courtyard cut out, so a hipped roof becomes one that slopes on each side. */
+const yardRow = (t, ring, top, base) => {
+  const row = rowOf(t, ring, top, base);
+  if (row[2]) { row[2] = 5; row[3] = Math.min(row[3], 10); row[4] = slits(ring); }
+  return row;
+};
 /** The same number from 0 to 1 every time for one building. */
 const roll = (n, salt) => { const x = Math.sin((n % 100000) * 12.9898 + salt * 78.233) * 43758.5453; return x - Math.floor(x); };
 
@@ -80,7 +112,7 @@ export function nearRoads(roads, up) {
 }
 
 /** `canopy` says whether a spot is under a treetop in the aerial photo. Without one, trees fill the mapped woods evenly. */
-export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null, beyond = null, fame = {} }) {
+export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null, most = mostFor(reach), beyond = null, fame = {} }) {
   const p = project(center), half = halfOf(reach), h = half * 2, far = reach * 2, known = knownBridges([...bridges, ...roadsOver(models)], p);
   const line = (g) => (g ?? []).filter(Boolean).map(p.to);
   const outers = (e) => (e.type === "way" ? [line(e.geometry)] : join(e.members.filter((m) => m.type === "way" && m.role !== "inner").map((m) => line(m.geometry)))).filter((c) => c.length > 3 && c[0][0] === c.at(-1)[0] && c[0][1] === c.at(-1)[1]).map((c) => c.slice(0, -1));
@@ -102,7 +134,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     const away = Math.hypot(...middle(ring));
     // The map is a square, like the ground it stands on.
     if (Math.max(...middle(ring).map(Math.abs)) > h * 0.985) continue;
-    found.push({ id: idOf(e), n: e.id, t, ring, size: area(ring), away, box: boxOf(ring) });
+    found.push({ id: idOf(e), n: e.id, t, official: e.official, ring: cut(ring, holes(e)), size: area(ring), away, box: boxOf(ring) });
   }
   // Some buildings are on the map twice, once as an outline and once as a group. The first one stays.
   const twins = new Map();
@@ -114,7 +146,6 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     return true;
   });
   const mapped = found.length;
-  const most = mostFor(reach);
   if (found.length > most) {
     // In a city split by water, the shore the map is centered on stays fullest. Elsewhere, small and far goes first.
     const home = land?.length > 1 ? land.find((r) => inside([0, 0], r)) : null, box = home && boxOf(home);
@@ -133,14 +164,24 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     return [hi, known.length >= 20 ? Math.max(3.5, median(known)) : usual];
   });
   for (const b of found) [b.height, b.how] = heightOf(b.t, bands.find(([hi]) => b.size < hi)[1] * (0.85 + 0.3 * roll(b.n, 1)));
+  for (const b of found) if (BOAT.test(b.t.building)) { b.official = null; if (!number(b.t.height)) [b.height, b.how] = [b.t.leisure === "marina" ? 2.5 : 5.5, 0]; }
+  for (const b of found) b.pieces = solemn(b.t) || ROOFS[b.t["roof:shape"]] ? [] : piecesOf(b);
+  const joined = sharedWalls(found.flatMap((b) => (b.pieces.length ? b.pieces : [b])));
+  for (const b of found) if (b.official) {
+    // Official heights stop at the gutter, so the roof above it is a typical one.
+    if (b.how < 2) { b.height = b.official.eaves; b.how = 2; b.typical = true; }
+    b.row = ROOFS[b.t["roof:shape"]] || solemn(b.t) ? null : roofRow(b, joined, roll(b.n, 6));
+    if (b.row && b.typical) b.height = b.row[0] / 2;
+  }
 
   // Real sections: setbacks, towers, domes and spires.
   const pieces = map.parts.flatMap((e) => {
-    const t = e.tags ?? {}, ring = tidy(outers(e)[0] ?? []);
+    const t = e.tags ?? {}, whole = tidy(outers(e)[0] ?? []), yards = whole ? holes(e) : [], ring = whole && cut(whole, yards);
     if (!ring || area(ring) < 1.5 || t["building:part"] === "no") return [];
     const [top, how] = heightOf(t, 0), base = number(t.min_height) ?? (number(t["building:min_level"]) ?? 0) * 3.4;
-    return how && top - base >= 0.4 ? [{ ring, box: boxOf(ring), size: area(ring), top, base, row: rowOf(t, ring, top, base), used: false }] : [];
+    return how && top - base >= 0.4 ? [{ ring, box: boxOf(ring), size: area(ring), top, base, row: ring.length > whole.length ? yardRow(t, ring, top, base) : rowOf(t, ring, top, base), used: false }] : [];
   });
+  // A section around a courtyard slopes on every side, which a plain hip roof can't show.
   const CELL = 400, grid = new Map();
   for (const q of pieces) for (let i = Math.floor(q.box[0] / CELL); i <= Math.floor(q.box[2] / CELL); i++) for (let j = Math.floor(q.box[1] / CELL); j <= Math.floor(q.box[3] / CELL); j++) { const c = `${i},${j}`; if (!grid.has(c)) grid.set(c, []); grid.get(c).push(q); }
   const nearby = (box) => { const s = new Set(); for (let i = Math.floor(box[0] / CELL); i <= Math.floor(box[2] / CELL); i++) for (let j = Math.floor(box[1] / CELL); j <= Math.floor(box[3] / CELL); j++) for (const q of grid.get(`${i},${j}`) ?? []) s.add(q); return [...s]; };
@@ -152,7 +193,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   for (const b of found) {
     const { id, t, ring, box } = b;
     if (b.how === 2) recorded++; else if (b.how === 1) floors++;
-    const about = { name: t["name:en"] ?? t.name, height: b.how ? Math.round(b.height * 10) / 10 : undefined, floors: number(t["building:levels"]) ?? undefined, year: t.start_date, architect: t.architect, use: t.building !== "yes" ? t.building : t.amenity ?? t.tourism ?? t.office, website: t.website, wikidata: t.wikidata };
+    const about = { name: t["name:en"] ?? t.name, height: b.how && !b.typical ? Math.round(b.height * 10) / 10 : undefined, floors: number(t["building:levels"]) ?? undefined, year: t.start_date, architect: t.architect, use: t.building !== "yes" ? t.building : t.amenity ?? t.tourism ?? t.office, website: t.website, wikidata: t.wikidata };
     if (about.name || about.year || about.wikidata) facts[id] = Object.fromEntries(Object.entries(about).filter(([, v]) => v !== undefined));
     // A contributed model stands here instead.
     if (replaced.has(id)) continue;
@@ -177,11 +218,12 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
         if (mine.some((m) => (m.base < 6 || m.row[3] > 120) && inside(q, m.ring))) covered++;
       }
       whole = covered >= all * 0.65;
-      for (const m of mine) { m.used = true; if (whole || wing || m.top > b.height + 1) parts.push([...m.row, group, id, ...m.ring.flat()]); }
+      for (const m of mine) { m.used = true; if (solemn(t) && !m.row[5]) { m.row[5] = 3; m.row[6] ||= STONE; } if (whole || wing || m.top > b.height + 1) parts.push([...m.row, group, id, ...m.ring.flat()]); }
       if (whole) { const top = Math.max(...mine.map((m) => m.top)); if (facts[id]) facts[id].height = Math.round(top * 10) / 10; }
     }
     if (whole || wing) continue;
-    const row = rowOf(t, ring, b.height);
+    if (b.pieces.length) { for (const q of b.pieces) parts.push([...(roofRow(q, joined, roll(b.n, 6)) ?? [Math.round(q.official.eaves * 2), 0, 0, 0, 0, 4, STONE, ""]), group, id, ...q.ring.flat()]); continue; }
+    const row = b.row ?? rowOf(t, ring, b.height);
     // A recorded roof or color is worth drawing even without sections.
     if (row[2] || row[6] || row[7]) parts.push([...row, group, id, ...ring.flat()]);
     else buildings.push([id, Math.round(b.height * 2), ...ring.flat()]);

@@ -3,14 +3,14 @@ import { useState } from "react";
 import { useText } from "./text";
 
 /** A big button that copies a prompt. The prompt shows below it, or folds away behind a link with `fold`. */
-export function Copy({ text, label, fold }: { text: string; label: string; fold?: boolean }) {
+export function Copy({ text, label, fold, color = "bg-ink text-page hover:opacity-85" }: { text: string; label: string; fold?: boolean; color?: string }) {
   const { t } = useText(), [state, setState] = useState<"" | "done" | "failed">(""), [seen, setSeen] = useState(!fold);
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); setState("done"); setTimeout(() => setState(""), 2500); } catch { setState("failed"); setSeen(true); }
   };
   return (
     <div className="grid gap-3">
-      <button onClick={copy} className="min-h-20 rounded-lg bg-ink px-5 text-2xl font-semibold tracking-tight text-page hover:opacity-85 max-sm:min-h-16">
+      <button onClick={copy} className={`min-h-20 rounded-lg px-5 text-2xl font-semibold tracking-tight max-sm:min-h-16 ${color}`}>
         <span aria-live="polite">{state === "done" ? t("copy.done") : state === "failed" ? t("copy.failed") : label}</span>
       </button>
       {fold && (

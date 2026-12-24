@@ -1,4 +1,5 @@
 // Building heights and trees that cities publish themselves. Heights are used only for buildings whose height the map doesn't have.
+import { addFrance } from "./france.mjs";
 import { boxOf, inside, middle } from "./geo.mjs";
 import { getJson } from "./net.mjs";
 
@@ -29,6 +30,17 @@ export const CITIES = [
       },
     },
   },
+  {
+    box: [48.81, 2.22, 48.91, 2.47],
+    trees: {
+      source: { name: "Ville de Paris, Les arbres", license: "ODbL-1.0", url: "https://opendata.paris.fr/explore/dataset/les-arbres/", used: "Positions and heights of trees" },
+      async read([s, w, n, e]) {
+        const rows = await getJson(`https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/les-arbres/exports/json?${new URLSearchParams({ select: "geo_point_2d,hauteurenm", where: `in_bbox(geo_point_2d,${s},${w},${n},${e})` })}`);
+        // A few heights are typing mistakes, and new trees often have none.
+        return rows.filter((r) => r.geo_point_2d).map((r) => ({ lon: r.geo_point_2d.lon, lat: r.geo_point_2d.lat, tall: r.hauteurenm > 1 && r.hauteurenm <= 35 ? Math.max(3, r.hauteurenm) : 6 }));
+      },
+    },
+  },
 ];
 const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
 
@@ -39,9 +51,10 @@ export async function cityTrees(center, box) {
 }
 
 /** Adds the city's height to buildings without one. Returns the city's credit line, or null if nothing was added. */
-export async function addRecords(buildings, center, box) {
+export async function addRecords(buildings, center, box, country) {
+  if (country === "fr") return addFrance(buildings, center, box);
   const city = cityAt(center);
-  if (!city) return null;
+  if (!city?.read) return null;
   // Numbers ending in 000000 stand for "not known" and are shared by many buildings.
   const missing = buildings.filter((b) => !b.tags?.height && /^\d{7}$/.test(b.tags?.[city.tag] ?? "") && !/000000$/.test(b.tags[city.tag]));
   const found = await city.read([...new Set(missing.map((b) => b.tags[city.tag]))].sort());

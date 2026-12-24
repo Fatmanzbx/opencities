@@ -85,16 +85,29 @@ export function toneOf(small, n) {
   };
 }
 
-/** Aerial photos of the ground from the US farm survey (public domain). They cover the lower 48 states. */
-export async function photosFor([lat0, lon0], reach, folder, beyond = null) {
+/** Where open aerial photos come from, by country. Each answers with the address of one square photo between two corners, [west, south, east, north]. */
+export const PHOTOS = {
+  us: {
+    at: (box, size) => `https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?${new URLSearchParams({ bbox: box.join(","), bboxSR: "4326", imageSR: "4326", size: `${size},${size}`, adjustAspectRatio: "false", format: "jpg", compressionQuality: "92", interpolation: "RSP_BilinearInterpolation", f: "image" })}`,
+    source: { name: "USDA NAIP through USGS", license: "Public domain", url: "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip" },
+  },
+  // `year` picks an older photo, because the newest may show a building site or a passing event.
+  fr: {
+    at: ([w, s, e, n], size, { year = "", infrared } = {}) => `https://data.geopf.fr/wms-r/wms?${new URLSearchParams({ SERVICE: "WMS", VERSION: "1.3.0", REQUEST: "GetMap", LAYERS: `ORTHOIMAGERY.ORTHOPHOTOS${infrared ? `.IRC${year && `.${year}`}` : year}`, STYLES: "", CRS: "EPSG:4326", BBOX: [s, w, n, e].join(","), WIDTH: size, HEIGHT: size, FORMAT: "image/jpeg" })}`,
+    source: { name: "IGN, BD ORTHO", license: "Licence Ouverte 2.0", url: "https://geoservices.ign.fr/bdortho" },
+  },
+};
+
+/** Aerial photos of the ground, where a country shares them openly. */
+export async function photosFor([lat0, lon0], reach, folder, { country = "us", year, beyond = null } = {}) {
   const kx = METERS * Math.cos((lat0 * Math.PI) / 180), widths = [reach * 0.2, reach * 0.46, reach * 1.05].map(Math.round);
   let brighter = 1;
   const shots = await Promise.all(["near", "mid", "far"].map(async (name, k) => {
     // The widest photo of a large map needs more detail.
-    const wide = (name === "far" && reach > 6000) || (name === "mid" && Boolean(beyond)), size = wide ? 4096 : 2048;
+    const wide = (name === "far" && (reach > 6000 || country === "fr")) || (name === "mid" && Boolean(beyond)), size = wide ? 4096 : 2048;
     // x and y count pieces from the left and the top, when the photo is asked for in several.
-    const w = widths[k], ask = (size, across = 1, x = 0, y = 0) => new URLSearchParams({ bbox: [lon0 + (-w + (2 * w * x) / across) / kx, lat0 + (w - (2 * w * (y + 1)) / across) / METERS, lon0 + (-w + (2 * w * (x + 1)) / across) / kx, lat0 + (w - (2 * w * y) / across) / METERS].join(","), bboxSR: "4326", imageSR: "4326", size: `${size},${size}`, adjustAspectRatio: "false", format: "jpg", compressionQuality: "92", interpolation: "RSP_BilinearInterpolation", f: "image" });
-    const get = (tries, ...what) => getBytes(`https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?${ask(...what)}`, { timeout: 45_000, tries });
+    const w = widths[k], ask = (size, across = 1, x = 0, y = 0) => PHOTOS[country].at([lon0 + (-w + (2 * w * x) / across) / kx, lat0 + (w - (2 * w * (y + 1)) / across) / METERS, lon0 + (-w + (2 * w * (x + 1)) / across) / kx, lat0 + (w - (2 * w * y) / across) / METERS], size, { year });
+    const get = (tries, ...what) => getBytes(ask(...what), { timeout: 45_000, tries });
     // A large photo can be slow, so it is asked for again in quarters, and then at half the size.
     const quarters = async () => {
       const at = [[0, 0], [1, 0], [0, 1], [1, 1]], pieces = [];
@@ -119,8 +132,8 @@ export async function photosFor([lat0, lon0], reach, folder, beyond = null) {
   }));
   if (beyond) {
     // As bright as the far photo, so the map's edge doesn't show.
-    const w = beyond.half, ask = new URLSearchParams({ bbox: [lon0 - w / kx, lat0 - w / METERS, lon0 + w / kx, lat0 + w / METERS].join(","), bboxSR: "4326", imageSR: "4326", size: "2048,2048", adjustAspectRatio: "false", format: "jpg", compressionQuality: "92", interpolation: "RSP_BilinearInterpolation", f: "image" });
-    const plain = await sharp(await getBytes(`https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?${ask}`, { timeout: 90_000 })).linear([brighter * 1.03, brighter, brighter * 0.95], [4, 3, 0]).png().toBuffer(), wide = await (await toned(plain, 1, toneOf((await raw(plain, EVEN)).data, EVEN))).png().toBuffer();
+    const w = beyond.half, box = [lon0 - w / kx, lat0 - w / METERS, lon0 + w / kx, lat0 + w / METERS];
+    const plain = await sharp(await getBytes(PHOTOS[country].at(box, 2048, { year }), { timeout: 90_000 })).linear([brighter * 1.03, brighter, brighter * 0.95], [4, 3, 0]).png().toBuffer(), wide = await (await toned(plain, 1, toneOf((await raw(plain, EVEN)).data, EVEN))).png().toBuffer();
     writeFileSync(`${folder}/beyond.webp`, await sharp(wide).webp({ quality: 60 }).toBuffer());
     writeFileSync(`${folder}/beyond-small.webp`, await sharp(wide).resize(1024).webp({ quality: 60 }).toBuffer());
   }

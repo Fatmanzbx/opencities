@@ -178,6 +178,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - **National parks** also get their mountains beyond the edge, waterfalls and the names of peaks. `places/us/yosemite` is the example, and `BUILDING.md` has what it taught us.
 - `--name` sets a shorter name, such as `--name London` when the map says Greater London.
 - `--reach` is the distance in meters from the center to the edge, from 1000 to 8000. Above 6000, a map may draw more buildings.
+- `--most` draws more buildings in a dense city, up to 44200. `--photo-year` picks an older aerial photo in France, when the newest shows a building site or an event. Both are kept in `place.json`.
 - The free map service is sometimes busy. Wait a few minutes and run the same command again. Finished downloads are kept, so it continues where it stopped.
 - **For a big city, download the map first.** The free service isn't meant for that much data. Get a `.osm.pbf` file of the area from [BBBike](https://download.bbbike.org/osm/bbbike/) or [Geofabrik](https://download.geofabrik.de/), keep it in `.cache/`, and add `--extract .cache/NewYork.osm.pbf`.
 - Then set `style` in `place.json` to one from `packages/opencities/src/engine/styles.ts`, or add a new style there.

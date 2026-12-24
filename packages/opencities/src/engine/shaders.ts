@@ -3,7 +3,7 @@ export const LIGHT = { sky: "#4a80b4", mid: "#9dbfd6", horizon: "#ecdcc6", storm
 /** Where the sun is: east, up, south. Shadows on the ground use the same direction. */
 export const SUN = [-0.62, 0.6, 0.5] as const;
 
-export type Look = { walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number };
+export type Look = { walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number; /** How much of the aerial photo shows on streets and roofs, where 1 is all of it. In narrow streets a photo mostly shows leaning buildings. Parks always show it. */ photo?: number };
 
 /** The time of day. See light.ts. */
 const day = /* glsl */ `
@@ -21,7 +21,7 @@ export const fog = /* glsl */ `
 /** The real ground from above, sharpest near the center. Used only where a city has photos. */
 const photo = /* glsl */ `
   #ifdef PHOTO
-  uniform sampler2D uPhotoNear; uniform sampler2D uPhotoMid; uniform sampler2D uPhotoFar; uniform float uPhoto; uniform vec3 uWidth;
+  uniform sampler2D uPhotoNear; uniform sampler2D uPhotoMid; uniform sampler2D uPhotoFar; uniform float uPhoto; uniform float uTown; uniform vec3 uWidth;
   vec3 fromAbove(vec2 at) {
     vec2 to = vec2(at.x, -at.y);
     float out1 = max(abs(at.x), abs(at.y));
@@ -137,7 +137,7 @@ export const buildingFragment = /* glsl */ `
     if (roof) {
       #ifdef PHOTO
       // Low roofs show the real one. Photos lean on tall buildings, so those keep a typical roof.
-      if (!known && facade < 3.5 && n.y > ROOF) paint = mix(paint, fromAbove(vPos.xz), uPhoto * 0.92 * (1.0 - smoothstep(26.0, 48.0, tall)));
+      if (!known && facade < 3.5 && n.y > ROOF) paint = mix(paint, fromAbove(vPos.xz), uPhoto * uTown * 0.92 * (1.0 - smoothstep(26.0, 48.0, tall)));
       #endif
       // Weathering, which fades before it could shimmer.
       float close = 1.0 - smoothstep(500.0, 1800.0, vDist);
@@ -261,7 +261,7 @@ export const flatFragment = /* glsl */ `
       // Fine grain up close, where the photo runs out of detail.
       float grain = fract(sin(dot(floor(vPos.xz * 2.5), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
       real *= 1.0 + 0.07 * grain * (1.0 - smoothstep(150.0, 420.0, vDist));
-      c = mix(c, real, seen);
+      c = mix(c, real, seen * (uColor.g > uColor.r * 1.05 ? 1.0 : uTown));
     }
     #endif
     if (uWater < 0.5) {
@@ -333,7 +333,7 @@ export const terrainFragment = /* glsl */ `
     // Water on a wall is a waterfall, which is drawn on its own.
     dry = max(dry, wall);
     #endif
-    c = mix(c, mix(mix(real, uWaterColor, 0.6), real, dry), uPhoto);
+    c = mix(c, mix(mix(real, uWaterColor, 0.6), real, dry), uPhoto * mix(uTown, 0.4 + 0.6 * uTown, max(1.0 - dry, smoothstep(1.02, 1.12, plain.g / max(plain.r, 0.001)))));
     // Snow settles on land.
     c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8 * dry);
     // Slopes that face the sun are brighter, which is what makes a hill look like one.
