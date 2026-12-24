@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { askAgain, canTell, checked, questionFor } from "../src/lib/more.ts";
 
-const asked = { name: "Elizabeth Tower (Big Ben)", address: "1 Bridge Street", city: "London", language: "en" }, A = "https://example.com/a";
+const asked = { name: "Elizabeth Tower (Big Ben)", address: "1 Bridge Street", known: true, city: "London", language: "en" }, A = "https://example.com/a";
 const reply = (content, page, url = A) => ({ results: [{ url, text: page }], output: { content, grounding: ["about", "surprise", "story.text", "inside[0].text", "inside[1].text"].map((field) => ({ field, citations: [{ url }] })) } });
 const one = (surprise, page, url) => checked(reply({ surprise }, page, url), asked).surprise;
 test("a surprise needs a source that names the building, by either name or its address", () => {
@@ -83,4 +83,10 @@ test("the same street in another city isn't this building", () => {
   assert.equal(says(`39 Cardigan Street, Oxford.${far} Trains to London.`), undefined);
   assert.ok(says("39 Cardigan Street, Kennington, London."));
   assert.ok(says(`London news. London schools.${far} It stands at 39 Cardigan Street.${far} More from London.`));
+});
+
+test("two buildings with one name are told apart by their street", () => {
+  const flats = { name: "Palmetto Gardens", address: "1706 Palmetto Street", city: "New York, NY", language: "en" }, says = (page) => checked(reply({ about: "Brick homes." }, page), flats).about;
+  assert.equal(says("Palmetto Gardens is a development on Gates Avenue in Bushwick, New York."), undefined);
+  assert.ok(says("Palmetto Gardens, on Palmetto St in Ridgewood."));
 });

@@ -82,12 +82,12 @@ const JOINED = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 export const canTell = ({ address, near, known, sight }: Asked) => Boolean(address || near?.length || known || sight);
 /** Whether a page is about this building: it gives the address, or a name with a street or city that fits. */
 function isAbout(asked: Asked) {
-  const { name, address, near, city, town: local, also = [] } = asked, names = name ? namesOf(name) : [], others = also.flatMap(namesOf), addresses = address ? addressesOf(address) : [], streets = (near ?? []).map(plain), towns = [city.split(",")[0], ...(local ? [local] : [])].map(plain);
+  const { name, address, near, known, city, town: local, also = [] } = asked, names = name ? namesOf(name) : [], others = also.flatMap(namesOf), addresses = address ? addressesOf(address) : [], streets = (address ? (known ? [] : [address.replace(/^[\d\s,;–-]+[a-z]?\s+/i, "")]) : near ?? []).map(plain), towns = [city.split(",")[0], ...(local ? [local] : [])].map(plain);
   return (text: string) => {
     const page = plain(text), has = (list: string[]) => list.some((x) => page.includes(JOINED.test(x) ? x.trim() : x)), town = has(towns);
     // Many cities have the same street. Without a name to go by, the city has to stand near the address, or be what the page is about.
     const here = () => name || addresses.some((a) => towns.some((t) => page.split(t).length > 3 || page.split(a).slice(1).some((after, i) => after.slice(0, 200).includes(t) || page.split(a)[i].slice(-200).includes(t))));
-    return (town && ((has(addresses) && here()) || has(others))) || (has(names) && (address || !streets.length ? town && canTell(asked) : has(streets)));
+    return (town && ((has(addresses) && here()) || has(others))) || (has(names) && (streets.length ? has(streets) : town && canTell(asked)));
   };
 }
 /** The letters of a language, to notice an answer in another one. */
