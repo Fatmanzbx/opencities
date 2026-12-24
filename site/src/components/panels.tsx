@@ -10,7 +10,7 @@ import { contributePrompt, usePrompt } from "@/lib/prompts";
 import WORDS from "@/i18n/en.json";
 import { Copy, Share } from "./copy";
 import { Hours, useOpen } from "./hours";
-import { More } from "./more";
+import { Exa, useFound } from "./more";
 import { KINDS } from "./walk";
 import { Challenge } from "./challenge";
 
@@ -51,7 +51,7 @@ export function PickedPanel({ picked, place }: { picked: Picked; place: Listed }
 
 /** The story, the key facts, what is inside and where to go next. What isn't known is left out. */
 function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extract<Picked, { type: "building" }>; place: Listed }) {
-  const text = useText(), { t, language } = text, [about, setAbout] = useState<About | null>(null), [all, setAll] = useState(false), open = useOpen();
+  const text = useText(), { t, language } = text, [about, setAbout] = useState<About | null>(null), [all, setAll] = useState(false), open = useOpen(), found = useFound(place.id, id, Boolean(about && (f.name || about.address)));
   useEffect(() => { let here = true; void aboutBuilding(place.id, id).then((a) => { if (here) setAbout(a); }); return () => { here = false; }; }, [place.id, id]);
   const a = about ?? {}, given = edit?.facts ?? {}, named = edit?.name ?? f.name, name = named ?? a.address ?? t("unnamed"), says = (list?: Record<string, string>[]) => list?.map((n) => n[language] ?? n.en).join(", ");
   const use = f.use && f.use !== "yes" ? (`use.${f.use}` in WORDS ? t(`use.${f.use}` as Key) : KINDS.includes(f.use) ? t(`shop.kind.${f.use}` as Key) : words(f.use)) : undefined, height = f.height && (!f.floors || f.height >= f.floors * 2) ? Math.round(f.height) : undefined;
@@ -59,11 +59,21 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
     year: !about || a.doubt ? undefined : f.year?.replace(/^(\d{4})-\d\d(-\d\d)?$/, "$1") ?? a.year, architect: says(a.architect) ?? f.architect, style: says(a.style),
     // Someone checked one of the two, so the other keeps a row of its own.
     ...(height && f.floors && !given.height && !given.floors ? { height: t("fact.tall", { height, floors: f.floors }) } : { height: height ? `${height} m` : undefined, floors: f.floors ? String(f.floors) : undefined }),
-    heritage: says(a.heritage), named: says(a.named), material: a.material,
+    heritage: says(a.heritage),
   };
   // Checked facts carry their source.
   const rows = [...new Set([...ORDER, ...Object.keys(given)])].flatMap((k): { k: string; v: string; from?: { source: string; checked: string } }[] => (k in given ? [{ k, v: `${given[k].value}${k === "height" ? " m" : ""}`, from: given[k] }] : known[k] ? [{ k, v: known[k] }] : []));
   const story = a.story?.[language] ?? a.story?.en, told = a.story?.[language] ? language : "en", week = readHours(a.hours), [today, minute] = a.zone ? nowIn(a.zone) : [0, 0], now = week && a.zone ? openNow(week, [today, minute]) : null, inside = a.inside ?? [], address = given.address ? undefined : a.address;
+  const highlights = found && found !== "busy" && found.inside.length > 0, list = (shops: NonNullable<About["inside"]>) => (
+    <ul className="grid gap-1">
+      {shops.map((s, i) => (
+        <li key={i} className="flex items-baseline justify-between gap-3">
+          <span className="min-w-0 wrap-anywhere">{web(s.website) ? <Out href={s.website!}>{s.name}</Out> : <span className="font-medium">{s.name}</span>}</span>
+          <span className="shrink-0 text-right text-[15px] text-muted">{t(KINDS.includes(s.kind) ? (`shop.kind.${s.kind}` as Key) : "shop.kind.other")}</span>
+        </li>
+      ))}
+    </ul>
+  );
   const site = web(f.website) ?? a.website, under = [use, named ? address : undefined].filter(Boolean).join(" · ");
   return (
     <>
@@ -76,7 +86,9 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
         {edit && <p className="text-muted"><T k="known.by" values={{ name: edit.by }} links={{ who: `https://github.com/${encodeURIComponent(edit.by)}` }} /></p>}
         {about && !under && !edit && !story && !rows.length && <p className="text-muted">{t("known.0")}</p>}
       </div>
-      {story && (
+      <Exa found={found} />
+      {/* Wikipedia speaks only when nothing better was found. */}
+      {story && found !== "busy" && !(found?.about || found?.surprise || found?.story) && (
         <div className="grid gap-1">
           <p lang={told} className="text-lg leading-snug">{story.text}</p>
           <p className="text-[15px] text-muted"><T k="story.from" links={{ a: story.url, b: "https://creativecommons.org/licenses/by-sa/4.0/" }} /></p>
@@ -101,32 +113,26 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
           {week && <p className="text-[15px] text-muted">{t("shop.source.hours")}</p>}
         </section>
       )}
-      {inside.length > 0 && (
+      {/* The full list folds away when the best of what is inside is already shown. */}
+      {inside.length > 0 && (highlights ? (
+        <details><summary className="cursor-pointer font-semibold">{t("inside.all", { count: inside.length })}</summary><div className="pt-2">{list(inside)}</div></details>
+      ) : (
         <section className="grid gap-1.5">
           <h3 className="label text-muted">{t("inside")}</h3>
-          <ul className="grid gap-1">
-            {(all ? inside : inside.slice(0, SOME)).map((s, i) => (
-              <li key={i} className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 wrap-anywhere">{web(s.website) ? <Out href={s.website!}>{s.name}</Out> : <span className="font-medium">{s.name}</span>}</span>
-                <span className="shrink-0 text-right text-[15px] text-muted">{t(KINDS.includes(s.kind) ? (`shop.kind.${s.kind}` as Key) : "shop.kind.other")}</span>
-              </li>
-            ))}
-          </ul>
+          {list(all ? inside : inside.slice(0, SOME))}
           {inside.length > SOME && <button onClick={() => setAll(!all)} aria-expanded={all} className="min-h-11 justify-self-start font-medium text-link underline">{all ? t("inside.less") : t("inside.more", { count: inside.length })}</button>}
         </section>
-      )}
+      ))}
       <p className="flex flex-wrap gap-2">
         {site && <Go href={site}>{t("fact.website")}</Go>}
         <Go href={`https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: named ? [named, a.address, place.name].filter(Boolean).join(", ") : at.join(",") })}`}>{t("link.google")}</Go>
         {a.record && <Go href={a.record}>{t("link.record")}</Go>}
       </p>
-      {about && (f.name || a.address) && <More place={place.id} building={id} />}
       <Copy fold label={t("improve")} text={contributePrompt(text, { place, building: { id, name: named, at } })} />
       <p className="-mt-2 text-[15px] text-muted">{t("paste.building")}</p>
       {edit?.notes && <p>{edit.notes}</p>}
       <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
         <Out href={`https://www.openstreetmap.org/${id[0] === "w" ? "way" : "relation"}/${id.slice(1)}`}>OpenStreetMap</Out>
-        {f.wikidata && /^Q\d+$/.test(f.wikidata) && <Out href={`https://www.wikidata.org/wiki/${f.wikidata}`}>Wikidata</Out>}
         {edit?.shapeSources?.map((u) => <Out key={u} href={u}>{t("fact.shape", { site: new URL(u).hostname.replace("www.", "") })}</Out>)}
       </p>
     </>

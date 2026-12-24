@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { checked, questionFor } from "../src/lib/more.ts";
 
-const asked = { name: "Elizabeth Tower (Big Ben)", address: "1 Bridge Street", city: "London", language: "zh", known: "It is a clock tower." }, A = "https://example.com/a";
-const reply = (content, page, url = A) => ({ results: [{ url, text: page }], output: { content, grounding: ["surprise", "story.text", "inside[0].text", "inside[1].text"].map((field) => ({ field, citations: [{ url }] })) } });
+const asked = { name: "Elizabeth Tower (Big Ben)", address: "1 Bridge Street", city: "London", language: "zh" }, A = "https://example.com/a";
+const reply = (content, page, url = A) => ({ results: [{ url, text: page }], output: { content, grounding: ["about", "surprise", "story.text", "inside[0].text", "inside[1].text"].map((field) => ({ field, citations: [{ url }] })) } });
 const one = (surprise, page, url) => checked(reply({ surprise }, page, url), asked).surprise;
 test("a surprise needs a source that names the building, by either name or its address", () => {
   for (const page of ["The Elizabeth Tower in London reopened.", "London: Big Ben rang again.", "At 1 Bridge St., London, work ended."]) assert.deepEqual(one("It reopened.", page), { text: "It reopened.", url: A });
@@ -36,8 +36,10 @@ test("listings, reviews and odd links are never sources", () => {
   assert.ok(one("It reopened.", "Big Ben, London", "https://historicengland.org.uk/listing/the-list/list-entry/1402283"));
   assert.deepEqual(checked({}, asked), { inside: [] });
 });
-test("the question names the place, the language and what is already said", () => {
+test("the question names the place, the language and a sentence on what the building is", () => {
   const q = questionFor(asked);
   assert.match(q.query, /Big Ben.*1 Bridge Street, London/);
-  assert.match(q.systemPrompt, /already knows this.*clock tower.*Simplified Chinese/);
+  assert.match(q.systemPrompt, /Simplified Chinese/);
+  assert.ok(q.outputSchema.required.includes("about"));
+  assert.deepEqual(checked(reply({ about: "A clock tower." }, "Big Ben, London"), asked).about, { text: "A clock tower.", url: A });
 });

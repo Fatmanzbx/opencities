@@ -1,10 +1,9 @@
 // What Exa finds on the web about one building, and the checks a fact must pass before anyone sees it.
 type Sourced = { url: string };
-/** One surprising fact, one short story, and what is worth seeing inside. Any of them can be missing. */
-export type Found = { surprise?: Sourced & { text: string }; story?: Sourced & { title: string; text: string }; inside: (Sourced & { name: string; text: string })[] };
-/** `known` is what the panel already says, so it isn't said twice. */
-export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; city: string; language: string; known?: string };
-type Content = { surprise?: string; story?: { title?: string; text?: string }; inside?: { name?: string; text?: string }[] };
+/** What the building is, one surprising fact, one short story, and what is worth seeing inside. Any of them can be missing. */
+export type Found = { about?: Sourced & { text: string }; surprise?: Sourced & { text: string }; story?: Sourced & { title: string; text: string }; inside: (Sourced & { name: string; text: string })[] };
+export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; city: string; language: string };
+type Content = { about?: string; surprise?: string; story?: { title?: string; text?: string }; inside?: { name?: string; text?: string }[] };
 export type Reply = { results?: { url: string; text?: string }[]; output?: { content?: Content; grounding?: { field: string; citations?: { url: string }[] }[] } };
 
 /** Homes for sale, reviews and people's profiles have no place here. Wikipedia is already in the story above. */
@@ -13,14 +12,15 @@ const LANGUAGE: Record<string, string> = { en: "English", zh: "Simplified Chines
 
 const says = (description: string) => ({ type: "string", description });
 
-export function questionFor({ name, address, near, city, language, known }: Asked) {
+export function questionFor({ name, address, near, city, language }: Asked) {
   const where = [name && address, !address && near?.length && `near ${near.slice(0, 2).join(" and ")}`, city].filter(Boolean).join(", "), it = name ?? address;
   return {
     query: `surprising stories, secrets and little-known history of ${it}, ${where}, and what to see inside`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
-    systemPrompt: `You write short, lively museum labels about the building "${it}" (${where}) only. Skip pages about other buildings with a similar name or address. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards, amenities or business news.${known ? ` The reader already knows this, so don't repeat it: ${known}` : ""} Never mention residents, living private people, suicides, crimes by living people, reviews, prices, or any home, office or space for sale or rent. No advertising words. Write in ${LANGUAGE[language] ?? "English"}.`,
+    systemPrompt: `You write short, lively museum labels about the building "${it}" (${where}) only. Skip pages about other buildings with a similar name or address. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards, amenities or business news. Say each thing only once. Never mention residents, living private people, suicides, crimes by living people, reviews, prices, or any home, office or space for sale or rent. No advertising words. Write in ${LANGUAGE[language] ?? "English"}.`,
     outputSchema: {
-      type: "object", required: ["surprise", "story", "inside"],
+      type: "object", required: ["about", "surprise", "story", "inside"],
       properties: {
+        about: says("What this building is and why it matters, for someone who has never heard of it. One or two plain sentences, under 40 words. No height, architect or address, which are shown beside it."),
         surprise: says("The single most surprising true thing about this building, that people would repeat to a friend. One vivid sentence under 30 words with a concrete detail. Empty if nothing is surprising."),
         story: { type: "object", required: ["title", "text"], properties: { title: says("A headline under 7 words"), text: says("A true episode from its past with a person, an accident, a secret, a rivalry or a film. 2 short sentences, under 50 words. Different from the surprise. Empty if there is none.") } },
         inside: { type: "array", maxItems: 4, description: "Specific things a visitor can see, eat or do inside this building now. Nothing on the outside, and no generic amenities such as offices, gyms, lounges or meeting rooms. Empty if visitors can't go in.", items: { type: "object", required: ["name", "text"], properties: { name: says("Its name, under 6 words"), text: says("What makes it worth seeing, under 14 words") } } },
@@ -51,15 +51,15 @@ function isAbout({ name, address, near, city }: Asked) {
 }
 /** Keeps something only if a page it came from is about this building, and has every number it mentions. */
 export function checked({ results, output }: Reply, asked: Asked): Found {
-  const pages = new Map((results ?? []).map((r) => [r.url, r.text ?? ""])), about = isAbout(asked), { surprise, story, inside } = output?.content ?? {};
+  const pages = new Map((results ?? []).map((r) => [r.url, r.text ?? ""])), fits = isAbout(asked), { about, surprise, story, inside } = output?.content ?? {};
   const from = (field: string, ...said: (string | undefined)[]) => {
     if (!said.every((s) => typeof s === "string" && s.trim() && s.length <= 500)) return undefined;
     const figures = numbers(said.join(" ")).match(/\d{2,}/g) ?? [];
-    return (output?.grounding ?? []).filter((g) => g.field === field).flatMap((g) => g.citations ?? []).find(({ url }) => { const page = pages.get(url); return page && allowed(url) && about(page) && figures.every((n) => new RegExp(`(?<!\\d)${n}(?!\\d)`).test(numbers(page))); })?.url;
+    return (output?.grounding ?? []).filter((g) => g.field === field).flatMap((g) => g.citations ?? []).find(({ url }) => { const page = pages.get(url); return page && allowed(url) && fits(page) && figures.every((n) => new RegExp(`(?<!\\d)${n}(?!\\d)`).test(numbers(page))); })?.url;
   };
-  const one = from("surprise", surprise), two = from("story.text", story?.title, story?.text);
+  const what = from("about", about), one = from("surprise", surprise), two = from("story.text", story?.title, story?.text);
   return {
-    ...(one && { surprise: { text: surprise!.trim(), url: one } }), ...(two && { story: { title: story!.title!.trim(), text: story!.text!.trim(), url: two } }),
+    ...(what && { about: { text: about!.trim(), url: what } }), ...(one && { surprise: { text: surprise!.trim(), url: one } }), ...(two && { story: { title: story!.title!.trim(), text: story!.text!.trim(), url: two } }),
     inside: (inside ?? []).slice(0, 4).flatMap((x, i) => { const url = from(`inside[${i}].text`, x.name, x.text); return url ? [{ name: x.name!.trim(), text: x.text!.trim(), url }] : []; }),
   };
 }
