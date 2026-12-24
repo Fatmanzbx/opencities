@@ -177,7 +177,20 @@ Philadelphia alone opts in. The same viewer and preparation step work for other 
 
 #### Connecting two places
 
-For a larger region, keep the cities independently usable. The [Bay crossing example](examples/bay/EXPANDING.md) uses overlapping areas, one geographic camera and at most one neighbor beside the active place. Run `node site/scripts/prepare.mjs --bay` for an isolated preview. A missing detail square retries individually there. A missing area leaves the last usable map on screen. Test the return trip and a dropped connection before extending the route. Check bridge supports for duplicate building outlines and keep aerial coverage consistent across both seams. For a drive, keep one car simulation outside both maps and convert road heights to the same reference. Test a missing destination while the network is otherwise healthy. The connector map may extend beyond its road, so check both edges before advancing.
+The [Bay example](examples/bay/EXPANDING.md) remains a separate, scripted trip for testing the individual surveys. For free movement in the public viewer, see [Connect neighboring cities](#connect-neighboring-cities-in-roam-around).
+
+### Connect neighboring cities in Roam around
+
+Go to either city and choose **Roam around**. Expand the little map to see the other city. Walk, drive or fly across, or click a street as usual. **Back to the map** opens the nearest member that covers the player. In a gap covered only by a connector it returns to the starting city.
+
+Each city keeps its own catalog page, edits, opening view and load policy. Opening the avatar picker loads the region. The build puts the sources in one coordinate system, including a shared elevation reference. Roads, collision decks and the height grid load up front for that trip. Building squares, nearby terrain meshes, trees and aerial imagery follow the same player. Changing cities during a trip never replaces the camera or the vehicle. Leaving Roam releases the regional view.
+
+To connect two more places, add a file such as `regions/coast.json` with `{"cities":["xx/west","xx/east"]}`. Use real place IDs. No changes to the viewer or the standalone streaming list are needed.
+
+- Use neighboring cities on the same side of the road and in one time zone. Each city can belong to one region. The first supplies the style, driving side and time zone. Each source needs a usable map across the join. Keep the combined half-width and half-height within 16 km to fit the tree coordinates. This design is for compact regions.
+- Overlap the surveys. The first source owns an overlap. For different surveys of the same road, set `bounds` by city ID to [west, south, east, north] in degrees. A null edge keeps the full extent. [Delaware](regions/delaware.json) joins two decks at midspan. Keep a margin past each shoreline. Check the actual deck heights, approach ramps, bridge supports, trees and any block that covers the road.
+- For a gap, supply a real mapped area under `connectors` with a repository-relative folder and optional bounds. Connectors come first. [The Bay](regions/bay.json) uses the bridge survey. Its optional straight tunnels use [latitude, longitude, elevation in meters] for each end, width in meters and vertical offsets for the decks. Supply the decks in the map too. A box alone creates no road.
+- Run `npm run build` and `node site/scripts/check-regions.mjs`. Start the site with `npm run start -w site`. Run `CHANNEL=chrome node site/scripts/check-roaming.mjs` to check the catalog, map labels, street selection and exit. Add a test path in `site/scripts/check-travel.mjs` for each new crossing. Its steering inputs are test fixtures only. Run it with `CHANNEL=chrome` and repeat with `REVERSE=1`. Check all three modes and inspect the drive from street level. Test an interrupted download with `CHANNEL=chrome node site/scripts/check-streets.mjs regions/bay 7750 -390`, substituting the region and a distant street's east and south coordinates in meters. Check the city speed limits separately.
 
 #### What loads
 

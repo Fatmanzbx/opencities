@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
+// For a second map, supply a target street well outside its starting neighborhood.
+const [place = "us/philadelphia", east = "-1800", south = "1100"] = process.argv.slice(2);
 const site = process.env.SITE ?? "http://localhost:3517";
 const browser = await chromium.launch({ channel: process.env.CHANNEL, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
 try {
@@ -23,13 +25,14 @@ try {
     });
     await page.addInitScript(() => { delete AbortSignal.any; });
     await page.goto(site + "/places/index.json");
-    await page.evaluate(async () => {
+    await page.evaluate(async ({ place, east, south }) => {
+      window.destination = [Number(east), Number(south)];
       document.body.innerHTML = '<main style="position:fixed;inset:0"></main>';
       const { mountCity } = await import("/opencities.js");
       await new Promise((resolve, reject) => {
-        window.unmount = mountCity("main", { place: "us/philadelphia", base: "/places", onError: reject, onTileError: (failed) => { window.tileError = failed; }, onReady: (city) => { window.city = city; resolve(); } });
+        window.unmount = mountCity("main", { place, requireSquares: place.startsWith("regions/"), base: "/places", onError: reject, onTileError: (failed) => { window.tileError = failed; }, onReady: (city) => { window.city = city; resolve(); } });
       });
-    });
+    }, { place, east, south });
     await page.waitForFunction(() => window.tileError && city.sceneryStatus().failed.includes("first_0"));
     assert.equal(attempts, 3);
     offline = false;
@@ -89,7 +92,7 @@ try {
     // Compare inside the jump. The car can coast between browser calls.
     const jump = await page.evaluate(async () => {
       const before = player.at.toArray();
-      const arrived = await player.go(-1800, 1100);
+      const arrived = await player.go(...destination);
       return { before, arrived, after: player.at.toArray() };
     });
     assert.equal(jump.arrived, false);
@@ -99,9 +102,9 @@ try {
     await page.unroute(trees);
     await page.evaluate(() => window.dispatchEvent(new Event("online")));
     assert(await page.evaluate(() => window.tileError), "reconnecting must not perform a failed jump for the player");
-    assert(await page.evaluate(() => { city.retryTiles(); return player.go(-1800, 1100); }));
+    assert(await page.evaluate(() => { city.retryTiles(); return player.go(...destination); }));
     await page.waitForFunction(() => !window.tileError);
-    await page.waitForFunction(() => Math.hypot(player.at.x + 1800, player.at.z - 1100) < 200);
+    await page.waitForFunction(() => Math.hypot(player.at.x - destination[0], player.at.z - destination[1]) < 200);
     const end = await settled("new neighborhood");
     for (const layer of ["buildings", "scenery"]) {
       assert(start[layer].active.some((k) => !end[layer].active.includes(k)), layer + " should release distant data");
