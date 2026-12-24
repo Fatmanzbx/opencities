@@ -1,19 +1,26 @@
 @import "tailwindcss";
 
-/* From the logo: sky blue, hard hat yellow, deep navy ink. */
+/* Black, white and thin lines. The color comes from the cities, the globe and the logo. */
 :root {
   color-scheme: light;
-  --page: #ffffff; --surface: #eef7ff; --ink: #102638; --muted: #47606f; --line: #cfe0ec; --code: #102638; --code-ink: #f3f9ff; --link: #0062ad;
+  --page: #ffffff; --surface: #f7f7f7; --ink: #0a0a0a; --muted: #565656; --line: #e4e4e4; --code: #0a0a0a; --code-ink: #ededed; --link: #0059d1;
 }
 @media (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; --page: #0e1c28; --surface: #182c3c; --ink: #f1f7fb; --muted: #b0c4d2; --line: #2c4457; --code: #07121b; --code-ink: #e9f4fc; --link: #7cc8ff; }
+  :root { color-scheme: dark; --page: #000000; --surface: #111111; --ink: #ededed; --muted: #a3a3a3; --line: #2a2a2a; --code: #0d0d0d; --code-ink: #ededed; --link: #6cb0ff; }
 }
 @theme inline {
-  --font-sans: var(--font-nunito);
+  --font-sans: var(--font-geist-sans); --font-mono: var(--font-geist-mono); --font-serif: var(--font-geist-serif-regular);
   --color-page: var(--page); --color-surface: var(--surface); --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line); --color-code: var(--code); --color-code-ink: var(--code-ink); --color-link: var(--link);
-  --color-sky: #0a9bff; --color-hat: #ffcc14; --color-navy: #102638;
+  --color-blue: #0a72ef;
 }
-body { background: var(--page); color: var(--ink); font-family: var(--font-nunito), sans-serif; font-weight: 600; font-size: 17px; line-height: 1.5; }
+body { background: var(--page); color: var(--ink); font-family: var(--font-geist-sans), sans-serif; font-size: 17px; line-height: 1.5; }
+h1, h2 { font-family: var(--font-geist-serif-regular), serif; font-weight: 400; letter-spacing: -0.02em; text-wrap: balance; }
+/* Small labels in the monospaced face. */
+.label { font-family: var(--font-geist-mono), monospace; font-size: 14px; line-height: 1.35; }
+/* Controls that float over the map. */
+@utility glass { background: rgb(10 10 10 / .74); color: #fff; border: 1px solid rgb(255 255 255 / .16); backdrop-filter: blur(16px) saturate(1.4);
+  button&:hover, & button:hover { background: rgb(38 38 38 / .9); }
+}
 button, summary, select { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--color-sky); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; border-radius: 6px; }
 input, select { font: inherit; }

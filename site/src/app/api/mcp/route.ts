@@ -18,7 +18,7 @@ const TOOLS = [
 ] as const;
 
 async function call(name: string, a: Record<string, unknown>) {
-  if (name === "list_places") return (await places()).map((p) => ({ ...p, data: `${SITE}/places/${p.id}/`, view: `${SITE}/?place=${p.id}` }));
+  if (name === "list_places") return (await places()).map((p) => ({ ...p, data: `${SITE}/places/${p.id}/`, view: `${SITE}/${p.id}` }));
   if (name === "how_to_contribute") {
     const jobs: Job[] = ["place", "area", "building", "business", "style"];
     if (!jobs.includes(a.job as Job)) throw new Error(`"job" must be one of ${jobs.join(", ")}.`);
@@ -26,7 +26,7 @@ async function call(name: string, a: Record<string, unknown>) {
   }
   if (name !== "find_buildings" && name !== "find_work") throw new Error(`No tool called ${name}.`);
   const p = await find(a.place), facts = await read<Facts>(`${p.id}/facts.json`), edits = await read<{ buildings: Record<string, unknown> }>(`${p.id}/edits.json`);
-  const rows = Object.entries(facts).filter(([, f]) => f.name).map(([id, f]) => ({ id, ...f, improved: id in edits.buildings, view: `${SITE}/?place=${p.id}&building=${id}` }));
+  const rows = Object.entries(facts).filter(([, f]) => f.name).map(([id, f]) => ({ id, ...f, improved: id in edits.buildings, view: `${SITE}/${p.id}?building=${id}` }));
   if (name === "find_work") return rows.filter((r) => !r.improved).sort((x, y) => (y.height ?? 0) - (x.height ?? 0)).slice(0, 20);
   const q = String(a.query ?? "").toLowerCase().trim();
   if (!q) throw new Error("\"query\" is empty.");

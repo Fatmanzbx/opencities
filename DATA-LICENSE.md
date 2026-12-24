@@ -68,3 +68,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## The globe
+
+The globe on the site uses NASA's Blue Marble picture and Natural Earth's country borders. Both are public domain.

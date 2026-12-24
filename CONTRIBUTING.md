@@ -10,7 +10,7 @@ The easiest way is to let your AI do the setup. Copy a prompt from [opencities.d
 
 ## Good first contributions
 
-- Turn on "What needs help" on the site and pick an orange or yellow building you know.
+- Click "Help fix" on the site and pick one of the suggested buildings, or any orange or yellow one you know.
 - Add your hometown.
 - Fix a height or a roof that looks wrong.
 

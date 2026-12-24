@@ -18,26 +18,27 @@ const open = async (size, path, extra = {}) => {
 const loaded = async (page) => { await page.getByRole("status").waitFor({ state: "detached", timeout: 40_000 }); await page.waitForTimeout(4500); };
 const big = { width: 1440, height: 900 }, phone = { width: 390, height: 844 };
 if (process.argv[3]) {
-  const at = process.argv[3].lastIndexOf("/"), page = await open({ width: 1440, height: 900 }, `/?place=${process.argv[3].slice(0, at)}&building=${process.argv[3].slice(at + 1)}`);
+  const at = process.argv[3].lastIndexOf("/"), page = await open({ width: 1440, height: 900 }, `/${process.argv[3].slice(0, at)}?building=${process.argv[3].slice(at + 1)}`);
   await loaded(page);
   for (const side of [1, 2, 3, 4]) {
     await page.screenshot({ path: `${out}/side-${side}.png` });
-    for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Turn" }).click();
+    for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Turn", exact: true }).click();
     await page.waitForTimeout(1800);
   }
 } else await Promise.all([
-  ...["us/chicago", "us/washington", "us/san-francisco", "us/scottsdale", "us/hanover"].map(async (id) => { const p = await open(big, `/?place=${id}`); await loaded(p); await p.screenshot({ path: `${out}/${id.slice(3)}.png` }); }),
+  ...["us/chicago", "us/washington", "us/san-francisco", "us/scottsdale", "us/hanover"].map(async (id) => { const p = await open(big, `/${id}`); await loaded(p); await p.screenshot({ path: `${out}/${id.slice(3)}.png` }); }),
   (async () => {
     const p = await open(big, "/");
     await loaded(p);
     await p.getByRole("button", { name: "Add to the map" }).click(); await p.screenshot({ path: `${out}/add.png` });
     await p.getByRole("button", { name: /← Back/ }).click();
-    await p.getByRole("button", { name: "Use this in my project" }).click(); await p.screenshot({ path: `${out}/use.png` });
+    await p.getByRole("button", { name: "Use in my project" }).click(); await p.screenshot({ path: `${out}/use.png` });
     await p.getByRole("button", { name: /← Back/ }).click();
-    await p.getByRole("button", { name: "What needs help" }).click(); await p.waitForTimeout(2500);
-    await p.mouse.click(900, 480); await p.waitForTimeout(1500); await p.screenshot({ path: `${out}/picked.png` });
+    await p.getByRole("button", { name: "Help fix" }).click(); await p.waitForTimeout(2500); await p.screenshot({ path: `${out}/help.png` });
+    await p.locator("ol button").first().click(); await p.waitForTimeout(2500); await p.screenshot({ path: `${out}/picked.png` });
   })(),
   (async () => { const p = await open(phone, "/", { deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: "dark" }); await loaded(p); await p.screenshot({ path: `${out}/phone.png` }); await p.getByRole("button", { name: "Add to the map" }).click(); await p.screenshot({ path: `${out}/phone-add.png` }); console.log("phone overflow", await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)); })(),
+  (async () => { const p = await open(big, "/"); await loaded(p); await p.getByRole("button", { name: /Explore all/ }).click(); await p.waitForTimeout(3000); await p.screenshot({ path: `${out}/explore.png` }); })(),
   (async () => { const p = await open(big, "/about"); await p.screenshot({ path: `${out}/about.png` }); })(),
 ]);
 console.log(problems.length ? problems.join("\n") : "no errors in the console");

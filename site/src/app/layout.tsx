@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
+import { GeistSerifRegular } from "geist/font/serif/regular";
 import { NAME, SITE, TAGLINE } from "@/lib/brand";
 import "./globals.css";
-
-const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   openGraph: { title: NAME, description: TAGLINE, url: SITE, siteName: NAME, type: "website" },
   twitter: { card: "summary_large_image", title: NAME, description: TAGLINE },
 };
-export const viewport: Viewport = { themeColor: "#102638" };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#000000" }] };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={`${nunito.variable} antialiased`}><body>{children}</body></html>;
+  return <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${GeistSerifRegular.variable} antialiased`}><body>{children}</body></html>;
 }

@@ -53,7 +53,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   view.style.cssText = "display:block;width:100%;height:100%;cursor:grab;touch-action:none;opacity:0;transition:opacity .7s;outline-offset:-3px";
   const credit = document.createElement("div");
   // The map licenses require this credit wherever the city is shown.
-  credit.style.cssText = "position:absolute;right:0;bottom:0;padding:3px 8px;background:rgba(16,38,56,.8);color:#fff;font:600 11px/1.5 system-ui,sans-serif;border-top-left-radius:6px";
+  credit.style.cssText = "position:absolute;right:0;bottom:0;padding:3px 8px;background:rgba(10,10,10,.6);color:#fff;font:500 11px/1.5 system-ui,sans-serif;border-top-left-radius:6px";
   for (const [i, [text, url]] of [["OpenCities", "https://opencities.dev"], ...place.sources.filter((s) => !/public domain/i.test(s.license)).map((s) => [`© ${s.name}`, s.url])].entries()) {
     const a = document.createElement("a");
     Object.assign(a, { textContent: text, href: url, target: "_blank", rel: "noopener" });
@@ -82,8 +82,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const goal = { ...home }, cam = { ...home };
 
   // The chosen building, and tags for businesses.
-  const glow = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: "#ffd21f", transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }));
-  const edge = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: "#ffd21f", transparent: true, depthWrite: false }));
+  const glow = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: "#f5c044", transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }));
+  const edge = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: "#f5c044", transparent: true, depthWrite: false }));
   let chosenAt = 0;
   edge.renderOrder = 23;
   edge.visible = false;
@@ -95,7 +95,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const tags: Tag[] = [], tagAt = (text: string, at: THREE.Vector3, color: string, tap?: () => void) => {
     const node = document.createElement(tap ? "button" : "span");
     node.textContent = text;
-    node.style.cssText = `position:absolute;left:0;top:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:8px;padding:5px 10px;background:${color};color:#102638;font:700 14px/1.3 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3);${tap ? "cursor:pointer" : "pointer-events:none"}`;
+    node.style.cssText = `position:absolute;left:0;top:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:8px;padding:5px 10px;background:${color};color:#102638;font:600 14px/1.3 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3);${tap ? "cursor:pointer" : "pointer-events:none"}`;
     if (tap) node.addEventListener("click", tap);
     box.append(node);
     const tag = { node, at };
@@ -115,7 +115,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       edge.geometry = new THREE.EdgesGeometry(glow.geometry, 30);
       chosenAt = performance.now();
       const all = mine.reduce((o, s) => o.union(s.box), new THREE.Box3()), c = all.getCenter(new THREE.Vector3()), name = edits.buildings[b]?.name ?? facts[b]?.name;
-      if (name) chosen = tagAt(name, new THREE.Vector3(c.x, all.max.y + 6, c.z), "#ffd21f");
+      if (name) chosen = tagAt(name, new THREE.Vector3(c.x, all.max.y + 6, c.z), "#ffffff");
       if (fly) Object.assign(goal, { x: c.x, z: c.z, distance: Math.min(goal.distance, Math.max(150, all.getSize(new THREE.Vector3()).length() * 2)) });
       const lat = place.center[0] - c.z / 111320, lon = place.center[1] + c.x / (111320 * Math.cos((place.center[0] * Math.PI) / 180));
       onPick?.({ type: "building", id: b, known: howKnown(b, facts, edits), facts: facts[b] ?? {}, edit: edits.buildings[b], at: [Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6] });
@@ -171,7 +171,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     }
   };
   const draw = (now: number) => {
-    const dt = Math.min(0.05, (now - before) / 1000 || 0), follow = still ? 1 : Math.min(1, dt * 9);
+    const dt = Math.max(0, Math.min(0.05, (now - before) / 1000 || 0)), follow = still ? 1 : Math.min(1, dt * 9);
     before = now;
     for (const k of ["angle", "rise", "distance", "x", "z"] as const) cam[k] += (goal[k] - cam[k]) * follow;
     aim();
@@ -227,7 +227,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (walked > 8 || fingers.size || e.button) return;
       const r = view.getBoundingClientRect(), ray = new THREE.Raycaster();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
-      select(pick(ray.ray, solids)?.id ?? null);
+      select(pick(ray.ray, solids)?.id ?? null, true);
     },
     pointercancel: (e: PointerEvent) => void fingers.delete(e.pointerId),
     contextmenu: (e: Event) => e.preventDefault(),
