@@ -5,6 +5,7 @@ import { clip, join, landFrom } from "../src/builder/shapes.mjs";
 import { area, project, tidy } from "../src/builder/geo.mjs";
 import { matcher } from "../src/builder/extract.mjs";
 import { raise, shapeBridge } from "../src/builder/bridges.mjs";
+import { meaning } from "../src/engine/gesture.ts";
 import { checkBridge, checkBuilding, checkBusiness } from "../src/check.mjs";
 
 test("the size rule", () => {
@@ -88,4 +89,15 @@ test("contributed businesses", () => {
   assert.match(checkBusiness({ ...shop, phone: "1" }, "shop.json", about).join(), /Phone numbers/);
   assert.match(checkBusiness({ ...shop, source: "https://www.yelp.com/biz/shop" }, "shop.json", about).join(), /yelp/);
   assert.match(checkBusiness({ ...shop, at: [41, -75] }, "shop.json", about).join(), /outside/);
+});
+
+test("what two fingers mean", () => {
+  const at = [[100, 300], [200, 300]], by = (a, b) => meaning(at, [[100 + a[0], 300 + a[1]], [200 + b[0], 300 + b[1]]]);
+  assert.equal(by([0, -2], [1, -3]), null);
+  assert.equal(by([1, -9], [2, -7]), "tilt");
+  assert.equal(by([-2, 12], [0, 6]), "tilt");
+  assert.equal(by([-12, 0], [12, 0]), "pinch");
+  assert.equal(by([2, -12], [-2, 12]), "pinch");
+  assert.equal(by([0, 0], [4, 25]), "pinch");
+  assert.equal(by([12, 1], [12, 2]), "pinch");
 });

@@ -1,3 +1,4 @@
+import { meaning } from "./gesture.ts";
 import * as THREE from "three";
 import { buildCity, type SceneData } from "./build.ts";
 import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Place } from "./data.ts";
@@ -191,7 +192,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const nudge = () => { limit(); if (still) wake(); };
 
   const fingers = new Map<number, [number, number]>();
-  let walked = 0;
+  let walked = 0, doing: "tilt" | "pinch" | null = null, began: [number, number][] = [];
   const two = () => { const [a, b] = [...fingers.values()]; return { gap: Math.hypot(a[0] - b[0], a[1] - b[1]), lean: Math.atan2(b[1] - a[1], b[0] - a[0]) }; };
   /** Slides the map with the pointer, so the ground stays under it. */
   const slide = (dx: number, dy: number) => {
@@ -200,8 +201,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     goal.z += -Math.sin(goal.angle) * across + Math.cos(goal.angle) * along;
   };
   const turnBy = (dx: number, dy: number) => { goal.angle -= dx * 0.006; goal.rise += dy * 0.005; };
+  /** A finger that stays down after a tilt doesn't drag the map. */
+  const lift = (e: PointerEvent) => { fingers.delete(e.pointerId); began = [...fingers.values()]; if (!fingers.size || doing !== "tilt") doing = null; };
   const on = {
-    pointerdown: (e: PointerEvent) => { if (!fingers.size) walked = 0; else walked = 99; fingers.set(e.pointerId, [e.clientX, e.clientY]); view.setPointerCapture(e.pointerId); view.style.cursor = "grabbing"; },
+    pointerdown: (e: PointerEvent) => { if (!fingers.size) walked = 0; else walked = 99; fingers.set(e.pointerId, [e.clientX, e.clientY]); began = [...fingers.values()]; doing = null; view.setPointerCapture(e.pointerId); view.style.cursor = "grabbing"; },
     pointermove: (e: PointerEvent) => {
       const was = fingers.get(e.pointerId);
       if (!was) return;
@@ -210,11 +213,21 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (fingers.size === 2) {
         const a = two();
         fingers.set(e.pointerId, [e.clientX, e.clientY]);
-        const b = two(), twist = b.lean - a.lean;
-        goal.distance *= a.gap / Math.max(1, b.gap);
-        goal.angle += Math.atan2(Math.sin(twist), Math.cos(twist));
-        slide(dx / 2, dy / 2);
-      } else {
+        // Once it is clear what the fingers are doing, they keep doing it until they lift.
+        const now = [...fingers.values()];
+        doing ??= meaning(began, now);
+        // Up looks toward the horizon, and down looks from above.
+        if (doing === "tilt") goal.rise += (dy / 2) * 0.007;
+        if (doing === "pinch") {
+          const b = two(), twist = b.lean - a.lean, r = view.getBoundingClientRect(), was = goal.distance;
+          goal.angle += Math.atan2(Math.sin(twist), Math.cos(twist));
+          slide(dx / 2, dy / 2);
+          // Zooms toward the fingers. The view is centered a little below the middle of the map.
+          const to = Math.min(place.reach * 1.9, Math.max(NEAREST, was * (a.gap / Math.max(1, b.gap)))), k = 1 - to / was;
+          slide((r.left + r.width / 2 - (now[0][0] + now[1][0]) / 2) * k, (r.top + r.height * 0.6 - (now[0][1] + now[1][1]) / 2) * k);
+          goal.distance = to;
+        }
+      } else if (fingers.size === 1 && doing !== "tilt") {
         fingers.set(e.pointerId, [e.clientX, e.clientY]);
         if (e.buttons & 2 || e.metaKey || e.shiftKey || e.ctrlKey) turnBy(dx, dy);
         else slide(dx, dy);
@@ -222,7 +235,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       nudge();
     },
     pointerup: (e: PointerEvent) => {
-      fingers.delete(e.pointerId);
+      lift(e);
       view.style.cursor = "grab";
       // A drag never counts as a tap.
       if (walked > 8 || fingers.size || e.button) return;
@@ -230,7 +243,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
       select(pick(ray.ray, solids)?.id ?? null, true);
     },
-    pointercancel: (e: PointerEvent) => void fingers.delete(e.pointerId),
+    pointercancel: (e: PointerEvent) => lift(e),
     contextmenu: (e: Event) => e.preventDefault(),
     keydown: (e: KeyboardEvent) => {
       const does: Record<string, () => void> = {
