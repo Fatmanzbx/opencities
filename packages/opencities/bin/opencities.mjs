@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-const HELP = `OpenCities: build your city in 3D, together.
+const HELP = `OpenCities: build our cities in 3D, together.
 
   opencities new "Portland, Maine"       Build a city, town or national park from open map data
       --at "Yosemite Village"             Center the map on a spot, or on "lat, lon"
