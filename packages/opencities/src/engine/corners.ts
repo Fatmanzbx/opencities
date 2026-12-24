@@ -3,9 +3,9 @@ import * as THREE from "three";
 /**
  * Collects the triangles of a whole city, storing each repeated corner once.
  * Use it for any shape drawn for every building: it takes about a quarter less memory than loose triangles, and looks the same.
- * `layout` names what a corner holds and how many numbers each takes, such as `{ position: 3, normal: 3 }`.
+ * `layout` names what a corner holds and how many numbers each takes, such as `{ position: 3, normal: 3 }`, and `back` is how many earlier corners to compare with.
  */
-export function cornersOf(layout: Record<string, number>) {
+export function cornersOf(layout: Record<string, number>, back = 4) {
   const parts = Object.entries(layout), wide = parts.reduce((n, [, size]) => n + size, 0);
   let list = new Float32Array(wide * 4096), order = new Uint32Array(8192), corners = 0, used = 0;
   /** Where the next corner's numbers go. */
@@ -23,9 +23,9 @@ export function cornersOf(layout: Record<string, number>) {
       if (c !== undefined) list[k++] = c;
       if (d !== undefined) list[k++] = d;
     },
-    /** Keeps the corner, or points at the same one if it was among the last few. A flat roof has as many corners as its outline, so it looks `back` that far. */
-    end(back = 4) {
-      for (let i = corners - 1; i >= 0 && i >= corners - back; i--) {
+    /** Keeps the corner, or points at the same one if it was among the last few. A flat roof has as many corners as its outline, so it needs a longer look back. */
+    end(far = back) {
+      for (let i = corners - 1; i >= 0 && i >= corners - far; i--) {
         const from = i * wide;
         let j = 0;
         while (j < wide && list[from + j] === list[to + j]) j++;
