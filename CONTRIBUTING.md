@@ -12,7 +12,7 @@ The easiest way is to let your AI do the setup. Copy a prompt from [opencities.d
 
 ## Good first contributions
 
-- Click a building you know on the site, then "Improve this building".
+- Click a building you know on the site, then "Refine this building".
 - Add your hometown.
 - Fix a height or a roof that looks wrong.
 - Fix a translation, or add a language, in [`site/src/i18n`](site/src/i18n).

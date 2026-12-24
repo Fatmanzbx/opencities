@@ -101,7 +101,7 @@
   "panel.width": "面板宽度",
   "panel.drag": "拖动以调整宽度",
   "paste": "把它粘贴到 Claude Code、Codex、Antigravity、Grok Build 或任何编程智能体中。",
-  "paste.building": "复制提示词，粘贴到你的编程智能体中。",
+  "paste.building": "复制提示词，粘贴到 Claude Code、Codex 或任何编程智能体中，即可修改 3D 外形或更正信息。",
   "build.title": "建造 {name}",
   "improve": "完善这栋建筑",
   "copy.prompt": "复制提示词",
