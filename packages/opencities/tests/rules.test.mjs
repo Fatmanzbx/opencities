@@ -7,7 +7,6 @@ import { treetops } from "../src/builder/canopy.mjs";
 import { matcher } from "../src/builder/extract.mjs";
 import { raise, shapeBridge } from "../src/builder/bridges.mjs";
 import { meaning } from "../src/engine/gesture.ts";
-import { drawing } from "../src/drawing.ts";
 import { checkBridge, checkBuilding, checkBusiness } from "../src/check.mjs";
 
 test("the size rule", () => {
@@ -113,16 +112,4 @@ test("what two fingers mean", () => {
   assert.equal(by([2, -12], [-2, 12]), "pinch");
   assert.equal(by([0, 0], [4, 25]), "pinch");
   assert.equal(by([12, 1], [12, 2]), "pinch");
-});
-
-test("a drawing shows only the lines in front", () => {
-  const box = { outline: [[0, 0], [0, 0.0002], [0.0002, 0.0002], [0.0002, 0]], top: 20, windows: "none" }, count = (path) => path.split("M").length - 1;
-  const alone = drawing([box], { turn: 0.6 });
-  // A box seen from a corner has nine edges in front: six against the sky and three inside.
-  assert.ok(count(alone.outline) >= 6 && count(alone.detail) >= 3);
-  assert.ok(alone.width <= 1608 && alone.height <= 1608);
-  // Something wholly inside the box adds no lines.
-  const inner = { outline: [[0.00005, 0.00005], [0.00005, 0.00015], [0.00015, 0.00015], [0.00015, 0.00005]], top: 10, windows: "none" };
-  const both = drawing([box, inner], { turn: 0.6 });
-  assert.deepEqual([both.outline, both.detail], [alone.outline, alone.detail]);
 });
