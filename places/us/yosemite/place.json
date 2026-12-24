@@ -1,0 +1,103 @@
+{
+  "id": "us/yosemite",
+  "name": "Yosemite",
+  "region": "California",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "优胜美地",
+      "region": "加利福尼亚州"
+    },
+    "es": {
+      "name": "Yosemite",
+      "region": "California"
+    },
+    "fr": {
+      "name": "Yosemite",
+      "region": "Californie"
+    },
+    "ja": {
+      "name": "ヨセミテ",
+      "region": "カリフォルニア州"
+    }
+  },
+  "kind": "park",
+  "center": [
+    37.737,
+    -119.603
+  ],
+  "reach": 7000,
+  "population": null,
+  "populationSource": null,
+  "qualifies": "Yosemite is a protected national or major park.",
+  "osm": "relation/1643367",
+  "wikidata": "Q180402",
+  "style": "park",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    1400,
+    3220,
+    7350
+  ],
+  "counts": {
+    "mapped": 1002,
+    "drawn": 1002,
+    "recorded": 0,
+    "floors": 39,
+    "guessed": 963,
+    "sections": 0,
+    "bridges": 6,
+    "trees": 90084,
+    "mappedTrees": 88,
+    "canopy": 1862543
+  },
+  "relief": 1370,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "view": {
+    "at": [
+      37.7235,
+      -119.638
+    ],
+    "facing": 72,
+    "distance": 3500,
+    "rise": 0.13,
+    "lookUp": 300
+  },
+  "walk": {
+    "at": [
+      37.74423,
+      -119.59147
+    ],
+    "facing": 342,
+    "rise": -0.2
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "The mountains beyond the map"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    }
+  ]
+}

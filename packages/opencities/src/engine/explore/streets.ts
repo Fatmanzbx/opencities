@@ -9,7 +9,7 @@ export type Skin = { defines: Record<string, number>; uniforms: Record<string, T
 const REACH = 280, AGAIN = 70, STEP = 3;
 
 /** Real streets around a person: asphalt, sidewalks, lines and crossings. The map alone has only a picture of the ground. The widths come from the map, and the markings are typical. */
-export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin) {
+export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin, country = false) {
   // Where three or more arms meet is a crossing. A street that only changes its name isn't.
   const arms = new Map<string, { n: number; half: number }>(), key = (x: number, y: number) => `${x},${y}`;
   for (const [w, ...l] of roads) for (let i = 0; i < l.length; i += 2) {
@@ -37,7 +37,7 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
       let s = 0;
       line.forEach((p, i) => {
         const a = arms.get(key(flat[i * 2], flat[i * 2 + 1]))!;
-        if (a.n > 2 && a.half >= 3) meets.push([s, a.half]);
+        if (a.n > 2 && a.half >= 3 && !country) meets.push([s, a.half]);
         const next = line[i + 1], prev = line[i - 1], d = (next ?? p).clone().sub(prev ?? p), one = next ? next.clone().sub(p) : p.clone().sub(prev);
         // Corners are widened, so a bend keeps its width.
         const turn = Math.max(0.5, Math.abs(d.clone().normalize().dot(one.clone().normalize()))), side = new THREE.Vector2(-d.y, d.x).normalize().divideScalar(turn);
@@ -59,7 +59,7 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
         }
       };
       strip(sets[1], w / 2);
-      if (!inPark(line[line.length >> 1])) strip(sets[0], w / 2 + (w >= 9 ? 7 : 4));
+      if (!country && !inPark(line[line.length >> 1])) strip(sets[0], w / 2 + (w >= 9 ? 7 : 4));
     }
     [sides, asphalt].forEach((m, i) => {
       m.geometry.dispose();

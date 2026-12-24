@@ -33,7 +33,7 @@ export async function addLandmark(folder, file, o, say = () => {}) {
   if (!outlines.has(o.building) && o.at) outlines.set(o.building, []);
   if (!outlines.has(o.building)) throw new Error(`${o.building} isn't on this map. Click the building on the site to find its id, or add --at "lat, lon" if the map doesn't count it as a building.`);
   if (existsSync(join(folder, "buildings", `${o.building}.json`)) && json(`buildings/${o.building}.json`).sections?.length) throw new Error(`Someone already shaped this building in buildings/${o.building}.json, and its sections would hide the model. Take out its sections first, and say so in the pull request.`);
-  const id = o.id ?? o.name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const id = o.id ?? o.name.toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const { soup, ...pictures } = await readGlb(readFileSync(file)), turned = moved(soup, { scale: o.scale, turn: o.turn }), first = boxOf(turned.position), p = project(place.center);
   let at = o.at, by = [0, 0, 0];
   if (!at) {

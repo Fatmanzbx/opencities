@@ -1,5 +1,6 @@
 // Makes each place's card and share pictures from its own 3D view, with the site running.
 //   node site/scripts/pictures.mjs [us/chicago ...]
+// The pictures come closer than the opening view. ZOOM=0.85 stands further back, for a tower whose top would be cut off.
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,16 +14,16 @@ const browser = await chromium.launch({ channel: process.env.CHANNEL, args: ["--
 for (const id of wanted) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
   await page.goto(`${site}/places/index.json`);
-  await page.evaluate(async (place) => {
+  await page.evaluate(async ([place, zoom]) => {
     document.body.innerHTML = '<div id="city" style="position:fixed;inset:0"></div>';
     const { mountCity } = await import("/opencities.js");
-    await new Promise((done, fail) => mountCity("#city", { place, base: "/places", onReady: (c) => { c.zoom(0.62); done(); }, onError: fail }));
+    await new Promise((done, fail) => mountCity("#city", { place, base: "/places", onReady: (c) => { c.zoom(zoom); done(); }, onError: fail }));
     document.querySelector("#city a").parentElement.remove();
-  }, id);
+  }, [id, Number(process.env.ZOOM) || 0.62]);
   await page.waitForTimeout(5000);
   const shot = await page.screenshot();
   await sharp(shot).resize(1200, 630).jpeg({ quality: 80, mozjpeg: true }).toFile(join(root, id, "preview.jpg"));
-  await sharp(shot).extract({ left: 240, top: 150, width: 1776, height: 1110 }).resize(480, 300).modulate({ brightness: 1.06, saturation: 1.18 }).webp({ quality: 74 }).toFile(join(root, id, "preview-small.webp"));
+  await sharp(shot).extract({ left: 240, top: process.env.ZOOM ? 40 : 150, width: 1776, height: 1110 }).resize(480, 300).modulate({ brightness: 1.06, saturation: 1.18 }).webp({ quality: 74 }).toFile(join(root, id, "preview-small.webp"));
   await page.close();
   console.log(`${id} pictured`);
 }

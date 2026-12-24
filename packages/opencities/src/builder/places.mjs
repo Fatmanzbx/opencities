@@ -53,6 +53,16 @@ export async function namesOf(osm, languages = ["zh", "es", "fr", "ja"]) {
   return names;
 }
 
+/** How many Wikipedias write about each Wikidata entry, which tells a landmark from a rock with a name. */
+export async function fameOf(ids) {
+  const fame = {}, all = [...new Set(ids)].filter((q) => /^Q\d+$/.test(q));
+  for (let i = 0; i < all.length; i += 50) {
+    const { entities } = await getJson(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: "wbgetentities", ids: all.slice(i, i + 50).join("|"), props: "sitelinks", format: "json" })}`);
+    for (const [q, e] of Object.entries(entities ?? {})) fame[q] = Object.keys(e.sitelinks ?? {}).filter((k) => /wiki$/.test(k) && k !== "commonswiki").length;
+  }
+  return fame;
+}
+
 /** Where to center the map: "lat, lon", or the name of a spot such as "Yosemite Village". */
 export async function spot(text) {
   const n = text.split(",").map(Number);

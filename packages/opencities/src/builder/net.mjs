@@ -13,7 +13,7 @@ export const RECENT = 12 * 3600 * 1000;
 export async function getBytes(url, { body, type = "application/x-www-form-urlencoded", tries = 4, timeout = 200_000, maxAge = Infinity } = {}) {
   const file = join(cacheDir, createHash("sha256").update(url + (body ?? "")).digest("hex").slice(0, 32));
   if (existsSync(file) && Date.now() - statSync(file).mtimeMs < maxAge) return readFileSync(file);
-  let last;
+  let last, asked = 0;
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(url, { method: body ? "POST" : "GET", body, headers: { "User-Agent": AGENT, ...(body && { "Content-Type": type }) }, signal: AbortSignal.timeout(timeout) });
@@ -25,8 +25,10 @@ export async function getBytes(url, { body, type = "application/x-www-form-urlen
       }
       last = new Error(`${new URL(url).host} answered ${r.status}`);
       if (r.status !== 429 && r.status < 500) break;
+      // Some services say how long to stay away. Asking sooner only starts the wait again.
+      asked = Math.min(90, Number(r.headers.get("retry-after")) || 0) * 1000;
     } catch (e) { last = e; }
-    if (i + 1 < tries) await wait(4000 * (i + 1));
+    if (i + 1 < tries) await wait(Math.max(4000 * (i + 1), asked && asked + 1000));
   }
   throw last;
 }

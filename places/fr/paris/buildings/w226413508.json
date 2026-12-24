@@ -1,0 +1,17 @@
+{
+  "id": "w226413508",
+  "name": "Arc de Triomphe",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 49.54,
+      "source": "https://www.wikidata.org/wiki/Q64436",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": 1836,
+      "source": "https://en.wikipedia.org/wiki/Arc_de_Triomphe",
+      "checked": "2026-12-24"
+    }
+  }
+}

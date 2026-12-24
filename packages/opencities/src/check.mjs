@@ -9,7 +9,7 @@ import { CLOSED } from "./sources.mjs";
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[wr]\d+$/, NAME = /^[a-z0-9-]+$/;
 const FACTS = ["height", "floors", "year", "architect", "style", "use", "address", "material", "renovated"];
 const BUSINESS = ["id", "name", "category", "at", "building", "address", "website", "hours", "source", "checked", "by"];
-const FILES = /^(place\.json|scene\.json|facts\.json|street\.json|intros\.json|about\.json|trees\.bin|(near|mid|far)(-small)?\.webp|preview\.jpg|preview-small\.webp)$/;
+const FILES = /^(place\.json|scene\.json|facts\.json|street\.json|intros\.json|about\.json|trees\.bin|(near|mid|far|beyond)(-small)?\.webp|preview\.jpg|preview-small\.webp)$/;
 
 const link = (v, what) => {
   let u;
@@ -191,6 +191,19 @@ export function outlinesOf(scene) {
 
 export const placeFolders = (root = "places") => readdirSync(root).filter((c) => statSync(join(root, c)).isDirectory()).flatMap((c) => readdirSync(join(root, c)).filter((p) => statSync(join(root, c, p)).isDirectory()).map((p) => join(root, c, p)));
 
+/** Waterfalls, and the country beyond the edge of a mountain map. */
+export function checkWild({ hills, beyond, falls, reach }) {
+  const bad = [];
+  if (beyond) {
+    const { half, across, ring, steps } = beyond, inner = across - 1 - 2 * ring;
+    if (!hills) bad.push("\"beyond\" needs \"hills\" in the middle");
+    else if (!(Number.isInteger(across) && ring > 0 && inner > 0) || steps?.length !== across * across || !steps.every(Number.isInteger)) bad.push("\"beyond\" isn't a full square of heights. Run \"npm run new\" again");
+    else if (Math.abs((half * inner) / (across - 1) - hills.half) > 0.5) bad.push("\"beyond\" doesn't meet the edge of \"hills\". Run \"npm run new\" again");
+  }
+  for (const [name, tall, fame, ...path] of falls ?? []) if (!text(name, 120) || !(fame >= 0) || !(tall > 0 && tall < 1000) || path.length < 4 || path.length % 2 || !path.every((v) => Number.isInteger(v) && Math.abs(v) <= reach * 2.2)) bad.push(`the waterfall ${name} needs a name, a height and a path on this map`);
+  return bad;
+}
+
 /** The most a visitor downloads to open a place. */
 const DOWNLOAD = 10 * MB;
 /** How much of a file a visitor downloads. Data travels compressed, a phone gets the small photos instead of the full ones, and preview pictures aren't part of the map. */
@@ -238,6 +251,7 @@ export function checkPlace(folder) {
   if (!scene.buildings?.length && place.kind === "city") say("scene.json", "has no buildings");
   if (scene.banks?.some((i) => !Number.isInteger(i) || !(scene.decks?.[i]?.[0] >= 2))) say("scene.json", "\"banks\" must be places in the list of \"decks\". Run \"npm run roads\" again");
   if (scene.posts?.some((p) => p.length !== 5 || !p.every(Number.isFinite))) say("scene.json", "each of \"posts\" needs five numbers. Run \"npm run roads\" again");
+  for (const m of checkWild(scene)) say("scene.json", m);
   const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) };
   for (const [f, test] of [["street.json", checkStreet], ["intros.json", checkIntros], ["about.json", checkAbout]]) if (existsSync(join(folder, f))) try { for (const m of test(read(f), about).slice(0, 20)) say(f, m); } catch (e) { say(f, `can't be read: ${e.message}`); }
   let edits = 0;

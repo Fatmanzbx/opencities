@@ -1,0 +1,18 @@
+{
+  "id": "w16407465",
+  "name": "Panthéon",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 83,
+      "source": "https://www.wikidata.org/wiki/Q188856",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": 1790,
+      "source": "https://en.wikipedia.org/wiki/Panth%C3%A9on",
+      "checked": "2026-12-24"
+    }
+  },
+  "notes": "The year is when it was completed."
+}

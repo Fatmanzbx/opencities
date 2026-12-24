@@ -3,7 +3,7 @@ import type { Ground } from "./hills.ts";
 import { treeFragment, treeShadowVertex, treeVertex } from "./shaders.ts";
 
 /** Where a place's photos and trees are, and half the width of each photo in meters. Null means the place has no photos. */
-export type Extras = { /** Traffic drives on the left. */ left?: boolean; base: string; photos: [near: number, mid: number, far: number] | null };
+export type Extras = { /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Traffic drives on the left. */ left?: boolean; base: string; photos: [near: number, mid: number, far: number] | null };
 /** How far around the center shadows also fall on other buildings, in meters. */
 const SHADED = 1750;
 /** The same for the wider map that hilly cities use. */
@@ -25,7 +25,7 @@ function lump(detail: number, seed: number) {
 }
 
 /** A tree one meter tall. `aLeaf` is 1 on leaves and 0 on the trunk. Normals point out of the whole crown, which lights it softly. */
-function treeGeometry(fine: boolean) {
+function treeGeometry(fine: boolean, conifer = false) {
   const position: number[] = [], normal: number[] = [], leaf: number[] = [], n = new THREE.Vector3();
   const add = (g: THREE.BufferGeometry, isLeaf: number) => {
     const flat = g.index ? g.toNonIndexed() : g, p = flat.attributes.position, own = flat.attributes.normal;
@@ -37,7 +37,16 @@ function treeGeometry(fine: boolean) {
       leaf.push(isLeaf);
     }
   };
-  if (fine) {
+  if (conifer) {
+    // Tiers of branches that narrow to a point, each a little out of round.
+    if (fine) add(new THREE.CylinderGeometry(0.008, 0.02, 0.4, 5, 1, true).translate(0, 0.2, 0), 0);
+    const tiers = fine ? 6 : 2;
+    for (let i = 0; i < tiers; i++) {
+      const low = 0.14 + (0.66 * i) / tiers, high = Math.min(1, low + (fine ? 0.32 : 0.62)), g = new THREE.ConeGeometry(0.17 * (1 - (0.78 * i) / tiers), high - low, fine ? 9 : 6, 1, true).rotateY(i * 1.3).translate(0, (low + high) / 2, 0), p = g.attributes.position;
+      if (fine) for (let k = 0; k < p.count; k++) if (p.getY(k) < low + 0.01) { const w = 0.82 + 0.3 * Math.abs(Math.sin(Math.atan2(p.getZ(k), p.getX(k)) * 2.5 + i)); p.setXYZ(k, p.getX(k) * w, low - 0.03 * w, p.getZ(k) * w); }
+      add(g, 1);
+    }
+  } else if (fine) {
     add(new THREE.CylinderGeometry(0.014, 0.028, 0.45, 5, 1, true).translate(0, 0.22, 0), 0);
     for (const [x, y, z, r, k] of [[0, 0.74, 0, 0.25, 1], [0.17, 0.58, 0.06, 0.21, 2], [-0.15, 0.6, 0.11, 0.21, 3], [0.02, 0.56, -0.18, 0.2, 4], [-0.08, 0.46, -0.04, 0.2, 5], [0.08, 0.47, 0.17, 0.17, 6]]) add(lump(1, k).scale(r, r * 0.92, r).translate(x, y, z), 1);
   } else add(lump(1, 2).scale(0.33, 0.37, 0.33).translate(0, 0.62, 0), 1);
@@ -49,12 +58,12 @@ function treeGeometry(fine: boolean) {
 }
 
 /** Photos, trees and shadows between buildings. The plain city shows first, and this fades in when it arrives. */
-export function buildDetail({ base, photos }: Extras, scene: THREE.Scene, blocks: () => THREE.BufferGeometry[], light: Uniforms, ground: Ground, hilly: boolean, shadowOf: (vertexShader: string, geometry: THREE.BufferGeometry) => THREE.Mesh) {
+export function buildDetail({ base, photos, conifers, town = 1 }: Extras & { town?: number }, scene: THREE.Scene, blocks: () => THREE.BufferGeometry[], light: Uniforms, ground: Ground, hilly: boolean, shadowOf: (vertexShader: string, geometry: THREE.BufferGeometry) => THREE.Mesh) {
   const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
   blank.needsUpdate = true;
   const small = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
   const ready = { value: 0 }, shaded = { value: 0 }, trees = { value: 0 };
-  const uniforms: Uniforms = { uPhotoNear: { value: blank }, uPhotoMid: { value: blank }, uPhotoFar: { value: blank }, uPhoto: ready, uWidth: { value: new THREE.Vector3(...(photos ?? [1, 2, 3])) }, uSunMap: { value: blank }, uSunView: { value: new THREE.Matrix4() }, uShaded: shaded, ...(hilly && { uWideMap: { value: blank }, uWideView: { value: new THREE.Matrix4() } }) };
+  const uniforms: Uniforms = { uPhotoNear: { value: blank }, uPhotoMid: { value: blank }, uPhotoFar: { value: blank }, uPhoto: ready, uTown: { value: town }, uWidth: { value: new THREE.Vector3(...(photos ?? [1, 2, 3])) }, uSunMap: { value: blank }, uSunView: { value: new THREE.Matrix4() }, uShaded: shaded, ...(hilly && { uWideMap: { value: blank }, uWideView: { value: new THREE.Matrix4() } }) };
   const defines: Record<string, number> = hilly ? { PHOTO: 1, HILLS: 1 } : { PHOTO: 1 };
   const owned: { dispose: () => void }[] = [blank], cells: Cell[] = [];
   let loaded = false, gone = false, planted: Int16Array | null = null;
@@ -98,7 +107,7 @@ export function buildDetail({ base, photos }: Extras, scene: THREE.Scene, blocks
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key)!.push(x, z, list[i + 2] / 10, (i * 0.137) % 1);
     }
-    const shapes = [treeGeometry(true), treeGeometry(false)];
+    const shapes = [treeGeometry(true, conifers), treeGeometry(false, conifers)];
     const material = new THREE.ShaderMaterial({ defines, vertexShader: treeVertex, fragmentShader: treeFragment, uniforms: { ...light, ...uniforms, uGrown: trees } });
     owned.push(material);
     for (const [key, numbers] of groups) {

@@ -18,7 +18,7 @@ import { streetsOf } from "./streets.ts";
 
 type Setting = { city: ReturnType<typeof buildCity>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** People drive on the left here. */ left: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
 /** Where someone starts, in the scene's meters. */
-export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean };
+export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean; /** How far they look down at first. */ rise?: number };
 const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
 /** What someone is doing, for the buttons on the screen. */
 export type Doing = { driving: boolean; hovering: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean };
@@ -59,14 +59,15 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
     else if (jumps > 1) avatar.flip();
   };
   go(start.x, start.z, start.exact);
+  pitch = start.rise ?? pitch;
   avatar.group.position.copy(at);
   city.scene.add(avatar.group, avatar.jets);
-  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand);
+  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand, city.country);
   const who: Body[] = [];
   let planted = false;
   // Traffic follows the same lights that people see.
   const met = net.crossings(net.pieces), long = new Map(net.pieces.map((p) => [p.road, p.from + p.long]));
-  city.obey({ stops: streetsNow.map((_, i) => (met.has(i) ? stopsOf(met.get(i)!, long.get(i)!) : [])), round: posts.round, who });
+  city.obey({ stops: streetsNow.map((_, i) => (met.has(i) && !city.country ? stopsOf(met.get(i)!, long.get(i)!) : [])), round: posts.round, who });
   let shops: ReturnType<typeof shopsOf> | null = null, lens: THREE.PerspectiveCamera | null = null;
   // Signs go up when the list arrives. Without it, the streets work as before.
   void file.then((f) => { if (f && !gone) shops = shopsOf(city.scene, walls, net, f, spot, surface, city.closeUp.small); });

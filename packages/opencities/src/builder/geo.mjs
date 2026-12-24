@@ -10,6 +10,20 @@ export const project = ([lat0, lon0]) => {
 /** Square meters, positive when the ring runs counterclockwise. */
 export const area = (r) => r.reduce((s, [x, y], i) => { const [a, b] = r[(i + 1) % r.length]; return s + x * b - a * y; }, 0) / 8;
 export const inside = ([x, y], r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [ax, ay] = r[i], [bx, by] = r[j]; if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) c = !c; } return c; };
+/** The same test as `inside`, ready for many points: only the edges level with a point are looked at. */
+export function insideOf(r, row = 64) {
+  const rows = new Map();
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [lo, hi] = [r[i][1], r[j][1]].sort((a, b) => a - b);
+    for (let k = Math.floor(lo / row); k <= Math.floor(hi / row); k++) { const l = rows.get(k); if (l) l.push(i, j); else rows.set(k, [i, j]); }
+  }
+  return ([x, y]) => {
+    const l = rows.get(Math.floor(y / row)) ?? [];
+    let c = false;
+    for (let k = 0; k < l.length; k += 2) { const [ax, ay] = r[l[k]], [bx, by] = r[l[k + 1]]; if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) c = !c; }
+    return c;
+  };
+}
 export const middle = (r) => [r.reduce((s, p) => s + p[0], 0) / r.length, r.reduce((s, p) => s + p[1], 0) / r.length];
 export const boxOf = (r) => r.reduce(([a, b, c, d], [x, y]) => [Math.min(a, x), Math.min(b, y), Math.max(c, x), Math.max(d, y)], [Infinity, Infinity, -Infinity, -Infinity]);
 /** A clean counterclockwise ring without repeated points, or null when there is no area. */

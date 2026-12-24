@@ -2,7 +2,7 @@
 import { area } from "./geo.mjs";
 
 export const LEVEL = 3.4;
-export const ROOFS = { pyramidal: 1, cone: 1, hipped: 1, side_hipped: 1, "half-hipped": 1, dome: 2, onion: 2, gabled: 3, skillion: 4 };
+export const ROOFS = { pyramidal: 1, cone: 1, hipped: 1, side_hipped: 1, "half-hipped": 1, dome: 2, onion: 2, gabled: 3, skillion: 4, mansard: 5 };
 const NAMES = { black: "#1d1f22", white: "#f0eeea", grey: "#8c8f92", gray: "#8c8f92", lightgray: "#c9c9c6", lightgrey: "#c9c9c6", darkgray: "#6b6e71", darkgrey: "#6b6e71", brown: "#7a5a46", red: "#9c4a3c", beige: "#d9ccb2", tan: "#c8b08c", yellow: "#d8bf73", orange: "#c47a4a", green: "#6f8a6a", blue: "#6a86a3", silver: "#b4b9bd", maroon: "#6e3530", cream: "#e8dfc8", pink: "#d3a69c" };
 const MATERIALS = { brick: "#97604e", limestone: "#cfc5b0", stone: "#cdc6b8", marble: "#e8e4db", concrete: "#bdb8ae", cement_block: "#b3afa6", masonry: "#bfb29f", metal: "#9aa3aa", steel: "#98a1a8", bronze: "#5d5344", granite: "#a9a39c", sandstone: "#c2a37f", wood: "#93765a", timber_framing: "#d8cdb9", plaster: "#dcd4c4", stucco: "#dcd0bb", copper: "#7fa08c", slate: "#5e6468", roof_tiles: "#a5654c", tile: "#a5654c" };
 
@@ -17,6 +17,16 @@ const calm = (hex) => {
 /** Nothing in daylight is pure black, and a tower drawn that way looks like a hole in the city. */
 const visible = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), hi = Math.max(...c); return hi >= 60 ? hex : "#" + c.map((v) => Math.round(v * 0.5 + 60 - hi * 0.5).toString(16).padStart(2, "0")).join(""); };
 const plainColor = (v) => { const s = (v ?? "").toLowerCase().split(";")[0].trim(); return NAMES[s] ?? (/^#[0-9a-f]{6}$/.test(s) ? s : /^#[0-9a-f]{3}$/.test(s) ? "#" + [...s.slice(1)].map((c) => c + c).join("") : ""); };
+/** Mappers paint slate roofs navy blue and old copper bright turquoise. */
+export const roofColor = (v) => {
+  const c = color(v);
+  if (!c) return "";
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  return b > r + 24 && Math.max(r, g, b) < 130 ? MATERIALS.slate : g > r + 24 && g >= b - 4 && g > 185 ? "#8fae9f" : c;
+};
+/** Churches, arches and monuments: bare stone, never rows of office windows. */
+export const solemn = (t) => /^(cathedral|church|chapel|basilica|triumphal_arch|monument|temple)$/.test(t.building ?? "") || /^(church|monument|memorial)$/.test(t.historic ?? "") || t.amenity === "place_of_worship";
+export const STONE = "#cfc3ac";
 export const color = (v) => { const c = plainColor(v); return c && visible(calm(c)); };
 const material = (v) => MATERIALS[(v ?? "").toLowerCase().split(/[;/]/)[0]] ?? "";
 
@@ -30,15 +40,15 @@ export function heightOf(t, guess) {
 }
 
 /** One section: [top, base, roof shape, roof height, slope bearing or 1 for a ridge across, look, wall color, roof color]. Heights are half meters. */
-export function rowOf(t, ring, top, base = 0) {
+export function rowOf(t, ring, top, base = 0, bare = solemn(t)) {
   const roof = ROOFS[t["roof:shape"]] ?? 0, size = area(ring);
-  let rise = roof ? number(t["roof:height"]) ?? Math.min((top - base) * 0.4, Math.sqrt(size) * 0.3) : 0;
+  let rise = roof ? number(t["roof:height"]) ?? (roof === 5 ? Math.min((top - base) * 0.3, 4.5) : Math.min((top - base) * 0.4, Math.sqrt(size) * 0.3)) : 0;
   // Some mappers give the height without its tall roof.
   if (rise > top - base + 1) { if (rise > 40) top = base + rise; else rise = top - base; }
   rise = Math.min(rise, top - base);
   const turn = roof === 4 ? Math.round(number(t["roof:direction"]) ?? 0) : t["roof:orientation"] === "across" ? 1 : 0;
   // 0 picks a facade by height, 1 glass, 2 ribbon windows, 3 no windows.
   const m = (t["building:material"] ?? "").toLowerCase(), slim = size < 45 || top - base < 2.6 || /monument|memorial|obelisk/i.test(`${t.name} ${t.historic} ${t.man_made}`);
-  const look = slim || /metal|bronze|copper/.test(m) ? 3 : /concrete.*glass|glass.*concrete/.test(m) ? 2 : /glass/.test(m) ? 1 : 0;
-  return [Math.round(top * 2), Math.round(base * 2), roof, Math.round(rise * 2), turn, look, color(t["building:colour"]) || material(m), color(t["roof:colour"]) || material(t["roof:material"])];
+  const look = slim || bare || /metal|bronze|copper/.test(m) ? 3 : /concrete.*glass|glass.*concrete/.test(m) ? 2 : /glass/.test(m) ? 1 : 0;
+  return [Math.round(top * 2), Math.round(base * 2), roof, Math.round(rise * 2), turn, look, color(t["building:colour"]) || material(m) || (bare ? STONE : ""), roofColor(t["roof:colour"]) || material(t["roof:material"])];
 }
