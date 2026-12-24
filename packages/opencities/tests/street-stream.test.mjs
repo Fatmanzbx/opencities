@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
+import { landingChecks } from "../src/engine/view.ts";
 import { streetDemand, streetReady } from "../src/engine/explore/street-stream.ts";
 import { worldOf } from "../src/engine/explore/collide.ts";
 import { thingsOf } from "../src/engine/explore/things.ts";
@@ -54,4 +55,34 @@ test("a streamed tree keeps the same collision radius when an earlier cell leave
   const together = [200, 200, 120, ...trunk];
   assert.equal(pushedTo(together, true), pushedTo(trunk, true));
   assert.notEqual(pushedTo(together, false), pushedTo(trunk, false));
+});
+
+test("a pending street landing is checked only after assembled squares are committed or rolled back", async () => {
+  for (const succeeded of [true, false]) {
+    let finishLoad, finishLanding;
+    const load = new Promise((resolve) => { finishLoad = resolve; });
+    const landing = new Promise((resolve) => { finishLanding = resolve; });
+    let checked = 0, restored = false, resident = false;
+    const gate = landingChecks(() => {
+      checked++;
+      assert.equal(restored, true);
+      finishLanding(resident);
+    });
+    const completing = gate.during(async () => {
+      // The original stream is frozen, so checking now would report a failed landing.
+      gate.check();
+      await load;
+      // A temporary mount must not approve landing before the transaction commits.
+      resident = true;
+      gate.check();
+      if (!succeeded) throw new Error("assembly failed");
+    }, () => { restored = true; resident = succeeded; });
+    gate.check();
+    assert.equal(checked, 0);
+    finishLoad();
+    if (succeeded) await completing;
+    else await assert.rejects(completing, /assembly failed/);
+    assert.equal(await landing, succeeded);
+    assert.equal(checked, 1);
+  }
 });

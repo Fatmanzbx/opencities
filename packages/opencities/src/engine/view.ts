@@ -108,6 +108,25 @@ function readSquare(rows: Rows) {
   return rows;
 }
 
+/** A landing must see the squares committed or rolled back, rather than an intermediate state. */
+export function landingChecks(resolve: () => void) {
+  let assembling = false;
+  const check = () => { if (!assembling) resolve(); };
+  return {
+    get assembling() { return assembling; },
+    check,
+    async during<T>(assemble: () => Promise<T>, resume: () => void) {
+      assembling = true;
+      try {
+        return await assemble();
+      } finally {
+        assembling = false;
+        try { resume(); } finally { check(); }
+      }
+    },
+  };
+}
+
 async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick, onTileError, streamBuildings, requireSquares, camera: initialPose }: Options, life: AbortController) {
   const gone = () => life.signal.aborted;
   const folder = `${base}/${id}`;
@@ -485,7 +504,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const nextFocus = new THREE.Vector3();
   type Controller = ReturnType<typeof stream<Rows>>;
   let buildingStream: Controller | null = null, finishingStream: Controller | null = null;
-  let assembling = false, whole = false, completing: Promise<void> | null = null, settled = () => {};
+  let whole = false, completing: Promise<void> | null = null, settled = () => {};
+  const assembly = landingChecks(() => resolveLanding());
+  const checkLanding = assembly.check;
   let selectionFailed: string | null = null, selectRequest = 0, tileError = false, reportQueued = false, changedSquares = false;
   let shadeAfter = 0, shadeBy = 0, shadeTimer: ReturnType<typeof setTimeout> | undefined;
   const shade = () => {
@@ -501,7 +522,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   };
   const squaresChanged = () => {
     changedSquares = true;
-    if (!opened || gone() || assembling) return;
+    if (!opened || gone() || assembly.assembling) return;
     const now = performance.now();
     shadeBy ||= now + 350;
     shadeAfter = Math.min(now + 125, shadeBy);
@@ -543,7 +564,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     pending?.finish?.(false);
     city.cancelTreesPrep();
   };
-  const checkLanding = () => {
+  const resolveLanding = () => {
     if (!landing?.finish || checking || gone()) return;
     checking = true;
     try {
@@ -578,7 +599,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     placed() { releaseLanding = true; },
   };
   const updateDemand = () => {
-    if (!buildingStream || assembling) return;
+    if (!buildingStream || assembly.assembling) return;
     nextFocus.set(goal.x, look.y, goal.z);
     const { ranked, warm } = demandFor(demand, camera, look, nextFocus, city.far.value * 1.25);
     if (!person && !landing) { buildingStream.update(ranked, warm); return; }
@@ -625,8 +646,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const complete = (): Promise<void> => {
     if (gone()) return Promise.reject(life.signal.reason);
     if (!buildingStream) return coming?.whole.then(() => {}) ?? Promise.resolve();
-    return (completing ??= (async () => {
-      assembling = true;
+    return (completing ??= assembly.during(async () => {
       const current = buildingStream!;
       current.update(current.status().active.map((key) => ({ key, bytes: held.get(key)!.mounted.bytes })), []);
       const missing = spots!.filter((spot) => !held.has(spot.key)).map(({ key, bytes }) => ({ key, bytes: bytes ?? 6_000_000 }));
@@ -661,12 +681,15 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       } finally {
         finishingStream = null;
         loader.dispose();
-        assembling = false;
-        if (!whole) squaresChanged();
-        reportError();
-        wake();
       }
-    })().finally(() => { completing = null; }));
+    }, () => {
+      if (!whole) {
+        squaresChanged();
+        updateDemand();
+      }
+      reportError();
+      wake();
+    }).finally(() => { completing = null; }));
   };
 
   const fingers = new Map<number, [number, number]>();
