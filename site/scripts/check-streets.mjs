@@ -83,14 +83,19 @@ try {
     await page.evaluate(() => player.use("coupe", "blue", "/drive/car.bin"));
     await settled("back in car");
     // A missing trunk at the destination must keep the car on safe ground.
-    const before = await page.evaluate(() => player.at.toArray());
     const trees = "**/scenery-*/tree_*.bin";
     let blocked = 0;
     await page.route(trees, (r) => { blocked++; return r.fulfill({ status: 503 }); });
-    assert.equal(await page.evaluate(() => player.go(-1800, 1100)), false);
+    // Compare inside the jump. The car can coast between browser calls.
+    const jump = await page.evaluate(async () => {
+      const before = player.at.toArray();
+      const arrived = await player.go(-1800, 1100);
+      return { before, arrived, after: player.at.toArray() };
+    });
+    assert.equal(jump.arrived, false);
+    assert.deepEqual(jump.after, jump.before);
     assert(blocked >= 3);
     await page.waitForFunction(() => window.tileError);
-    assert.deepEqual(await page.evaluate(() => player.at.toArray()), before);
     await page.unroute(trees);
     await page.evaluate(() => window.dispatchEvent(new Event("online")));
     assert(await page.evaluate(() => window.tileError), "reconnecting must not perform a failed jump for the player");
