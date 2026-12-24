@@ -7,8 +7,8 @@ export const CEILING = 1000;
 /** How quickly people come down, in meters per second, every second. */
 export const FALL = 13.5;
 
-/** Gliding, in meters per second: almost level, so people cross a whole city. `nose` goes from -1, slow, to 1, fast. Letting go falls, and diving is the quick way down. */
-export const glideOf = (nose: number) => nose > 0 ? { ahead: 50 + 35 * nose, sink: 0.5 + 0.7 * nose } : { ahead: 50 + 25 * nose, sink: 0.5 + 0.2 * nose };
+/** Gliding, in meters per second. `nose` goes from -1, slowly backward, through 0, still in midair, to 1, fast forward. It is almost level, so people cross a whole city. Letting go of the wings falls, and diving is the quick way down. */
+export const glideOf = (nose: number) => nose > 0 ? { ahead: 85 * nose, sink: 0.6 * nose } : { ahead: 15 * nose, sink: 0 };
 
 /** How high n jumps in a row go. The first three add the same height, and each later one adds 10 meters more than the one before. */
 export const reachOf = (n: number) => { const more = Math.max(0, n - 3); return n * HIGH + 5 * more * (more + 1); };

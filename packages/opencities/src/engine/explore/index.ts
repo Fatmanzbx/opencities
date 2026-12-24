@@ -33,6 +33,8 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
   /** `wings` is on from the moment someone asks to glide until they land or ask again. */
   /** `high` is on from well above the ground until landing. `diving` is on while someone asks to come down. */
   let high = false, diving = false;
+  /** The speed while gliding. It starts from how fast someone was already going, and changes gently. */
+  let pace = 0;
   let wings = false, driving = false, car: Car | null = null, coming: Promise<Car> | null = null, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
   const drive = driveOf(world), say = () => tell({ driving, gliding: wings, high, diving });
   /** Puts the person beside the nearest street or on the nearest bridge, never inside a building. */
@@ -132,12 +134,14 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       }
       const boost = driving && !gliding && !diving && held.has("fast") && ahead > 0;
       if (driving && !gliding) turn = drive.step(at, turn, dt, { gas: Math.max(-1, Math.min(1, ahead)), steer: Math.max(-1, Math.min(1, side)), boost, air });
+      if (gliding && !soaring) pace = driving ? drive.along(turn) : Math.hypot(ahead, side) > 0.15 ? fast : 0;
       soaring = gliding;
       if (gliding) {
-        // Left and right turn, forward speeds up, and back slows down.
-        const { ahead: pace, sink } = glideOf(Math.max(-1, Math.min(1, ahead)));
+        // Left and right turn, forward flies, and with neither it stays where it is.
+        const { ahead: to, sink } = glideOf(Math.max(-1, Math.min(1, ahead)));
+        pace += (to - pace) * Math.min(1, dt * 2.5);
         yaw -= side * 1.1 * dt;
-        const off = yaw + Math.PI - turn, n = Math.ceil((pace * dt) / 0.25);
+        const off = yaw + Math.PI - turn, n = Math.max(1, Math.ceil((Math.abs(pace) * dt) / 0.25));
         turn += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 6);
         if (!diving) rising += (-sink - rising) * Math.min(1, dt * 5);
         for (let i = 0; i < n; i++) { at.x -= (Math.sin(yaw) * pace * dt) / n; at.z -= (Math.cos(yaw) * pace * dt) / n; if (driving) drive.settle(at, turn); else world.push(at, RADIUS, TALL); }
