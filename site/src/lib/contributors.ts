@@ -1,14 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { REPO, where } from "./brand";
+import { REPO } from "./brand";
 import { allPlaces } from "./places";
 
 type Kind = "added" | "buildings" | "bridges" | "businesses";
-type Credit = { user: string; places: Record<string, Partial<Record<Kind, number>>> };
+type Credit = { user: string; places: Record<string, Partial<Record<Kind, number>> & { /** The building they shaped in the most detail. */ best?: { id: string; name: string } }> };
 type Pull = { number: number; title: string; merged_at: string | null; user: { login: string; type: string } | null };
 export type Contributor = { user: string; founder: boolean; places: { id: string; name: string; did: string }[]; pulls: { number: number; title: string }[]; certificate: Certificate };
 /** One for each person, for all their work together. */
-export type Certificate = { user: string; title: string; thanks: string; /** The same thing said about the person, for posts. */ told: string; /** The place it shows and leads to. */ link: string; open: string; facts: [name: string, value: string][]; picture: string | null };
+export type Certificate = { user: string; title: string; /** What they made, in one short line. */ made: string; /** The same thing said for posts. */ told: string; /** The place it leads to. */ link: string; open: string; /** The building it shows. */ drawing: { place: string; id: string } | null };
 
 const FOUNDER = REPO.split("/")[3], USER = /^[a-z\d][a-z\d-]{0,38}$/i;
 
@@ -49,12 +49,14 @@ export async function contributors(): Promise<Contributor[]> {
     const work = credits.filter((x) => x.user.toLowerCase() === c.user.toLowerCase()).flatMap((x) => Object.entries(x.places)), sum = (kind: Kind) => work.reduce((n, [, did]) => n + (did[kind] ?? 0), 0), size = (did: Credit["places"][string]) => (did.added ?? 0) * 1000 + (did.buildings ?? 0) + (did.bridges ?? 0) + (did.businesses ?? 0);
     // It shows the place they did the most for. The founder's shows the first place on the map.
     const most = [...work].sort((a, b) => size(b[1]) - size(a[1]))[0], main = c.founder ? places[0] : places.find((p) => p.id === most?.[0]), added = !c.founder && main && most?.[1].added;
-    const title = c.founder || !main ? "OpenCities" : main.name;
+    const did = c.founder ? work.find(([id]) => id === main?.id)?.[1] : most?.[1], best = did?.best;
+    const total = (kind: Kind) => (c.founder ? sum(kind) : did?.[kind] ?? 0), rest = total("buildings") - 1;
+    const other = [...count(total("buildings"), "building", "buildings"), ...count(total("bridges"), "bridge", "bridges"), ...count(total("businesses"), "business", "businesses")][0];
     c.certificate = {
-      user: c.user, title, link: main ? `/${main.id}` : "/", open: main ? `See ${main.name} in 3D` : "Open the map", picture: main?.picture ? main.id : null,
-      thanks: c.founder ? "Thank you for starting it." : added ? `Thank you for putting this ${main.kind} on the map in 3D.` : main ? `Thank you for improving this ${main.kind} in 3D.` : "Thank you for helping build it.",
-      told: `${c.user} ${c.founder ? "started" : added ? `put ${title} on` : main ? `improved ${title} on` : "helped build"} OpenCities, the open-source 3D map.`,
-      facts: [...(main && !c.founder ? [["Place", `${main.name}, ${where(main)}`]] : []), ...([["Places added", sum("added")], ["Buildings", sum("buildings")], ["Bridges", sum("bridges")], ["Businesses", sum("businesses")], ["Pull requests", c.pulls.length]] as const).filter(([, n]) => n).map(([k, n]) => [k, String(n)]), ["Find it at", `opencities.dev${main && !c.founder ? `/${main.id}` : ""}`]] as [string, string][],
+      user: c.user, link: main ? `/${main.id}` : "/", open: main ? `See ${main.name} in 3D` : "Open the map", drawing: best && main ? { place: main.id, id: best.id } : null,
+      title: `${c.user} ${c.founder ? "started OpenCities" : !main ? "helped build OpenCities" : added ? `put ${main.name} on the map` : `improved ${main.name}`}`,
+      made: best ? `${best.name}${rest > 0 ? ` and ${rest} more ${rest === 1 ? "building" : "buildings"}` : ""}, in 3D` : other ? `${other}, in 3D` : "The open-source 3D map",
+      told: `${c.user} ${c.founder ? "started" : !main ? "helped build" : added ? `put ${main.name} on` : `improved ${main.name} on`} OpenCities, the open-source 3D map.`,
     };
   }
   // The newest contributor comes first, and the founder last.

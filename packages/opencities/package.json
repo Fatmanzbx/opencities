@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "bin": { "opencities": "bin/opencities.mjs" },
-  "exports": { "./engine": "./src/engine/index.ts" },
+  "exports": { "./engine": "./src/engine/index.ts", "./drawing": "./src/drawing.ts" },
   "files": ["bin", "src"],
   "engines": { "node": ">=22" },
   "scripts": { "test": "node --test tests/*.test.mjs" },
