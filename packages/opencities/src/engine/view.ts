@@ -1,7 +1,9 @@
 import { meaning } from "./gesture.ts";
 import * as THREE from "three";
 import { buildCity, type SceneData } from "./build.ts";
-import { bringIn, cut, listed, turnOf, type Rows, type Spot } from "./squares.ts";
+import { demandFor, prepareDemand } from "./demand.ts";
+import { stream, type Mounted } from "./tiles.ts";
+import { bringIn, cut, listed, turnOf, type Rows, type Spot, type Squares } from "./squares.ts";
 import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Place, type Sight } from "./data.ts";
 import type { Time } from "./light.ts";
 import { pick, shell, type Solid, solidsOf } from "./pick.ts";
@@ -17,11 +19,15 @@ export type Options = {
   place: string;
   /** Where the place folders are served. */
   base?: string;
+  /** Open the original scene in one piece. When omitted, use squares where available. */
+  streamBuildings?: boolean;
   /** What screen readers call the map. */
   label?: string;
   onPick?: (picked: Picked | null) => void;
   onReady?: (city: CityView) => void;
   onError?: (error: Error) => void;
+  /** Whether the requested building detail needs a retry. */
+  onTileError?: (failed: boolean) => void;
 };
 export type CityView = Awaited<ReturnType<typeof start>>;
 const NEAREST = 90;
@@ -34,13 +40,14 @@ const hazeAt = (distance: number) => 1500 + distance * 4.5;
 export function mountCity(target: string | HTMLElement, options: Options) {
   const el = typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;
   if (!el) throw new Error(`No element matches ${target}`);
-  let stop = () => {}, gone = false;
-  start(el, options, () => gone).then((view) => {
-    if (gone) return view.remove();
+  let stop = () => {};
+  const life = new AbortController();
+  start(el, options, life).then((view) => {
+    if (life.signal.aborted) return view.remove();
     stop = view.remove;
     options.onReady?.(view);
-  }, (e: Error) => { if (!gone) options.onError?.(e); });
-  return () => { gone = true; stop(); };
+  }, (e: Error) => { if (!life.signal.aborted) options.onError?.(e); });
+  return () => { life.abort(); stop(); };
 }
 
 /** Where the camera starts: the place's own opening view. */
@@ -53,35 +60,85 @@ const fovFor = (width: number, height: number) => (width < 640 && width / height
 /** Where the camera is over the ground, for choosing which squares come first. */
 const eyeOf = (at: ReturnType<typeof homeOf>, width: number, height: number) => ({ x: at.x + Math.sin(at.angle) * Math.cos(at.rise) * at.distance, z: at.z + Math.cos(at.angle) * Math.cos(at.rise) * at.distance, angle: at.angle, half: Math.atan((Math.tan((fovFor(width, height) * Math.PI) / 360) * width) / height) });
 
-async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick }: Options, gone: () => boolean) {
+const integrityOf = /^sha256-[A-Za-z0-9+/]{43}=$/;
+const validPlan = (plan: Squares) => /^[a-zA-Z0-9_-]+$/.test(plan.made) && Array.isArray(plan.spots)
+  && [plan.sceneIntegrity, plan.baseIntegrity].every((hash) => hash === undefined || integrityOf.test(hash))
+  && plan.spots.every((s) => s && /^\d+_-?\d+_-?\d+$/.test(s.key) && Array.isArray(s.box) && s.box.length === 4
+    && s.box.every(Number.isFinite) && s.box[0] <= s.box[2] && s.box[1] <= s.box[3] && Number.isFinite(s.high) && s.high >= 0
+    && (s.integrity === undefined || integrityOf.test(s.integrity))
+    && (s.bytes === undefined || Number.isSafeInteger(s.bytes) && s.bytes > 0))
+  && new Set(plan.spots.map((s) => s.key)).size === plan.spots.length;
+
+function readSquare(rows: Rows) {
+  const rings = (row: unknown, from: number): row is unknown[] => Array.isArray(row) && row.length >= from + 6 && (row.length - from) % 2 === 0 && row.slice(from).every(Number.isFinite);
+  const id = (value: unknown) => value === 0 || typeof value === "string";
+  const part = (row: unknown) => rings(row, 10) && row.slice(0, 6).every(Number.isFinite)
+    && typeof row[6] === "string" && typeof row[7] === "string" && Number.isFinite(row[8]) && id(row[9]);
+  if (!rows || !Array.isArray(rows.b) || !Array.isArray(rows.p) || !Array.isArray(rows.t)
+    || !rows.b.every((r) => rings(r, 3) && Number.isSafeInteger(r[0]) && id(r[1]) && Number.isFinite(r[2]))
+    || !rows.p.every(part) || !rows.t.every(part)
+    || (rows.m !== undefined && (!Array.isArray(rows.m) || !rows.m.every((entry) => {
+      if (!Array.isArray(entry) || !Number.isSafeInteger(entry[0])) return false;
+      const m = entry[1];
+      return m && Number.isFinite(m.foot) && Array.isArray(m.corners) && m.corners.length % 3 === 0
+        && Array.isArray(m.faces) && (m.near === undefined || (Array.isArray(m.near) && m.near.length === 2 && m.near.every(Number.isFinite)));
+    })))) throw new Error("This map square is invalid.");
+  return rows;
+}
+
+async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick, onTileError, streamBuildings }: Options, life: AbortController) {
+  const gone = () => life.signal.aborted;
   const folder = `${base}/${id}`;
-  const get = async <T>(name: string, fallback?: T): Promise<T> => {
-    const r = await fetch(`${folder}/${name}`);
+  const get = async <T>(name: string, fallback?: T, request?: RequestInit): Promise<T> => {
+    const r = await fetch(`${folder}/${name}`, { signal: life.signal, ...request });
     if (!r.ok) { if (fallback !== undefined) return fallback; throw new Error(`${id} could not be loaded (${r.status}).`); }
     return r.json() as Promise<T>;
   };
-  const editsHere = get<Edits>("edits.json", { buildings: {}, businesses: [] });
-  // Whoever closes the map early never waits for this.
-  editsHere.catch(() => {});
-  const place = await get<Place>("place.json"), sightsHere = place.kind === "park" ? get<{ sights: Record<string, Sight> }>("sights.json", { sights: {} }).catch(() => ({ sights: {} })) : { sights: {} }, within = `squares/${place.squares?.made}`, tiles = STYLES[place.style]?.tiles;
+  const deadline = (ms: number) => AbortSignal.any([life.signal, AbortSignal.timeout(ms)]);
+  const editsHere = get<Edits>("edits.json", { buildings: {}, businesses: [] }, { signal: deadline(20_000) });
+  const canonical = (integrity?: string) => get<SceneData>("scene.json", undefined, { signal: deadline(60_000), integrity });
+  const prefetched = streamBuildings === false ? canonical() : null;
+  // Whoever closes the map early never waits for these.
+  void editsHere.catch(() => {});
+  void prefetched?.catch(() => {});
+  const place = await get<Place>("place.json", undefined, { signal: deadline(15_000) }), tiles = STYLES[place.style]?.tiles;
+  const sightsHere = place.kind === "park" ? get<{ sights: Record<string, Sight> }>("sights.json", { sights: {} }, { signal: deadline(20_000) }).catch(() => ({ sights: {} })) : { sights: {} };
+  const available = streamBuildings === false ? undefined : place.squares;
+  const plan = available?.stream && !validPlan(available) ? undefined : available, within = `squares/${plan?.made}`;
   const facts: Record<string, Facts> = {};
-  let factsAsked: Promise<unknown> | null = null, factsHere = false;
+  let factsAsked: Promise<void> | null = null, factsHere = false;
   /** What the map says about each building. Nothing on the screen needs it, so it comes after the first view. */
-  const factsLoaded = () => (factsAsked ??= get<Record<string, Facts>>("facts.json", {}).then((f) => { Object.assign(facts, f); }, () => {}).then(() => { factsHere = true; }));
+  const factsLoaded = () => (factsAsked ??= get<Record<string, Facts>>("facts.json", {}, { signal: deadline(20_000) }).then((f) => { Object.assign(facts, f); }, () => {}).then(() => { factsHere = true; }));
   // The files of the first view are asked for along with the streets and the ground, not after them.
   const early = new Map<string, Promise<Rows>>();
-  if (place.squares) for (const { key } of place.squares.spots.filter((s) => turnOf(s, eyeOf(homeOf(place), Math.max(1, el.clientWidth), Math.max(1, el.clientHeight))) < 0)) { const file = get<Rows>(`${within}/${key}.json`); file.catch(() => {}); early.set(key, file); }
-  let whole: Promise<ReturnType<typeof cut>> | null = null;
-  /** The whole map in one file, which every place has, cut up here. It is for sites that serve a place without squares, and for a square that can't be loaded. */
-  const fromWhole = () => (whole ??= Promise.all([get<SceneData>("scene.json"), editsHere, factsLoaded()]).then(([scene, edits]) => cut(applyEdits(scene, edits, place.center), tiles, (b) => howKnown(b, facts, edits))));
-  let spots = place.squares?.spots;
-  const data = await (spots ? get<SceneData>(`${within}/base.json`) : Promise.reject()).catch(async () => { const all = await fromWhole(); spots = all.spots; early.clear(); return all.base; }), edits = await editsHere;
-  if (gone()) throw new Error("Closed before it opened.");
+  if (plan && !plan.stream) for (const { key } of plan.spots.filter((s) => turnOf(s, eyeOf(homeOf(place), Math.max(1, el.clientWidth), Math.max(1, el.clientHeight))) < 0)) { const file = get<Rows>(`${within}/${key}.json`); file.catch(() => {}); early.set(key, file); }
+  let local: Promise<ReturnType<typeof cut>> | null = null;
+  /** The whole map in one file, cut here when squares are unavailable. */
+  const fromWhole = async (streaming = false) => {
+    const [scene, edits] = await Promise.all([prefetched ?? canonical(streaming ? plan?.sceneIntegrity : undefined), editsHere, factsLoaded()]);
+    life.signal.throwIfAborted();
+    return cut(applyEdits(scene, edits, place.center), tiles, (b) => howKnown(b, facts, edits), streaming);
+  };
+  const localSquares = () => (local ??= fromWhole());
+  let spots = plan?.spots, streaming = plan?.stream === true;
+  const useLocal = async () => {
+    life.signal.throwIfAborted();
+    const all = await localSquares();
+    spots = all.spots;
+    streaming = false;
+    early.clear();
+    return all.base;
+  };
+  const data = plan ? await get<SceneData>(`${within}/base.json`, undefined, plan.stream ? { signal: deadline(8000), integrity: plan.baseIntegrity } : undefined).then((data) => {
+    if (plan.stream && (!data || data.reach !== place.reach || !["buildings", "stadiums", "roads", "green", "water", "land", "piers", "islands"].every((k) => Array.isArray(data[k as keyof SceneData])))) throw new Error("This map's base is invalid.");
+    return data;
+  }).catch(useLocal) : await useLocal(), edits = await editsHere;
+  life.signal.throwIfAborted();
   const parkSights: Record<string, Sight> = (await sightsHere).sights;
   /** Lets the page answer before the next piece of work. */
   const breath = () => new Promise<void>((r) => setTimeout(r, 0));
   await breath();
-  if (gone()) throw new Error("Closed before it opened.");
+  life.signal.throwIfAborted();
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const box = document.createElement("div");
@@ -114,14 +171,24 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   THREE.ColorManagement.enabled = false;
   await breath();
-  const city = await buildCity(data, STYLES[place.style] ?? STYLES.city, { base: folder, photos: place.photos, left: drivesLeft(place.id), first: Boolean(place.squares) }, breath);
+  if (gone()) { renderer.dispose(); box.remove(); life.signal.throwIfAborted(); }
+  const extras = { base: folder, photos: place.photos, left: drivesLeft(place.id), first: Boolean(plan), stream: streaming };
+  const city = await buildCity(data, STYLES[place.style] ?? STYLES.city, extras, breath).catch((error) => {
+    renderer.dispose(); box.remove(); throw error;
+  });
+  if (gone()) { city.dispose(); renderer.dispose(); box.remove(); life.signal.throwIfAborted(); }
+  type Held = { rows: Rows; mounted: Mounted; solids?: Solid[] };
+  const held = new Map<string, Held>();
   const flat = flatten(place.center), here: Rows[] = [], solidIn = (rows: Rows, all = false) => solidsOf({ ...data, ...listed(rows) }, city.ground, all);
   const known: Solid[] = [];
   let counted = 0, every: Solid[] | null = null;
   /** What can be tapped so far. Worked out when someone taps. */
-  const solids = () => { while (counted < here.length) known.push(...solidIn(here[counted++])); return known; };
+  const solids = () => {
+    while (counted < here.length) known.push(...solidIn(here[counted++]));
+    return streaming ? Array.from(held.values()).flatMap((square) => (square.solids ??= solidIn(square.rows))) : known;
+  };
   /** Everything people can bump into, once the whole map is here. */
-  const walls = () => (every ??= here.flatMap((r) => solidIn(r, true)));
+  const walls = () => (every ??= streaming ? Array.from(held.values()).flatMap(({ rows }) => solidIn(rows, true)) : here.flatMap((rows) => solidIn(rows, true)));
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
   const up = place.view?.lookUp ?? 40, park = place.kind === "park";
   const home = homeOf(place);
@@ -189,16 +256,33 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     lit = t;
     if (lit) Object.assign(lit.node.style, { background: "#ffffff", color: "#102638" });
   };
-  let chosen: Tag | null = null, wanted: string | null = null;
+  let chosen: Tag | null = null, wanted: string | null = null, selected: string | null = null;
   const select = (b: string | null, fly = false) => {
+    if (gone()) return;
     wanted = b;
     const named = b ? tags.find((t) => t.sight === b) ?? null : null;
     light(named);
-    // Its facts, or its square, are still on the way.
-    if (b && !named && !factsHere) return void factsLoaded().then(() => { if (wanted === b && !gone()) select(b, fly); });
-    if (b && !named && coming.busy() && !solids().some((s) => s.id === b)) return void coming.whole.then(() => { if (wanted === b && !gone()) select(b, fly); });
+    if (selectionFailed) { selectionFailed = null; reportError(); }
+    if (b && !named && !factsHere) {
+      const request = ++selectRequest;
+      void factsLoaded().then(() => { if (!gone() && wanted === b && selectRequest === request) select(b, fly); });
+      return;
+    }
+    if (b && !named && buildingStream && !solids().some((s) => s.id === b)) {
+      const request = ++selectRequest;
+      void complete().then(() => {
+        if (selectRequest === request && wanted === b) select(b, fly);
+      }, () => {
+        if (!gone() && selectRequest === request && wanted === b) { selectionFailed = b; reportError(); }
+      });
+      return;
+    }
+    selectRequest++;
+    // Its square is still on the way.
+    if (b && !named && coming?.busy() && !solids().some((s) => s.id === b)) return void coming.whole.then(() => { if (wanted === b && !gone()) select(b, fly); });
     if (chosen) { chosen.node.remove(); tags.splice(tags.indexOf(chosen), 1); chosen = null; }
     const mine = b ? solids().filter((s) => s.id === b) : [];
+    selected = mine.length ? b : null;
     glow.visible = mine.length > 0;
     edge.visible = glow.visible;
     glow.geometry.dispose();
@@ -223,10 +307,21 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     } else onPick?.(null);
     wake();
   };
-  const nameBusinesses = () => { for (const b of edits.businesses) {
-    const [x, y] = flat(b.at), host = b.building ? solids().filter((s) => s.id === b.building) : [], ground = city.ground(x / 2, -y / 2);
-    tagAt(b.name, new THREE.Vector3(x / 2, host.length ? Math.min(ground + 14, Math.max(...host.map((s) => s.high)) + 3) : ground + 6, -y / 2), "#ffffff", () => onPick?.({ type: "business", business: b }));
-  } };
+  const businessTags = new Map<Business, Tag>();
+  const nameBusinesses = () => {
+    const all = edits.businesses.some((b) => b.building) ? solids() : [];
+    for (const b of edits.businesses) {
+      const [x, y] = flat(b.at), host = b.building ? all.filter((s) => s.id === b.building) : [], ground = city.ground(x / 2, -y / 2);
+      const high = host.length ? Math.min(ground + 14, Math.max(...host.map((s) => s.high)) + 3) : ground + 6;
+      const tag = businessTags.get(b);
+      if (tag) tag.at.y = high;
+      else businessTags.set(b, tagAt(b.name, new THREE.Vector3(x / 2, high, -y / 2), "#ffffff", () => {
+        wanted = selectionFailed = null;
+        reportError();
+        onPick?.({ type: "business", business: b });
+      }));
+    }
+  };
 
   const limit = () => {
     goal.rise = Math.min(1.45, Math.max(0.07, goal.rise));
@@ -276,29 +371,51 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       t.node.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
     }
   };
-  let person: Awaited<ReturnType<typeof explorer>> | null = null, shops: Promise<ShopFile | null> | null = null;
-  // Landmarks with a detailed version show it when the view comes close. Places without any never load this.
+  let coming: ReturnType<typeof bringIn> | null = null, person: Awaited<ReturnType<typeof explorer>> | null = null, shops: Promise<ShopFile | null> | null = null;
+  // Landmarks with a detailed version show it when the view comes close.
   let close: ReturnType<typeof import("./near.ts").nearby> | null = null;
   const sights: import("./near.ts").Spot[] = [];
-  let looking = false;
-  const closeUp = (rows: Rows) => {
-    for (const [index, m] of rows.m ?? []) {
+  let looking = false, closeEpoch = 0;
+  const closeUp = (rows?: Rows) => {
+    for (const [index, m] of rows?.m ?? []) {
       if (!m.near || !m.name) continue;
       const box = new THREE.Box3(), sum = [0, 0, 0];
       for (let i = 0; i < m.corners.length; i += 3) { for (const j of [0, 1, 2]) sum[j] += m.corners[i + j]; box.expandByPoint(new THREE.Vector3(sum[0] / 10, sum[1] / 10, -sum[2] / 10)); }
       sights.push({ index, name: m.name, at: new THREE.Vector3(m.near[0] / 10, m.foot / 10, -m.near[1] / 10), box });
     }
-    if (!sights.length || !opened || looking) return;
+    if (!sights.length || !opened || looking || gone()) return;
     looking = true;
-    // The city comes first.
-    import("./near.ts").then(({ nearby }) => { if (!gone()) { close = nearby(sights, `${folder}/near`, city.closeUp, wake); wake(); } }, () => {});
+    const epoch = closeEpoch;
+    import("./near.ts").then(({ nearby }) => { if (!gone() && epoch === closeEpoch) { close = nearby(sights, `${folder}/near`, city.closeUp, wake); wake(); } }, () => {});
+  };
+  const dropCloseUp = (rows: Rows) => {
+    const before = sights.length;
+    for (const [index, model] of rows.m ?? []) if (model.near) {
+      const at = sights.findIndex((s) => s.index === index);
+      if (at >= 0) sights.splice(at, 1);
+    }
+    if (sights.length === before) return;
+    // The detailed landmark loader follows resident squares.
+    closeEpoch++;
+    close?.dispose();
+    close = null;
+    looking = false;
+    closeUp();
   };
   const draw = (now: number) => {
+    frame = 0;
     const dt = Math.max(0, Math.min(0.05, (now - before) / 1000 || 0)), follow = still ? 1 : Math.min(1, dt * 9);
     before = now;
     for (const k of ["angle", "rise", "distance", "x", "z"] as const) cam[k] += (goal[k] - cam[k]) * follow;
     if (person) { look.copy(person.step(dt, camera)); city.far.value = park ? CLEAR : 3200; city.follow(camera.position, look, 60); }
     else { aim(); city.far.value = Math.max(hazeAt(cam.distance), park ? CLEAR : 0); city.follow(camera.position, look, cam.distance); }
+    updateDemand();
+    if (changedSquares) {
+      changedSquares = false;
+      if (edits.businesses.length) nameBusinesses();
+      if (selected && selected === wanted && !solids().some((s) => s.id === selected)) select(null);
+    }
+    if (shadeAfter && performance.now() >= shadeAfter) shade();
     city.settle(still ? 1 : Math.min(1, dt * 2.6));
     city.update(still ? 0 : dt);
     // The highlight fades to an outline, so the building's own colors show.
@@ -307,12 +424,129 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     close?.step(renderer, camera);
     renderer.render(city.scene, camera);
     placeTags();
-    if ((!still || person) && visible) frame = requestAnimationFrame(draw);
+    if ((!still || person) && visible && !frame && !gone()) frame = requestAnimationFrame(draw);
   };
   /** Nothing is drawn until the first view is whole. */
   let opened = false;
-  const wake = () => { if (!opened) return; cancelAnimationFrame(frame); before = performance.now(); frame = requestAnimationFrame(draw); };
+  const wake = () => { if (!opened || !visible || gone() || frame) return; before = performance.now(); frame = requestAnimationFrame(draw); };
   const nudge = () => { limit(); if (still) wake(); };
+
+  const squareByKey = new Map(streaming ? spots!.map((spot) => [spot.key, spot]) : []), demand = prepareDemand(streaming ? spots! : [], data.hills && streaming ? data.hills : undefined);
+  const nextFocus = new THREE.Vector3();
+  type Controller = ReturnType<typeof stream<Rows>>;
+  let buildingStream: Controller | null = null, finishingStream: Controller | null = null;
+  let assembling = false, whole = false, completing: Promise<void> | null = null, settled = () => {};
+  let selectionFailed: string | null = null, selectRequest = 0, tileError = false, reportQueued = false, changedSquares = false;
+  let shadeAfter = 0, shadeBy = 0, shadeTimer: ReturnType<typeof setTimeout> | undefined;
+  const shade = () => {
+    clearTimeout(shadeTimer);
+    shadeAfter = shadeBy = 0;
+    city.shade();
+  };
+  const wakeShade = () => {
+    if (!shadeAfter || gone()) return;
+    const remaining = shadeAfter - performance.now();
+    if (remaining > 0) shadeTimer = setTimeout(wakeShade, Math.ceil(remaining));
+    else wake();
+  };
+  const squaresChanged = () => {
+    changedSquares = true;
+    if (!opened || gone() || assembling) return;
+    const now = performance.now();
+    shadeBy ||= now + 350;
+    shadeAfter = Math.min(now + 125, shadeBy);
+    clearTimeout(shadeTimer);
+    shadeTimer = setTimeout(wakeShade, Math.ceil(Math.max(0, shadeAfter - now)));
+    wake();
+  };
+  const reportError = () => {
+    if (!opened || !onTileError || reportQueued || gone()) return;
+    reportQueued = true;
+    queueMicrotask(() => {
+      reportQueued = false;
+      const failed = Boolean(selectionFailed || buildingStream?.status().failed.length);
+      if (!gone() && failed !== tileError) { tileError = failed; onTileError(failed); }
+    });
+  };
+  const updateDemand = () => {
+    if (!buildingStream || assembling) return;
+    nextFocus.set(goal.x, look.y, goal.z);
+    const { ranked, warm } = demandFor(demand, camera, look, nextFocus, city.far.value * 1.25);
+    buildingStream.update(ranked, warm);
+  };
+  const loadSquare = async (key: string, signal: AbortSignal) => {
+    const spot = squareByKey.get(key)!;
+    return readSquare(await get<Rows>(`${within}/${key}.json`, undefined, { signal, integrity: spot.integrity }));
+  };
+  const mountSquare = (key: string, rows: Rows) => {
+    const mounted = city.mountSquare(squareByKey.get(key)!, rows, opened && !still);
+    held.set(key, { rows, mounted });
+    closeUp(rows);
+    squaresChanged();
+    return { bytes: mounted.bytes, dispose() {
+      // Completed squares now belong to the whole map, instead of either loader.
+      if (whole) return;
+      held.delete(key);
+      dropCloseUp(rows);
+      mounted.dispose();
+      squaresChanged();
+    } };
+  };
+  const whenSettled = (controller: Controller, showBaseAfter?: number) => new Promise<void>((resolve) => {
+    const finish = () => { clearTimeout(timer); settled = () => {}; life.signal.removeEventListener("abort", finish); resolve(); };
+    const timer = showBaseAfter ? setTimeout(finish, showBaseAfter) : undefined;
+    settled = () => { if (!controller.status().pending.length) finish(); };
+    if (gone()) finish();
+    else { life.signal.addEventListener("abort", finish, { once: true }); settled(); }
+  });
+  const change = () => { settled(); reportError(); wake(); };
+
+  /** Keep the loaded squares and fetch only what is missing. Walking starts after every square is here. */
+  const complete = (): Promise<void> => {
+    if (gone()) return Promise.reject(life.signal.reason);
+    if (!buildingStream) return coming?.whole.then(() => {}) ?? Promise.resolve();
+    return (completing ??= (async () => {
+      assembling = true;
+      const current = buildingStream!;
+      current.update(current.status().active.map((key) => ({ key, bytes: held.get(key)!.mounted.bytes })), []);
+      const missing = spots!.filter((spot) => !held.has(spot.key)).map(({ key, bytes }) => ({ key, bytes: bytes ?? 6_000_000 }));
+      const loader = stream({ budget: Infinity, load: loadSquare, mount: mountSquare, change });
+      finishingStream = loader;
+      const rebuilt: Mounted[] = [];
+      try {
+        loader.update(missing, []);
+        await whenSettled(loader);
+        life.signal.throwIfAborted();
+        const failed = loader.status().failed;
+        if (failed.length) {
+          const { rows } = await fromWhole(true);
+          for (const key of failed) {
+            life.signal.throwIfAborted();
+            const piece = rows.get(key);
+            if (!piece) throw new Error(`${key} is missing.`);
+            rebuilt.push(mountSquare(key, piece));
+            await breath();
+          }
+        }
+        life.signal.throwIfAborted();
+        if (held.size !== spots!.length) throw new Error("The complete map could not be loaded.");
+        whole = true;
+        buildingStream = null;
+        current.dispose();
+        shade();
+      } catch (error) {
+        for (const square of rebuilt) square.dispose();
+        throw error;
+      } finally {
+        finishingStream = null;
+        loader.dispose();
+        assembling = false;
+        if (!whole) squaresChanged();
+        reportError();
+        wake();
+      }
+    })().finally(() => { completing = null; }));
+  };
 
   const fingers = new Map<number, [number, number]>();
   let walked = 0, doing: "tilt" | "pinch" | null = null, began: [number, number][] = [];
@@ -386,41 +620,85 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   view.addEventListener("wheel", (e) => { e.preventDefault(); goal.distance *= Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.0035)); nudge(); }, { passive: false });
   const sizes = new ResizeObserver(() => { resize(); wake(); });
   sizes.observe(box);
-  const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); else cancelAnimationFrame(frame); });
+  const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); else { cancelAnimationFrame(frame); frame = 0; } });
   watch.observe(box);
   resize();
-  let shown = false, shadedAt = 0;
-  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  const load = async (key: string) => {
-    const first = early.get(key);
-    early.delete(key);
-    if (!whole) for (const wait of [0, 1000, 3000]) {
-      await pause(wait);
-      try { return await (wait || !first ? get<Rows>(`${within}/${key}.json`) : first); } catch { /* Tried again, and then taken from the whole map. */ }
-    }
-    const rows = (await fromWhole()).rows.get(key);
-    if (!rows) throw new Error(`${key} is missing.`);
-    return rows;
+  let disposed = false;
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    buildingStream?.dispose();
+    finishingStream?.dispose();
+    clearTimeout(shadeTimer);
+    for (const { mounted } of held.values()) mounted.dispose();
+    held.clear();
+    coming?.stop();
+    person?.leave();
+    cancelAnimationFrame(frame);
+    sizes.disconnect();
+    watch.disconnect();
+    glow.removeFromParent();
+    edge.removeFromParent();
+    glow.geometry.dispose();
+    glow.material.dispose();
+    edge.geometry.dispose();
+    edge.material.dispose();
+    close?.dispose();
+    city.dispose();
+    renderer.dispose();
+    box.remove();
   };
-  const steps = (spot: Spot, rows: Rows) => [...city.square(spot, rows, shown && !still), () => {
-    here.push(rows);
-    closeUp(rows);
-    if (!shown) return;
-    if (performance.now() - shadedAt > 2500) { city.shade(); shadedAt = performance.now(); }
-    wake();
-  }];
-  await breath();
-  const coming = bringIn({ spots: spots!, load, steps, first: city.first(), eye: () => eyeOf(goal, width, height), gone });
-  await coming.opening;
-  shown = true;
-  shadedAt = performance.now();
-  void coming.whole.then(() => { if (gone()) return; city.shade(); nameBusinesses(); wake(); });
-  if (gone()) { coming.stop(); sizes.disconnect(); watch.disconnect(); city.dispose(); renderer.dispose(); box.remove(); throw new Error("Closed before it opened."); }
-  view.addEventListener("webglcontextrestored", () => { city.restore(renderer, wake); wake(); });
-  await city.load(renderer, wake, breath);
-  await breath();
+  try {
+    if (streaming) {
+      for (const step of city.first()) { step(); await breath(); life.signal.throwIfAborted(); }
+      buildingStream = stream({ budget: city.closeUp.small ? 90_000_000 : 150_000_000, load: loadSquare, mount: mountSquare, change });
+      aim();
+      city.far.value = Math.max(hazeAt(cam.distance), park ? CLEAR : 0);
+      updateDemand();
+      // A stalled connection must not hold the usable ground map behind every retry.
+      await whenSettled(buildingStream, 2500);
+      life.signal.throwIfAborted();
+      nameBusinesses();
+    } else {
+      let shown = false, shadedAt = 0;
+      const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      const load = async (key: string) => {
+        const first = early.get(key);
+        early.delete(key);
+        if (!local) for (const wait of [0, 1000, 3000]) {
+          await pause(wait);
+          try { return await (wait || !first ? get<Rows>(`${within}/${key}.json`) : first); } catch { life.signal.throwIfAborted(); }
+        }
+        const rows = (await localSquares()).rows.get(key);
+        if (!rows) throw new Error(`${key} is missing.`);
+        return rows;
+      };
+      const steps = (spot: Spot, rows: Rows) => [...city.square(spot, rows, shown && !still), () => {
+        here.push(rows);
+        closeUp(rows);
+        if (!shown) return;
+        if (performance.now() - shadedAt > 2500) { city.shade(); shadedAt = performance.now(); }
+        wake();
+      }];
+      await breath();
+      coming = bringIn({ spots: spots!, load, steps, first: city.first(), eye: () => eyeOf(goal, width, height), gone });
+      await coming.opening;
+      shown = true;
+      shadedAt = performance.now();
+      void coming.whole.then(() => { if (gone()) return; city.shade(); nameBusinesses(); wake(); });
+    }
+    life.signal.throwIfAborted();
+    view.addEventListener("webglcontextrestored", () => { city.restore(renderer, wake); wake(); });
+    await city.load(renderer, wake, breath);
+    await breath();
+    life.signal.throwIfAborted();
+  } catch (error) {
+    dispose();
+    throw error;
+  }
   opened = true;
-  closeUp({ b: [], p: [], t: [] });
+  reportError();
+  closeUp();
   void factsLoaded();
   wake();
   view.style.opacity = "1";
@@ -428,7 +706,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   return {
     place, facts, edits, sights: parkSights,
     /** Settles when every part of the map is here, not only what is in view. */
-    async complete() { await coming.whole; },
+    complete,
+    /** Which streamed squares are mounted, waiting, or need a retry. */
+    tileStatus: () => buildingStream?.status() ?? null,
+    retryTiles() { buildingStream?.retry(); if (selectionFailed) select(selectionFailed, true); },
     zoom(by: number) { goal.distance *= by; nudge(); },
     turn() { goal.angle += Math.PI / 4; nudge(); },
     tilt() { goal.rise = goal.rise > 0.9 ? home.rise : goal.rise > 0.5 ? 1.3 : 0.7; nudge(); },
@@ -444,7 +725,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     weather(w: "rain" | "snow" | null) { city.setWeather(w); wake(); },
     /** Puts a person in the city, on the street nearest to a spot, to the place's own starting spot, or to the middle of the view if someone has moved it. Facing is a compass direction in degrees. */
     async explore(folder: string, avatar: string, at?: [lat: number, lon: number], facing = 0) {
-      const [{ explorer }] = await Promise.all([import("./explore/index.ts"), coming.whole]), own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
+      const [{ explorer }] = await Promise.all([import("./explore/index.ts"), complete()]), own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
+      if (gone()) return null;
       select(null);
       const next = await explorer({ city, renderer, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
       // The map was closed while the person loaded.
@@ -477,18 +759,6 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       city.close(false);
       resize(); wake();
     },
-    remove() {
-      coming.stop();
-      person?.leave();
-      cancelAnimationFrame(frame);
-      sizes.disconnect();
-      watch.disconnect();
-      glow.geometry.dispose();
-      edge.geometry.dispose();
-      close?.dispose();
-      city.dispose();
-      renderer.dispose();
-      box.remove();
-    },
+    remove() { life.abort(); dispose(); },
   };
 }

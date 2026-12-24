@@ -7,11 +7,12 @@ import { pitched } from "./parts.ts";
 /** What one square of the map holds. A building's number decides its colors and windows, so it stays the same whichever square it is in. */
 export type Rows = { b: [number: number, id: string | 0, height: number, ...ring: number[]][]; p: Part[]; /** Buildings that were given a pitched roof. */ t: Part[]; /** Light landmarks, each with its place in the whole list. */ m?: [number: number, model: Model][]; /** How much is known about each building, where that is more than nothing. */ k?: Record<string, number> };
 /** Where a square is: its name, then west, south, east and north in half meters, then how high it reaches in meters. `d` and `o` list its raised roads and their posts. */
-export type Spot = { key: string; box: [number, number, number, number]; high: number; d?: number[]; o?: number[] };
-export type Squares = { /** Changes whenever the map does, so an old and a new file are never mixed. */ made: string; spots: Spot[] };
+export type Spot = { key: string; box: [number, number, number, number]; high: number; d?: number[]; o?: number[]; integrity?: string; bytes?: number };
+export type Squares = { /** Changes whenever the map does, so an old and a new file are never mixed. */ made: string; spots: Spot[]; stream?: boolean; baseIntegrity?: string; sceneIntegrity?: string };
 
 /** The widest and the narrowest square, in half meters, and how many numbers one may hold before it is divided. */
 const WIDEST = 8000, NARROWEST = 1000, MOST = 60_000;
+const STREAM_NARROWEST = 500, STREAM_MOST = 30_000;
 
 /** The number of every building in the list. `gone` holds the ones that were taken out. */
 export function numbersOf(count: number, gone: number[] = []) {
@@ -24,7 +25,7 @@ export function numbersOf(count: number, gone: number[] = []) {
 }
 
 /** Divides a map into squares, so the ones in view can load first. Busy areas get smaller squares. What is left over, such as streets and water, stays in `base`. */
-export function cut(data: SceneData, tiles?: string[], known: (id: string | 0) => number = () => 0): { base: SceneData; spots: Spot[]; rows: Map<string, Rows> } {
+export function cut(data: SceneData, tiles?: string[], known: (id: string | 0) => number = () => 0, stream = false): { base: SceneData; spots: Spot[]; rows: Map<string, Rows> } {
   const { flat, tiled } = tiles ? pitched(data.buildings, tiles) : { flat: data.buildings, tiled: [] as Part[] }, numbers = numbersOf(flat.length, data.gone);
   type Thing = { x: number; y: number; size: number; box: [number, number, number, number]; high: number; put: (rows: Rows, spot: Spot) => void };
   const things: Thing[] = [];
@@ -38,9 +39,16 @@ export function cut(data: SceneData, tiles?: string[], known: (id: string | 0) =
   for (const [list, into] of [[data.parts ?? [], "p"], [tiled, "t"]] as const) {
     const groups = new Map<number, Part[]>();
     for (const p of list) { const g = groups.get(p[8]); if (g) g.push(p); else groups.set(p[8], [p]); }
-    for (const g of groups.values()) add(g.flatMap((p) => p.slice(10) as number[]), 2, Math.max(...g.map((p) => p[0])) / 2, g.reduce((n, p) => n + p.length * 2, 0), (r) => r[into].push(...g));
+    for (const g of groups.values()) add(g.flatMap((p) => p.slice(10) as number[]), 2, Math.max(...g.map((p) => p[0])) / 2, g.reduce((n, p) => n + p.length * (stream && p[2] === 2 ? 8 : 2), 0), (r) => r[into].push(...g));
   }
-  (data.decks ?? []).forEach(([, ...line], i) => add(line, 3, Math.max(0, ...line.filter((_, k) => k % 3 === 2)) / 2, line.length * 2, (_, s) => (s.d ??= []).push(i)));
+  (data.decks ?? []).forEach(([width, ...line], i) => {
+    let size = line.length * 2;
+    // Raised road edges may add low walls every 12 meters, regardless of how few points the road has.
+    if (stream && width >= 2) for (let j = 3; j < line.length; j += 3) {
+      size += 8 * Math.max(1, Math.ceil(Math.hypot(line[j] - line[j - 3], line[j + 1] - line[j - 2], line[j + 2] - line[j - 1]) / 24));
+    }
+    add(line, 3, Math.max(0, ...line.filter((_, k) => k % 3 === 2)) / 2, size, (_, s) => (s.d ??= []).push(i));
+  });
   (data.posts ?? []).forEach((post, i) => add(post.slice(0, 2), 2, post[2] / 2, 12, (_, s) => (s.o ??= []).push(i)));
 
   (data.models ?? []).forEach((m, i) => {
@@ -53,12 +61,15 @@ export function cut(data: SceneData, tiles?: string[], known: (id: string | 0) =
   const spots: Spot[] = [], rows = new Map<string, Rows>();
   const divide = (list: Thing[], size: number, x: number, y: number) => {
     if (!list.length) return;
-    if (size > NARROWEST && list.reduce((n, t) => n + t.size, 0) > MOST) {
+    const total = list.reduce((n, t) => n + t.size, 0);
+    if (size > (stream ? STREAM_NARROWEST : NARROWEST) && total > (stream ? STREAM_MOST : MOST)) {
       const half = size / 2;
       for (const i of [0, 1]) for (const j of [0, 1]) divide(list.filter((t) => Number(t.x >= (x * 2 + 1) * half) === i && Number(t.y >= (y * 2 + 1) * half) === j), half, x * 2 + i, y * 2 + j);
       return;
     }
     const spot: Spot = { key: `${size}_${x}_${y}`, box: [Infinity, Infinity, -Infinity, -Infinity], high: 0 }, own: Rows = { b: [], p: [], t: [] };
+    // ponytail: budget from shape sizes with padding for generated corners. Measure compact buffers if this estimate gets too loose.
+    if (stream) spot.bytes = total * 176;
     for (const t of list) {
       t.put(own, spot);
       spot.box = [Math.min(spot.box[0], t.box[0]), Math.min(spot.box[1], t.box[1]), Math.max(spot.box[2], t.box[2]), Math.max(spot.box[3], t.box[3])];
