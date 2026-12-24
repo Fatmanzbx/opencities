@@ -311,3 +311,33 @@ test('a square finishing during teardown is released exactly once', async t => {
   assert.equal(drops, 1);
   assert.deepEqual(tiles.status().active, []);
 });
+
+test('recovery clears failures outside demand without restarting a hidden request', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const tiles = fixture(t);
+  assert.equal(tiles.retry(), false);
+  assert.equal(tiles.changes(), 0);
+  tiles.update(demands('offscreen'), []);
+  await setImmediate();
+  for (const [index, delay] of [1000, 3000, 0].entries()) {
+    tiles.requests[index].reject(new Error('offline'));
+    await setImmediate();
+    if (delay) {
+      t.mock.timers.tick(delay);
+      await setImmediate();
+    }
+  }
+  assert.deepEqual(tiles.status().failed, ['offscreen']);
+  tiles.update([], []);
+  assert.deepEqual(tiles.status().failed, []);
+  const before = tiles.changes();
+  assert.equal(tiles.retry(), true);
+  await setImmediate();
+  assert.equal(tiles.changes(), before);
+  assert.equal(tiles.requests.length, 3);
+  assert.equal(tiles.retry(), false);
+  tiles.update(demands('offscreen'), []);
+  await setImmediate();
+  assert.equal(tiles.keys().at(-1), 'offscreen');
+  assert.equal(tiles.requests.length, 4);
+});

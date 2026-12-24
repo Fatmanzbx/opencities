@@ -46,7 +46,12 @@ test("scenery pins a destination without releasing live trees, retries failed ce
     assert.equal(calls.get(far), 3);
     assert.equal(scenery.trees(), original);
     assert.deepEqual(scenery.status().active, [near]);
-    scenery.retry();
+    scenery.cancelTreesPrep();
+    assert.deepEqual(scenery.status().failed, []);
+    assert.equal(scenery.retry(), true);
+    await setImmediate();
+    assert.equal(calls.get(far), 3);
+    assert.equal(scenery.treesReady(elsewhere.x, elsewhere.z), false);
     await until(() => scenery.status().active.includes(far));
     assert.equal(scenery.treesReady(elsewhere.x, elsewhere.z), true);
     assert.notEqual(scenery.trees(), original);

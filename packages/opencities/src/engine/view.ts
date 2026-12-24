@@ -825,11 +825,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   wake();
   view.style.opacity = "1";
   if (streaming) window.addEventListener("online", () => {
-    const buildingsFailed = buildingStream?.status().failed.length;
-    const sceneryFailed = city.sceneryStatus().failed.length;
-    if (!buildingsFailed && !sceneryFailed) return;
-    if (buildingsFailed) buildingStream?.retry();
-    if (sceneryFailed) city.retryScenery();
+    // A failed key can be outside current demand but still blocked on the next visit.
+    const buildingsRetried = buildingStream?.retry();
+    const sceneryRetried = city.retryScenery();
+    if (!buildingsRetried && !sceneryRetried) return;
     reportError();
     wake();
   }, { signal: life.signal });
