@@ -91,9 +91,13 @@ if (!preview) {
 }
 // Walking is in files of its own, so a site that only shows a map never downloads it.
 if (!preview) rmSync(join(output, "viewer"), { recursive: true, force: true });
-const entryPoints = { opencities: join(root, "packages/opencities/src/engine/index.ts"), ...(preview && { trip: join(example, "trip.mjs"), drive: join(example, "drive.mjs") }) };
+const entryPoints = { opencities: join(root, "packages/opencities/src/engine/index.ts"), ...(preview && { trip: join(example, "trip.mjs") }) };
 await build({ entryPoints, bundle: true, splitting: true, minify: true, format: "esm", target: "es2022", outdir: output, chunkNames: "viewer/[name]-[hash]", logLevel: "warning" });
 if (preview) {
+  // A 502 on a static dependency otherwise strands the car before Retry exists.
+  // Bundle the driving example independently. Its map squares still stream.
+  await build({ entryPoints: { drive: join(example, "drive.mjs") }, bundle: true, minify: true,
+    format: "esm", target: "es2022", outdir: output, logLevel: "warning" });
   for (const file of ["index.html", "drive.html"]) cpSync(join(example, file), join(output, file));
   cpSync(join(site, "public/drive/car.bin"), join(output, "car.bin"));
   const { writeProfile } = await import("../../examples/bay/profile.mjs");

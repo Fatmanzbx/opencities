@@ -80,5 +80,20 @@ header{top:8px}.card{padding:8px 12px;max-width:230px}.card small{display:none}h
   <div><button id="left" aria-label="Steer left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4l7-7M4 12l7 7"/></svg></button><button id="right" aria-label="Steer right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16l-7-7m7 7-7 7"/></svg></button></div>
   <div><button id="brake">Brake</button><button id="gas">Gas</button></div>
 </footer>
-<script type="module" src="./drive.js"></script>
+<script type="module">
+// A failed import stays failed under the same URL for the life of the page.
+try {
+  await import("./drive.js");
+} catch {
+  try {
+    await import("./drive.js?retry");
+  } catch {
+    document.getElementById("message").textContent = "Couldn’t load the driving controls.";
+    const retry = document.getElementById("retry");
+    retry.hidden = false;
+    retry.onclick = () => location.reload();
+    window.addEventListener("online", () => location.reload(), {once:true});
+  }
+}
+</script>
 </body></html>

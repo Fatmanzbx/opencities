@@ -41,6 +41,7 @@ Keep the server running. From another terminal in the repository root:
 node --test examples/bay/*.test.mjs packages/opencities/tests/{area-window,bay-route}.test.mjs
 CHANNEL=chrome node site/scripts/check-bay.mjs
 CHANNEL=chrome DESKTOP=1 node site/scripts/check-bay.mjs
+CHANNEL=chrome node site/scripts/check-bay-start.mjs
 CHANNEL=chrome node site/scripts/check-drive.mjs
 CHANNEL=chrome DESKTOP=1 HEALTHY=1 BLOCK_OAKLAND=1 node site/scripts/check-drive.mjs
 CHANNEL=chrome node examples/bay/compare.mjs
