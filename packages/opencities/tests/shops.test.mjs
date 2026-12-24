@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import * as THREE from "three";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { flatten } from "../src/engine/data.ts";
@@ -8,7 +9,7 @@ import { worldOf } from "../src/engine/explore/collide.ts";
 import { nowIn, openNow, readHours } from "../src/engine/explore/hours.ts";
 import { signalsNear, streetOf } from "../src/engine/explore/posts.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
-import { hang } from "../src/engine/explore/shops.ts";
+import { hang, shopsOf } from "../src/engine/explore/shops.ts";
 
 const at = (hours, day, h, m = 0) => openNow(readHours(hours), [day, h * 60 + m]);
 test("opening hours", () => {
@@ -54,3 +55,41 @@ test("traffic lights stand beside a crossing, facing the drivers, and take turns
   assert.equal(signalsNear(roadsOf([[6, -400, 0, 400, 0], [6, 0, -400, 0, 400]]), 0, 0, 100).length, 0);
 });
 test("a lamp knows its own street", () => assert.equal(streetOf(roadsOf([[12, -400, 0, 400, 0], [6, 0, -400, 0, 400]]), [30, 8, 6, 12]).road, 0));
+
+function signFixture(t, centers) {
+  t.mock.method(performance, "now", () => 0);
+  const pen = { measureText: (text) => ({ width: text.length * 10 }), fillRect() {}, strokeRect() {}, fillText() {} };
+  const doc = globalThis.document;
+  globalThis.document = { createElement: () => ({ getContext: () => pen }) };
+  t.after(() => { if (doc) globalThis.document = doc; else delete globalThis.document; });
+  const renderer = { initTexture() {}, copyTextureToTexture() {} }, ground = () => 0, noRoof = () => -Infinity;
+  const blocks = solidsOf({ buildings: centers.map((x) => [`w${x}`, 20, 2 * x - 15, -15, 2 * x + 15, -15, 2 * x + 15, 15, 2 * x - 15, 15]) }, ground, true);
+  const world = worldOf([], ground, []), roads = roadsOf([[12, -100, -45, 220, -45]]);
+  const file = { shops: centers.map((x) => ({ id: `n${x}`, kind: "cafe", name: "Cafe", at: [x, 0] })), timeZone: "UTC" };
+  const shops = shopsOf(new THREE.Scene(), world, roads, file, (at) => at, {}, true);
+  t.after(() => shops.dispose());
+  const follow = (solids) => { world.setSolids(solids, noRoof); shops.follow(renderer, 0, 20, solids); };
+  return { shops, blocks, follow };
+}
+
+test("a streamed shop sign follows its wall arriving, leaving and returning", (t) => {
+  const { shops, blocks, follow } = signFixture(t, [0]);
+  follow([]);
+  assert.equal(shops.count(), 0);
+  follow(blocks);
+  assert.equal(shops.count(), 1);
+  follow([]);
+  assert.equal(shops.count(), 0);
+  follow(blocks);
+  assert.equal(shops.count(), 1);
+});
+
+test("a sign waiting for the next frame loses its wall before it can be drawn", (t) => {
+  const { shops, blocks, follow } = signFixture(t, [0, 22, 44, 84]);
+  follow(blocks);
+  assert.equal(shops.count(), 3);
+  follow(blocks.slice(0, 3));
+  assert.equal(shops.count(), 3);
+  follow(blocks);
+  assert.equal(shops.count(), 4);
+});

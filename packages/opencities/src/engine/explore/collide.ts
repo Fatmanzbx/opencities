@@ -22,7 +22,12 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
   const put = <T>(into: Map<string, T[]>, thing: T, x0: number, z0: number, x1: number, z1: number) => {
     for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) { const k = `${i},${j}`, l = into.get(k); if (l) l.push(thing); else into.set(k, [thing]); }
   };
-  for (const s of solids) put(walls, s, s.box.min.x - 2, s.box.min.z - 2, s.box.max.x + 2, s.box.max.z + 2);
+  const setSolids = (current: Solid[], roofAt: typeof roof) => {
+    roof = roofAt;
+    walls.clear();
+    for (const s of current) put(walls, s, s.box.min.x - 2, s.box.min.z - 2, s.box.max.x + 2, s.box.max.z + 2);
+  };
+  setSolids(solids, roof);
   // Anything thinner than 2 meters is a cable.
   for (const [width, ...l] of decks) if (width >= 2) for (let i = 0; i + 5 < l.length; i += 3) {
     const p = { ax: l[i] / 2, az: -l[i + 1] / 2, ay: l[i + 2] / 2, bx: l[i + 3] / 2, bz: -l[i + 4] / 2, by: l[i + 5] / 2, half: width / 2 + 0.8 };
@@ -42,7 +47,7 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
   };
 
   return {
-    ground,
+    ground, setSolids,
     /** The highest thing under someone's feet: the ground, a roof or a bridge. */
     floor(x: number, y: number, z: number) {
       let up = ground(x, z);
