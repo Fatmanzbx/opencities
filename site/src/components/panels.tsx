@@ -122,6 +122,8 @@ export function PickedPanel({ picked, place }: { picked: Picked; place: Listed }
         {web(f.website) && <Out href={web(f.website)!}>Website</Out>}
         {f.wikidata && /^Q\d+$/.test(f.wikidata) && <Out href={`https://www.wikidata.org/wiki/${f.wikidata}`}>Wikidata</Out>}
       </p>
+      {edit?.shapeSources?.length ? <p>Shape from {edit.shapeSources.map((s, i) => <span key={s}>{i > 0 && ", "}<Out href={s}>{new URL(s).hostname.replace("www.", "")}</Out></span>)}</p> : null}
+      {edit?.notes && <p className="text-muted">{edit.notes}</p>}
       {edit && <p>Improved by <Out href={`https://github.com/${encodeURIComponent(edit.by)}`}>{edit.by}</Out></p>}
       <h3 className="mt-2 text-xl font-extrabold">Improve this building</h3>
       <Copy label="Copy the prompt" text={promptFor("building", { place, building: { id, name, at: picked.at } })} />

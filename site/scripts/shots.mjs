@@ -1,4 +1,6 @@
-// Takes pictures of the running site: node scripts/shots.mjs OUT_FOLDER
+// Takes pictures of the running site.
+//   node site/scripts/shots.mjs OUT_FOLDER                         every city and page
+//   node site/scripts/shots.mjs OUT_FOLDER us/chicago/w380868216   one building, from four sides
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
 
@@ -15,7 +17,15 @@ const open = async (size, path, extra = {}) => {
 };
 const loaded = async (page) => { await page.getByRole("status").waitFor({ state: "detached", timeout: 40_000 }); await page.waitForTimeout(4500); };
 const big = { width: 1440, height: 900 }, phone = { width: 390, height: 844 };
-await Promise.all([
+if (process.argv[3]) {
+  const at = process.argv[3].lastIndexOf("/"), page = await open({ width: 1440, height: 900 }, `/?place=${process.argv[3].slice(0, at)}&building=${process.argv[3].slice(at + 1)}`);
+  await loaded(page);
+  for (const side of [1, 2, 3, 4]) {
+    await page.screenshot({ path: `${out}/side-${side}.png` });
+    for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Turn" }).click();
+    await page.waitForTimeout(1800);
+  }
+} else await Promise.all([
   ...["us/chicago", "us/washington", "us/san-francisco", "us/scottsdale", "us/hanover"].map(async (id) => { const p = await open(big, `/?place=${id}`); await loaded(p); await p.screenshot({ path: `${out}/${id.slice(3)}.png` }); }),
   (async () => {
     const p = await open(big, "/");

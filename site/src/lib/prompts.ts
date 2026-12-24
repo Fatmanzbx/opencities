@@ -7,9 +7,9 @@ const start = `Set up first:
 1. If you are not already in the OpenCities repo, fork and clone it: gh repo fork william-wei-zhu/opencities --clone (or clone ${REPO} if I have no GitHub login yet).
 2. Read AGENTS.md. It has the file formats, the style standard and the rules on sources.
 3. Run npm install.`;
-const finish = `Before you finish:
+const finish = (building?: string) => `Before you finish:
 1. Run npm run check and fix everything it lists.
-2. Run npm run dev, open http://localhost:3517 and look at the result. Compare it with what your sources say.
+2. Run npm run dev (again after every edit), open http://localhost:3517 and look at the result. Compare it with what your sources say.${building ? " For close-up pictures: node site/scripts/shots.mjs pictures " + building : ""}
 3. Show me what you made and where each fact came from. Once I agree, open a pull request.
 
 Never copy or trace anything from Google Maps, Google Earth, Street View or Apple Maps. If you can't find a source for a fact, leave it out.`;
@@ -49,7 +49,7 @@ export function promptFor(job: Job, { place, subject, building }: About) {
 2. Make the change, keeping it as fast as it is now on a phone.
 3. Take before and after pictures of three cities for the pull request.`,
   };
-  return [task[job], start, steps[job], finish].join("\n\n");
+  return [task[job], start, steps[job], finish(job === "building" && place && building ? `${place.id}/${building.id}` : undefined)].join("\n\n");
 }
 
 export const usePrompt = (place: { id: string; name: string }, idea?: string) => `Help me use a 3D city from OpenCities in my project${idea?.trim() ? `: ${idea.trim()}` : ""}.

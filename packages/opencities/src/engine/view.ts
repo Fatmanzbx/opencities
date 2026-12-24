@@ -83,6 +83,11 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
 
   // The chosen building, and tags for businesses.
   const glow = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: "#ffd21f", transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }));
+  const edge = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: "#ffd21f", transparent: true, depthWrite: false }));
+  let chosenAt = 0;
+  edge.renderOrder = 23;
+  edge.visible = false;
+  city.scene.add(edge);
   glow.renderOrder = 22;
   glow.visible = false;
   city.scene.add(glow);
@@ -102,12 +107,16 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (chosen) { chosen.node.remove(); tags.splice(tags.indexOf(chosen), 1); chosen = null; }
     const mine = b ? solids.filter((s) => s.id === b) : [];
     glow.visible = mine.length > 0;
+    edge.visible = glow.visible;
     glow.geometry.dispose();
+    edge.geometry.dispose();
     if (b && mine.length) {
       glow.geometry = shell(mine);
+      edge.geometry = new THREE.EdgesGeometry(glow.geometry, 30);
+      chosenAt = performance.now();
       const all = mine.reduce((o, s) => o.union(s.box), new THREE.Box3()), c = all.getCenter(new THREE.Vector3()), name = edits.buildings[b]?.name ?? facts[b]?.name;
       if (name) chosen = tagAt(name, new THREE.Vector3(c.x, all.max.y + 6, c.z), "#ffd21f");
-      if (fly) Object.assign(goal, { x: c.x, z: c.z, distance: Math.min(goal.distance, Math.max(420, all.max.y * 4)) });
+      if (fly) Object.assign(goal, { x: c.x, z: c.z, distance: Math.min(goal.distance, Math.max(150, all.getSize(new THREE.Vector3()).length() * 2)) });
       const lat = place.center[0] - c.z / 111320, lon = place.center[1] + c.x / (111320 * Math.cos((place.center[0] * Math.PI) / 180));
       onPick?.({ type: "building", id: b, known: howKnown(b, facts, edits), facts: facts[b] ?? {}, edit: edits.buildings[b], at: [Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6] });
     } else onPick?.(null);
@@ -170,6 +179,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     city.follow(camera.position, look, cam.distance);
     city.settle(still ? 1 : Math.min(1, dt * 2.6));
     city.update(still ? 0 : dt);
+    // The highlight fades to an outline, so the building's own colors show.
+    glow.material.opacity = still ? 0 : 0.42 * Math.max(0, Math.min(1, 2.2 - (now - chosenAt) / 900));
+    edge.material.opacity = still ? 0.6 : Math.max(0.3, Math.min(1, 3 - (now - chosenAt) / 1200));
     renderer.render(city.scene, camera);
     placeTags();
     if (!still && visible) frame = requestAnimationFrame(draw);
@@ -260,6 +272,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       sizes.disconnect();
       watch.disconnect();
       glow.geometry.dispose();
+      edge.geometry.dispose();
       city.dispose();
       renderer.dispose();
       box.remove();

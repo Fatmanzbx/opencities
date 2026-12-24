@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { CONTRIBUTED } from "./data.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { footing, type Ground } from "./hills.ts";
 import { FACADE } from "./shaders.ts";
@@ -6,7 +7,7 @@ import { FACADE } from "./shaders.ts";
 /** One real section of a building, as OpenStreetMap or a contributor describes it. Heights are half meters. */
 export type Part = [top: number, base: number, roof: number, rise: number, turn: number, look: number, wall: string, roofColor: string, group: number, id: string | 0, ...ring: number[]];
 const ROOF = { point: 1, dome: 2, gable: 3, slope: 4 };
-const LOOKS = [null, FACADE.glass, FACADE.ribbon, FACADE.plain];
+const LOOKS = [null, FACADE.glass, FACADE.ribbon, FACADE.plain, FACADE.punched];
 
 /** Gives small, simple, low buildings a pitched tile roof. Typical of the place, not recorded for each building. */
 export function pitched(buildings: [id: string | 0, height: number, ...ring: number[]][], tiles: string[]) {
@@ -35,7 +36,9 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
 
   // Sections of one building share its footing, or they would step apart on a slope.
   const outlines = new Map<number, THREE.Vector2[]>(), feet = new Map<number, ReturnType<typeof footing>>();
-  for (const p of parts) outlines.set(p[8], [...(outlines.get(p[8]) ?? []), ...pairs(p.slice(10) as number[])]);
+  // Contributed towers don't count, so adding one never moves the building.
+  for (const p of parts) if (p[8] < CONTRIBUTED || !p[1]) outlines.set(p[8], [...(outlines.get(p[8]) ?? []), ...pairs(p.slice(10) as number[])]);
+  for (const p of parts) if (!outlines.has(p[8])) outlines.set(p[8], pairs(p.slice(10) as number[]));
   for (const [group, ring] of outlines) feet.set(group, footing(ground, ring));
 
   for (const [top2, base2, roof, rise2, turn, look, wallColor, roofColor, group, id, ...flat] of parts) {

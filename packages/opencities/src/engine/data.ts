@@ -9,23 +9,26 @@ export type Facts = { name?: string; height?: number; floors?: number; year?: st
 /** One fact a contributor added, with where it came from and when they looked. */
 export type Checked = { value: string | number; source: string; checked: string };
 /** One piece of a building's shape. Meters, and corners as [latitude, longitude]. */
-export type Section = { outline: [lat: number, lon: number][]; base?: number; top: number; roof?: "flat" | "pointed" | "dome" | "gable" | "slope"; roofHeight?: number; slopeToward?: number; wall?: string; roofColor?: string; windows?: "auto" | "glass" | "bands" | "none" };
-export type BuildingEdit = { id: string; name: string; facts?: Record<string, Checked>; sections?: Section[]; by: string };
+export type Section = { outline: [lat: number, lon: number][]; base?: number; top: number; roof?: "flat" | "pointed" | "dome" | "gable" | "slope"; roofHeight?: number; slopeToward?: number; /** Which way a gable's ridge runs. */ ridge?: "long" | "short"; wall?: string; roofColor?: string; windows?: "auto" | "separate" | "glass" | "bands" | "none" };
+export type BuildingEdit = { id: string; name: string; facts?: Record<string, Checked>; sections?: Section[]; /** Pages the shape and colors came from. */ shapeSources?: string[]; /** What was estimated, in plain words. */ notes?: string; by: string };
 export type Business = { id: string; name: string; category: string; at: [lat: number, lon: number]; building?: string; address?: string; website: string; hours?: string; source: string; checked: string; by: string };
 export type Edits = { buildings: Record<string, BuildingEdit>; businesses: Business[] };
 
-export const flatten = ([lat0, lon0]: [number, number]) => ([lat, lon]: [number, number]) => [Math.round((lon - lon0) * 111320 * Math.cos((lat0 * Math.PI) / 180) * 2), Math.round((lat - lat0) * 111320 * 2)];
-const ROOF = { flat: 0, pointed: 1, dome: 2, gable: 3, slope: 4 }, WINDOWS = { auto: 0, glass: 1, bands: 2, none: 3 };
+export const flatten = ([lat0, lon0]: [number, number]) => ([lat, lon]: [number, number]) => [(lon - lon0) * 111320 * Math.cos((lat0 * Math.PI) / 180) * 2, (lat - lat0) * 111320 * 2];
+const ROOF = { flat: 0, pointed: 1, dome: 2, gable: 3, slope: 4 }, WINDOWS = { auto: 0, glass: 1, bands: 2, none: 3, separate: 4 };
+/** Contributed buildings are numbered from their map id, so one never changes when another is added. */
+export const CONTRIBUTED = 1_000_000;
+const numberOf = (id: string) => CONTRIBUTED + Number(id.slice(1)) + (id[0] === "r" ? 0.5 : 0);
 
 /** Puts contributors' building shapes in place of the ones from the open map. */
 export function applyEdits(scene: SceneData, edits: Edits, center: [number, number]): SceneData {
   const shaped = Object.values(edits.buildings).filter((b) => b.sections?.length), ids = new Set<string | 0>(shaped.map((b) => b.id));
   if (!shaped.length) return scene;
   const to = flatten(center);
-  const parts = shaped.flatMap((b, i) => b.sections!.map((s): Part => {
+  const parts = shaped.flatMap((b) => b.sections!.map((s): Part => {
     let ring = s.outline.map(to);
     if (THREE.ShapeUtils.area(ring.map(([x, y]) => new THREE.Vector2(x, y))) < 0) ring = ring.reverse();
-    return [Math.round(s.top * 2), Math.round((s.base ?? 0) * 2), ROOF[s.roof ?? "flat"], Math.round((s.roofHeight ?? 0) * 2), Math.round(s.slopeToward ?? 0), WINDOWS[s.windows ?? "auto"], s.wall ?? "", s.roofColor ?? "", 500_000 + i, b.id, ...ring.flat()];
+    return [s.top * 2, (s.base ?? 0) * 2, ROOF[s.roof ?? "flat"], (s.roofHeight ?? 0) * 2, s.roof === "gable" ? Number(s.ridge === "short") : Math.round(s.slopeToward ?? 0), WINDOWS[s.windows ?? "auto"], s.wall ?? "", s.roofColor ?? "", numberOf(b.id), b.id, ...ring.flat()];
   }));
   // Remember where the replaced blocks were, so every other building keeps its look.
   const gone = [...(scene.gone ?? [])], old = new Set(gone);

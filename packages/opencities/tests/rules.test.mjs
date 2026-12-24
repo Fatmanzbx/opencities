@@ -39,7 +39,7 @@ test("land lies on the left of a coastline", () => {
 const center = [40, -75], { from } = project(center), at = (x, y) => { const p = from([x, y]); return [p.lat, p.lon]; };
 const about = { center, reach: 1000, outlines: new Map([["w1", [tidy([[0, 0], [40, 0], [40, 40], [0, 40]])]]]) };
 const fact = (value) => ({ value, source: "https://example.org/a", checked: "2026-12-01" });
-const good = { id: "w1", name: "Hall", by: "someone", facts: { height: fact(20) }, sections: [{ outline: [at(0, 0), at(40, 0), at(40, 40), at(0, 40)], top: 20, wall: "#cdc3b1" }] };
+const good = { id: "w1", name: "Hall", by: "someone", facts: { height: fact(20) }, sections: [{ outline: [at(0, 0), at(40, 0), at(40, 40), at(0, 40)], top: 20, wall: "#cdc3b1" }], shapeSources: ["https://example.org/plan"] };
 
 test("contributed buildings", () => {
   assert.deepEqual(checkBuilding(good, "w1.json", about), []);
@@ -48,6 +48,9 @@ test("contributed buildings", () => {
   fails({ facts: { height: { ...fact(20), source: "https://maps.google.com/x" } } }, /can't be maps\.google\.com/);
   fails({ facts: { height: fact(60) } }, /shape is 20 m tall/);
   fails({ sections: [{ ...good.sections[0], outline: [at(400, 400), at(440, 400), at(440, 440)] }] }, /outside the real building/);
+  assert.deepEqual(checkBuilding({ ...good, sections: [good.sections[0], { ...good.sections[0], outline: [at(60, 10), at(69, 10), at(69, 20)] }] }, "w1.json", about), []);
+  fails({ sections: [{ ...good.sections[0], outline: [at(60, 10), at(72, 10), at(72, 20)] }] }, /outside the real building/);
+  fails({ shapeSources: undefined }, /shapeSources/);
   fails({ id: "w2" }, /isn't a building/);
   fails({ script: "x" }, /isn't a field/);
 });

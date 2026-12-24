@@ -1,7 +1,7 @@
 // Checks every place, building and business before a pull request. The same checks run on GitHub.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { area, inside, middle, project } from "./builder/geo.mjs";
+import { area, inside, project } from "./builder/geo.mjs";
 import { MIN_PEOPLE } from "./builder/places.mjs";
 
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[wr]\d+$/, NAME = /^[a-z0-9-]+$/;
@@ -20,13 +20,19 @@ const day = (v) => (DAY.test(v ?? "") && !Number.isNaN(Date.parse(v)) && Date.pa
 const spot = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) && Math.abs(v[0]) <= 90 && Math.abs(v[1]) <= 180;
 const text = (v, most) => typeof v === "string" && v.trim().length > 0 && v.length <= most;
 
+/** How far a point is from an outline, or 0 inside it. */
+const away = (p, ring) => (inside(p, ring) ? 0 : Math.min(...ring.map((a, i) => {
+  const b = ring[(i + 1) % ring.length], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+})));
+
 export function checkBuilding(b, file, { center, outlines }) {
   const bad = [], say = (m) => m && bad.push(m);
   if (!ID.test(b.id ?? "")) return ["\"id\" must be the building's map id, such as w123456"];
   if (file !== `${b.id}.json`) say(`the file must be named ${b.id}.json`);
   if (!text(b.name, 120)) say("needs a \"name\"");
   if (!text(b.by, 60)) say("needs \"by\", your GitHub username");
-  for (const k of Object.keys(b)) if (!["id", "name", "by", "facts", "sections"].includes(k)) say(`"${k}" isn't a field we use`);
+  for (const k of Object.keys(b)) if (!["id", "name", "by", "facts", "sections", "shapeSources", "notes"].includes(k)) say(`"${k}" isn't a field we use`);
   for (const [k, f] of Object.entries(b.facts ?? {})) {
     if (!FACTS.includes(k)) say(`"${k}" isn't a fact we keep. Use ${FACTS.join(", ")}`);
     if (typeof f?.value !== "number" && !text(f?.value, 200)) say(`${k} needs a "value"`);
@@ -37,18 +43,24 @@ export function checkBuilding(b, file, { center, outlines }) {
   const home = outlines.get(b.id);
   if (!home) say(`${b.id} isn't a building on this map`);
   if (b.sections && (!Array.isArray(b.sections) || b.sections.length > 400)) return [...bad, "\"sections\" must be a list of at most 400"];
-  const { to } = project(center);
+  if (b.notes !== undefined && !text(b.notes, 600)) say("\"notes\" must be text of at most 600 characters");
+  if (b.sections?.length && !b.shapeSources?.length) say("needs \"shapeSources\", a list of the pages its shape and colors came from");
+  if (b.shapeSources !== undefined && !Array.isArray(b.shapeSources)) say("\"shapeSources\" must be a list");
+  else for (const s of b.shapeSources ?? []) say(link(s, "each shape source"));
+  // Half meters from the center, like the map, but not rounded.
+  const kx = 111320 * Math.cos((center[0] * Math.PI) / 180) * 2;
   (b.sections ?? []).forEach((s, i) => {
     const at = `section ${i + 1}`;
     if (!Array.isArray(s.outline) || s.outline.length < 3 || s.outline.length > 200 || !s.outline.every(spot)) return say(`${at} needs an "outline" of 3 to 200 [latitude, longitude] corners`);
-    const ring = s.outline.map(([lat, lon]) => to({ lat, lon }));
-    if (Math.abs(area(ring)) < 0.5) say(`${at} has almost no area`);
-    if (home && !ring.every((p) => home.some((r) => inside(p, r) || Math.hypot(p[0] - middle(r)[0], p[1] - middle(r)[1]) < 2 * 15 + Math.max(...r.map((q) => Math.hypot(q[0] - middle(r)[0], q[1] - middle(r)[1])))))) say(`${at} sits more than 15 m outside the real building`);
+    const ring = s.outline.map(([lat, lon]) => [(lon - center[1]) * kx, (lat - center[0]) * 111320 * 2]);
+    if (Math.abs(area(ring)) / 4 < 0.02) say(`${at} is smaller than 0.02 square meters`);
+    if (home && !ring.every((p) => home.some((h) => away(p, h) <= 30))) say(`${at} sits more than 15 m outside the real building`);
     if (!(s.top > 0 && s.top <= 850)) say(`${at} needs a "top" in meters, up to 850`);
     if (s.base !== undefined && !(s.base >= 0 && s.base < s.top)) say(`${at}'s "base" must be below its top`);
     if (s.roofHeight !== undefined && !(s.roofHeight >= 0 && s.roofHeight <= s.top - (s.base ?? 0))) say(`${at}'s "roofHeight" must fit inside the section`);
     if (s.roof && !["flat", "pointed", "dome", "gable", "slope"].includes(s.roof)) say(`${at}'s roof must be flat, pointed, dome, gable or slope`);
-    if (s.windows && !["auto", "glass", "bands", "none"].includes(s.windows)) say(`${at}'s windows must be auto, glass, bands or none`);
+    if (s.windows && !["auto", "separate", "glass", "bands", "none"].includes(s.windows)) say(`${at}'s windows must be auto, separate, glass, bands or none`);
+    if (s.ridge !== undefined && !["long", "short"].includes(s.ridge)) say(`${at}'s ridge must be long or short`);
     for (const c of ["wall", "roofColor"]) if (s[c] !== undefined && !HEX.test(s[c])) say(`${at}'s "${c}" must be a color such as #cdc3b1`);
   });
   const said = b.facts?.height?.value, tallest = Math.max(0, ...(b.sections ?? []).map((s) => s.top));
@@ -126,6 +138,6 @@ export function check(target) {
     for (const m of bad) console.log(`    ${m}`);
     if (bad.length) ok = false;
   }
-  console.log(ok ? "\nEverything passes. You can open a pull request." : "\nFix the lines above, then run it again.");
+  console.log(ok ? "\nEverything passes. Next, look at it on the running site and run npm test." : "\nFix the lines above, then run it again.");
   return ok;
 }

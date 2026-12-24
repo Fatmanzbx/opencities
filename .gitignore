@@ -10,3 +10,4 @@ next-env.d.ts
 /art/candidates/
 /shots/
 .cache/
+/pictures/
