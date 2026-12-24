@@ -445,6 +445,8 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
       swap(index: number, detailed: boolean) { if (detailed) hidden.add(index); else hidden.delete(index); if (shapes) hideModels(shapes.geometry, hidden); },
     },
     spots,
+    /** Hides the lights of the lamps in this list far below the ground, and shows all others. */
+    dim(which: Set<number>) { const at = lamps.geometry.attributes.position as THREE.BufferAttribute; spots.forEach(([, y], i) => at.setY(i, which.has(i) ? -900 : y)); at.needsUpdate = true; },
     /** Everything built, as triangle corners. */
     shapes: () => standing.map((g) => g.getAttribute("position").array),
     /** Tints every building by how much is known about it, for people looking for something to improve. */

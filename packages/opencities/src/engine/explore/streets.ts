@@ -5,12 +5,11 @@ import { streetFragment, streetVertex } from "../shaders.ts";
 
 type Road = [width: number, ...line: number[]];
 export type Skin = { defines: Record<string, number>; uniforms: Record<string, THREE.IUniform> };
-export type LampSpot = readonly [x: number, y: number, z: number, wide: number];
 /** How far streets are drawn in detail, how far someone walks before they are drawn again, and how long each piece is. */
 const REACH = 280, AGAIN = 70, STEP = 3;
 
-/** Real streets around a person: asphalt, sidewalks, lines and crossings, and posts under the lamps. The map alone has only a picture of the ground. The widths come from the map, and the markings are typical. */
-export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin, lamps: LampSpot[]) {
+/** Real streets around a person: asphalt, sidewalks, lines and crossings. The map alone has only a picture of the ground. The widths come from the map, and the markings are typical. */
+export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], ground: Ground, skin: Skin) {
   // Where three or more arms meet is a crossing. A street that only changes its name isn't.
   const arms = new Map<string, { n: number; half: number }>(), key = (x: number, y: number) => `${x},${y}`;
   for (const [w, ...l] of roads) for (let i = 0; i < l.length; i += 2) {
@@ -27,9 +26,6 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
     return m;
   };
   const sides = mesh(5.1, 1), asphalt = mesh(5.2, 0);
-  const pole = new THREE.CylinderGeometry(0.06, 0.1, 8, 6).translate(0, -4, 0), steel = new THREE.MeshBasicMaterial({ color: "#2b2f33" }), posts = new THREE.InstancedMesh(pole, steel, 500);
-  posts.frustumCulled = false; posts.renderOrder = 10; posts.count = 0;
-  scene.add(posts);
   let cx = Infinity, cz = Infinity;
 
   const build = () => {
@@ -69,13 +65,9 @@ export function streetsOf(scene: THREE.Scene, roads: Road[], green: number[][], 
       m.geometry.dispose();
       m.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(sets[i].position, 3)).setAttribute("aRoad", new THREE.Float32BufferAttribute(sets[i].road, 4)).setIndex(sets[i].index);
     });
-    const spot = new THREE.Matrix4();
-    posts.count = 0;
-    for (const [x, y, z] of lamps) if (posts.count < 500 && Math.hypot(x - cx, z - cz) < REACH) posts.setMatrixAt(posts.count++, spot.makeTranslation(x, y, z));
-    posts.instanceMatrix.needsUpdate = true;
   };
   return {
     follow(x: number, z: number) { if (Math.hypot(x - cx, z - cz) < AGAIN) return; cx = x; cz = z; build(); },
-    dispose() { for (const m of [sides, asphalt]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } posts.removeFromParent(); posts.dispose(); pole.dispose(); steel.dispose(); },
+    dispose() { for (const m of [sides, asphalt]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } },
   };
 }

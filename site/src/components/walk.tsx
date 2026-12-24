@@ -1,6 +1,7 @@
 "use client";
 import { type RefObject, useEffect, useRef, useState } from "react";
-import type { CityView } from "opencities/engine";
+import type { CityView, ShopCard } from "opencities/engine";
+import type { Key } from "@/lib/language";
 import { useText } from "./text";
 
 const KEY = "opencities-avatar", FOLDER = "/avatars";
@@ -29,7 +30,8 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
   const { t } = useText(), [person, setPerson] = useState("a"), [outfit, setOutfit] = useState<Outfit>("hoodie"), [state, setState] = useState<"idle" | "loading" | "failed">("idle"), [help, setHelp] = useState(true);
   const [driving, setDriving] = useState(false), [gliding, setGliding] = useState(false), [car, setCar] = useState<"idle" | "loading" | "failed">("idle");
   const [big, setBig] = useState(false), bigNow = useRef(big);
-  bigNow.current = big;
+  const [shop, setShop] = useState<ShopCard | null>(null), shopNow = useRef(shop);
+  bigNow.current = big; shopNow.current = shop;
   const me = useRef<Walker | null>(null), area = useRef<HTMLDivElement>(null), first = useRef<HTMLButtonElement>(null), done = useRef(onStep);
   done.current = onStep;
   useEffect(() => {
@@ -61,7 +63,7 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
   swapNow.current = swap;
 
   useEffect(() => {
-    const leave = (e: KeyboardEvent) => { if (e.key !== "Escape") return; if (bigNow.current) setBig(false); else done.current(null); };
+    const leave = (e: KeyboardEvent) => { if (e.key !== "Escape") return; if (shopNow.current) setShop(null); else if (bigNow.current) setBig(false); else done.current(null); };
     addEventListener("keydown", leave);
     if (step !== "walk") return () => removeEventListener("keydown", leave);
     area.current?.focus({ preventScroll: true });
@@ -85,7 +87,8 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
     return () => clearTimeout(fade);
   }, [step, help, driving]);
 
-  const from = useRef<{ id: number; x: number; y: number } | null>(null);
+  const from = useRef<{ id: number; x: number; y: number; far: number } | null>(null);
+  const shopAt = (e: React.PointerEvent) => { const r = e.currentTarget.getBoundingClientRect(); return me.current?.shop(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2) ?? null; };
   if (step === "pick") return (
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/45 p-4" onPointerDown={(e) => { if (e.target === e.currentTarget) onStep(null); }}>
     <div role="dialog" aria-modal="true" aria-label={t("walk.pick")} className="w-full max-w-md rounded-xl border border-white/15 bg-[#0a0a0a]/95 p-4 text-white shadow-2xl">
@@ -117,13 +120,14 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
   return (
     <>
       <div ref={area} tabIndex={-1} role="application" aria-label={t("walk.keys")} className="absolute inset-0 cursor-grab touch-none outline-none active:cursor-grabbing"
-        onPointerDown={(e) => { if (from.current) return; from.current = { id: e.pointerId, x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); }}
-        onPointerMove={(e) => { const f = from.current; if (f?.id !== e.pointerId) return; me.current?.look(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY; }}
-        onPointerUp={(e) => { if (from.current?.id === e.pointerId) from.current = null; }} onPointerCancel={() => { from.current = null; }} />
+        onPointerDown={(e) => { if (from.current) return; from.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 }; e.currentTarget.setPointerCapture(e.pointerId); }}
+        onPointerMove={(e) => { const f = from.current; if (!f && e.pointerType === "mouse") e.currentTarget.style.cursor = shopAt(e) ? "pointer" : ""; if (f?.id !== e.pointerId) return; f.far += Math.hypot(e.clientX - f.x, e.clientY - f.y); me.current?.look(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY; }}
+        onPointerUp={(e) => { const f = from.current; if (f?.id !== e.pointerId) return; from.current = null; if (f.far < 8) setShop(shopAt(e)); }} onPointerCancel={() => { from.current = null; }} />
       <button onClick={() => onStep(null)} className="absolute top-3 left-3 min-h-11 glass rounded-lg px-4 text-[15px] font-medium">← {t("walk.leave")}</button>
-      {help && <p role="note" className="pointer-events-none absolute inset-x-3 top-3 mx-auto w-fit max-w-[calc(100%-30rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t(driving ? "walk.keys.drive" : "walk.keys")}</p>}
-      {help && !big && <p role="note" className="pointer-events-none absolute inset-x-6 top-52 mx-auto hidden w-fit landscape:top-3 landscape:max-w-[calc(100%-25rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t(driving ? "walk.touch.drive" : "walk.touch")}</p>}
+      {help && !shop && <p role="note" className="pointer-events-none absolute inset-x-3 top-3 mx-auto w-fit max-w-[calc(100%-30rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t(driving ? "walk.keys.drive" : "walk.keys")}</p>}
+      {help && !big && !shop && <p role="note" className="pointer-events-none absolute inset-x-6 top-52 mx-auto hidden w-fit landscape:top-3 landscape:max-w-[calc(100%-25rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t(driving ? "walk.touch.drive" : "walk.touch")}</p>}
       <SmallMap city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
+      {shop && !big && <Shop key={shop.id} shop={shop} onClose={() => { setShop(null); area.current?.focus({ preventScroll: true }); }} />}
       {!big && <Stick onMove={(x, y) => me.current?.push(x, y)} />}
       {!big && <div role="group" aria-label={t("walk.moves")} className="absolute right-3 bottom-12 grid grid-cols-[repeat(3,auto)] gap-2 pointer-coarse:right-4 pointer-coarse:bottom-14 pointer-coarse:grid-cols-2">
         <Move name={t(driving ? "walk.roam" : "walk.drive")} hint="F" busy={car === "loading"} onPress={swap} icon={driving ? PERSON : CAR} />
@@ -144,6 +148,31 @@ function Move({ name, hint, icon, on, wide, busy, onPress }: { name: string; hin
       {name}
       <kbd className={`rounded border px-1.5 text-[12px] leading-5 pointer-coarse:hidden ${on ? "border-black/40" : "border-white/40"}`} aria-hidden>{hint}</kbd>
     </button>
+  );
+}
+
+const KINDS = ["restaurant", "cafe", "fast_food", "clothes", "convenience", "hairdresser", "bar", "beauty", "pub", "bank", "supermarket", "pharmacy", "bakery"];
+/** What the map records about a shop. Google Maps opens only when someone follows the link. */
+function Shop({ shop, onClose }: { shop: ShopCard; onClose: () => void }) {
+  const { t, language } = useText(), { week, now } = shop;
+  // January 1, 2024 was a Monday.
+  const day = (d: number) => new Intl.DateTimeFormat(language, { weekday: "long", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + d)), time = (m: number) => new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1, 0, m % 1440));
+  const state = now && (now.at === undefined ? t("shop.always") : now.open ? t("shop.open", { time: time(now.at) }) : now.days ? t("shop.closed.day", { day: day((shop.day + now.days) % 7), time: time(now.at) }) : t("shop.closed", { time: time(now.at) }));
+  const link = "font-medium text-[#9cc9ee] underline", place = shop.address ?? shop.at.join(",");
+  return (
+    <section aria-label={shop.name} className="absolute top-3 right-17 z-30 max-h-[calc(100%-8rem)] w-80 max-w-[calc(100%-5rem)] max-sm:top-17 max-sm:max-h-[calc(100%-20rem)] overflow-y-auto glass rounded-lg p-4 text-[15px]">
+      <div className="flex items-start justify-between gap-2"><h2 className="text-xl leading-tight font-semibold wrap-anywhere">{shop.name}</h2>
+        <button onClick={onClose} aria-label={t("walk.close")} className="-mt-2.5 -mr-2.5 grid size-11 shrink-0 place-items-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+      <p>{t(KINDS.includes(shop.kind) ? (`shop.kind.${shop.kind}` as Key) : "shop.kind.other")}</p>
+      {state && <p className={`mt-2 font-semibold ${now.open ? "text-[#8fe0a4]" : "text-[#ffb4a3]"}`}>{state}</p>}
+      {shop.address && <p className="mt-2">{shop.address}</p>}
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+        <a className={link} href={`https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `${shop.name}, ${place}` })}`} target="_blank" rel="noopener noreferrer">Google Maps</a>
+        {shop.website && <a className={link} href={shop.website} target="_blank" rel="noopener noreferrer">{t("shop.website")}</a>}
+      </p>
+      {week && <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-[14px]">{week.map((spans, i) => <div key={i} className={`contents ${i === shop.day ? "font-semibold" : ""}`}><dt>{day(i)}</dt><dd>{spans.length ? spans.map(([a, b]) => (a === 0 && b >= 1440 ? t("shop.always") : `${time(a)} – ${time(b)}`)).join(", ") : t("shop.off")}</dd></div>)}</dl>}
+      <p className="mt-3 text-[13px]">{t(week ? "shop.source.hours" : "shop.source")}</p>
+    </section>
   );
 }
 

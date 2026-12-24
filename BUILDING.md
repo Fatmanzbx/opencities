@@ -73,7 +73,7 @@ What we have learned so far about building cities, towns and national parks, and
 
 ## Street level
 
-- **`npm run new` writes `street.json` and `intros.json`,** for a street-level view. The 3D map doesn't load them.
+- **`npm run new` writes `street.json` and `intros.json`,** for a street-level view. Roaming around loads `street.json` for its shop signs. Nothing shows `intros.json` yet.
 - **Shops** come from OpenStreetMap: names, places, addresses and opening hours. Volunteers record them, so some are out of date and many have no hours.
 - **Ratings aren't saved.** Google's terms don't allow its ratings on another map.
 - **Introductions** need an article within 350 m of a building the map links to Wikidata, or within 120 m of one with the same name. A building with no name on the map gets none.
@@ -130,10 +130,12 @@ What we have learned so far about building cities, towns and national parks, and
 People can walk around every place, so the same data is also seen from eye level. Nothing extra is needed to make a place walkable.
 
 - **What comes from the map:** where streets run, how wide they are, building outlines, bridges, hills and trees.
-- **What is typical, not recorded:** sidewalks, lane lines, crosswalks, lamp posts and shopfronts.
-- **Collisions** use building outlines and bridges. People still pass through trees, lamp posts and cars.
+- **What is typical, not recorded:** sidewalks, lane lines, crosswalks, lamp posts, traffic lights and shopfronts.
+- **Shop signs** (`explore/shops.ts`) are real names from `street.json`, hung on the nearest wall that faces a street. A shop with no free wall, or on another floor, gets no sign. The wall is our choice, so a sign can be a few meters from the real door. Opening hours show only when they are fully understood.
+- **Traffic lights** (`explore/posts.ts`) stand where two main streets cross, and change in turns. Traffic doesn't stop for them yet. They, the lamp shape, the signs and the opening hours come from Fatmanzbx.
+- **Collisions** use building outlines and bridges. People still pass through trees, lamp posts, traffic lights and cars.
 - **Buildings without a map id** can't be tapped, but they must still stop people who walk. `solidsOf(data, ground, true)` includes them.
 - **Roofs:** people jump very high and land on roofs, so `explore/roofs.ts` reads the roof that is drawn, not the recorded height.
 - **The car** (`explore/car.ts`, `drive.ts`, `jets.ts`) is an original design by Fatmanzbx, made by `site/scripts/art/car.mjs`. Jumping and gliding work the same on foot and in the car. Raised roads have railings that keep the car on, so a road that stops in midair shows up quickly when you drive it. The idea of jumping on jets of compressed air comes from a real car shown in October 2026, but nothing else is copied from it.
 - **Avatars** are kept outside this repository, like the music, because their license doesn't let others reuse them. The local site loads them from opencities.dev's storage. A person and an outfit are separate files on the same skeleton, so any head fits any outfit: `heads/a.glb` with `outfits/astronaut.glb` is the avatar `a+astronaut`.
-- **Ideas to try:** shopfronts from `street.json`, better trees up close, and the ground of parks and plazas.
+- **Ideas to try:** introductions from `intros.json`, better trees up close, and the ground of parks and plazas.

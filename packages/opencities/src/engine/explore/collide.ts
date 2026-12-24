@@ -82,6 +82,12 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
       }
       return touched;
     },
+    /** Everything standing within some meters of a spot, and a little more. */
+    near(x: number, z: number, r: number) {
+      const found = new Set<Solid>();
+      for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++) for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) for (const s of walls.get(`${i},${j}`) ?? []) found.add(s);
+      return [...found];
+    },
     /** Everything standing near a line between two spots. */
     between(ax: number, az: number, bx: number, bz: number) {
       const found = new Set<Solid>(), n = Math.ceil(Math.hypot(bx - ax, bz - az) / (CELL / 2)) || 1;

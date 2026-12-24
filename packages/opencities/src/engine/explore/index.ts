@@ -8,10 +8,13 @@ import { worldOf } from "./collide.ts";
 import { roofsOf } from "./roofs.ts";
 import { driveOf } from "./drive.ts";
 import { FALL, glideOf, launch } from "./jump.ts";
+import { postsOf } from "./posts.ts";
+import { roadsOf } from "./roads.ts";
+import { type ShopFile, shopsOf } from "./shops.ts";
 import { streetNear } from "./street-near.ts";
 import { streetsOf } from "./streets.ts";
 
-type Setting = { city: ReturnType<typeof buildCity>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number };
+type Setting = { city: ReturnType<typeof buildCity>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
 /** Where someone starts, in the scene's meters. */
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean };
 const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
@@ -19,7 +22,7 @@ const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
 export type Doing = { driving: boolean; gliding: boolean };
 
 /** Someone in the city, on foot or in a car, seen from behind. */
-export async function explorer({ city, renderer, solids, decks, green, roads, reach }: Setting, folder: string, name: string, start: Start) {
+export async function explorer({ city, renderer, solids, decks, green, roads, reach, shops: file, spot }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name), world = worldOf(solids, city.ground, decks, roofsOf(city.shapes()));
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
   let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, soaring = false, above = 0, close = 0, jumps = 0, from = 0, speed = 1, sideways = 0, forward = 0;
@@ -49,7 +52,11 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
   go(start.x, start.z, start.exact);
   avatar.group.position.copy(at);
   city.scene.add(avatar.group);
-  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.spots);
+  const streets = streetsOf(city.scene, roads, green, city.ground, city.skin), net = roadsOf(roads), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, world, surface, city.spots, city.dim);
+  let shops: ReturnType<typeof shopsOf> | null = null, lens: THREE.PerspectiveCamera | null = null;
+  // Signs go up when the list arrives. Without it, the streets work as before.
+  void file.then((f) => { if (f && !left) shops = shopsOf(city.scene, world, net, f, spot, surface, city.closeUp.small); });
+  const caster = new THREE.Raycaster();
 
   return {
     at, held, go,
@@ -87,6 +94,13 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
     },
     /** Tells someone each time driving or gliding starts or stops. */
     watch(f: (d: Doing) => void) { tell = f; },
+    /** The shop whose sign is at a spot on the screen, from -1 to 1 each way. */
+    shop(x: number, y: number) {
+      if (!shops || !lens) return null;
+      caster.setFromCamera(new THREE.Vector2(x, y), lens);
+      const r = caster.ray, o = r.origin, d = r.direction;
+      return shops.under(r, (far) => { const wall = pick(r, world.between(o.x, o.z, o.x + d.x * far, o.z + d.z * far)); return Boolean(wall) && distanceTo(r, wall!) < far; });
+    },
     look(dx: number, dy: number) { alone = HAND; yaw -= dx * 0.005; pitch = Math.max(-0.5, Math.min(1.2, pitch + dy * 0.004)); },
     /** Moves the person one step, and puts the camera behind them. */
     step(dt: number, camera: THREE.PerspectiveCamera) {
@@ -135,6 +149,9 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       avatar.group.rotation.y = turn;
       avatar.step(dt, city.light);
       streets.follow(at.x, at.z);
+      posts.follow(at.x, at.z, dt);
+      shops?.follow(renderer, at.x, at.z);
+      lens = camera;
 
       aim.set(at.x, at.y + (driving ? 1.3 : 1.5), at.z);
       // High up, the camera moves back and looks down a little, to show the city.
@@ -161,7 +178,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       camera.updateMatrixWorld();
       return aim;
     },
-    leave() { left = true; avatar.dispose(); car?.dispose(); streets.dispose(); },
+    leave() { left = true; avatar.dispose(); car?.dispose(); streets.dispose(); posts.dispose(); shops?.dispose(); },
   };
 }
 
