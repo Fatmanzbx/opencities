@@ -25,11 +25,12 @@ export function Explore({ places, current, onPick, onAdd, onClose }: { places: L
     <div ref={box} role="dialog" aria-modal="true" aria-label="Explore every place" className="fixed inset-0 z-50 flex flex-col bg-page lg:flex-row-reverse">
       <div className="relative h-[40dvh] shrink-0 bg-[radial-gradient(circle_at_50%_45%,#101418,#000_70%)] lg:h-auto lg:flex-1">
         <Globe places={places} shown={shown} start={current.center} hover={hover} onHover={setHover} onPick={pick} dive={dive} onArrive={() => dive && onPick(dive)} />
-        <button onClick={onClose} className="absolute top-3 right-3 z-10 min-h-11 glass rounded-lg px-5 font-semibold">Close</button>
+        <button onClick={onClose} className="absolute top-3 left-3 z-10 min-h-11 glass rounded-lg px-4 font-medium lg:hidden">← Back to {current.name}</button>
         <div className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-500 ${dive ? "opacity-70 delay-500" : "opacity-0"}`} />
       </div>
       <section className="flex min-h-0 flex-1 flex-col lg:w-[560px] lg:flex-none">
         <div className="grid gap-3 border-b border-line p-4 sm:p-5">
+          <button onClick={onClose} className="-my-1 -ml-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link max-lg:hidden">← Back to {current.name}</button>
           <h2 className="text-[2.75rem] leading-none max-lg:hidden">Explore {places.length} places</h2>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Is your city here?" aria-label="Search places" className="min-h-12 w-full rounded-lg border border-line bg-surface px-4 placeholder:text-muted" />
           <div className="flex flex-wrap items-center gap-2">
