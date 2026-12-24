@@ -353,12 +353,22 @@ export const terrainFragment = /* glsl */ `
     #ifndef CLIFFS
     real *= 1.0 + 0.07 * grain * (1.0 - smoothstep(150.0, 420.0, vDist));
     #else
+    float wild = 1.0;
+    #ifndef COUNTRY
+    // In a city, only what is green in the photo.
+    wild = smoothstep(0.98, 1.12, real.g / max(max(real.r, real.b), 0.001));
+    #endif
     // Blades and clumps of grass, close up.
-    real *= 1.0 + (0.55 * (rough(vPos.xz * 3.0) - 0.5) + 0.3 * (rough(vPos.xz * 0.7) - 0.5)) * (1.0 - smoothstep(20.0, 160.0, vDist));
+    real *= 1.0 + wild * (0.55 * (rough(vPos.xz * 3.0) - 0.5) + 0.3 * (rough(vPos.xz * 0.7) - 0.5)) * (1.0 - smoothstep(20.0, 160.0, vDist));
     // A photo from above is only a smear on a wall, so steep rock is drawn, in the color the photo has around it.
-    float wall = 1.0 - smoothstep(0.42, 0.66, n.y);
+    float steep = n.y;
+    #ifndef COUNTRY
+    // City ground is coarser, so the foot of a rock face is broken up, or it would follow the triangles.
+    steep += 0.34 * (rough(vPos.xz / 14.0) - 0.5);
+    #endif
+    float wall = 1.0 - smoothstep(0.42, 0.66, steep);
     // Brush, stones and grass, where the photo runs out of detail.
-    real *= 1.0 + (0.42 * (rough(vPos.xz / 3.5) - 0.5) + 0.34 * (rough(vPos.xz / 16.0 + 9.0) - 0.5)) * (1.0 - smoothstep(700.0, 3200.0, vDist));
+    real *= 1.0 + wild * (0.42 * (rough(vPos.xz / 3.5) - 0.5) + 0.34 * (rough(vPos.xz / 16.0 + 9.0) - 0.5)) * (1.0 - smoothstep(700.0, 3200.0, vDist));
     if (wall > 0.0) {
       vec3 around = texture2D(uPhotoFar, vec2(vPos.x, -vPos.z) / (2.0 * uWidth.z) + 0.5, 4.0).rgb;
       vec2 side = abs(n.xz) / max(0.001, abs(n.x) + abs(n.z));
@@ -393,6 +403,9 @@ export const beyondFragment = /* glsl */ `
   uniform sampler2D uBeyond; uniform float uSeen; uniform vec3 uWild; uniform float uHalf; uniform float uStorm;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
   void main() {
+    #ifdef SHORE
+    if (vPos.y < SHORE) discard;
+    #endif
     vec3 c = mix(uWild, texture2D(uBeyond, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5).rgb, uSeen);
     c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8);
     c *= mix(1.0, clamp(dot(normalize(vNormal2), uSun) / uSun.y, 0.45, 1.4), 0.55 * (1.0 - uStorm * 0.6)) * uGround;

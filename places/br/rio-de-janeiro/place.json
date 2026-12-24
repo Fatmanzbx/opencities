@@ -1,0 +1,129 @@
+{
+  "id": "br/rio-de-janeiro",
+  "name": "Rio de Janeiro",
+  "region": "Rio de Janeiro",
+  "country": "Brazil",
+  "names": {
+    "zh": {
+      "name": "里约热内卢",
+      "region": "里约热内卢州"
+    },
+    "es": {
+      "name": "Río de Janeiro",
+      "region": "Río de Janeiro"
+    },
+    "fr": {
+      "name": "Rio de Janeiro",
+      "region": "Rio de Janeiro"
+    },
+    "ja": {
+      "name": "リオデジャネイロ",
+      "region": "リオデジャネイロ"
+    },
+    "de": {
+      "name": "Rio de Janeiro",
+      "region": "Rio de Janeiro"
+    },
+    "pt": {
+      "name": "Rio de Janeiro",
+      "region": "Rio de Janeiro"
+    },
+    "it": {
+      "name": "Rio de Janeiro",
+      "region": "Rio de Janeiro"
+    },
+    "ko": {
+      "name": "리우데자네이루",
+      "region": "리우데자네이루"
+    },
+    "hi": {
+      "name": "रियो डि जेनेरो",
+      "region": "रियो डि जेनेरो"
+    }
+  },
+  "kind": "city",
+  "center": [
+    -22.944,
+    -43.193
+  ],
+  "reach": 6500,
+  "population": 6211223,
+  "populationSource": "https://www.openstreetmap.org/relation/22076541",
+  "qualifies": "Rio de Janeiro has about 6,211,223 people.",
+  "osm": "relation/22076541",
+  "wikidata": "Q8678",
+  "style": "rio",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    1300,
+    2990,
+    6825
+  ],
+  "counts": {
+    "mapped": 69302,
+    "drawn": 30514,
+    "recorded": 29174,
+    "floors": 89,
+    "guessed": 1251,
+    "sections": 8425,
+    "bridges": 578,
+    "trees": 59057,
+    "mappedTrees": 12032,
+    "joined": 127689,
+    "blocks": 54327
+  },
+  "relief": 526,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "view": {
+    "at": [
+      -22.9488,
+      -43.17
+    ],
+    "facing": 97,
+    "distance": 2900,
+    "rise": 0.17,
+    "lookUp": 150
+  },
+  "walk": {
+    "at": [
+      -22.9465,
+      -43.1815
+    ],
+    "facing": 98
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://www.arcgis.com/home/item.html?id=124f1607b57d4292af5c0dfc2ff8572c",
+      "used": "Bare ground (2019), heights and setbacks of buildings (2013), and houses that the map doesn't have"
+    },
+    {
+      "name": "OpenCities, original landmark shapes",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/rio.mjs",
+      "used": "Shapes of the Sugarloaf cable car, Arcos da Lapa, Candelária, Theatro Municipal and Copacabana Palace"
+    },
+    {
+      "name": "Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro, Mosaico 2024",
+      "license": "CC BY 4.0",
+      "url": "https://www.arcgis.com/home/item.html?id=64ca106e893945ce9657af09cc7c34f5",
+      "used": "Aerial photos"
+    }
+  ]
+}

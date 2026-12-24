@@ -5,6 +5,8 @@ import { area, boxOf, inside, middle, simplify, tidy } from "./geo.mjs";
 const STREET = 8, CELL = 5;
 /** How far, in squares, an outline may stray from the houses. Every corner it saves is one the viewer doesn't have to keep. */
 const LOOSE = 1.6;
+/** Meters the ground may climb under one block. A longer one would be buried at one end and hang in the air at the other. */
+const CLIMB = 5;
 const median = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 
 /** The direction most walls run, from 0 to a quarter turn. */
@@ -64,17 +66,18 @@ export function outlineOf(rings, free = () => true) {
   return out;
 }
 
-/** Joins small buildings into about `wanted` blocks that never cross a street. Each stands as high as the middle one of its houses. */
-export function mergeHouses(houses, lines, h, wanted) {
+/** Joins small buildings into about `wanted` blocks that never cross a street, and that are smaller on a steep hill, where `up` gives the ground's height. Each stands as high as the middle one of its houses. */
+export function mergeHouses(houses, lines, h, wanted, up = null) {
   const piece = betweenStreets(lines, h), groups = new Map(), out = [], most = Math.max(4, Math.ceil((houses.length / wanted) * 1.5));
   for (const b of houses) {
     const c = middle(b.ring), k = [c, ...b.ring].map(piece).find((v) => v > 0) ?? -1;
-    (groups.get(k) ?? groups.set(k, []).get(k)).push({ ...b, c });
+    (groups.get(k) ?? groups.set(k, []).get(k)).push({ ...b, c, z: up ? up(c) : 0 });
   }
   const split = (list, k) => {
     const turn = grain(list.map((b) => b.ring)), u = [Math.cos(turn), Math.sin(turn)], along = [(b) => b.c[0] * u[0] + b.c[1] * u[1], (b) => b.c[1] * u[0] - b.c[0] * u[1]], spans = along.map((f) => { const v = list.map(f); return v.reduce((a, b) => Math.max(a, b), -Infinity) - v.reduce((a, b) => Math.min(a, b), Infinity); });
-    if (list.length > 1 && (list.length > most || Math.max(...spans) > 130)) {
-      const f = along[spans[0] >= spans[1] ? 0 : 1], sorted = [...list].sort((a, b) => f(a) - f(b)), half = sorted.length >> 1;
+    const low = list.reduce((a, b) => Math.min(a, b.z), Infinity), climb = list.reduce((a, b) => Math.max(a, b.z), -Infinity) - low;
+    if (list.length > 1 && (list.length > most || Math.max(...spans) > 130 || climb > CLIMB)) {
+      const f = climb > CLIMB && list.length <= most ? (b) => b.z : along[spans[0] >= spans[1] ? 0 : 1], sorted = [...list].sort((a, b) => f(a) - f(b)), half = sorted.length >> 1;
       split(sorted.slice(0, half), k); split(sorted.slice(half), k);
       return;
     }

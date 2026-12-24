@@ -1,0 +1,11 @@
+{
+  "id": "w30632170",
+  "name": "Rio Sul Center",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": { "value": 163.1, "source": "https://www.skyscrapercenter.com/building/rio-sul-center/3142", "checked": "2026-12-24" },
+    "floors": { "value": 48, "source": "https://www.skyscrapercenter.com/building/rio-sul-center/3142", "checked": "2026-12-24" },
+    "year": { "value": "1982", "source": "https://www.skyscrapercenter.com/building/rio-sul-center/3142", "checked": "2026-12-24" }
+  },
+  "notes": "The city's 2013 building file gives 164 m for the top and 156.3 m for the main roof."
+}
