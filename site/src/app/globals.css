@@ -17,6 +17,8 @@ body { background: var(--page); color: var(--ink); font-family: var(--font-geist
 h1, h2 { font-family: var(--font-geist-serif-regular), serif; font-weight: 400; letter-spacing: -0.02em; text-wrap: balance; }
 /* Small labels in the monospaced face. */
 .label { font-family: var(--font-geist-mono), monospace; font-size: 14px; line-height: 1.35; }
+/* Phones whose map is too short for one column of buttons. */
+@custom-variant short { @media (max-width: 1023px) and (max-height: 759px) { @slot; } }
 /* Controls that float over the map. */
 @utility glass { background: rgb(10 10 10 / .74); color: #fff; border: 1px solid rgb(255 255 255 / .16); backdrop-filter: blur(16px) saturate(1.4);
   button&:hover, & button:hover { background: rgb(38 38 38 / .9); }

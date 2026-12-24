@@ -264,7 +264,7 @@ export const terrainFragment = /* glsl */ `
   ${fog}
   ${photo}
   ${sunlight}
-  uniform sampler2D uPaint; uniform float uHalf; uniform float uStorm;
+  uniform sampler2D uPaint; uniform vec3 uWaterColor; uniform float uHalf; uniform float uStorm;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
   void main() {
     vec4 plain = texture2D(uPaint, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5);
@@ -274,7 +274,8 @@ export const terrainFragment = /* glsl */ `
     float grain = fract(sin(dot(floor(vPos.xz * 2.5), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
     real *= 1.0 + 0.07 * grain * (1.0 - smoothstep(150.0, 420.0, vDist));
     c = mix(c, real, uPhoto);
-    c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8);
+    // Snow settles on land. Rivers and lakes are painted in one color, which tells them apart.
+    c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8 * smoothstep(0.02, 0.07, distance(plain.rgb, uWaterColor)));
     // Slopes that face the sun are brighter, which is what makes a hill look like one.
     float facing = dot(n, normalize(vec3(-0.62, 0.6, 0.5))) / 0.602;
     c *= mix(1.0, clamp(facing, 0.45, 1.4), 0.55 * (1.0 - uStorm * 0.6));

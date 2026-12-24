@@ -9,6 +9,7 @@ import { Footer, Header } from "./header";
 import { ContributePanel, PickedPanel, UsePanel } from "./panels";
 import { Search } from "./search";
 import { Handle, type Height, HEIGHTS } from "./sheet";
+import { type Sky, Weather } from "./weather";
 
 const Explore = dynamic(() => import("./explore").then((m) => m.Explore), { ssr: false });
 /** Pages with their own address, so people can share them. */
@@ -22,6 +23,9 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
   const [state, setState] = useState<"loading" | "ready" | string>("loading");
   const box = useRef<HTMLDivElement>(null), side = useRef<HTMLDivElement>(null), city = useRef<CityView | null>(null), wanted = useRef(building), changed = useRef(onGo), had = useRef(false);
   const [full, setFull] = useState(false), [height, setHeight] = useState<Height>("open"), [rising, setRising] = useState(false), [width, setWidth] = useState(WIDTH), [open, setOpen] = useState(true);
+  // The weather stays the same from one city to the next.
+  const [sky, setSky] = useState<Sky>(null), skyNow = useRef<Sky>(null);
+  const change = (to: Sky) => { skyNow.current = to; setSky(to); city.current?.weather(to); };
   const settle = useCallback((h: Height) => setHeight((was) => { setRising(was === "closed" && h !== "closed"); return h; }), []);
   const place = places.find((p) => p.id === id)!;
 
@@ -50,7 +54,7 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
     setState("loading");
     const remove = mountCity(box.current!, {
       place: id, base: "/places",
-      onReady: (c) => { city.current = c; setState("ready"); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
+      onReady: (c) => { city.current = c; setState("ready"); if (skyNow.current) c.weather(skyNow.current); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
       onError: (e) => setState(e.message),
       onPick: (p) => {
         setPicked(p);
@@ -116,18 +120,19 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
           {/* Hidden while exploring, so only one 3D view runs at a time. */}
           <div ref={box} className={exploring ? "hidden" : "absolute inset-0"} />
           {state !== "ready" && <p role="status" className="absolute inset-x-6 top-1/2 label text-center text-white">{state === "loading" ? `Loading ${place.name}...` : state}</p>}
-          <button onClick={() => show("explore")} aria-label={`${place.name}, ${where(place)}. Choose another place`} className="absolute top-3 left-3 flex max-w-[calc(100%-5.5rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
+          <button onClick={() => show("explore")} aria-label={`${place.name}, ${where(place)}. Choose another place`} className="absolute top-3 left-3 flex max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
             <span className="max-lg:hidden"><Ball /></span>
             <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>
             <svg className="shrink-0 max-lg:size-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
           </button>
-          <div className="absolute top-3 right-3 glass grid overflow-hidden rounded-lg">
+          <div className="absolute top-3 right-3 glass grid rounded-lg short:grid-cols-2 [&>button:first-child]:rounded-t-lg [&>button:last-child]:rounded-b-lg">
             <Tool name={full ? "Leave full screen" : "Full screen"} d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} onClick={() => fill(!full)} />
             <Tool name="Zoom in" d="M12 5v14M5 12h14" onClick={() => city.current?.zoom(0.7)} />
             <Tool name="Zoom out" d="M5 12h14" onClick={() => city.current?.zoom(1.4)} />
             <Tool name="Turn" d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" onClick={() => city.current?.turn()} wide />
             <Tool name="Tilt" d="M4 17l8 4 8-4M4 12l8 4 8-4-8-4z" onClick={() => city.current?.tilt()} wide />
             <Tool name="Back to the start" d="M4 11l8-7 8 7M6 10v9h12v-9" onClick={() => city.current?.reset()} />
+            <Weather sky={sky} onChange={change} />
             <Music />
           </div>
         </div>

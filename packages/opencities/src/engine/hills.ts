@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { terrainFragment, terrainVertex } from "./shaders.ts";
+import { LIGHT, terrainFragment, terrainVertex } from "./shaders.ts";
 
 /** Real ground heights on a square grid, in decimeters above the sea. Each number is the change from the one before it, row by row from the north, which keeps the file small. */
 export type Hills = { half: number; across: number; steps: number[] };
@@ -57,7 +57,7 @@ export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry
   g.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
   g.setIndex(index);
   const map = { value: null as THREE.Texture | null };
-  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1 }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uHalf: { value: half } }, side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1 }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half } }, side: THREE.DoubleSide }));
   mesh.renderOrder = 5;
   mesh.frustumCulled = false;
   let target: THREE.WebGLRenderTarget | null = null;
