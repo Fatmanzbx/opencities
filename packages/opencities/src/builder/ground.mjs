@@ -51,11 +51,13 @@ export function stepsOf(up, low) {
 }
 
 /** Real ground heights on a square grid. Flat places return null, which draws sharper streets. With `survey`, the US survey is asked first. */
-export async function hillsFor(center, half, step = 32, { survey = false, say = () => {} } = {}) {
+export async function hillsFor(center, half, step = 32, { survey = false, known = null, say = () => {} } = {}) {
   const across = Math.round((2 * half) / step) + 1;
   let up = survey ? await surveyed(center, half, across).catch((e) => (say(`The US survey's ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)) : null;
   const sharpest = Boolean(up);
-  up = Array.from(up ?? (await tiled(center, half, across)), (v) => Math.max(v, -5));
+  up = up ?? (await tiled(center, half, across));
+  if (known) { const cell = (2 * half) / (across - 1), kx = METERS * Math.cos((center[0] * Math.PI) / 180); up = Array.from(up, (v, k) => known(center[0] - (Math.floor(k / across) * cell - half) / METERS, center[1] + ((k % across) * cell - half) / kx) ?? Math.min(v, 2)); }
+  up = Array.from(up, (v) => Math.max(v, -5));
   const sorted = [...up].sort((a, b) => a - b), low = sorted[0], relief = sorted[Math.floor(up.length * 0.98)] - sorted[Math.floor(up.length * 0.02)];
   if (relief < 25) return { hills: null, relief };
   return { relief, survey: sharpest, hills: { half, across, low: Math.round(low * 10) / 10, steps: stepsOf(up, low) } };

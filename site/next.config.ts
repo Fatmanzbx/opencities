@@ -4,7 +4,7 @@ import type { NextConfig } from "next";
 const dev = process.env.NODE_ENV === "development";
 const open = [{ key: "Access-Control-Allow-Origin", value: "*" }];
 
-const CREDITS = ["./public/places/index.json", "./public/places/credits.json"];
+const CREDITS = ["./public/places/index.json", "./public/places/credits.json", "./public/places/works.json"];
 
 const config: NextConfig = {
   devIndicators: false,
@@ -27,6 +27,8 @@ const config: NextConfig = {
       },
       // Anyone may load the cities and the viewer from their own site.
       { source: "/places/:path*", headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] },
+      // A folder of squares is named after what is in it, so its files never change.
+      { source: "/places/:country/:place/squares/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       ...["/opencities.js", "/viewer/:file", "/drive/:file"].map((source) => ({ source, headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] })),
     ];
   },

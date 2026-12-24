@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { NAME } from "./brand";
 import type { Certificate } from "./contributors";
+import { sizeOf } from "./pull";
 
 /** The size that LinkedIn, X and others show in full. Drawn at twice this. */
 const SIZE = { width: 1200, height: 630 }, EDGE = 56, FACE = 80, LOGO = 68;
@@ -45,13 +46,11 @@ async function face(user: string) {
 
 const fonts = () => Promise.all([file("assets/GeistSerif-Regular.ttf"), ...["Regular", "SemiBold"].map((f) => file("..", `node_modules/geist/dist/fonts/geist-sans/Geist-${f}.ttf`))]).then(([serif, sans, bold]) => [{ name: "Serif", data: serif, weight: 400 as const }, { name: "Sans", data: sans, weight: 400 as const }, { name: "Sans", data: bold, weight: 600 as const }]);
 
-/** Long names get smaller letters, so any name fits in four lines. */
-const sizeOf = (title: string) => { const word = Math.max(...title.split(/\s+/).map((w) => w.length)); return Math.min([[34, 92], [48, 78], [70, 62]].find(([n]) => title.length <= n)?.[1] ?? 48, Math.floor(1120 / word)); };
 
 /** The certificate as JPEG, which every site accepts and loads quickly. */
 export async function certificate(work: Certificate): Promise<Buffer> {
   const [art, avatar, logo, type] = await Promise.all([picture(work), face(work.user), file("public/brand/logo-large.webp").then((b) => sharp(b).resize(860, 860).png().toBuffer()).then((b) => url(b, "png")), fonts()]);
-  const size = sizeOf(work.title);
+  const size = sizeOf(work.user, work.title.slice(work.user.length + 1));
   const drawn = new ImageResponse(
     <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", position: "relative", width: "100%", height: "100%", padding: u(EDGE), color: INK, fontFamily: "Sans", fontSize: u(24) }}>
       {/* eslint-disable @next/next/no-img-element */}
@@ -60,7 +59,7 @@ export async function certificate(work: Certificate): Promise<Buffer> {
         {/* The name is a little larger than the rest, on a line of its own. */}
         <div style={{ display: "flex", flexDirection: "column", fontFamily: "Serif", fontSize: u(size), lineHeight: 1, letterSpacing: "-0.025em" }}>
           <div style={{ display: "flex", fontSize: u(Math.min(size * 1.22, 1320 / work.user.length)), whiteSpace: "nowrap" }}>{work.user}</div>
-          <div style={{ display: "flex", textWrap: "balance" }}>{work.title.slice(work.user.length + 1)}</div>
+          <div style={{ display: "flex" }}>{work.title.slice(work.user.length + 1)}</div>
         </div>
         <div style={{ display: "flex", lineHeight: 1.35, marginTop: u(24), maxWidth: u(550), textWrap: "balance" }}>{work.made}</div>
       </div>

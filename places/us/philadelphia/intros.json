@@ -1,0 +1,1412 @@
+{
+ "source": "Wikipedia",
+ "license": "CC BY-SA 4.0",
+ "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+ "read": "2026-12-24",
+ "intros": {
+  "r11108218": {
+   "title": "Roman Catholic High School",
+   "text": "The Roman Catholic High School of Philadelphia is a four-year private, Catholic high school for boys in Philadelphia. Thomas E. Cahill founded it in 1890 as the nation's first free Catholic high school. The school is located at the intersection of Broad and Vine streets in Center City Philadelphia, and is managed by the Archdiocese of Philadelphia.",
+   "url": "https://en.wikipedia.org/wiki/Roman_Catholic_High_School",
+   "fame": 1
+  },
+  "r14390914": {
+   "title": "Adventure Aquarium",
+   "text": "The Adventure Aquarium, formerly the Thomas H. Kean New Jersey State Aquarium, is a for-profit educational entertainment attraction operated in Camden, New Jersey on the Delaware River Camden Waterfront by Herschend. Originally opened in 1992, the facility re-opened in its current form on May 25, 2005 featuring about 8,000 animals living in varied forms of semi-aquatic, freshwater, and marine habitats. The facility has a total tank volume of over 2 million US gallons (7,600,000 L), and public floor space of 200,000 square feet (19,000 m2).",
+   "url": "https://en.wikipedia.org/wiki/Adventure_Aquarium",
+   "fame": 1
+  },
+  "r15353868": {
+   "title": "Presbyterian Historical Society",
+   "text": "The Presbyterian Historical Society (PHS) is the oldest continuous denominational historical society in the United States. Its mission is to collect, preserve and share the history of the American Presbyterian and Reformed tradition with the church and broader community. It is a department of the Office of the General Assembly of the Presbyterian Church (U.S.A.).",
+   "url": "https://en.wikipedia.org/wiki/Presbyterian_Historical_Society",
+   "fame": 2
+  },
+  "r1594371": {
+   "title": "Hospital of the University of Pennsylvania",
+   "text": "The Hospital of the University of Pennsylvania (HUP) is the flagship hospital of Penn Medicine and is located in the University City section of West Philadelphia.",
+   "url": "https://en.wikipedia.org/wiki/Hospital_of_the_University_of_Pennsylvania",
+   "fame": 4
+  },
+  "r17273395": {
+   "title": "Parkway Center City Middle College",
+   "text": "The Parkway Center City Middle College is the first middle college in Pennsylvania. A historic American vocational school, it is located in the Poplar neighborhood of Philadelphia. It is part of the School District of Philadelphia. The building was added to the National Register of Historic Places in 1986 as the Helen Fleischer Vocational School.",
+   "url": "https://en.wikipedia.org/wiki/Parkway_Center_City_Middle_College",
+   "fame": 1
+  },
+  "r19277077": {
+   "title": "Eastern State Penitentiary",
+   "text": "The Eastern State Penitentiary (ESP) is a former American prison in Philadelphia, Pennsylvania. It is located in the Fairmount section of the city, and was operational from 1829 until 1971. The penitentiary refined the revolutionary system of separate incarceration, first pioneered at the Walnut Street Jail, which emphasized principles of reform rather than punishment. Notorious criminals such as Al Capone and bank robber Willie Sutton were held inside its innovative wagon wheel design.",
+   "url": "https://en.wikipedia.org/wiki/Eastern_State_Penitentiary",
+   "fame": 10
+  },
+  "r4676515": {
+   "title": "Federal Reserve Bank of Philadelphia",
+   "text": "The Federal Reserve Bank of Philadelphia, also known as the Philadelphia Fed or the Philly Fed, is one of the twelve Federal Reserve Banks of the United States. It is responsible for the Third District of the Federal Reserve System, which encompasses eastern and central Pennsylvania, the nine southern counties of New Jersey, and the state of Delaware. The district is headquartered in Philadelphia. Its geographical territory is by far the smallest in the system, and its population base is the second-smallest (next to the Federal Reserve Bank of Minneapolis).",
+   "url": "https://en.wikipedia.org/wiki/Federal_Reserve_Bank_of_Philadelphia",
+   "fame": 11
+  },
+  "r4720912": {
+   "title": "Philadelphia City Hall",
+   "text": "The Philadelphia City Hall is the seat of the municipal government of the City of Philadelphia in the U.S. state of Pennsylvania. Built in the ornate Second Empire style, City Hall houses the chambers of the Philadelphia City Council and the offices of the Mayor of Philadelphia. This building is also a courthouse, serving as the seat of the First Judicial District of Pennsylvania. It houses the Civil Trial and Orphans' Court Divisions of the Court of Common Pleas of Philadelphia County.",
+   "url": "https://en.wikipedia.org/wiki/Philadelphia_City_Hall",
+   "fame": 28
+  },
+  "r5231601": {
+   "title": "Penn Museum",
+   "text": "The University of Pennsylvania Museum of Archaeology and Anthropology, branded as Penn Museum, is a museum at the University of Pennsylvania, located on campus in the University City neighborhood of Philadelphia, at the intersection of 33rd and South Streets. Housing over 1.3 million artifacts, the museum's three floors of gallery space feature materials from the ancient Mediterranean World, Egypt, the Near East, Mesopotamia, East Asia, and Mesoamerica, as well as artifacts from the indigenous peoples of Africa and Native America. Since 1958, the Penn Museum has published Expedition magazine (ISSN 0014-4738).",
+   "url": "https://en.wikipedia.org/wiki/Penn_Museum",
+   "fame": 17
+  },
+  "r9813747": {
+   "title": "Bache-Martin Elementary School",
+   "text": "The Bache-Martin Elementary School is a pre-kindergarten to eighth grade school which is located in the Fairmount neighborhood of Philadelphia, Pennsylvania. It is part of the School District of Philadelphia. The school campus comprises two distinct buildings along 22nd Street, both of which were listed on the National Register of Historic Places in 1986.",
+   "url": "https://en.wikipedia.org/wiki/Bache-Martin_Elementary_School",
+   "fame": 2
+  },
+  "w1111930458": {
+   "title": "National Shrine of Saint John Neumann",
+   "text": "The National Shrine of St. John Neumann is a Catholic national shrine dedicated to John Neumann, the fourth Bishop of Philadelphia and the first American male to be canonized. The shrine is located in the lower church of St. Peter the Apostle Church at 1019 North 5th Street, in Philadelphia, Pennsylvania, in the United States. The construction of the main church began in 1843. Adjoining the lower church is a small museum, which displays exhibits relating to the life of the saint.",
+   "url": "https://en.wikipedia.org/wiki/National_Shrine_of_Saint_John_Neumann",
+   "fame": 4
+  },
+  "w1124711440": {
+   "title": "Philadelphia Clef Club of Jazz and Performing Arts",
+   "text": "The Philadelphia Clef Club of Jazz and Performing Arts (PCC) is a tax-exempt, non-profit educational and cultural organization. The Clef Club offers jazz and musical performances, musical education, and outreach programs to the city of Philadelphia.",
+   "url": "https://en.wikipedia.org/wiki/Philadelphia_Clef_Club_of_Jazz_and_Performing_Arts",
+   "fame": 1
+  },
+  "w1130089100": {
+   "title": "Philadelphia's Magic Gardens",
+   "text": "Philadelphia's Magic Gardens is a non-profit organization, folk art environment, and gallery space on South Street in Philadelphia, Pennsylvania. It is the largest work created by mosaic artist Isaiah Zagar. The Magic Gardens spans three city lots, and includes indoor galleries and a large outdoor labyrinth. The mosaics are made up of everything from kitchen tiles and mirror shards to bike wheels, Latin-American art, and china plates. The space is open for public view, from 11:00-6:00 Wednesday through Monday and closed on Tuesdays.",
+   "url": "https://en.wikipedia.org/wiki/Philadelphia%27s_Magic_Gardens",
+   "fame": 1
+  },
+  "w1135851587": {
+   "title": "Church of the New Jerusalem",
+   "text": "The Church of the New Jerusalem was a former nineteenth-century Swedenborgian church located in downtown Philadelphia, Pennsylvania, at 22nd and Chestnut Streets. The church was erected in 1881 to designs by Theophilus Parsons Chandler. When the congregation diminished, the church closed in the mid-1980s, and the structure was reused in 1989 as office space.",
+   "url": "https://en.wikipedia.org/wiki/Church_of_the_New_Jerusalem_(Philadelphia)",
+   "fame": 3
+  },
+  "w1150823021": {
+   "title": "Frederick A. Poth Houses",
+   "text": "Frederick A. Poth Houses is a set of four historic homes located in the Powelton Village neighborhood of Philadelphia, Pennsylvania. They were built in 1890, and consist of three double houses and a half double. The buildings are built of brick, with limestone trim and mansard roofs in the German Gothic-style. They feature elaborately decorated dormers, balcony-like projections, and spidery porches. They were added to the National Register of Historic Places in 1979.",
+   "url": "https://en.wikipedia.org/wiki/Frederick_A._Poth_Houses",
+   "fame": 1
+  },
+  "w1214663335": {
+   "title": "Philadelphia Episcopal Cathedral",
+   "text": "Philadelphia Episcopal Cathedral, located at 38th and Ludlow Streets in West Philadelphia, is the cathedral church of the Episcopal Diocese of Pennsylvania. The cathedral reported 200 members in 2025. Plate and pledge income for the congregation in 2025 was $215,868 with average Sunday attendance (ASA) of 104. Formerly known as the Protestant Episcopal Church of the Saviour, it was built in 1855, renovated in 1898, and rebuilt in the year 1906, after an April 16, 1902 fire. In 1992 it became the seat of the Episcopal Diocese of Pennsylvania.",
+   "url": "https://en.wikipedia.org/wiki/Philadelphia_Episcopal_Cathedral",
+   "fame": 3
+  },
+  "w170349581": {
+   "title": "USS Becuna",
+   "text": "USS Becuna, a Balao-class submarine in commission from 1944 to 1969, was a submarine of the United States Navy named for the becuna, a pike-like fish of Europe. During World War II, she conducted five war patrols between 23 August 1944 and 27 July 1945, operating in the Philippine Islands, South China Sea, and Java Sea. She is credited with sinking two Japanese tankers totaling 3,888 gross register tons. After World War II, Becuna operated as part of the United States Pacific Fleet from 1945 to 1949.",
+   "url": "https://en.wikipedia.org/wiki/USS_Becuna",
+   "fame": 9
+  },
+  "w170349584": {
+   "title": "USS Olympia",
+   "text": "USS Olympia is a protected cruiser that saw service with the United States Navy from her commissioning in 1895 until 1922. She is currently a museum ship in Philadelphia. Olympia became famous as the flagship of Commodore George Dewey during the Battle of Manila Bay in the Spanish–American War in 1898. The ship was decommissioned after returning to the U.S. in 1899, but was returned to active service in 1902. She served until World War I as a training ship for naval cadets and as a barracks ship in Charleston, South Carolina.",
+   "url": "https://en.wikipedia.org/wiki/USS_Olympia_(C-6)",
+   "fame": 13
+  },
+  "w170349587": {
+   "title": "Moshulu",
+   "text": "Moshulu is a four-masted steel barque, built as Kurt by William Hamilton and Company at Port Glasgow in Scotland in 1904. The largest remaining original windjammer, she is currently a floating restaurant docked in Penn's Landing, Philadelphia.",
+   "url": "https://en.wikipedia.org/wiki/Moshulu",
+   "fame": 6
+  },
+  "w183374062": {
+   "title": "Wesley Building",
+   "text": "The Wesley Building, also known as the Robert Morris Hotel, is an historic office building and hotel located at 1705 Arch Street, at the corner of N. 17th Street in the Logan Square neighborhood of Philadelphia, Pennsylvania, United States. The original six-story section was built in 1914 and 1915, with an eight-story addition erected in 1921 and 1922. The cornice of the original building can still be seen above the sixth floor. The Wesley Building was added to the National Register of Historic Places in 1984.",
+   "url": "https://en.wikipedia.org/wiki/Wesley_Building_(Philadelphia)",
+   "fame": 2
+  },
+  "w183519384": {
+   "title": "Kimmel Center for the Performing Arts",
+   "text": "The Kimmel Center for the Performing Arts is a large performing arts venue in the Center City section of Philadelphia. It is located at 300 South Broad Street and the corner of Spruce Street, along the stretch known as the Avenue of the Arts. It is owned and operated by The Philadelphia Orchestra and Ensemble Arts, which also manages the Academy of Music in Philadelphia, and, since November 2016, the Miller Theater (formerly the Merriam Theater). The center is named after philanthropist Sidney Kimmel.",
+   "url": "https://en.wikipedia.org/wiki/Kimmel_Center_for_the_Performing_Arts",
+   "fame": 6
+  },
+  "w183620616": {
+   "title": "Barnes Foundation",
+   "text": "The Barnes Foundation is an art collection and educational institution promoting the appreciation of art and horticulture. Originally in Merion, the art collection moved in 2012 to a new building on Benjamin Franklin Parkway in Philadelphia, Pennsylvania. The arboretum of the Barnes Foundation remains in Merion, where it has been proposed that it be maintained under a long-term educational affiliation agreement with Saint Joseph's University.",
+   "url": "https://en.wikipedia.org/wiki/Barnes_Foundation",
+   "fame": 19
+  },
+  "w183625405": {
+   "title": "Rodin Museum",
+   "text": "The Rodin Museum is an art museum located in Philadelphia, Pennsylvania that contains one of the largest collections of sculptor Auguste Rodin's works outside Paris. Opened in 1929, the museum is administered by the Philadelphia Museum of Art. The museum houses a collection of nearly 150 objects containing bronzes, marbles, and plasters by Rodin. In 2012, the museum re-opened after a three-year, $9 million renovation that brought the museum back to its original vision of displaying Rodin's works.",
+   "url": "https://en.wikipedia.org/wiki/Rodin_Museum",
+   "fame": 16
+  },
+  "w190327591": {
+   "title": "Richards Medical Research Laboratories",
+   "text": "The Richards Medical Research Laboratories, located on the campus of the University of Pennsylvania in Philadelphia, were designed by architect Louis Kahn and are considered to have been a breakthrough in his career. The building is configured as a group of laboratory towers with a central service tower. Brick shafts on the periphery hold stairwells and air ducts, producing an effect reminiscent of the ancient Italian towers that Kahn had painted several years earlier.",
+   "url": "https://en.wikipedia.org/wiki/Richards_Medical_Research_Laboratories",
+   "fame": 4
+  },
+  "w194835182": {
+   "title": "Society Hill Towers",
+   "text": "The Society Hill Towers are a three-building condominium complex located in the Society Hill neighborhood of Philadelphia, Pennsylvania. The complex contains three 31-story skyscrapers with 624 units on a 5-acre (2.0 ha) site. The towers were designed by I. M. Pei and Associates and are constructed of cast-in-place concrete, with each apartment featuring floor-to-ceiling windows. Completed in 1964, the apartments were originally rental units but were converted to condominiums in 1979.",
+   "url": "https://en.wikipedia.org/wiki/Society_Hill_Towers",
+   "fame": 4
+  },
+  "w194835183": {
+   "title": "Society Hill Towers",
+   "text": "The Society Hill Towers are a three-building condominium complex located in the Society Hill neighborhood of Philadelphia, Pennsylvania. The complex contains three 31-story skyscrapers with 624 units on a 5-acre (2.0 ha) site. The towers were designed by I. M. Pei and Associates and are constructed of cast-in-place concrete, with each apartment featuring floor-to-ceiling windows. Completed in 1964, the apartments were originally rental units but were converted to condominiums in 1979.",
+   "url": "https://en.wikipedia.org/wiki/Society_Hill_Towers",
+   "fame": 4
+  },
+  "w194835184": {
+   "title": "Society Hill Towers",
+   "text": "The Society Hill Towers are a three-building condominium complex located in the Society Hill neighborhood of Philadelphia, Pennsylvania. The complex contains three 31-story skyscrapers with 624 units on a 5-acre (2.0 ha) site. The towers were designed by I. M. Pei and Associates and are constructed of cast-in-place concrete, with each apartment featuring floor-to-ceiling windows. Completed in 1964, the apartments were originally rental units but were converted to condominiums in 1979.",
+   "url": "https://en.wikipedia.org/wiki/Society_Hill_Towers",
+   "fame": 4
+  },
+  "w205238780": {
+   "title": "Hajoca Corporation Headquarters and Showroom",
+   "text": "The Hajoca Corporation Headquarters and Showroom is an historic commercial building which is located in the University City neighborhood of Philadelphia, Pennsylvania. It was added to the National Register of Historic Places in 2003.",
+   "url": "https://en.wikipedia.org/wiki/Hajoca_Corporation_Headquarters_and_Showroom",
+   "fame": 1
+  },
+  "w205238781": {
+   "title": "United States Post Office-Main Branch",
+   "text": "The former United States Post Office-Main Branch is a historic post office building that is located in the University City neighborhood of Philadelphia. It is situated across from Amtrak's 30th Street Station. It operated as the main postal processing facility for Philadelphia from 1933 until its closure in 2008. It was added to the National Register of Historic Places in 2006.",
+   "url": "https://en.wikipedia.org/wiki/United_States_Post_Office-Main_Branch_(Philadelphia)",
+   "fame": 1
+  },
+  "w222122351": {
+   "title": "Lemon Hill",
+   "text": "Lemon Hill is a Federal-style mansion in Fairmount Park, Philadelphia, built from 1799 to 1800 by Philadelphia merchant Henry Pratt. The house is named after the citrus fruits that Pratt cultivated on the property in the early 19th century.",
+   "url": "https://en.wikipedia.org/wiki/Lemon_Hill",
+   "fame": 1
+  },
+  "w222864957": {
+   "title": "New Market and Head House",
+   "text": "New Market, as it was originally known, and later also known as Head House (or Headhouse) Market and Second Street Market, is an historic street market which is located on South 2nd Street between Pine and Lombard streets in the Queen Village neighborhood of Philadelphia, Pennsylvania. With a history dating to 1745, it is one of the oldest surviving market buildings of its type in the nation. This portion, which survives from a longer structure originally extending all the way to South Street, was designated a National Historic Landmark in 1966, and is the centerpiece of the Head House Square historic district.",
+   "url": "https://en.wikipedia.org/wiki/New_Market_and_Head_House",
+   "fame": 1
+  },
+  "w229122063": {
+   "title": "St. Peter's Episcopal Church",
+   "text": "St. Peter's Church is a historic Episcopal church located on the corner of Third and Pine Streets in Philadelphia, Pennsylvania, United States. It opened for worship on September 4, 1761, and served as a place of worship for many of the United States Founding Fathers during the period of the Continental Congresses. The building was designated a National Historic Landmark in 1996. The church remains an active parish; the current rector is the Rev. Laurie Wurm.",
+   "url": "https://en.wikipedia.org/wiki/St._Peter%27s_Episcopal_Church_(Philadelphia)",
+   "fame": 3
+  },
+  "w236790113": {
+   "title": "Congregation Kesher Israel",
+   "text": "Congregation Kesher Israel is a Conservative Jewish congregation and synagogue located in the Society Hill section of Center City Philadelphia, Pennsylvania, in the United States. The synagogue is home to an active congregation with Shabbat and holy day services, a Hebrew school, adult education, and community programming.",
+   "url": "https://en.wikipedia.org/wiki/Congregation_Kesher_Israel_(Philadelphia)",
+   "fame": 2
+  },
+  "w250806778": {
+   "title": "Benjamin Franklin High School",
+   "text": "Benjamin Franklin High School is a public high school located in Philadelphia, Pennsylvania. The school, located north of Center City, is a part of the School District of Philadelphia. Franklin serves sections of North Philadelphia and Center City. Franklin is a mostly African American school. In the late 1960s, there was a student-led effort to rename the school in honor of recently slain Malcolm X. This effort officially failed, but some students referred to the school by this name for a time. Around 2005, Franklin began housing a charter school catering to Chinese Americans.",
+   "url": "https://en.wikipedia.org/wiki/Benjamin_Franklin_High_School_(Philadelphia)",
+   "fame": 1
+  },
+  "w250806783": {
+   "title": "Congregation Rodeph Shalom",
+   "text": "Congregation Rodeph Shalom (Hebrew: רודף שלום, lit. 'Pursuer of Peace'), is a historic Reform Jewish congregation and synagogue located at 615 North Broad Street, Philadelphia, Pennsylvania, in the United States. Established in 1795, it is the oldest Ashkenazic synagogue in the Western Hemisphere.",
+   "url": "https://en.wikipedia.org/wiki/Congregation_Rodeph_Shalom_(Philadelphia)",
+   "fame": 1
+  },
+  "w250867474": {
+   "title": "PECO Building",
+   "text": "The PECO Building is a modernist office highrise in Center City Philadelphia. The building is the current headquarters of the PECO Energy Company, formerly the Philadelphia Energy Company (PECo), and one of the companies that merged to form the Exelon Corporation. The building lies adjacent to the Schuylkill River, extends 27 stories tall, and has the address of 2301 Market Street, Philadelphia, PA 19103.",
+   "url": "https://en.wikipedia.org/wiki/PECO_Building",
+   "fame": 1
+  },
+  "w250892606": {
+   "title": "School District of Philadelphia",
+   "text": "The School District of Philadelphia (SDP) is a school district that includes all school district-operated public schools in Philadelphia. Established in 1818, it is the largest school district in Pennsylvania and the eighth-largest school district in the nation, serving over 197,000 students as of 2022. The school board was created in 1850 to oversee the schools of Philadelphia. The Act of Assembly of April 5, 1867, designated that the Controllers of the Public Schools of Philadelphia were to be appointed by the judges of the Court of Common Pleas. There was one Controller to be appointed from each ward.",
+   "url": "https://en.wikipedia.org/wiki/School_District_of_Philadelphia",
+   "fame": 10
+  },
+  "w251274223": {
+   "title": "Bergdoll Mansion",
+   "text": "The Bergdoll Mansion is a historic house located in the Spring Garden neighborhood of Philadelphia. It was designed by architect James H. Windrim and built in 1886. It is in a Beaux Arts / Italianate style. The mansion was added to the National Register of Historic Places in 1976.",
+   "url": "https://en.wikipedia.org/wiki/Bergdoll_Mansion",
+   "fame": 1
+  },
+  "w252221797": {
+   "title": "Friends Select School",
+   "text": "Friends Select School (FSS) is an all-gender Quaker school serving students from pre-kindergarten through grade 12. It is located at 17th Street and the Benjamin Franklin Parkway in Center City Philadelphia, Pennsylvania. The institution traces its origins to the first Friends school established in Philadelphia in 1689; the current school was formally founded in 1833 and has occupied its present site since 1885. The school's education philosophy reflects longstanding Quaker principles, including respect for all individuals, simplicity, nonviolent conflict resolution, and the pursuit of truth.",
+   "url": "https://en.wikipedia.org/wiki/Friends_Select_School",
+   "fame": 2
+  },
+  "w252221809": {
+   "title": "Magee Rehabilitation Hospital",
+   "text": "Magee Rehabilitation Hospital, part of Jefferson Health, founded in 1958, is a 83-bed specialty medical rehabilitation hospital providing physical and cognitive rehabilitation services. Magee's flagship facility is located in Center City Philadelphia. In addition to the main campus that offers comprehensive services for spinal cord injury, brain injury, stroke, orthopedic replacement, amputation, pain management and work injury, Magee provides an expanding outpatient network serving the surrounding communities.",
+   "url": "https://en.wikipedia.org/wiki/Magee_Rehabilitation_Hospital",
+   "fame": 2
+  },
+  "w252221811": {
+   "title": "Cathedral Basilica of Saints Peter and Paul",
+   "text": "The Cathedral Basilica of Saints Peter and Paul is the see church for the Archdiocese of Philadelphia. Located in Philadelphia, Pennsylvania, the cathedral was dedicated in 1864 and designated a minor basilica by the Vatican in 1976. The basilica is the largest Catholic church in the state of Pennsylvania, with a seating capacity of 2,000. Saints Peter and Paul was designed by Napoleon LeBrun. Construction began in 1846. Its dome and Palladian facade, designed by John Notman, were added after 1850. The interior was decorated by Constantino Brumidi. Construction finished in 1864.",
+   "url": "https://en.wikipedia.org/wiki/Cathedral_Basilica_of_Saints_Peter_and_Paul_(Philadelphia)",
+   "fame": 11
+  },
+  "w252387403": {
+   "title": "Bell Telephone Company Building",
+   "text": "The Bell Telephone Company Building is a historic 17 story skyscraper located at 1835 Arch Street in the Logan Square neighborhood on the edge of downtown Philadelphia, Pennsylvania which was used as a long distance telephone exchange by the Bell Telephone Company. Its construction in 1925 marked the beginning of the era of long distance trunk lines in telephone communication. The building was listed by the National Register of Historic Places in 2000.",
+   "url": "https://en.wikipedia.org/wiki/Bell_Telephone_Company_Building_(Philadelphia)",
+   "fame": 1
+  },
+  "w252387410": {
+   "title": "Arch Street Presbyterian Church",
+   "text": "Arch Street Presbyterian Church is a historic Presbyterian Church at 1724 Arch Street, located between the two Comcast skyscrapers (Comcast Center and Comcast Technology Center) in the Logan Square neighborhood of Philadelphia, Pennsylvania. The building was designed by the architectural firm of Hoxie & Button, and built in 1855. It is a one-story, Classical Revival style building with Greek and Roman elements. It features a portico supported by four Corinthian order columns and a coffered dome. It was added to the National Register of Historic Places in 1971.",
+   "url": "https://en.wikipedia.org/wiki/Arch_Street_Presbyterian_Church",
+   "fame": 3
+  },
+  "w252387413": {
+   "title": "Race Street Friends Meetinghouse",
+   "text": "The Race Street Meetinghouse is an historic and still active Quaker meetinghouse at 1515 Cherry Street in the Center City area of Philadelphia, Pennsylvania. The meetinghouse served as the site of the Yearly Meeting of the Hicksite sect of the Religious Society of Friends, known as the Quakers, from 1857 to 1955. Built in 1856 by the Philadelphia Yearly Meeting and what is now known as Central Philadelphia Monthly Meeting, a building 131 feet long by 80 feet wide was set fairly close to its Cherry Street frontage but sufficiently far back from Race Street to provide a pleasant open yard.",
+   "url": "https://en.wikipedia.org/wiki/Race_Street_Friends_Meetinghouse",
+   "fame": 2
+  },
+  "w252387418": {
+   "title": "Two Logan Square",
+   "text": "Two Logan Square is a highrise office building in Center City Philadelphia just off the Benjamin Franklin Parkway. The building is known for its signature roofline with a backlit clock. It is a companion building to One Logan Square which stands across Cherry Street, and to Three Logan Square, across 18th Street. The building, designed by the firm Kohn Pedersen Fox, was completed in 1987, the same year as One Liberty Place, which stood as Philadelphia's tallest building for 20 years.",
+   "url": "https://en.wikipedia.org/wiki/Two_Logan_Square",
+   "fame": 2
+  },
+  "w25271595": {
+   "title": "Independence Hall",
+   "text": "Independence Hall is a historic civic building in Philadelphia, Pennsylvania, where both the Declaration of Independence and the Constitution of the United States were debated and adopted by the Founding Fathers of the United States. The building, which is the centerpiece of Independence National Historical Park, was designated a World Heritage Site in 1979. It is an example of American Georgian architecture, which is characterized by symmetry, classical proportions, and exposed brick with stone masonry accents. Independence Hall, which was initially called Pennsylvania State House, was completed in 1753.",
+   "url": "https://en.wikipedia.org/wiki/Independence_Hall",
+   "fame": 47
+  },
+  "w254159077": {
+   "title": "University of the Arts",
+   "text": "The University of the Arts (UArts) was a private arts university in Philadelphia, Pennsylvania. Its campus made up part of the Avenue of the Arts cultural district in Center City, Philadelphia. On May 31, 2024, university administrators suddenly announced that the university would close on June 7, 2024, although its precarious financial situation had been known for some time. It was accredited by the Middle States Commission on Higher Education.",
+   "url": "https://en.wikipedia.org/wiki/University_of_the_Arts_(Philadelphia)",
+   "fame": 9
+  },
+  "w261314257": {
+   "title": "City Tavern",
+   "text": "City Tavern is a late-20th century replica of a historic 18th-century tavern and hotel which once stood on the site. The original tavern was frequented by the Founding Fathers of the United States and other colonial leaders. The original building partially burned in 1834; the remains were demolished in 1854. Located in what is now Independence National Historical Park, a replica of the structure was opened in 1976 for the American Bicentennial and operated as a restaurant serving a menu inspired by 18th-century recipes. Since 1994, City Tavern Restaurant had been operated at the location by chef Walter Staib.",
+   "url": "https://en.wikipedia.org/wiki/City_Tavern",
+   "fame": 2
+  },
+  "w261314258": {
+   "title": "First Bank of the United States",
+   "text": "The President, Directors and Company of the Bank of the United States, commonly known as the First Bank of the United States, was a national bank, chartered for a term of twenty years, by the United States Congress on February 25, 1791. It followed the Bank of North America, the nation's first de facto national bank. However, neither served the functions of a modern central bank: they did not set monetary policy, regulate private banks, hold their excess reserves, or act as a lender of last resort.",
+   "url": "https://en.wikipedia.org/wiki/First_Bank_of_the_United_States",
+   "fame": 23
+  },
+  "w261314259": {
+   "title": "Carpenters' Hall",
+   "text": "Carpenters' Hall, in Independence National Historical Park in Philadelphia, Pennsylvania, is the official birthplace of the Commonwealth of Pennsylvania and a key meeting place for colonial delegates during the early part of the American Revolution. Completed in 1775, the two-story brick meeting hall was built for and is still privately owned by the Carpenters' Company of the City and County of Philadelphia, the country's oldest extant craft guild. The First Continental Congress met at the building in 1774 and passed and signed the Continental Association.",
+   "url": "https://en.wikipedia.org/wiki/Carpenters%27_Hall",
+   "fame": 9
+  },
+  "w261314260": {
+   "title": "Second Bank of the United States",
+   "text": "The Second Bank of the United States was the second federally authorized national bank in the United States, chartered under the Madison administration. Located in Philadelphia, Pennsylvania, the bank was authorized from February 1816 to January 1836. The bank's formal name, according to section 9 of its charter as passed by Congress, was \"The President, Directors, and Company, of the Bank of the United States\". While other banks in the United States were chartered by and only allowed to have branches in a single state, it was authorized to have branches in multiple states and lend money to the U.S. Government.",
+   "url": "https://en.wikipedia.org/wiki/Second_Bank_of_the_United_States",
+   "fame": 16
+  },
+  "w261315533": {
+   "title": "Philadelphia Mint",
+   "text": "The Philadelphia Mint is a branch of the United States Mint in Philadelphia. It was built in 1792 following the Coinage Act of 1792, in order to establish a national identity and the needs of commerce in the United States, and is the first and oldest national mint.",
+   "url": "https://en.wikipedia.org/wiki/Philadelphia_Mint",
+   "fame": 13
+  },
+  "w264642600": {
+   "title": "Murano",
+   "text": "The Murano is a residential skyscraper in Center City Philadelphia. Part of a condominium boom occurring in the city, the Murano was announced in 2005 and was developed jointly by Thomas Properties Group and P&A Associates. The building, named after Murano, Italy, was completed in 2008 at a cost of US$165 million. The site, previously occupied by a parking lot, was the location of the Erlanger Theatre from 1927 to 1978. The blue glass and concrete, 43-story, 475 feet (145 m) skyscraper was designed by Solomon Cordwell Buenz and Associates.",
+   "url": "https://en.wikipedia.org/wiki/Murano_(skyscraper)",
+   "fame": 4
+  },
+  "w264901992": {
+   "title": "Old Pine Street Church",
+   "text": "Old Pine Street Church is a Presbyterian Church in Philadelphia, Pennsylvania founded by the Reverend George Duffield in 1768. The church has a colorful history involving the American Revolution and the American Civil War. Old Pine Street Church still stands at Fourth and Pine Streets.",
+   "url": "https://en.wikipedia.org/wiki/Old_Pine_Street_Church",
+   "fame": 1
+  },
+  "w268536664": {
+   "title": "USS New Jersey",
+   "text": "USS New Jersey (BB-62) is an Iowa-class battleship and the second ship of the United States Navy to be named after the U.S. state of New Jersey. She was often referred to as \"Big J\" or \"Black Dragon\". New Jersey earned more battle stars for combat actions than the other three completed Iowa-class battleships and was the only U.S. battleship used to provide gunfire support during the Vietnam War. During World War II, New Jersey shelled targets on Guam and Okinawa and screened aircraft carriers conducting raids in the Marshall Islands.",
+   "url": "https://en.wikipedia.org/wiki/USS_New_Jersey_(BB-62)",
+   "fame": 30
+  },
+  "w28533972": {
+   "title": "Philadelphia Museum of Art",
+   "text": "The Philadelphia Museum of Art is an art museum originally chartered in 1876 for the Centennial Exposition in Philadelphia. The main museum building was completed in 1928 on Fairmount, a hill located at the northwest end of the Benjamin Franklin Parkway at Eakins Oval. The museum administers collections containing over 240,000 objects including major holdings of European, American and Asian origin. The artwork includes sculpture, paintings, prints, drawings, photographs, armor, and decorative arts.",
+   "url": "https://en.wikipedia.org/wiki/Philadelphia_Museum_of_Art",
+   "fame": 36
+  },
+  "w286323263": {
+   "title": "Philadelphia Bourse",
+   "text": "The Philadelphia Bourse was a commodities exchange founded in 1891 by George E. Bartol, a grain and commodities exporter, who modeled it after the Bourse in Hamburg, Germany. The steel-framed building—one of the first to be constructed—was built from 1893 to 1895 and was designed by G. W. & W. D. Hewitt in the Beaux‑Arts style. Carlisle redstone, Pompeian buff brick and terra cotta were all used in the facade. The building was sold in 1979 to Kaiserman Company and underwent extensive renovations, bringing the internal usable surface to approximately 286,000 square feet (26,000 m²).",
+   "url": "https://en.wikipedia.org/wiki/Philadelphia_Bourse",
+   "fame": 1
+  },
+  "w295242835": {
+   "title": "Philadelphia High School for the Creative and Performing Arts",
+   "text": "The Philadelphia High School for Creative and Performing Arts, commonly known as CAPA, is a magnet school in South Philadelphia, Philadelphia, Pennsylvania, at the edge of the Christian Street Historic District. It is a part of the School District of Philadelphia. Students major in one of seven areas: creative writing, instrumental music, visual arts, theater, dance, vocal music, and media, design, television & video (MDTV). Students may also minor after their freshman year as long as they meet the audition requirements. The school is located on South Broad Street, in the former Ridgway Library.",
+   "url": "https://en.wikipedia.org/wiki/Philadelphia_High_School_for_the_Creative_and_Performing_Arts",
+   "fame": 1
+  },
+  "w29667862": {
+   "title": "USS New Jersey",
+   "text": "USS New Jersey (BB-62) is an Iowa-class battleship and the second ship of the United States Navy to be named after the U.S. state of New Jersey. She was often referred to as \"Big J\" or \"Black Dragon\". New Jersey earned more battle stars for combat actions than the other three completed Iowa-class battleships and was the only U.S. battleship used to provide gunfire support during the Vietnam War. During World War II, New Jersey shelled targets on Guam and Okinawa and screened aircraft carriers conducting raids in the Marshall Islands.",
+   "url": "https://en.wikipedia.org/wiki/USS_New_Jersey_(BB-62)",
+   "fame": 30
+  },
+  "w29670885": {
+   "title": "Freedom Mortgage Pavilion",
+   "text": "The Freedom Mortgage Pavilion is an American outdoor amphitheatre and indoor theater complex in Camden, New Jersey, located in the Camden Waterfront entertainment district on the Delaware River across from Philadelphia. Since it opened in June 1995, the venue's naming rights have changed several times, and the complex has formerly been known as the Waterfront Music Pavilion, BB&T Pavilion, Susquehanna Bank Center, Tweeter Center, and the Blockbuster-Sony Music Entertainment Centre (the E-Centre).",
+   "url": "https://en.wikipedia.org/wiki/Freedom_Mortgage_Pavilion",
+   "fame": 2
+  },
+  "w297806451": {
+   "title": "Suzanne Roberts Theatre",
+   "text": "The Suzanne Roberts Theatre is a theater on Philadelphia's Avenue of the Arts. The theater opened in October 2007 and is home to the Philadelphia Theatre Company. The theater was designed by KieranTimberlake, using the principles of universal design. The theater's signage facade was designed by House Industries in Wilmington, Delaware and produced by Zahner in Kansas City, Missouri.",
+   "url": "https://en.wikipedia.org/wiki/Suzanne_Roberts_Theatre",
+   "fame": 3
+  },
+  "w298694561": {
+   "title": "Arch Street Friends Meeting House",
+   "text": "The Arch Street Meeting House, at 320 Arch Street at the corner of 4th Street in the Old City neighborhood of Philadelphia, Pennsylvania, is a Friends meeting house of the Religious Society of Friends (Quakers). Built to reflect Friends' testimonies of simplicity and equality, this building is little changed after more than two centuries of continuous use. Pennsylvania founder and Quaker William Penn deeded land to the Society of Friends in 1701 to be used as a burial ground.",
+   "url": "https://en.wikipedia.org/wiki/Arch_Street_Friends_Meeting_House",
+   "fame": 3
+  },
+  "w309294828": {
+   "title": "Masonic Temple",
+   "text": "The Masonic Temple is a historic Masonic building in Philadelphia. Located at 1 North Broad Street, directly across from Philadelphia City Hall, it serves as the headquarters of the Grand Lodge of Pennsylvania, Free and Accepted Masons. The Temple features the Masonic Library and Museum of Pennsylvania, and receives thousands of visitors every year to view the ornate structure, which includes seven lodge rooms, where today a number of Philadelphia lodges and the Grand Lodge conduct their meetings.",
+   "url": "https://en.wikipedia.org/wiki/Masonic_Temple_(Philadelphia,_Pennsylvania)",
+   "fame": 5
+  },
+  "w313281462": {
+   "title": "Philadelphia Pennsylvania Temple",
+   "text": "The Philadelphia Pennsylvania Temple is a temple of the Church of Jesus Christ of Latter-day Saints (LDS Church) in the Logan Square neighborhood of Philadelphia. Completed in 2016, the intent to construct the temple was announced on October 4, 2008, during the church's general conference by LDS Church president Thomas S. Monson. The temple is the church's first in the state of Pennsylvania, and the first temple between Washington, D.C., and New York City.",
+   "url": "https://en.wikipedia.org/wiki/Philadelphia_Pennsylvania_Temple",
+   "fame": 8
+  },
+  "w317178904": {
+   "title": "Comcast Technology Center",
+   "text": "The Comcast Technology Center is a supertall skyscraper in Center City, Philadelphia. The 60-floor building, with a height of 1,121 feet (342 m), is the tallest building in both Philadelphia and the state of Pennsylvania and the tallest building in the Western Hemisphere outside of Manhattan and Chicago. The tower is located on the southwest corner of 18th and Arch Streets, one block west of the Comcast Center, the headquarters of Comcast Corporation. The company collectively calls the two buildings its Comcast Center Campus.",
+   "url": "https://en.wikipedia.org/wiki/Comcast_Technology_Center",
+   "fame": 14
+  },
+  "w320330814": {
+   "title": "Academy of Music",
+   "text": "The Academy of Music, also known as American Academy of Music, is a concert hall and opera house located at 240 S. Broad Street in Philadelphia, Pennsylvania. Despite its name, the Academy has never contained a music school. It is located between Locust and Manning Streets in the Avenue of the Arts area of the Center City district of Philadelphia. The hall was built in 1855–57 and is the oldest opera house in the United States that is still used for its original purpose. Known as the \"Grand Old Lady of Locust Street,\" the venue is the home of the Philadelphia Ballet and Opera Philadelphia.",
+   "url": "https://en.wikipedia.org/wiki/Academy_of_Music_(Philadelphia)",
+   "fame": 9
+  },
+  "w320330815": {
+   "title": "Miller Theater",
+   "text": "Miller Theater (formerly the Sam S. Shubert Theatre and then the Merriam Theater) is a theater within the Avenue of the Arts cultural district of the Center City district in Philadelphia, Pennsylvania, United States. It is Philadelphia's most continuous location for touring Broadway shows. It is located at 250 South Broad Street. The theatre was built by The Shubert Organization in 1918. In 1972, the theater came under the ownership of the Academy of Music, and was owned by the University of the Arts.",
+   "url": "https://en.wikipedia.org/wiki/Miller_Theater_(Philadelphia)",
+   "fame": 2
+  },
+  "w320466671": {
+   "title": "Wilma Theater",
+   "text": "The Wilma Theater is a non-profit theater company located at 265 S. Broad Street at the corner of Spruce Street in the Avenue of the Arts area of Center City, Philadelphia. The company's current 296-seat theater opened in 1996 and was designed by Hugh Hardy.",
+   "url": "https://en.wikipedia.org/wiki/Wilma_Theater_(Philadelphia)",
+   "fame": 1
+  },
+  "w32119148": {
+   "title": "University of Pennsylvania Graduate School of Education",
+   "text": "The University of Pennsylvania Graduate School of Education, commonly known as Penn GSE, is the education school of University of Pennsylvania, a private Ivy League research university in Philadelphia, Pennsylvania. Formally established as a department in 1893 and a school at the University of Pennsylvania in 1915, Penn GSE has historically had research strengths in teaching and learning, the cultural contexts of education, language education, human development, quantitative research methods, and practitioner inquiry. Katharine Strunk is the current dean of Penn GSE; she succeeded Pam Grossman in 2023.",
+   "url": "https://en.wikipedia.org/wiki/University_of_Pennsylvania_Graduate_School_of_Education",
+   "fame": 2
+  },
+  "w32120084": {
+   "title": "Van Pelt Library",
+   "text": "The Charles Patterson Van Pelt Library, also known as the Van Pelt-Dietrich Library Center and Van Pelt, is the primary library at the University of Pennsylvania in Philadelphia. The building was designed by architects Harbeson, Hough, Livingston & Larson, and built in 1962. It has a gross area of 201,215 square feet (18,693 m2). In addition to being the primary library on campus for social sciences and humanities, it also houses the Lippincott Library of the Wharton School, the Ormandy Music Library, and the Kislak Center for Special Collections, Rare Books and Manuscripts.",
+   "url": "https://en.wikipedia.org/wiki/Van_Pelt_Library",
+   "fame": 3
+  },
+  "w32120133": {
+   "title": "Wistar Institute",
+   "text": "The Wistar Institute is an independent, nonprofit research institution in biomedical science with special focuses in oncology, immunology, infectious disease, and vaccine research. Located on Spruce Street in the University City section of Philadelphia, Wistar was founded in 1892 as a nonprofit institution to focus on biomedical research and training. Since 1972, Wistar has been a National Cancer Institute (NCI)-designated cancer center, and in that time, the Institute has established itself as a well-regarded research nonprofit.",
+   "url": "https://en.wikipedia.org/wiki/Wistar_Institute",
+   "fame": 3
+  },
+  "w32120984": {
+   "title": "Annenberg Center for the Performing Arts",
+   "text": "The Annenberg Center for the Performing Arts is a theatre, dance and world music venue in Philadelphia, Pennsylvania. It helped to popularize the works of composers like Steve Reich and Philip Glass; the Center has also hosted shows by performers ranging from the Jerusalem Symphony Orchestra to Ladysmith Black Mambazo. The Annenberg facility was designed by Vincent G. Kling who also designed the Philadelphia Mint.",
+   "url": "https://en.wikipedia.org/wiki/Annenberg_Center_for_the_Performing_Arts",
+   "fame": 1
+  },
+  "w32122450": {
+   "title": "Parkway Central Library",
+   "text": "Parkway Central Library also known as Free Library or Central Library is the main public library building and administrative headquarters of the Free Library of Philadelphia system. It is the largest library, and only research library, of 54 library branches in the Free Library system. The library opened on Vine Street in Philadelphia in 1927. Four stories and the ground floor are open to the public. The main entrance steps are on Vine Street, between 19th and 20th Street.",
+   "url": "https://en.wikipedia.org/wiki/Parkway_Central_Library",
+   "fame": 2
+  },
+  "w32272623": {
+   "title": "30th Street Station",
+   "text": "30th Street Station, officially William H. Gray III 30th Street Station, is a major intermodal transit station in Philadelphia, Pennsylvania, United States. The station opened in 1933 as Pennsylvania Station–30th Street, replacing the 1881 Broad Street station as the Pennsylvania Railroad's main station in the city. The station is the third-busiest Amtrak station in the nation with over 5.5 million passengers as of 2025. 30th Street Station is currently metropolitan Philadelphia's main railroad station and a major stop on Amtrak's Northeast and Keystone corridors.",
+   "url": "https://en.wikipedia.org/wiki/30th_Street_Station",
+   "fame": 16
+  },
+  "w323919395": {
+   "title": "Rivers Casino Philadelphia",
+   "text": "Rivers Casino Philadelphia, formerly SugarHouse Casino, is a casino entertainment development along the Delaware River in Philadelphia, Pennsylvania's Fishtown neighborhood, one of five stand-alone casinos awarded a gaming license on December 20, 2006 by the Pennsylvania Gaming Control Board.",
+   "url": "https://en.wikipedia.org/wiki/Rivers_Casino_Philadelphia",
+   "fame": 1
+  },
+  "w330138963": {
+   "title": "St. Agatha–St. James Church",
+   "text": "St. Agatha–St. James Church (formerly St. James Church) is a Roman Catholic church in Philadelphia, Pennsylvania, established in 1850. As the first Roman Catholic parish in Philadelphia west of the Schuylkil River, St. Agatha–St. James Church is the mother church of West Philadelphia. Originally, a small church dedicated to St James the Greater was constructed in an open field at 38th and Chestnut Streets (then known as Mary and James Streets), but with the rapid influx of Catholics into the area, particularly from Ireland, the decision was made to build a larger church on the same land.",
+   "url": "https://en.wikipedia.org/wiki/St._Agatha%E2%80%93St._James_Church",
+   "fame": 1
+  },
+  "w332757057": {
+   "title": "Christ Church",
+   "text": "Christ Church is an Episcopal church in the Old City neighborhood of Philadelphia, Pennsylvania, United States. Founded in 1695 as a parish of the Church of England, it played an integral role in the founding of the Protestant Episcopal Church in the United States. In 1785, its rector, William White, became the first Presiding Bishop of the Episcopal Church.",
+   "url": "https://en.wikipedia.org/wiki/Christ_Church_(Philadelphia)",
+   "fame": 10
+  },
+  "w332786626": {
+   "title": "United States Custom House",
+   "text": "The United States Custom House is a historic United States federal government building in Philadelphia, Pennsylvania. Built between 1932 and 1934 to the Art Deco designs of the architectural firm of Ritter & Shay, the building occupies an entire block between Second, Chestnut, and Sansom Streets and the former Exchange Place in the heart of the oldest section of the city. Its south and west sides border Independence National Historical Park. At 17 stories and 287 feet (87 m) tall, the massive building towers above other nearby historic buildings of the shipping, financial, and commercial quarter.",
+   "url": "https://en.wikipedia.org/wiki/United_States_Custom_House_(Philadelphia)",
+   "fame": 1
+  },
+  "w332786629": {
+   "title": "Merchants' Exchange Building",
+   "text": "The Merchants' Exchange Building (also known as the Philadelphia Exchange [1]) is a historic building which is located on the triangular site bounded by Dock, 3rd and Walnut Streets in the Old City neighborhood of Philadelphia, Pennsylvania. It was designed by architect William Strickland, in the Greek Revival style, the first national American architectural style and was built between 1832 and 1834. It operated as a brokerage house in the nineteenth century, but by 1875 the Philadelphia Stock Exchange had taken the place of the Merchants' Exchange. The building was declared a National Historic Landmark in 2001.",
+   "url": "https://en.wikipedia.org/wiki/Merchants%27_Exchange_Building_(Philadelphia)",
+   "fame": 4
+  },
+  "w332786685": {
+   "title": "Forrest Theatre",
+   "text": "The Forrest Theatre is a live theatre venue at 1114 Walnut Street in the Center City area of Philadelphia, Pennsylvania. It has a seating capacity of 1,851 and is managed by The Shubert Organization. The original Forrest Theatre was on Broad and Sansom Street but Fidelity Trust Company demolished it and replaced it in 1928 with the Fidelity-Philadelphia Trust Company Building (now the Wells Fargo Building).",
+   "url": "https://en.wikipedia.org/wiki/Forrest_Theatre",
+   "fame": 4
+  },
+  "w332801460": {
+   "title": "1818 Market Street",
+   "text": "1818 Market Street (also known as 1818 WSFS Bank Place) is a 40-story skyscraper in downtown Philadelphia, Pennsylvania. The building was designed by the firm Ewing Cole Cherry Brott (now EwingCole). Construction began on the property in 1972. The developer, Walters Associates, which also developed the Holiday Inn at 1800 Market (now the Sonesta Philadelphia), planned a construction budget of $50 million for the property.",
+   "url": "https://en.wikipedia.org/wiki/1818_Market_Street",
+   "fame": 5
+  },
+  "w332801470": {
+   "title": "Centre Square",
+   "text": "Centre Square is an office complex in Center City, Philadelphia, Pennsylvania. The complex consists of two concrete high-rise towers: the 417 feet (127 m) Centre Square I, also known as Centre Square East, and the 490 feet (150 m) Centre Square II (Centre Square West) represent the 24th and 15th-tallest buildings in Philadelphia, respectively. Designed by Vincent Kling & Associates in the 1960s, Centre Square opened in 1973. The complex is credited with shifting Philadelphia's downtown office district from South Broad Street to West Market Street.",
+   "url": "https://en.wikipedia.org/wiki/Centre_Square_(building)",
+   "fame": 3
+  },
+  "w332801479": {
+   "title": "Centre Square",
+   "text": "Centre Square is an office complex in Center City, Philadelphia, Pennsylvania. The complex consists of two concrete high-rise towers: the 417 feet (127 m) Centre Square I, also known as Centre Square East, and the 490 feet (150 m) Centre Square II (Centre Square West) represent the 24th and 15th-tallest buildings in Philadelphia, respectively. Designed by Vincent Kling & Associates in the 1960s, Centre Square opened in 1973. The complex is credited with shifting Philadelphia's downtown office district from South Broad Street to West Market Street.",
+   "url": "https://en.wikipedia.org/wiki/Centre_Square_(building)",
+   "fame": 3
+  },
+  "w332801482": {
+   "title": "Five Penn Center",
+   "text": "Five Penn Center is a 36-story highrise in Center City Philadelphia. It is part of the Penn Center complex designed by Edmund Bacon. The building was one of the tallest in the city until the high rise building boom of the late 1980s and early 1990s and is connected via underground concourse to Suburban Station, as are all buildings in the complex. It was designed by Emery Roth & Sons and Vincent G. Kling (who also designed the Philadelphia Mint). In 1986, several buildings of the Penn Center complex were renamed to their street addresses and Five Penn was no exception.",
+   "url": "https://en.wikipedia.org/wiki/Five_Penn_Center",
+   "fame": 3
+  },
+  "w332974940": {
+   "title": "1835 Market Street",
+   "text": "1835 Market Street, formerly known as Eleven Penn Center (or 11 Penn Center), is a high-rise building located in the Market West region of Philadelphia. The building stands at 425 feet (130 meters) with 29 floors. Radnor Corp. the real estate arm of Sun Co. began development of the property in 1984. It opened in 1986 and Colonial Penn was one of the anchor tenants. The architectural firm who designed the building was the Kling Lindquist Partnership. 1835 Market Street is a part of Penn Center complex, which includes several notable skyscrapers such as the Mellon Bank Center and Five Penn Center.",
+   "url": "https://en.wikipedia.org/wiki/1835_Market_Street",
+   "fame": 2
+  },
+  "w332974947": {
+   "title": "Saint Clement's Church",
+   "text": "Saint Clement's Church is an historic Anglo-Catholic parish in Logan Square, Center City, Philadelphia. It is part of the Episcopal Diocese of Pennsylvania. The church, designed by architect John Notman, was built in 1856. It originally incorporated a spire more than 200 feet (61 m) tall; this was found to be too heavy for the foundation and was removed in 1869. In 1929, the church building, which includes the parish house and rectory, and weighs 5,000 short tons (4,500 t), was lifted onto steel rollers and moved 40 feet (12 m) west to allow for the widening of 20th Street.",
+   "url": "https://en.wikipedia.org/wiki/Saint_Clement%27s_Church_(Philadelphia)",
+   "fame": 1
+  },
+  "w333012759": {
+   "title": "Federal Detention Center, Philadelphia",
+   "text": "The Federal Detention Center, Philadelphia (FDC Philadelphia or FDC Philly) is a federal prison in the Center City neighborhood of Philadelphia, Pennsylvania, United States. It mostly holds pretrial male and female inmates as well as inmates serving brief sentences or those that are being transported to another prison within the federal prison system. It is operated by the Federal Bureau of Prisons, a division of the United States Department of Justice.",
+   "url": "https://en.wikipedia.org/wiki/Federal_Detention_Center,_Philadelphia",
+   "fame": 2
+  },
+  "w333012763": {
+   "title": "James A. Byrne United States Courthouse",
+   "text": "The James A. Byrne United States Courthouse is a Federal courthouse in the Center City region of Philadelphia. The court houses the United States Court of Appeals for the Third Circuit and the United States District Court for the Eastern District of Pennsylvania. It is located at 601 Market Street between N. 6th and N. 7th Streets, next to Independence Mall. The building is named after James A. Byrne, a former Democrat in the U.S. House of Representatives. Construction on the building, which overlooks Independence National Park, began in 1970.",
+   "url": "https://en.wikipedia.org/wiki/James_A._Byrne_United_States_Courthouse",
+   "fame": 2
+  },
+  "w333012771": {
+   "title": "Weitzman National Museum of American Jewish History",
+   "text": "The Weitzman National Museum of American Jewish History is a Jewish museum located in Center City Philadelphia. It was founded in 1976, originally in a building it shared with Congregation Mikveh Israel, and moved to its current site on Market Street in 2010. The museum renamed in honor of Stuart Weitzman after a donation in 2021.",
+   "url": "https://en.wikipedia.org/wiki/Weitzman_National_Museum_of_American_Jewish_History",
+   "fame": 3
+  },
+  "w333012774": {
+   "title": "North American Building",
+   "text": "The North American Building is an 81 m (266 ft), 21-story, historic high-rise building at 121 South Broad Street in Philadelphia, Pennsylvania. The building was designed by Philadelphia architect James H. Windrim (1840–1919) as the headquarters of the newspaper The North American and commissioned by Thomas B. Wanamaker, the newspaper's publisher and son of John Wanamaker, the department store founder.",
+   "url": "https://en.wikipedia.org/wiki/North_American_Building",
+   "fame": 2
+  },
+  "w333012793": {
+   "title": "McGillin's Olde Ale House",
+   "text": "McGillin's Olde Ale House is a tavern in Center City Philadelphia, Pennsylvania. McGillin's is the oldest continuously operating bar in Philadelphia and one of the oldest in the United States. It opened in 1860 - the year Lincoln was elected president. It is located on Drury Street, an alley connecting 13th Street and South Juniper Street, between Chestnut and Sansom streets, in Center City.",
+   "url": "https://en.wikipedia.org/wiki/McGillin%27s_Olde_Ale_House",
+   "fame": 2
+  },
+  "w333012810": {
+   "title": "African American Museum in Philadelphia",
+   "text": "The African American Museum in Philadelphia (AAMP) is notable as the first museum funded and built by a municipality to help preserve, interpret and exhibit the heritage of African Americans. Opened during the 1976 Bicentennial celebrations, the AAMP is located in historic Philadelphia on Arch Street, a few blocks away from the Liberty Bell. It was formerly known as the Afro-American Historical and Cultural Museum.",
+   "url": "https://en.wikipedia.org/wiki/African_American_Museum_in_Philadelphia",
+   "fame": 2
+  },
+  "w333012820": {
+   "title": "William M. Meredith School",
+   "text": "William M. Meredith School is a public K-8 school located in the Queen Village neighborhood of Philadelphia, Pennsylvania. It is a part of the School District of Philadelphia.",
+   "url": "https://en.wikipedia.org/wiki/William_M._Meredith_School",
+   "fame": 2
+  },
+  "w333012831": {
+   "title": "Centre Square",
+   "text": "Centre Square is an office complex in Center City, Philadelphia, Pennsylvania. The complex consists of two concrete high-rise towers: the 417 feet (127 m) Centre Square I, also known as Centre Square East, and the 490 feet (150 m) Centre Square II (Centre Square West) represent the 24th and 15th-tallest buildings in Philadelphia, respectively. Designed by Vincent Kling & Associates in the 1960s, Centre Square opened in 1973. The complex is credited with shifting Philadelphia's downtown office district from South Broad Street to West Market Street.",
+   "url": "https://en.wikipedia.org/wiki/Centre_Square_(building)",
+   "fame": 3
+  },
+  "w333204594": {
+   "title": "Ritz-Carlton Philadelphia",
+   "text": "The Ritz-Carlton Philadelphia is a luxury hotel and residential complex that is located in Center City, Philadelphia, Pennsylvania, United States. It comprises three adjoining buildings: the Girard Trust Bank, at the northwest corner of South Broad and Chestnut Streets, the Girard Trust Building, at the southwest corner of South Broad Street and South Penn Square, and The Residences at the Ritz Carlton, at 1414 South Penn Square.",
+   "url": "https://en.wikipedia.org/wiki/Ritz-Carlton_Philadelphia",
+   "fame": 4
+  },
+  "w333204612": {
+   "title": "One South Broad",
+   "text": "One South Broad, also known as the Lincoln-Liberty Building or PNB Building, is a 28-story 472-foot (144 m) office tower in Center City, Philadelphia, Pennsylvania, United States. The art deco tower, designed by architect John Torrey Windrim as an annex for Wanamaker's department store, was completed in 1932. Wanamaker's Men's Store opened in the first seven floors of the building, which is located a block from Wanamaker's main store, and was intended to rival European department stores with its size and selection.",
+   "url": "https://en.wikipedia.org/wiki/One_South_Broad",
+   "fame": 3
+  },
+  "w333204616": {
+   "title": "Drexel and Company Building",
+   "text": "Drexel and Company Building, also known as the Drexel Building, is a historic bank building located in the Rittenhouse Square East neighborhood of Philadelphia, Pennsylvania. It was built between 1925 and 1927, and is a six-story, building with basement and penthouse in a Renaissance Palazzo style. It is faced in ashlar granite and features a rounded entrance portal, low relief zodiac roundels, carved shields, and wrought iron lamps. It was built as headquarters for Drexel and Company, which was subsequently dissolved in the 1930s. It was then occupied by a local bank.",
+   "url": "https://en.wikipedia.org/wiki/Drexel_and_Company_Building",
+   "fame": 1
+  },
+  "w333204636": {
+   "title": "The Residences at The Ritz-Carlton",
+   "text": "The Residences at The Ritz-Carlton is a luxury residential skyscraper in Center City in Philadelphia, Pennsylvania, United States. Designed by Handel Architects, the skyscraper is 518 feet (158 m) with 48 stories. It is the 15th-tallest building in Philadelphia as of 2025. The building was erected on the former site of One Meridian Plaza which was seriously damaged by a deadly fire in 1991. One Meridian Plaza was demolished in 1999 and the property was sold by E/R Partners to the Arden Group the next year.",
+   "url": "https://en.wikipedia.org/wiki/The_Residences_at_The_Ritz-Carlton_(Philadelphia)",
+   "fame": 4
+  },
+  "w333316103": {
+   "title": "Philadelphia Art Alliance",
+   "text": "The Philadelphia Art Alliance at University of the Arts was a multidisciplinary arts center located in the Rittenhouse Square section of Philadelphia, Pennsylvania. It was the oldest multidisciplinary arts center in the United States for visual, literary and performing arts. In June 2024 the Alliance's parent institution, the University of the Arts, abruptly closed.",
+   "url": "https://en.wikipedia.org/wiki/Philadelphia_Art_Alliance",
+   "fame": 2
+  },
+  "w333316182": {
+   "title": "Nix Federal Building",
+   "text": "The Robert N. C. Nix Sr. Federal Building and United States Post Office, formerly known as the United States Court House and Post Office Building, is a historic building in Philadelphia, Pennsylvania.",
+   "url": "https://en.wikipedia.org/wiki/Nix_Federal_Building",
+   "fame": 1
+  },
+  "w333316184": {
+   "title": "Jefferson Hospital for Neuroscience",
+   "text": "Jefferson Hospital for Neuroscience is a hospital in Center City Philadelphia, affiliated with Thomas Jefferson University and Thomas Jefferson University Hospital in Philadelphia and part of Jefferson Health. The hospital focuses on treating brain-related diseases and disorders. It is the only hospital of its kind in the Philadelphia area. The hospital annually treats the largest combined volume of brain tumors, spinal cord injuries, aneurysms, and areteriovenous malformations in the Philadelphia metropolitan area.",
+   "url": "https://en.wikipedia.org/wiki/Jefferson_Hospital_for_Neuroscience",
+   "fame": 1
+  },
+  "w333367697": {
+   "title": "Cira Centre",
+   "text": "The Cira Centre is a 29-story, 437-foot (133 m) office high-rise in the University City neighborhood of West Philadelphia, directly connected to Amtrak's 30th Street Station. Developed by Brandywine Realty Trust and designed by César Pelli, it was built in 2004-05 on a platform over rail tracks. The building, a silver glass curtain wall skyscraper with 731,852 square feet (68,000 m2) of floor space, includes retail and restaurant space, a conference room, a nine-story parking garage and a pedestrian bridge that links the lobby with 30th Street Station.",
+   "url": "https://en.wikipedia.org/wiki/Cira_Centre",
+   "fame": 3
+  },
+  "w333714460": {
+   "title": "First Baptist Church",
+   "text": "The First Baptist Church of Philadelphia is a progressive Baptist church located in Philadelphia, Pennsylvania, United States. The current building, dating to 1899, is located in the Rittenhouse Square neighborhood of Center City. It is affiliated with the American Baptist Churches USA and the Association of Welcoming and Affirming Baptists.",
+   "url": "https://en.wikipedia.org/wiki/First_Baptist_Church_(Philadelphia)",
+   "fame": 1
+  },
+  "w333714500": {
+   "title": "College of Physicians of Philadelphia",
+   "text": "The College of Physicians of Philadelphia is the oldest private medical society in the United States. Founded in 1787 by 24 Philadelphia physicians \"to advance the Science of Medicine, and thereby lessen human misery, by investigating the diseases and remedies which are peculiar to our country\" and to promote \"order and uniformity in the practice of Physick,\" it has made important contributions to medical education and research.",
+   "url": "https://en.wikipedia.org/wiki/College_of_Physicians_of_Philadelphia",
+   "fame": 1
+  },
+  "w333714501": {
+   "title": "Church of the New Jerusalem",
+   "text": "The Church of the New Jerusalem was a former nineteenth-century Swedenborgian church located in downtown Philadelphia, Pennsylvania, at 22nd and Chestnut Streets. The church was erected in 1881 to designs by Theophilus Parsons Chandler. When the congregation diminished, the church closed in the mid-1980s, and the structure was reused in 1989 as office space.",
+   "url": "https://en.wikipedia.org/wiki/Church_of_the_New_Jerusalem_(Philadelphia)",
+   "fame": 3
+  },
+  "w333714510": {
+   "title": "Amalgamated Center",
+   "text": "The Amalgamated Center, also known as the Amalgamated Clothing Workers of America Office Building, was built by the Bethany Brotherhood, which was funded by John Wanamaker, in 1900, in Philadelphia. An addition to the building was added in 1912, and it served as a working class social club and community center. In 1934, the building was sold to the Amalgamated Clothing Workers of America labor union which expanded the building in 1937 and 1967. During the 1980s, the building was made into doctors' offices and a day care center. The building was listed on the National Register of Historic Places in 2008.",
+   "url": "https://en.wikipedia.org/wiki/Amalgamated_Center",
+   "fame": 1
+  },
+  "w333776270": {
+   "title": "St. Mary's Roman Catholic Church",
+   "text": "St. Mary's Roman Catholic Church, also known as Old St. Mary's, is a historic church in Philadelphia, Pennsylvania. It is located in the Society Hill neighborhood at 248 S. Fourth Street between Spruce and Walnut Streets. Commonly referred to as \"Old Saint Mary's\", it opened in 1763 and was the second Catholic church in Philadelphia, after Old Saint Joseph's. It is still an active parish of the Archdiocese of Philadelphia, with Masses held on Saturdays at 4:30 p.m. and Sunday at 10 a.m.",
+   "url": "https://en.wikipedia.org/wiki/St._Mary%27s_Roman_Catholic_Church_(Philadelphia)",
+   "fame": 3
+  },
+  "w333776301": {
+   "title": "Athenaeum of Philadelphia",
+   "text": "The Athenaeum of Philadelphia, located at 219 S. 6th Street between St. James Place and Locust Street in the Society Hill section of Philadelphia, Pennsylvania, is a special collections membership library and museum founded in 1814. The Athenaeum's purpose, according to its organizational principles, is to collect materials \"connected with the history and antiquities of America, and the useful arts, and generally to disseminate useful knowledge\" for public benefit. The Athenaeum's collections include architecture and interior design history, particularly for the period 1800 to 1945.",
+   "url": "https://en.wikipedia.org/wiki/Athenaeum_of_Philadelphia",
+   "fame": 3
+  },
+  "w333776312": {
+   "title": "Independence Seaport Museum",
+   "text": "The Independence Seaport Museum (formerly the Philadelphia Maritime Museum) was founded in 1961 and is located in the Penn's Landing complex along the Delaware River in Philadelphia, Pennsylvania. The collections at the Independence Seaport Museum document maritime history and culture along the Delaware River. At the museum are two National Historic Landmark ships and the J. Welles Henderson Archives and Library.",
+   "url": "https://en.wikipedia.org/wiki/Independence_Seaport_Museum",
+   "fame": 3
+  },
+  "w333831467": {
+   "title": "Penn Mutual",
+   "text": "The Penn Mutual Life Insurance Company, commonly referred to as Penn Mutual, was founded in Philadelphia, Pennsylvania, in 1847. It was the seventh mutual life insurance company chartered in the United States. As of 2019, it had 3,140 employees, $3.7 billion in revenue, and $36.7 billion in assets. Penn Mutual is headquartered in Horsham, Pennsylvania, just outside Philadelphia. In 2024, Penn Mutual announced that the Penn Mutual Board of Trustees approved a record $265 million dividend award in 2025 to participating policyholders.",
+   "url": "https://en.wikipedia.org/wiki/Penn_Mutual",
+   "fame": 2
+  },
+  "w333831471": {
+   "title": "St. John the Evangelist Catholic Church",
+   "text": "St. John the Evangelist Church is a parish of the Roman Catholic Church in Center City, Philadelphia, within the Archdiocese of Philadelphia. From 1838 to 1864 it served as the cathedral for the diocese. The historic Gothic Revival parish church, completed in 1832, is located just south of Market Street on 13th Street, a little more than a block from Philadelphia City Hall. Since 1991, it has been staffed by the Capuchins, a Franciscan order, though for most of its history it was served by diocesan priests. The current pastor is Father Thomas Betz, OFM Cap.",
+   "url": "https://en.wikipedia.org/wiki/St._John_the_Evangelist_Catholic_Church_(Philadelphia)",
+   "fame": 4
+  },
+  "w333831639": {
+   "title": "Musical Fund Hall",
+   "text": "The Musical Fund Hall is a landmark building of both architectural and historic significance located at 808 Locust Street in Philadelphia, Pennsylvania. The hall has hosted many notable speakers and events, including the first Republican National Convention from June 17 to 19, 1856. In 1971, in recognition of the building's historical notability, it was listed on the National Register of Historic Places. It was designated a National Historic Landmark on May 30, 1974, but withdrawn on January 13, 1989.",
+   "url": "https://en.wikipedia.org/wiki/Musical_Fund_Hall",
+   "fame": 1
+  },
+  "w333915420": {
+   "title": "Crozer Building",
+   "text": "The Crozer Building is a historic building at 1420–1422 Chestnut Street in Philadelphia, Pennsylvania. It was built as the headquarters of the American Baptist Publication Society, and is sometimes called the American Baptist Publication Society building.",
+   "url": "https://en.wikipedia.org/wiki/Crozer_Building",
+   "fame": 1
+  },
+  "w333931830": {
+   "title": "Pennsylvania Academy of the Fine Arts",
+   "text": "The Pennsylvania Academy of the Fine Arts (PAFA) is a museum and private art school in Philadelphia, Pennsylvania, United States. Founded in 1805, it is the longest continuously operating art museum and art school in the United States. The academy's museum is internationally known for its collections of 19th- and 20th-century American paintings, sculptures, and works on paper. Its archives house important materials for the study of American art history, museums, and art training. It offered a Bachelor of Fine Arts, Master of Fine Arts, certificate programs, and continuing education.",
+   "url": "https://en.wikipedia.org/wiki/Pennsylvania_Academy_of_the_Fine_Arts",
+   "fame": 22
+  },
+  "w333931847": {
+   "title": "Equitable Trust Building",
+   "text": "The Equitable Trust Building, also known as the Broad and Locust Building, is a historic commercial skyscraper located at 1405 Locust Street in Philadelphia. The building was listed on the National Register of Historic Places on July 3, 1986.",
+   "url": "https://en.wikipedia.org/wiki/Equitable_Trust_Building",
+   "fame": 1
+  },
+  "w334179777": {
+   "title": "Rittenhouse Hotel",
+   "text": "The Rittenhouse Hotel is a luxury hotel in Philadelphia, developed by Greenwood Group and one of 400 Leading Hotels of the World.",
+   "url": "https://en.wikipedia.org/wiki/Rittenhouse_Hotel",
+   "fame": 1
+  },
+  "w334179780": {
+   "title": "Church of the Holy Trinity, Philadelphia",
+   "text": "Church of the Holy Trinity is an Episcopal church on Rittenhouse Square in Philadelphia. The first service in the church building, designed by Scottish architect John Notman, was held on March 27, 1859. The corner tower was added in 1867 and was designed by George W. Hewitt of the firm of Fraser, Furness & Hewitt. It is designed in the simpler \"low church\" style, rather than the fancier \"high church\" or Anglo-Catholic style of Notman's nearby St. Mark's Episcopal Church. The church reported 471 members in 202 and 359 members in 2025. Plate and pledge income reported for the congregation in 2025 was $308,431.",
+   "url": "https://en.wikipedia.org/wiki/Church_of_the_Holy_Trinity,_Philadelphia",
+   "fame": 2
+  },
+  "w334239462": {
+   "title": "Sun Oil Building",
+   "text": "The Sun Oil Building is a historic building in the Center City area of Philadelphia, Pennsylvania. The 19-story Art Deco high-rise stands 230 feet (70 m) tall. It served as the headquarters of the Sun Oil Company from its erection in 1928 until Sun relocated in 1971. It was listed on the National Register of Historic Places in 1983, and on the Philadelphia Register of Historic Places on February 2, 1984.",
+   "url": "https://en.wikipedia.org/wiki/Sun_Oil_Building",
+   "fame": 1
+  },
+  "w334239466": {
+   "title": "Racquet Club of Philadelphia",
+   "text": "The Racquet Club of Philadelphia (RCOP) is a private social club and athletic club in Philadelphia, Pennsylvania. It has facilities for squash, real tennis, and racquets. The club was ranked in the Top 20 Athletic Clubs on the Platinum Club of America list in 2016.",
+   "url": "https://en.wikipedia.org/wiki/Racquet_Club_of_Philadelphia",
+   "fame": 1
+  },
+  "w334239470": {
+   "title": "The Bellevue-Stratford Hotel",
+   "text": "The Bellevue-Stratford Hotel is a landmark building at 200 S. Broad Street at the corner of Walnut Street in Center City Philadelphia, Pennsylvania. Constructed in 1904 and expanded to its present size in 1912, it has continued as a well-known institution for more than a century and is still widely known by that original, historic name. In November 1976, the hotel closed following a lethal outbreak of pneumonia-like illness the previous summer. The outbreak, later traced to bacterial growth in the hotel's air-conditioning system, killed or sickened numerous guests who had attended an American Legion convention.",
+   "url": "https://en.wikipedia.org/wiki/The_Bellevue-Stratford_Hotel",
+   "fame": 3
+  },
+  "w334239472": {
+   "title": "Union League of Philadelphia",
+   "text": "The Union League of Philadelphia is a private club founded in 1862 by the Old Philadelphians as a patriotic society to support the policies of Abraham Lincoln. As of 2022, the club has over 4,000 members. Its main building was built in 1865 and added to the National Register of Historic Places in 1979. Union League clubs, which are legally separate but share similar histories and maintain reciprocal links with one another, are also located in Manhattan, Chicago, Brooklyn, and formerly in New Haven, Connecticut. Since its founding, it has supported the U.S. Armed Forces in all conflicts.",
+   "url": "https://en.wikipedia.org/wiki/Union_League_of_Philadelphia",
+   "fame": 1
+  },
+  "w334239475": {
+   "title": "Wells Fargo Building",
+   "text": "The Wells Fargo Building, originally the Fidelity-Philadelphia Trust Company Building, is a skyscraper in Center City, Philadelphia, Pennsylvania, United States. Designed in the Beaux-Arts style by the architectural firm Simon & Simon, the building was erected for the Fidelity-Philadelphia Trust Co. in 1928. The 30-story high-rise is listed on the National Register of Historic Places. The building was long regarded as premier office space, but by the 1980s, tenants were leaving for newer buildings in the West Market Street neighborhood. Extensive rehab work has since drawn new tenants.",
+   "url": "https://en.wikipedia.org/wiki/Wells_Fargo_Building_(Philadelphia)",
+   "fame": 2
+  },
+  "w334239483": {
+   "title": "Witherspoon Building",
+   "text": "Witherspoon Building is a historic office building located in the Market East neighborhood of Philadelphia, Pennsylvania. It was designed by architect Joseph M. Huston (1866–1940) and built in 1896. It was built for the Presbyterian Board of Publications and Sabbath School Work. It is an 11-story, steel frame E-shaped building, faced with brick and granite. It has terra cotta decorative elements. Its exterior features Corinthian order and Ionic order columns, statues, medallions, seals of various boards and agencies of the Presbyterian Church and of related Reformed churches.",
+   "url": "https://en.wikipedia.org/wiki/Witherspoon_Building",
+   "fame": 1
+  },
+  "w334239535": {
+   "title": "Prince Music Theater",
+   "text": "The Prince Music Theater was a non-profit theatrical producing organization located in Philadelphia, Pennsylvania and specializing in music theatre, including opera, music drama, musical comedy and experimental forms. Founded in 1984 as the American Music Theater Festival by Marjorie Samoff, Eric Salzman and Ron Kaiserman, for the first 15 years AMTF performed in various venues throughout Philadelphia. In March 1999, AMTF moved into the renovated Midtown Theater and changed its name in honor of Broadway producer and director Harold Prince.",
+   "url": "https://en.wikipedia.org/wiki/Prince_Music_Theater",
+   "fame": 1
+  },
+  "w334264467": {
+   "title": "Edwin M. Stanton School",
+   "text": "Edwin M. Stanton School is a historic K-8 school located in the Southwest Center City neighborhood of Philadelphia, Pennsylvania, within the Christian Street Historic District. It is part of the School District of Philadelphia. The building was added to the National Register of Historic Places in 1988.",
+   "url": "https://en.wikipedia.org/wiki/Edwin_M._Stanton_School_(Philadelphia)",
+   "fame": 2
+  },
+  "w334264468": {
+   "title": "First African Baptist Church",
+   "text": "The First African Baptist Church is a church located in South Philadelphia, Pennsylvania founded in 1809.",
+   "url": "https://en.wikipedia.org/wiki/First_African_Baptist_Church_(Philadelphia)",
+   "fame": 1
+  },
+  "w334264480": {
+   "title": "Union Transfer",
+   "text": "Union Transfer is a music venue in Philadelphia, Pennsylvania. Located at 1026 Spring Garden Street in the Callowhill neighborhood, it opened on September 21, 2011, as a joint venture between The Bowery Presents, a New York City production company now owned by AEG Live; and R5 Productions, an independent Philadelphia production company.",
+   "url": "https://en.wikipedia.org/wiki/Union_Transfer",
+   "fame": 1
+  },
+  "w334272296": {
+   "title": "30th Street Station",
+   "text": "30th Street Station, officially William H. Gray III 30th Street Station, is a major intermodal transit station in Philadelphia, Pennsylvania, United States. The station opened in 1933 as Pennsylvania Station–30th Street, replacing the 1881 Broad Street station as the Pennsylvania Railroad's main station in the city. The station is the third-busiest Amtrak station in the nation with over 5.5 million passengers as of 2025. 30th Street Station is currently metropolitan Philadelphia's main railroad station and a major stop on Amtrak's Northeast and Keystone corridors.",
+   "url": "https://en.wikipedia.org/wiki/30th_Street_Station",
+   "fame": 16
+  },
+  "w334438176": {
+   "title": "Old Federal Reserve Bank Building",
+   "text": "The Old Federal Reserve Bank Building is an historic bank building that is located at 925 Chestnut Street, in the Market East neighborhood of Philadelphia, Pennsylvania, United States. It was added to the National Register of Historic Places in 1979.",
+   "url": "https://en.wikipedia.org/wiki/Old_Federal_Reserve_Bank_Building_(Philadelphia)",
+   "fame": 1
+  },
+  "w334598343": {
+   "title": "Curtis Institute of Music",
+   "text": "The Curtis Institute of Music is a private conservatory in Philadelphia. It offers a performance diploma, a Bachelor of Music, Master of Music in opera, and a Professional Studies Certificate in opera. All students attend on a full scholarship. The Institute also offers needs based financial aid to help cover living expenses.",
+   "url": "https://en.wikipedia.org/wiki/Curtis_Institute_of_Music",
+   "fame": 22
+  },
+  "w334598360": {
+   "title": "St. Mark's Episcopal Church",
+   "text": "Saint Mark's Episcopal Church is an Episcopal church located at 1625 Locust Street in Rittenhouse Square in Center City Philadelphia. The church was founded in the mid-19th century as part of the Oxford Movement revival in the Anglican Communion. Because of its architectural quality and significance, the building was designated a National Historic Landmark in 1984. It is a parish of the Episcopal Diocese of Pennsylvania.",
+   "url": "https://en.wikipedia.org/wiki/St._Mark%27s_Episcopal_Church_(Philadelphia)",
+   "fame": 1
+  },
+  "w334598366": {
+   "title": "Drake Hotel",
+   "text": "The Drake Hotel, a historic 375-foot-tall, 33-story luxury hotel located at 1512–1514 Spruce Street at the corner of S. Hicks Street between S. 15th and S. 16th Streets in the Rittenhouse Square neighborhood of Philadelphia, Pennsylvania was built in 1928–29 by the Murphy, Quigley Company and was designed by the architectural firm of Ritter and Shay in the Art Deco style with Spanish Baroque terra cotta ornamentation on themes surrounding Sir Francis Drake, including \"dolphins, shells, sailing vessels and globes.\" The building is topped by a terra cotta dome.",
+   "url": "https://en.wikipedia.org/wiki/Drake_Hotel_(Philadelphia)",
+   "fame": 3
+  },
+  "w334598370": {
+   "title": "Tenth Presbyterian Church",
+   "text": "Tenth Presbyterian Church is a congregation located in Center City, Philadelphia, Pennsylvania, United States. Tenth is a part of the Presbyterian Church in America (PCA), a denomination in the Reformed (Calvinist) tradition. It is located at the southwest corner of 17th & Spruce Streets in Philadelphia's Rittenhouse Square neighborhood, in the southwestern quadrant of Center City.",
+   "url": "https://en.wikipedia.org/wiki/Tenth_Presbyterian_Church",
+   "fame": 3
+  },
+  "w334598371": {
+   "title": "Temple Beth Zion-Beth Israel",
+   "text": "Temple Beth Zion-Beth Israel is a Conservative synagogue in the Center City of Philadelphia, Pennsylvania, United States. Its congregation was formed through the 1964 merger of Beth Zion, which was created in 1946, and Beth Israel, which was established in 1840. Temple Beth Zion-Beth Israel had 400 member households as of December 2022. The synagogue offers religious services, pre-school, Hebrew school, adult education, and community programming.",
+   "url": "https://en.wikipedia.org/wiki/Temple_Beth_Zion-Beth_Israel",
+   "fame": 1
+  },
+  "w334665979": {
+   "title": "National Liberty Museum",
+   "text": "The National Liberty Museum is located at 321 Chestnut Street in Philadelphia, Pennsylvania. The museum opened to the public in January 2000. The museum states that it is an independent learning and exhibit center supported by visitors, community leaders and foundations. A 20-foot tall glass art sculpture entitled Flame of Liberty created by American sculptor Dale Chihuly is on display at the museum.",
+   "url": "https://en.wikipedia.org/wiki/National_Liberty_Museum",
+   "fame": 2
+  },
+  "w334890730": {
+   "title": "Pat's King of Steaks",
+   "text": "Pat's King of Steaks (also known as Pat's Steaks) is a restaurant that specializes in cheesesteaks. It is located at the intersection of South 9th Street, Wharton Street and East Passyunk Avenue in the Passyunk Square section of South Philadelphia, directly across the street from rival Geno's Steaks. It was founded in 1930 by Italian American brothers Pat and Harry Olivieri, who are credited with the invention of the cheesesteak.",
+   "url": "https://en.wikipedia.org/wiki/Pat%27s_King_of_Steaks",
+   "fame": 2
+  },
+  "w334890731": {
+   "title": "Geno's Steaks",
+   "text": "Geno's Steaks is a Philadelphia restaurant specializing in cheesesteaks, founded in 1966 by Joey Vento. Geno's is located in South Philadelphia at the intersection of 9th Street and Passyunk Avenue, across the street from rival Pat's King of Steaks, which is generally credited with having invented the staple of Philadelphia cuisine in 1933. Known for its dozens of neon lights and signs, Geno's operates 24 hours a day, seven days a week. The restaurant has been featured in television shows, including The Tonight Show and Food Network and Travel Channel programs.",
+   "url": "https://en.wikipedia.org/wiki/Geno%27s_Steaks",
+   "fame": 2
+  },
+  "w335293079": {
+   "title": "Reading Terminal",
+   "text": "The Reading Terminal ( RED-ing) is a complex of buildings that includes the former Reading Company main railroad station located in the Market East section of Center City Philadelphia, Pennsylvania, United States. It comprises the Reading Terminal Headhouse, Trainshed, and Reading Terminal Market (known for its farmers market and the presence of Pennsylvania Dutch food vendors).",
+   "url": "https://en.wikipedia.org/wiki/Reading_Terminal",
+   "fame": 3
+  },
+  "w335293080": {
+   "title": "Jefferson Tower",
+   "text": "Jefferson Center, formerly known as the Aramark Tower and One Reading Center, is a high-rise office building located at 1101 Market Street in the Center City section of Philadelphia. The building stands 412 feet (126 meters) tall with 32 floors and is currently the 26th-tallest building in the city. The building was originally conceived by the Reading Company while in a state of bankruptcy as a way to capitalize on its real estate holdings in Center City.",
+   "url": "https://en.wikipedia.org/wiki/Jefferson_Tower",
+   "fame": 3
+  },
+  "w335293084": {
+   "title": "Pitcairn Building",
+   "text": "The Pitcairn Building, also known as the Pittsburgh Plate Glass Company Building, is an historic warehouse and light manufacturing loft building that is located at 1027 Arch Street at the corner of North 11th Street in the Chinatown neighborhood of Philadelphia, Pennsylvania, United States. It was added to the National Register of Historic Places in 1988.",
+   "url": "https://en.wikipedia.org/wiki/Pitcairn_Building",
+   "fame": 1
+  },
+  "w335293090": {
+   "title": "Trocadero Theatre",
+   "text": "The Trocadero Theatre (opened as the Arch Street Opera House) is a historic theater located in Chinatown in Philadelphia, Pennsylvania. It offered musical comedies, vaudeville, opera, and burlesque. The Trocadero Theatre was refurbished for use as an art house cinema and fine arts theatre in 1970s, and by the 1990s had become an iconic venue for rock and punk concerts.",
+   "url": "https://en.wikipedia.org/wiki/Trocadero_Theatre",
+   "fame": 3
+  },
+  "w335369087": {
+   "title": "Constitution High School",
+   "text": "Constitution High School (nickname Con High) is a college preparatory high school located in Center City Philadelphia, Pennsylvania. It is the first history based high school in Pennsylvania. It was founded September 2006 by Dr. Thomas Davidson. About 290 attend grades 9 through 12. It is located in close proximity to Independence Mall in Philadelphia. Constitution High School has a strong relationship with the National Constitution Center, as well as partnerships with the Gilder Lehrman Institute of American History and Philadelphia law firm, Ballard Spahr LLP.",
+   "url": "https://en.wikipedia.org/wiki/Constitution_High_School",
+   "fame": 1
+  },
+  "w335512391": {
+   "title": "St. Stephen's Episcopal Church",
+   "text": "St. Stephen's Episcopal Church is a historic parish of the Episcopal Diocese of Pennsylvania, founded in 1823 in Philadelphia, Pennsylvania and located at 19 South Tenth Street, on the corner of Tenth Street and Ludlow Street. St. Stephen's was designed by William Strickland in the Gothic Revival style. It is the oldest extant building in Philadelphia in this style and was designed by an architect-engineer best known for Greek Revival buildings, though, like his mentor Benjamin Latrobe, he produced buildings in other \"picturesque\" styles as well. St. Stephen's first service was held on February 27, 1823.",
+   "url": "https://en.wikipedia.org/wiki/St._Stephen%27s_Episcopal_Church_(Philadelphia)",
+   "fame": 1
+  },
+  "w335570979": {
+   "title": "The St. James",
+   "text": "The St. James is a luxury residential skyscraper in Washington Square West, Philadelphia, Pennsylvania, United States. The 498 feet (152 m), 45-story high-rise stands along Walnut Street and Washington Square and is the 17th tallest building in Philadelphia as of 2025. The Chicago-style, glass-and-concrete skyscraper incorporated into its design several historic 19th-century buildings that lined Walnut Street. These buildings included three Federal-style rowhouses built in 1807 called York Row and the Italianate-style former headquarters of the Philadelphia Savings Fund Society, built in 1868–1869.",
+   "url": "https://en.wikipedia.org/wiki/The_St._James",
+   "fame": 3
+  },
+  "w335689498": {
+   "title": "Thomas Bond House",
+   "text": "The Thomas Bond House is located at 129 South Second Street in Old City, Philadelphia, Pennsylvania. Originally built in 1769, as the home of Dr. Thomas Bond, it has since been restored into a bed and breakfast. The house was listed on the Philadelphia Register of Historic Places in 1968 and is within the Old City Historic District, a district on the National Register of Historic Places. It is part of Independence National Historical Park and is 3 blocks east of Independence Hall. The main entrance faces south towards Welcome Park, the former location of William Penn's Slate Roof House.",
+   "url": "https://en.wikipedia.org/wiki/Thomas_Bond_House",
+   "fame": 1
+  },
+  "w335689513": {
+   "title": "Society Hill Synagogue",
+   "text": "Society Hill Synagogue is an independent Jewish congregation and synagogue located in the Society Hill section of Center City, Philadelphia, Pennsylvania, in the United States. The synagogue is home to a 432-household congregation with Shabbat and holiday services, a preschool for children 18 months to 5 years old, a Hebrew school for early childhood learning through high school grades, adult education, social and communal activities, impactful social action, and engaging intergenerational programs.",
+   "url": "https://en.wikipedia.org/wiki/Society_Hill_Synagogue",
+   "fame": 1
+  },
+  "w336748940": {
+   "title": "First Unitarian Church of Philadelphia",
+   "text": "The First Unitarian Church of Philadelphia is a Unitarian Universalist congregation located at 2125 Chestnut Street in Philadelphia, Pennsylvania. As a regional Community Center it sponsors cultural, educational, civic, wellness and spiritual activities. On June 12, 1796, twenty of Philadelphia's intellectual leaders formed the First Unitarian Society of Philadelphia, becoming the first continuously functioning church in the country to name itself \"Unitarian\".",
+   "url": "https://en.wikipedia.org/wiki/First_Unitarian_Church_of_Philadelphia",
+   "fame": 3
+  },
+  "w336760045": {
+   "title": "The Touraine",
+   "text": "The Touraine is a historic building in Philadelphia, Pennsylvania. The 13-story building was originally constructed in 1917 as a grand hotel. In 1983, it was converted into luxury apartments. The building was listed on the National Register of Historic Places in 1982. It was added to the Philadelphia Register of Historic Places on January 7, 1982.",
+   "url": "https://en.wikipedia.org/wiki/The_Touraine",
+   "fame": 1
+  },
+  "w336855435": {
+   "title": "Academy of Natural Sciences of Drexel University",
+   "text": "The Academy of Natural Sciences of Drexel University is the oldest natural science research institution in the Americas. Formerly the Academy of Natural Sciences of Philadelphia, it was founded in 1812, by many of the leading naturalists of the young American republic with an expressed mission of \"the encouragement and cultivation of the sciences\". Located in Philadelphia, Pennsylvania, United States, it has sponsored expeditions, conducted original environmental and systematics research, and amassed natural history collections containing more than 17 million specimens.",
+   "url": "https://en.wikipedia.org/wiki/Academy_of_Natural_Sciences_of_Drexel_University",
+   "fame": 10
+  },
+  "w337636368": {
+   "title": "Mathematics, Civics and Sciences Charter School",
+   "text": "The Mathematics, Civics and Sciences Charter School (MCSCS) was a charter school serving students in grades 1–12 in Philadelphia, Pennsylvania, United States. Founded in 1999, the school was located in the Center City neighborhood and had a 100% graduation rate in 2015–2016.",
+   "url": "https://en.wikipedia.org/wiki/Mathematics,_Civics_and_Sciences_Charter_School",
+   "fame": 1
+  },
+  "w337703605": {
+   "title": "Church of the Gesú",
+   "text": "The Church of the Gesú is a Roman Catholic chapel and former parish church located in Philadelphia, Pennsylvania. Founded in 1868 by Burchard Villiger, the church was the center of several Jesuit educational institutions, including St. Joseph's Preparatory School, St. Joseph's University, and the Gesú School. The Baroque revival church was named after and loosely modeled after the Church of the Gesú in Rome. The parish closed in 1993, and the building became the chapel of St. Joseph's Prep. The church is part of the Girard Avenue Historic District.",
+   "url": "https://en.wikipedia.org/wiki/Church_of_the_Ges%C3%BA_(Philadelphia)",
+   "fame": 2
+  },
+  "w337844698": {
+   "title": "Immaculate Conception Roman Catholic Church (Northern Liberties), Philadelphia",
+   "text": "The Immaculate Conception Roman Catholic Church is located at Front and Allen Streets in Philadelphia, PA 19123 in the Northern Liberties, Philadelphia, Pennsylvania section of the city; after over 140 years as an independent parish, it became a worship site of the adjacent St. Michael's parish in 2011. The parish celebrated its 150th anniversary in 2019, having been founded in 1869 under the leadership of Bishop James Frederick Wood.",
+   "url": "https://en.wikipedia.org/wiki/Immaculate_Conception_Roman_Catholic_Church_(Northern_Liberties),_Philadelphia",
+   "fame": 1
+  },
+  "w338216569": {
+   "title": "Old St. Joseph's Church",
+   "text": "Old St. Joseph's Church is a church in Philadelphia, Pennsylvania, and was the first Roman Catholic church in the city. The church was founded in 1733; the current building was dedicated in 1839.",
+   "url": "https://en.wikipedia.org/wiki/Old_St._Joseph%27s_Church",
+   "fame": 1
+  },
+  "w338216570": {
+   "title": "Dolley Todd House",
+   "text": "The Dolley Todd House or Dolley Todd Madison House in Philadelphia, Pennsylvania is a house constructed by carpenter John Dilworth in 1775. The house was the residence of Dolley Madison, who lived in the home with her first husband John Todd Jr. prior to his death in 1793. It is located at 341 Walnut Street in the Society Hill neighborhood of the city. The 18th century Georgian house is part of Independence National Historical Park, and daily tours are available by ticket from the park's visitor center. The tour also includes the Bishop White House.",
+   "url": "https://en.wikipedia.org/wiki/Dolley_Todd_House",
+   "fame": 1
+  },
+  "w338426286": {
+   "title": "St. George's United Methodist Church",
+   "text": "St. George's United Methodist Church is a progressive Methodist Church in the Old City neighborhood of Philadelphia, Pennsylvania, in the United States. It is a member of the United Methodist Church and the Reconciling Ministries Network. The congregation was founded in 1767, meeting initially in a sail loft on Dock Street, and in 1769 it purchased the shell of a building which had been erected in 1763 by a German Reformed congregation.At this time, Methodists had not yet broken away from the Anglican Church and the Methodist Episcopal Church was not founded until 1784.",
+   "url": "https://en.wikipedia.org/wiki/St._George%27s_United_Methodist_Church_(Philadelphia)",
+   "fame": 3
+  },
+  "w338426308": {
+   "title": "Painted Bride Art Center",
+   "text": "The Painted Bride Art Center, sometimes referred to informally as The Bride, is a non-profit artist-centered performance space and gallery particularly oriented to presenting the work of local Philadelphia artists, which presents dance, jazz, world, folk and electronic music, visual arts, theatre and performance art, poetry and spoken word performances. The Bride is part of the National Performance Network and is located at 5212 Market Street in the West Philadelphia neighborhood of Philadelphia, Pennsylvania.",
+   "url": "https://en.wikipedia.org/wiki/Painted_Bride_Art_Center",
+   "fame": 1
+  },
+  "w338426343": {
+   "title": "Boekel Building",
+   "text": "The Boekel Building is a historic factory building located in the Old City neighborhood of Philadelphia, Pennsylvania at 505–515 Vine Street, west of North 5th Street. It was built in 1922–23, and is a six-story, reinforced concrete building clad in brick with terra cotta details. It features massive brick piers and broad banks of windows; the windows were replaced in 1992. The building was added to the National Register of Historic Places in 2003.",
+   "url": "https://en.wikipedia.org/wiki/Boekel_Building",
+   "fame": 1
+  },
+  "w338426346": {
+   "title": "St. Augustine Church",
+   "text": "St. Augustine Catholic Church, also called Olde St. Augustine's, is an historic Catholic church in Philadelphia, Pennsylvania, United States. Consecrated in 1848, the Palladian-style church was designed by Napoleon LeBrun. It is listed on the National Register of Historic Places. The church was built to replace the Old St. Augustine Church which was completed in 1801. The first Augustinian church founded in the United States, the original St Augustine housed the Liberty Bell's \"Sister Bell\". The church was burned down in the anti-Catholic Philadelphia Nativist Riots on May 8, 1844.",
+   "url": "https://en.wikipedia.org/wiki/St._Augustine_Church_(Philadelphia)",
+   "fame": 2
+  },
+  "w338920264": {
+   "title": "Historic Congregation B'nai Abraham",
+   "text": "Historic Congregation B’nai Abraham, officially B’nai Abraham Chabad, is an Orthodox Jewish congregation and synagogue, located at 523-527 Lombard Street, in the Society Hill neighborhood of the Center City of Philadelphia, Pennsylvania, in the United States. Established as a congregation in 1874 and the current synagogue building completed in 1910, worshipers can access daily, Shabbat, and holy day services in the Ashkenazi rite. B'nai Abraham is home to a Jewish Preschool, as well as Lubavitch of Center City.",
+   "url": "https://en.wikipedia.org/wiki/Historic_Congregation_B%27nai_Abraham",
+   "fame": 2
+  },
+  "w338920265": {
+   "title": "Mother Bethel A.M.E. Church",
+   "text": "The Mother Bethel African Methodist Episcopal Church is a historic church and congregation which is located at 419 South 6th Street in Center City Philadelphia, Pennsylvania, USA. The congregation, founded in 1794, is the oldest African Methodist Episcopal congregation in the nation. Its present church, completed in 1890, is the oldest church property in the United States to be continuously owned by African Americans. It was designated a National Historic Landmark in 1972.",
+   "url": "https://en.wikipedia.org/wiki/Mother_Bethel_A.M.E._Church",
+   "fame": 3
+  },
+  "w338920268": {
+   "title": "B'nai Reuben Anshe Sfard",
+   "text": "B'nai Reuben Anshe Sfard (Hebrew: בית הכנסת הגדול דחברה בני ראובן אנשי ספרד) is a former Orthodox Jewish congregation and synagogue located in the Queen Village neighborhood of Center City Philadelphia, Pennsylvania, in the United States. The congregation was founded in 1883. In 1904, the congregation constructed a synagogue at 615 S 6th Street near South Street in the city's Jewish quarter. The congregation vacated the synagogue building in 1956. The synagogue building was home to the Antiquarian's Delight antique market from 1985 to 2013. The building was renovated and converted to condominiums in 2015.",
+   "url": "https://en.wikipedia.org/wiki/B%27nai_Reuben_Anshe_Sfard",
+   "fame": 1
+  },
+  "w339557228": {
+   "title": "Theatre of Living Arts",
+   "text": "The Theatre of Living Arts (known commonly as the TLA) is a concert venue located on South Street in Philadelphia, Pennsylvania. The venue, which opened in 1988, dates back to the early 1900s as a nickelodeon. In the 1960s, it was a regional theater led by Andre Gregory named Theatre of the Living Arts. Over the years, the venue has seen many incarnations ranging from concert hall to movie theater to theater. Known for its acoustics, it was voted as one of the best concert venues in America by Complex.",
+   "url": "https://en.wikipedia.org/wiki/Theatre_of_Living_Arts",
+   "fame": 1
+  },
+  "w339752636": {
+   "title": "Walnut Street Theatre",
+   "text": "Walnut Street Theatre, founded in 1808 at 825 Walnut Street, on the corner of S. 9th Street in the Washington Square West neighborhood of Philadelphia, is the oldest operating theatre in the United States. The venue is operated by Walnut Street Theatre Company, a non-profit organization, and has three stages: the Mainstage, for the company's primary and larger productions, the Independence Studio on 3, a studio located on the building's third floor for smaller productions, and the Studio 5 on the fifth floor, which is rented out for independent productions.",
+   "url": "https://en.wikipedia.org/wiki/Walnut_Street_Theatre",
+   "fame": 6
+  },
+  "w340038791": {
+   "title": "Tindley Temple United Methodist Church",
+   "text": "Tindley Temple United Methodist Church, also known as Tindley Temple Methodist Episcopal Church and Calvary United Methodist Church, is a historic Methodist Episcopal church located in the Southwest Center City neighborhood of Philadelphia, Pennsylvania. It was built between 1923 and 1928, and is a large masonry building influenced by the Beaux-Arts Romanesque and Art Deco styles.",
+   "url": "https://en.wikipedia.org/wiki/Tindley_Temple_United_Methodist_Church",
+   "fame": 1
+  },
+  "w340218757": {
+   "title": "Cherry Street Tavern",
+   "text": "Cherry Street Tavern is a bar and restaurant at 22nd and Cherry Streets in the Logan Square neighborhood of Philadelphia. It is notable as a local landmark that has operated in the same location since the early 1900s. The bar was bought by local high school football legend John \"Tex\" Flannery (1922-2007) in 1972. Flannery was football coach at John Bartram High School from 1944 through 1947 and at La Salle College High School from 1953 until 1984. Flannery sold the bar to brothers Bill and Bob Loughery in 1990. Bill had started working for Tex full-time at the tavern in 1976.",
+   "url": "https://en.wikipedia.org/wiki/Cherry_Street_Tavern",
+   "fame": 1
+  },
+  "w341092961": {
+   "title": "Thomas Hockley House",
+   "text": "The Thomas Hockley House (1875) is a Victorian city house in Philadelphia, Pennsylvania, designed by architect Frank Furness. Located west of Rittenhouse Square, it is a contributing property in the Walnut–Chancellor Historic District.",
+   "url": "https://en.wikipedia.org/wiki/Thomas_Hockley_House",
+   "fame": 1
+  },
+  "w341790041": {
+   "title": "The Franklin Residences",
+   "text": "The Franklin Residences is a historic apartment building located at 834 Chestnut Street in Center City, Philadelphia, Pennsylvania, United States. It opened on January 14, 1925, as the Benjamin Franklin Hotel and was named after United States Founding Father Benjamin Franklin.",
+   "url": "https://en.wikipedia.org/wiki/The_Franklin_Residences",
+   "fame": 4
+  },
+  "w342277757": {
+   "title": "Lewis Tower",
+   "text": "Aria (formerly known as the Lewis Tower Building) is a 33-story Art Deco skyscraper in Center City Philadelphia designed by the firm Edmund Gilchrist.",
+   "url": "https://en.wikipedia.org/wiki/Lewis_Tower",
+   "fame": 1
+  },
+  "w342277775": {
+   "title": "Church of St. Luke and The Epiphany",
+   "text": "The Church of Saint Luke and The Epiphany is an Episcopal congregation located at 330 South 13th Street between Spruce and Pine Streets in the Center City neighborhood of Philadelphia. It is part of the Diocese of Pennsylvania. The church was formed in 1898 as a result of the merger of St. Luke's Church (1839) and The Church of The Epiphany (1834), which consolidated at St. Luke's location. The church building was constructed in 1839–1840 for St. Luke's and was designed by Thomas Somerville Stewart in the Greek Revival style. Additions and renovations were made in 1875 and 1906.",
+   "url": "https://en.wikipedia.org/wiki/Church_of_St._Luke_and_The_Epiphany_(Philadelphia)",
+   "fame": 1
+  },
+  "w345044325": {
+   "title": "George W. Nebinger School",
+   "text": "George W. Nebinger Elementary School is a K–8 school located in the Bella Vista neighborhood of Philadelphia, Pennsylvania. It is a part of the School District of Philadelphia. Its historic school building was designed by Irwin T. Catharine and built in 1924–1925. It is a four-story, nine-bay, brick building on a raised basement in the Art Deco-style. The entrance portico features Doric order columns, and at the roofline is a brick parapet. It was added to the National Register of Historic Places in 1988.",
+   "url": "https://en.wikipedia.org/wiki/George_W._Nebinger_School",
+   "fame": 2
+  },
+  "w345167319": {
+   "title": "Guild House",
+   "text": "Guild House is a residential building in Philadelphia which is an important and influential work of 20th-century architecture and was the first major work by Robert Venturi. Along with the Vanna Venturi House it is considered to be one of the earliest expressions of Postmodern architecture, and helped establish Venturi as one of the leading architects of the 20th century. The building, which contains apartments for low-income senior citizens, was commissioned by a local Quaker organization, Friends Rehabilitation Program, Inc. and completed in 1963.",
+   "url": "https://en.wikipedia.org/wiki/Guild_House_(Philadelphia)",
+   "fame": 2
+  },
+  "w346392072": {
+   "title": "General Electric Switchgear Plant",
+   "text": "The General Electric Switchgear Plant is a historic factory building located at 421 North 7th Street at Willow Street in the Callowhill neighborhood of Philadelphia, Pennsylvania. It was built in 1916, and is a seven-story, seven bay by nine bay, reinforced concrete building with brick facing. It was designed by William Steele & Company for General Electric, which manufactured electric switchboard equipment there. The building was added to the National Register of Historic Places in 1985. A music venue, Franklin Music Hall, occupies part of the building.",
+   "url": "https://en.wikipedia.org/wiki/General_Electric_Switchgear_Plant",
+   "fame": 1
+  },
+  "w346741438": {
+   "title": "Dr. Joseph Leidy House",
+   "text": "The Dr. Joseph Leidy House is a historic residence located at 1319 Locust Street between S. 13th and S. Juniper Streets in the Washington Square West neighborhood of Philadelphia, Pennsylvania. It was built in 1893 and 1894 and was designed in the Georgian style by architect Wilson Eyre to be the home of Joseph Leidy, Jr., the nephew of Joseph Leidy (1823–1891), a noted American paleontologist. The house is next door to the Clarence B. Moore House, which was designed by Eyre in 1890.",
+   "url": "https://en.wikipedia.org/wiki/Dr._Joseph_Leidy_House",
+   "fame": 1
+  },
+  "w348815379": {
+   "title": "Cathedral of the Immaculate Conception",
+   "text": "Cathedral of the Immaculate Conception is a Ukrainian Greek Catholic cathedral located in the Poplar neighborhood of Philadelphia, Pennsylvania, United States. It is the seat for the Archeparchy of Philadelphia.",
+   "url": "https://en.wikipedia.org/wiki/Cathedral_of_the_Immaculate_Conception_(Philadelphia)",
+   "fame": 7
+  },
+  "w350146081": {
+   "title": "Frederick A. Poth Houses",
+   "text": "Frederick A. Poth Houses is a set of four historic homes located in the Powelton Village neighborhood of Philadelphia, Pennsylvania. They were built in 1890, and consist of three double houses and a half double. The buildings are built of brick, with limestone trim and mansard roofs in the German Gothic-style. They feature elaborately decorated dormers, balcony-like projections, and spidery porches. They were added to the National Register of Historic Places in 1979.",
+   "url": "https://en.wikipedia.org/wiki/Frederick_A._Poth_Houses",
+   "fame": 1
+  },
+  "w350146082": {
+   "title": "Frederick A. Poth Houses",
+   "text": "Frederick A. Poth Houses is a set of four historic homes located in the Powelton Village neighborhood of Philadelphia, Pennsylvania. They were built in 1890, and consist of three double houses and a half double. The buildings are built of brick, with limestone trim and mansard roofs in the German Gothic-style. They feature elaborately decorated dormers, balcony-like projections, and spidery porches. They were added to the National Register of Historic Places in 1979.",
+   "url": "https://en.wikipedia.org/wiki/Frederick_A._Poth_Houses",
+   "fame": 1
+  },
+  "w350146083": {
+   "title": "Frederick A. Poth Houses",
+   "text": "Frederick A. Poth Houses is a set of four historic homes located in the Powelton Village neighborhood of Philadelphia, Pennsylvania. They were built in 1890, and consist of three double houses and a half double. The buildings are built of brick, with limestone trim and mansard roofs in the German Gothic-style. They feature elaborately decorated dormers, balcony-like projections, and spidery porches. They were added to the National Register of Historic Places in 1979.",
+   "url": "https://en.wikipedia.org/wiki/Frederick_A._Poth_Houses",
+   "fame": 1
+  },
+  "w352696199": {
+   "title": "Edgar Allan Poe National Historic Site",
+   "text": "The Edgar Allan Poe National Historic Site is a preserved home once rented by American author Edgar Allan Poe, located at 532 N. 7th Street, in the Spring Garden neighborhood of Philadelphia, Pennsylvania. Though Poe lived in many houses over several years in Philadelphia (1838 to 1844), it is the only one which still survives. It was designated a National Historic Landmark in 1962.",
+   "url": "https://en.wikipedia.org/wiki/Edgar_Allan_Poe_National_Historic_Site",
+   "fame": 6
+  },
+  "w352696202": {
+   "title": "Gloria Dei (Old Swedes') Church",
+   "text": "Gloria Dei Church, known locally as Old Swedes', is a historic church located in the Southwark neighborhood of Philadelphia, Pennsylvania, at 929 South Water Street, bounded by Christian Street on the north, South Christopher Columbus Boulevard (formerly Delaware Avenue) on the east, and Washington Avenue on the south. The church reported 162 members in 2017 and 181 members in 2023; no membership statistics were reported in 2024 parochial reports. Plate and pledge income reported for the congregation in 2024 was $64,342. Average Sunday attendance (ASA) in 2024 was 38 persons.",
+   "url": "https://en.wikipedia.org/wiki/Gloria_Dei_(Old_Swedes%27)_Church",
+   "fame": 6
+  },
+  "w353034105": {
+   "title": "Betsy Ross House",
+   "text": "The Betsy Ross House is a landmark in Philadelphia. It is purported to be the site where the upholsterer and flag-maker Betsy Ross (1752–1836) lived when she is said to have sewed the first American flag.",
+   "url": "https://en.wikipedia.org/wiki/Betsy_Ross_House",
+   "fame": 3
+  },
+  "w354970510": {
+   "title": "Powel House",
+   "text": "The Powel House is a historic house museum located at 244 South 3rd Street, between Willings Alley and Spruce Street, in the Society Hill neighborhood of Philadelphia, Pennsylvania. Built in 1765 in the Georgian style, and embellished by second owner Samuel Powel (1738–1793), it has been called \"the finest Georgian row house in the city.\" As with other houses of this type, the exterior facade is understated and simple, but the interior was elaborately appointed.",
+   "url": "https://en.wikipedia.org/wiki/Powel_House",
+   "fame": 3
+  },
+  "w40083518": {
+   "title": "Congress Hall",
+   "text": "Congress Hall, located in Philadelphia at the intersection of Chestnut and 6th Streets, served as the seat of the United States Congress from December 6, 1790, to May 14, 1800. During Congress Hall's duration as the capitol of the United States, the country admitted three new states, Vermont, Kentucky, and Tennessee; ratified the Bill of Rights of the United States Constitution; and oversaw the presidential inaugurations of both George Washington (his second) and John Adams. Congress Hall was restored in the 20th century to its original appearance of 1796.",
+   "url": "https://en.wikipedia.org/wiki/Congress_Hall",
+   "fame": 12
+  },
+  "w40083567": {
+   "title": "Old City Hall",
+   "text": "Old City Hall, located at Chestnut and 5th Streets in the Independence Hall complex of Independence National Historical Park in Center City Philadelphia, was built in 1790–91 in the Federal style. The architect was David Evans, Jr. Originally intended as Philadelphia's City Hall, it housed the Supreme Court of the United States from the completion of its construction in 1791 until 1800, when the national capital was moved to Washington, D.C. Three chief justices, John Jay (Jay Court), John Rutledge (Rutledge Court), and Oliver Ellsworth (Ellsworth Court), officiated the Supreme Court from this location.",
+   "url": "https://en.wikipedia.org/wiki/Old_City_Hall_(Philadelphia)",
+   "fame": 4
+  },
+  "w40083914": {
+   "title": "National Constitution Center",
+   "text": "The National Constitution Center is an American non-profit institution that is devoted to the study of the Constitution of the United States. Located at Independence Mall in Philadelphia, Pennsylvania, the center is an interactive museum which serves as a national town hall, hosting government leaders, journalists, scholars, and celebrities who engage in public discussions, including Constitution-related events and presidential debates. The groundbreaking ceremony was held on September 17, 2000, the 213th anniversary of the signing of the Constitution.",
+   "url": "https://en.wikipedia.org/wiki/National_Constitution_Center",
+   "fame": 9
+  },
+  "w404131854": {
+   "title": "St. Andrew's Cathedral, Philadelphia",
+   "text": "St. Andrew's Cathedral, is a Russian Orthodox cathedral in Philadelphia. Established in 1897, it is the oldest Eastern Orthodox Christian Church in Philadelphia. The current rector is the Archpriest Mark Shinn. It is located at 5th Street & Fairmount Avenue. The church was built by members of the Russian Navy who were awaiting completion of two Russian warships which were being built at Cramp's Shipyard for use in the Russo Japanese War, the Variag and Retvizan.",
+   "url": "https://en.wikipedia.org/wiki/St._Andrew%27s_Cathedral,_Philadelphia",
+   "fame": 2
+  },
+  "w413156610": {
+   "title": "William S. Peirce School",
+   "text": "The William S. Peirce School is a historic school building that is located in the Southwest Center City neighborhood of Philadelphia, Pennsylvania, United States. Designed by Irwin T. Catharine and built between 1928 and 1929, it is a four-story, nine-bay, brick building that sits on a raised basement. Created in the Late Gothic Revival-style, it features pilasters with limestone caps and a projecting entrance pavilion with an arched opening.",
+   "url": "https://en.wikipedia.org/wiki/William_S._Peirce_School",
+   "fame": 2
+  },
+  "w42784639": {
+   "title": "Pennsylvania Convention Center",
+   "text": "The Pennsylvania Convention Center is a multi-use public facility in the Market East section of Philadelphia, Pennsylvania, designed to accommodate conventions, exhibitions, conferences and other events. The L-shaped complex occupies four city blocks.",
+   "url": "https://en.wikipedia.org/wiki/Pennsylvania_Convention_Center",
+   "fame": 2
+  },
+  "w42784724": {
+   "title": "PSFS Building",
+   "text": "The PSFS Building, also known as the Loews Philadelphia Hotel, is a skyscraper in Center City, Philadelphia, Pennsylvania. The building, the first International Style skyscraper constructed in the United States, was designed by architects William Lescaze and George Howe, was built for the Philadelphia Saving (later Savings) Fund Society. The skyscraper's design was a departure from traditional bank and Philadelphia architecture, lacking features such as domes and ornamentation.",
+   "url": "https://en.wikipedia.org/wiki/PSFS_Building",
+   "fame": 9
+  },
+  "w42784822": {
+   "title": "Reading Terminal Market",
+   "text": "Reading Terminal Market is an enclosed public market located at 12th and Arch Streets in Center City Philadelphia, Pennsylvania. It opened originally in 1893 under the elevated train shed of the Reading Railroad Company after the city of Philadelphia advocated to move public markets from the streets into indoor facilities for both safety and sanitary reasons. When the Center City Commuter Connection was completed in 1984, the Reading Terminal ceased operating as a train station, impacting foot traffic at the Market.",
+   "url": "https://en.wikipedia.org/wiki/Reading_Terminal_Market",
+   "fame": 2
+  },
+  "w42785026": {
+   "title": "Comcast Center",
+   "text": "The Comcast Center, also known as the Comcast Tower, is a skyscraper at 1701 John F. Kennedy Boulevard in Center City, Philadelphia. The 58-story, 973-foot (297 m) tower is the second-tallest building in Philadelphia and in the U.S. Commonwealth of Pennsylvania, and the 31st-tallest building in the United States. Originally called One Pennsylvania Plaza when plans for the building were announced in 2001, the Comcast Center went through two redesigns before construction began in 2005. The Comcast Center was designed by Robert A.M. Stern Architects for Liberty Property Trust.",
+   "url": "https://en.wikipedia.org/wiki/Comcast_Center",
+   "fame": 24
+  },
+  "w42785094": {
+   "title": "BNY Mellon Center",
+   "text": "BNY Mellon Center is a 54-story office skyscraper located in Philadelphia, Pennsylvania. The height to its structural top is 792 ft (241 m). Construction was completed in 1990. The building was formerly called Mellon Bank Center until 2009, when it was renamed as part of a branding initiative for the newly formed Bank of New York Mellon. In early 2019, the building was sold for $451.6 million, a record for a Philadelphia property.",
+   "url": "https://en.wikipedia.org/wiki/BNY_Mellon_Center_(Philadelphia)",
+   "fame": 10
+  },
+  "w42785098": {
+   "title": "Three Logan Square",
+   "text": "Three Logan Square, formerly known as the Bell Atlantic Tower, is a 55-story skyscraper located in Philadelphia, Pennsylvania. Standing 739 ft (225 m) tall to its structural top, the building encloses 1,300,000 square feet (120,000 m2) of office space. The building, designed by the Philadelphia-based architecture firm Kling Lindquist, was completed in 1991. A city ordinance dictates that no building within 250 feet (76 m) of the nearby Benjamin Franklin Parkway may rise taller than 250 feet (76 m); the tower stands just outside this zone.",
+   "url": "https://en.wikipedia.org/wiki/Three_Logan_Square",
+   "fame": 8
+  },
+  "w42785172": {
+   "title": "G. Fred DiBona Jr. Building",
+   "text": "The G. Fred DiBona Jr. Building, formerly known as the Blue Cross-Blue Shield Tower or IBX Tower, is a skyscraper in Philadelphia, Pennsylvania housing the headquarters of Independence Blue Cross (the Blue Cross-Blue Shield-affiliated organization in the five-county Philadelphia area). The tower, built between 1988 and 1990, was designed by WZMH Architects, who also designed the CN Tower in Toronto, Ontario, Canada. It was renamed in 2005 after the company's president and CEO, who died of a brain tumor at age 53.",
+   "url": "https://en.wikipedia.org/wiki/G._Fred_DiBona_Jr._Building",
+   "fame": 4
+  },
+  "w428817657": {
+   "title": "Southwark School",
+   "text": "Southwark School is a public K-8 school located in the Central South Philadelphia neighborhood of Philadelphia, Pennsylvania. It is a part of Philadelphia Public Schools. Students zoned to Francis Scott Key School (K–6) are zoned to Southwark for grades 7–8. Students zoned to Southwark and to Key are also zoned to South Philadelphia High School.",
+   "url": "https://en.wikipedia.org/wiki/Southwark_School",
+   "fame": 2
+  },
+  "w435981433": {
+   "title": "Divine Lorraine Hotel",
+   "text": "The Divine Lorraine Hotel, also known as the Lorraine Apartments, stands at the corner of Broad Street and Fairmount Avenue in North Philadelphia, Pennsylvania. Designed by architect Willis G. Hale and built between 1892 and 1894, the building originally functioned as apartments, housing some of Philadelphia's wealthy residents. Lorraine Apartments was one of the most luxurious and best preserved late 19th-century apartment houses in Philadelphia. In 1900 the building became the Lorraine Hotel when the Italian-owned Metropolitan Hotel Company purchased the apartments.",
+   "url": "https://en.wikipedia.org/wiki/Divine_Lorraine_Hotel",
+   "fame": 2
+  },
+  "w438438152": {
+   "title": "Saints John Neumann and Maria Goretti High School",
+   "text": "Saints John Neumann and Maria Goretti High School, sometimes shortened to Saints Neumann Goretti High School or simply Neumann Goretti, is a private Catholic high school located in the South Philadelphia section of Philadelphia, Pennsylvania. It is operated by the Archdiocese of Philadelphia. The school was founded in 2004 by a merger of the all-boys Saint John Neumann High School, established in 1934, and all-girls Saint Maria Goretti High School, established in 1955. The school is located in the former Goretti campus.",
+   "url": "https://en.wikipedia.org/wiki/Saints_John_Neumann_and_Maria_Goretti_High_School",
+   "fame": 1
+  },
+  "w440187019": {
+   "title": "Universal Vare Charter School",
+   "text": "The Universal Vare Charter School, formerly the Edwin H. Vare Junior High School, and Edwin H. Vare Middle School, is a historic junior high school building located in the Wilson Park neighborhood of Philadelphia, Pennsylvania, United States. It is currently a charter school run by Universal Family of Schools. This building was added to the National Register of Historic Places in 1988.",
+   "url": "https://en.wikipedia.org/wiki/Universal_Vare_Charter_School",
+   "fame": 1
+  },
+  "w440187021": {
+   "title": "Delaplaine McDaniel School",
+   "text": "Delaplaine McDaniel School is a historic K-8 school located in the Point Breeze neighborhood of Philadelphia, Pennsylvania. It is part of the School District of Philadelphia. The building was designed by Irwin T. Catharine and built in 1935–1937. It is a three-story, 16 bay, yellow brick building in the Art Deco-style. It features three zigzag brick and limestone panels, brick pilasters with stepped capitals, and entrances with limestone pilasters.",
+   "url": "https://en.wikipedia.org/wiki/Delaplaine_McDaniel_School",
+   "fame": 2
+  },
+  "w49961142": {
+   "title": "Independence National Historical Park",
+   "text": "Independence National Historical Park is a federally protected historic district in Philadelphia, Pennsylvania, that preserves several sites associated with the American Revolution and the nation's founding history. Administered by the National Park Service, the 55-acre (22 ha) park comprises many of Philadelphia's most-visited historic sites within the Old City and Society Hill neighborhoods. The park has been nicknamed \"America's most historic square mile\" because of its abundance of historic landmarks.",
+   "url": "https://en.wikipedia.org/wiki/Independence_National_Historical_Park",
+   "fame": 2
+  },
+  "w50189935": {
+   "title": "Franklin Institute",
+   "text": "The Franklin Institute is a science museum and a center of science education and research in Philadelphia, Pennsylvania. It is named after the American scientist and statesman Benjamin Franklin. It houses the Benjamin Franklin National Memorial. Founded in 1824, the Franklin Institute is one of the oldest centers of science education and development in the United States. Its chief astronomer is Derrick Pitts.",
+   "url": "https://en.wikipedia.org/wiki/Franklin_Institute",
+   "fame": 20
+  },
+  "w51367353": {
+   "title": "College Hall",
+   "text": "College Hall is the oldest building on the West Philadelphia campus of the University of Pennsylvania. Prior to its construction, the university was located on Ninth Street in Center City, Philadelphia. The building was designed by Thomas Webb Richards and completed in 1873. The characteristic green color of the building is due to its composition of green serpentine stone. College Hall was placed on the National Register of Historic Places February 14, 1978. It is also a contributing property of the University of Pennsylvania Campus Historic District.",
+   "url": "https://en.wikipedia.org/wiki/College_Hall_(University_of_Pennsylvania)",
+   "fame": 1
+  },
+  "w51469194": {
+   "title": "Houston Hall",
+   "text": "Houston Hall is the student union of the University of Pennsylvania, in Philadelphia, Pennsylvania. Completed in 1896, it was the first student union built on an American college campus. Houston Hall was listed as a National Register of Historic Places contributing property in the University of Pennsylvania Campus Historic District in 1978.",
+   "url": "https://en.wikipedia.org/wiki/Houston_Hall_(University_of_Pennsylvania)",
+   "fame": 1
+  },
+  "w51469206": {
+   "title": "Irvine Auditorium",
+   "text": "Irvine Auditorium is a performance venue at 3401 Spruce Street on the campus of the University of Pennsylvania, in Philadelphia. It was designed by the firm of prominent Philadelphia area architect Horace Trumbauer and built 1926–1932. Irvine Auditorium is notable for its nearly 11,000-pipe Curtis Organ, the world's 22nd-largest pipe organ (by ranks), originally built for the Sesquicentennial Exposition of 1926 and donated to the university in 1928. The building was opened in May, 1929. Seating capacity is 1,260. (Prior to renovation the seating capacity was 1,976.)",
+   "url": "https://en.wikipedia.org/wiki/Irvine_Auditorium",
+   "fame": 1
+  },
+  "w540537145": {
+   "title": "Liacouras Center",
+   "text": "The Liacouras Center is a 10,206-seat multi-purpose venue located on the campus of Temple University in North Philadelphia. Opened in 1997, the arena was originally named The Forum at The Apollo of Temple and was renamed in 2000 for university president Peter J. Liacouras. It is part of a $107 million, four-building complex along North Broad Street. The Liacouras Center is the largest indoor, public assembly venue in Philadelphia north of City Hall.",
+   "url": "https://en.wikipedia.org/wiki/Liacouras_Center",
+   "fame": 4
+  },
+  "w574968768": {
+   "title": "Congregation Mikveh Israel",
+   "text": "Congregation Mikveh Israel (Hebrew: קהל קדוש מקוה ישראל, lit. 'Holy Community Hope of Israel'), is a Sephardic Orthodox Jewish synagogue located at 44 North Fourth Street in Philadelphia, Pennsylvania, in the United States. The congregation traces its history from 1740. Mikveh Israel is a Spanish and Portuguese congregation that follows the rite of the Amsterdam esnoga. It is the oldest synagogue in Philadelphia, and the longest running in the United States. The congregation moved to its current building at 44 North Fourth Street in 1976.",
+   "url": "https://en.wikipedia.org/wiki/Congregation_Mikveh_Israel",
+   "fame": 4
+  },
+  "w595287122": {
+   "title": "Bishop Mackay-Smith House",
+   "text": "Bishop Mackay-Smith House, also known as the Franklin School, is a historic residence located in the Rittenhouse Square West neighborhood of Philadelphia, Pennsylvania. It was built in 1903–1904, and is a 3+1⁄2-story, brick and brownstone building. It has a flat, square facade front with a deep entry porch. It was designed by noted Philadelphia architect Theophilus Parsons Chandler Jr. (1845–1928). It was built for Alexander Mackay-Smith, Bishop of Pennsylvania in 1911. He served as Coadjutor Bishop from 1902 to 1911. The house was added to the National Register of Historic Places in 1980.",
+   "url": "https://en.wikipedia.org/wiki/Bishop_Mackay-Smith_House",
+   "fame": 1
+  },
+  "w60185845": {
+   "title": "Daskalakis Athletic Center",
+   "text": "Daskalakis Athletic Center (DAC) is a 300,000 square feet (28,000 m2) athletic and recreational facility in Philadelphia, Pennsylvania.",
+   "url": "https://en.wikipedia.org/wiki/Daskalakis_Athletic_Center",
+   "fame": 1
+  },
+  "w613082376": {
+   "title": "Spring Garden School",
+   "text": "Spring Garden School is a public K-8 school in the Poplar neighborhood of Philadelphia, Pennsylvania. It is a part of the School District of Philadelphia. The historic school building originally housed Spring Garden School No. 2. It was designed by Irwin T. Catharine and built in 1930–1931. It is a three-story, 16 bay orange brick building in the Art Deco-style. It features corbelled brick pilasters with capitals adorned by floral motifs and a caged rooftop play area. It was added to the National Register of Historic Places in 1986.",
+   "url": "https://en.wikipedia.org/wiki/Spring_Garden_School",
+   "fame": 1
+  },
+  "w673779119": {
+   "title": "Chenrezig Tibetan Buddhist Center of Philadelphia",
+   "text": "Chenrezig Tibetan Buddhist Center of Philadelphia (CTBC) is a Tibetan Buddhist community at 954 N. Marshall Street, Philadelphia, Pennsylvania. It was founded in 1989 by Lama Losang Samten, a Tibetan Buddhist monk and sand mandala master, along with a group of his students. Lama Losang Samten previously served as the personal assistant to His Holiness the 14th Dalai Lama. In 1988, he was sent by the Dalai Lama to New York City to create one of the first Tibetan Buddhist sand mandalas in the Western Hemisphere.",
+   "url": "https://en.wikipedia.org/wiki/Chenrezig_Tibetan_Buddhist_Center_of_Philadelphia",
+   "fame": 1
+  },
+  "w705043620": {
+   "title": "Letitia Street House",
+   "text": "Letitia Street House is a modest eighteenth-century house in West Fairmount Park, Philadelphia. It was built along the Delaware riverfront about 1713, and relocated to its current site in 1883. The house was once celebrated as the city residence of Pennsylvania's founder, William Penn (1644–1718); however, later historical research determined that he never lived there.",
+   "url": "https://en.wikipedia.org/wiki/Letitia_Street_House",
+   "fame": 1
+  },
+  "w705214902": {
+   "title": "Samuel S. Fleisher Art Memorial",
+   "text": "Samuel S. Fleisher Art Memorial is a set of four buildings consisting of the former Church of the Evangelists and St. Martin's College for Indigent Boys. Previously an Episcopal church in the Bella Vista neighborhood of South Philadelphia, it is best known as the home of the Graphic Sketch Club founded by Samuel S. Fleisher, which still offers free and low-cost studio art classes to children and adults. Fleisher Art Memorial is renowned for its long-standing mission of making art accessible regardless of economic means, background, or artistic experience.",
+   "url": "https://en.wikipedia.org/wiki/Samuel_S._Fleisher_Art_Memorial",
+   "fame": 1
+  },
+  "w705644923": {
+   "title": "Hatfield House",
+   "text": "The Hatfield House is an historic house which is located in Fairmount Park in Philadelphia, Pennsylvania. It was added to the National Register of Historic Places on March 16, 1972.",
+   "url": "https://en.wikipedia.org/wiki/Hatfield_House_(Philadelphia,_Pennsylvania)",
+   "fame": 1
+  },
+  "w705646448": {
+   "title": "John Coltrane House",
+   "text": "The John Coltrane House is a historic house at 1511 North 33rd Street in Philadelphia, Pennsylvania, United States. A National Historic Landmark, it was the home of American saxophonist and jazz pioneer John Coltrane from 1952 until 1958. On his death in 1967 the house passed to his cousin Mary Alexander, who sold it in 2004. Efforts for restoration and reuse as a jazz venue initially struggled. In 2022, two of Coltrane's sons filed a lawsuit contesting the ownership of the home on the grounds that Mary Alexander had a life interest in the property, but not ownership or the right to sell.",
+   "url": "https://en.wikipedia.org/wiki/John_Coltrane_House",
+   "fame": 2
+  },
+  "w706040505": {
+   "title": "Louis Bergdoll House",
+   "text": "Louis Bergdoll House is a historic home located in the Brewerytown neighborhood of Philadelphia, Pennsylvania. It was built in 1885 and is in a Germanic Gothic-style. It was added to the National Register of Historic Places in 1985.",
+   "url": "https://en.wikipedia.org/wiki/Louis_Bergdoll_House",
+   "fame": 1
+  },
+  "w706051842": {
+   "title": "Inquirer Building",
+   "text": "The Inquirer Building, formerly called the Elverson Building, is an eighteen-story building at the intersection of North Broad and Callowhill Streets in the Logan Square neighborhood of Center City Philadelphia, completed in 1924 as the new home for The Philadelphia Inquirer, a daily newspaper in the city, that was joined by the Philadelphia Daily News in 1957. The building's original name refers to James Elverson, the publisher of the Inquirer from 1889 until his death in 1911. His son, James Elverson Jr., took over as publisher, and had the building constructed and dedicated to his father.",
+   "url": "https://en.wikipedia.org/wiki/Inquirer_Building",
+   "fame": 3
+  },
+  "w706543048": {
+   "title": "Thomas Eakins House",
+   "text": "The Thomas Eakins House is a historic house at 1727-29 Mount Vernon Street in the Spring Garden section of Philadelphia, Pennsylvania, US. Built about 1854, it was for most of his life the home of Thomas Eakins (1844–1916), one of the most influential American artists of the late 19th century. It was designated a National Historic Landmark in 1965, and is now home to a local artist cooperative.",
+   "url": "https://en.wikipedia.org/wiki/Thomas_Eakins_House",
+   "fame": 3
+  },
+  "w706570998": {
+   "title": "Edwin Forrest House",
+   "text": "The Edwin Forrest House (also known as the Gaul-Forrest House) is an historic house and arts building located at 1346 North Broad Street in Philadelphia, Pennsylvania. Built between 1853 and 1854, it was home, from 1880 until 1960, to the Philadelphia School of Design for Women, at one time one of the nation's largest art schools for women. The house was designated as a National Historic Landmark in 1993.",
+   "url": "https://en.wikipedia.org/wiki/Edwin_Forrest_House",
+   "fame": 1
+  },
+  "w706571005": {
+   "title": "The Blue Horizon",
+   "text": "The Blue Horizon is a historic 1,346-seat former boxing venue in Philadelphia. The Ring magazine voted it the number-one boxing venue in the world, and Sports Illustrated noted it as the last great boxing venue in the country. The Blue Horizon was originally constructed as three four-story Second Empire style houses in 1865. Originally built to house the nouveau riche, the properties were eventually sold to the Loyal Order of Moose. Architect Carl Berger oversaw the 1914 alterations to house the fraternal lodge, adding a ballroom, bar, and auditorium.",
+   "url": "https://en.wikipedia.org/wiki/The_Blue_Horizon",
+   "fame": 1
+  },
+  "w706729592": {
+   "title": "Clarence B. Moore House",
+   "text": "The Clarence B. Moore House is a historic home located at 1321 Locust Street at the corner of S. Juniper Street between S. 13th and S. Broad Streets in the Washington Square West section of Philadelphia, Pennsylvania. The Moore house was built in 1890 and was designed by architect Wilson Eyre as the home of the merchant, archaeologist, and writer Clarence Bloomfield Moore (1852-1936). It sits next to the Dr. Joseph Leidy House, which Eyre designed in 1893. The Moore House is a three-story brick building with a raised basement and attic.",
+   "url": "https://en.wikipedia.org/wiki/Clarence_B._Moore_House",
+   "fame": 1
+  },
+  "w709564106": {
+   "title": "Rosenbach Museum and Library",
+   "text": "The Rosenbach is a Philadelphia museum and library located within two 19th-century townhouses. Established as a testamentary gift in 1954, the historic houses contain the donated collections of Dr. Abraham Simon Wolf Rosenbach and his brother Philip H. Rosenbach. The Rosenbach offers virtual and on-site programs, including tours, courses, book clubs, and a free weekly web series called Biblioventures, inspired by its collection. The Rosenbach is Philadelphia's home for Bloomsday, a festival celebrating James Joyce's Ulysses every June 16.",
+   "url": "https://en.wikipedia.org/wiki/Rosenbach_Museum_and_Library",
+   "fame": 4
+  },
+  "w749686510": {
+   "title": "Palestra",
+   "text": "The Palestra is a historic arena and the home gym of the Penn Quakers men's and women's basketball teams, volleyball teams, and wrestling team. Located at 235 South 33rd St. on the campus of the University of Pennsylvania, in the University City section of Philadelphia, Pennsylvania, the arena opened on January 1, 1927. The Palestra is particularly regarded for its importance in the history of college basketball.",
+   "url": "https://en.wikipedia.org/wiki/Palestra",
+   "fame": 2
+  },
+  "w749918536": {
+   "title": "Monell Chemical Senses Center",
+   "text": "The Monell Chemical Senses Center is an independent, non-profit scientific research institute located at the University City Science Center campus in Philadelphia. Founded in 1968, it is dedicated to interdisciplinary basic research on the senses of taste and smell. The center's mission is to improve health and well-being by advancing the scientific understanding of taste, smell, and related senses. Monell's research focuses on various aspects of chemosensory science, including how chemical senses affect human health, behavior, and the environment.",
+   "url": "https://en.wikipedia.org/wiki/Monell_Chemical_Senses_Center",
+   "fame": 1
+  },
+  "w795441133": {
+   "title": "The Alexander",
+   "text": "The Alexander (originally 1601 Vine Street) is a mixed-use high-rise in Philadelphia. The building is adjacent to the Philadelphia Pennsylvania Temple, which was designed by Perkins+Will. This project consists of one tower, as well as a Mormon meetinghouse next to the building, which will be clad in red brick.",
+   "url": "https://en.wikipedia.org/wiki/The_Alexander",
+   "fame": 1
+  },
+  "w797141429": {
+   "title": "Naval Square, Philadelphia",
+   "text": "Naval Square is a gated community within the Graduate Hospital neighborhood of Philadelphia that served as the first United States Naval Academy from 1838 to 1845, when the Naval Academy formed in Annapolis. It continued as a retirement home for sailors and Marines and was called the Naval Home until 1976, when the facility was relocated to Mississippi.",
+   "url": "https://en.wikipedia.org/wiki/Naval_Square,_Philadelphia",
+   "fame": 1
+  },
+  "w805152704": {
+   "title": "William H. Harrison School",
+   "text": "The William Henry Harrison School building, now known as St. Malachy Catholic School, is a historic American structure in the Yorktown neighborhood of Philadelphia, Pennsylvania. It was added to the National Register of Historic Places in 1988.",
+   "url": "https://en.wikipedia.org/wiki/William_H._Harrison_School",
+   "fame": 2
+  },
+  "w805538962": {
+   "title": "Thaddeus Kosciuszko National Memorial",
+   "text": "Thaddeus Kosciuszko National Memorial preserves the home of Tadeusz (Thaddeus) Kościuszko at 301 Pine Street in Philadelphia, Pennsylvania. The life and work of the Polish patriot and hero of the American Revolution are commemorated here. Kosciuszko returned to the United States in August 1797 to a hero's welcome after his wounding, capture, imprisonment, and banishment from his native Poland, which was partitioned by three neighbouring powers.",
+   "url": "https://en.wikipedia.org/wiki/Thaddeus_Kosciuszko_National_Memorial",
+   "fame": 5
+  },
+  "w87325391": {
+   "title": "Philosophical Hall",
+   "text": "Philosophical Hall is a historic building at 104 S. 5th Street in Center City, Philadelphia, Pennsylvania, United States. Located near Independence Hall, the building has, for over 200 years, been the headquarters of the American Philosophical Society. It was designated a National Historic Landmark in 1965 for its association with that organization.",
+   "url": "https://en.wikipedia.org/wiki/Philosophical_Hall",
+   "fame": 4
+  },
+  "w874867412": {
+   "title": "Universal Alcorn Charter Elementary School",
+   "text": "The Universal Alcorn Charter Elementary School is an American charter school that is located in the Grays Ferry neighborhood of Philadelphia, Pennsylvania. The building was added to the National Register of Historic Places in 1988. Beginning in 2012 the elementary levels remained at the original building while middle school classes began to be taught in the former King of Peace Catholic School.",
+   "url": "https://en.wikipedia.org/wiki/Universal_Alcorn_Charter_Elementary_School",
+   "fame": 1
+  },
+  "w883119572": {
+   "title": "Plays and Players Theatre",
+   "text": "Plays and Players Theatre is a theater and social club in Philadelphia, Pennsylvania. Founded in 1911, it is one of the oldest professional theater companies in the United States. The theater building was designed and constructed in 1912 by Philadelphia architect Amos W. Barnes as a dramatic school, but soon was used as a theater for Broadway theatre tryouts, known as the Playhouse. The theater company Plays and Players bought the building in 1922 and has performed there ever since. Murals were added in 1923 by American artist Edith Emerson.",
+   "url": "https://en.wikipedia.org/wiki/Plays_and_Players_Theatre",
+   "fame": 1
+  },
+  "w899173831": {
+   "title": "The Cliffs",
+   "text": "The Cliffs is a historic country house located near 33rd and Oxford Streets in East Fairmount Park, Philadelphia. It is a Registered Historic Place.",
+   "url": "https://en.wikipedia.org/wiki/The_Cliffs",
+   "fame": 1
+  },
+  "w92484922": {
+   "title": "Franklin Music Hall",
+   "text": "Franklin Music Hall is a concert venue in Philadelphia, Pennsylvania. It is in a converted building once part of the General Electric Switchgear Plant and opened in 1995. It has a capacity between 2,500 and 3,000 people. It is owned and operated by The Bowery Presents. The venue features a variety of musical acts in the rap, electronic, heavy metal, rock, grunge, and pop genres.",
+   "url": "https://en.wikipedia.org/wiki/Franklin_Music_Hall",
+   "fame": 1
+  },
+  "w925361561": {
+   "title": "Philadelphia History Museum",
+   "text": "The Philadelphia History Museum was a public history museum located in Center City, Philadelphia from 1938 until 2018. From 1938 until 2010, the museum was known as the Atwater Kent Museum. The museum occupied architect John Haviland's landmark Greek Revival structure built in 1824–1826 for the Franklin Institute. The Museum operated as a city agency as part of Philadelphia's Department of Recreation. The building was listed on the National Register of Historic Places on August 1, 1979.",
+   "url": "https://en.wikipedia.org/wiki/Philadelphia_History_Museum",
+   "fame": 3
+  },
+  "w972958920": {
+   "title": "McDowell Memorial Presbyterian Church",
+   "text": "The McDowell Memorial Presbyterian Church is a historic church in north Philadelphia, built in the Richardson Romanesque style by architects Henry Augustus Sims and J. William Shaw. It was listed on the National Register of Historic Places in September, 2013.",
+   "url": "https://en.wikipedia.org/wiki/McDowell_Memorial_Presbyterian_Church",
+   "fame": 1
+  },
+  "w974824966": {
+   "title": "St. Michael's Roman Catholic Church",
+   "text": "The Church of Saint Michael (commonly known as St. Michael Church, or Saint Michael's) is an active parish of the Roman Catholic Archdiocese of Philadelphia located at Second and Jefferson Streets in Philadelphia, in the West Kensington section of the city (sometimes referred to as \"Old Kensington\").",
+   "url": "https://en.wikipedia.org/wiki/St._Michael%27s_Roman_Catholic_Church_(Philadelphia)",
+   "fame": 1
+  }
+ }
+}

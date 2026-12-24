@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { cornersOf } from "./corners.ts";
+import { picture } from "./detail.ts";
 import { beyondFragment, LIGHT, terrainFragment, terrainVertex } from "./shaders.ts";
 
 /** Real ground heights on a square grid, in decimeters above the sea. Each number is the change from the one before it, row by row from the north, which keeps the file small. */
@@ -46,18 +48,20 @@ export function footing(ground: Ground, ring: THREE.Vector2[]) {
 /** The hills, wearing the map's own colors until the photos arrive. `paint` holds the flat layers in the order they are painted. */
 export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry; color: string; over?: boolean }[], uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false) {
   const { half, across } = hills, up = heightsOf(hills), cell = (2 * half) / (across - 1);
-  const position = new Float32Array(across * across * 3), normal = new Float32Array(across * across * 3), index: number[] = [], n = new THREE.Vector3();
+  const position = new Float32Array(across * across * 3), normal = new Float32Array(across * across * 3), index = new Uint32Array((across - 1) ** 2 * 6);
+  let used = 0;
   const at = (i: number, j: number) => up[Math.min(across - 1, Math.max(0, j)) * across + Math.min(across - 1, Math.max(0, i))];
   for (let j = 0; j < across; j++) for (let i = 0; i < across; i++) {
     const k = (j * across + i) * 3;
-    position.set([i * cell - half, at(i, j), j * cell - half], k);
-    normal.set(n.set(at(i - 1, j) - at(i + 1, j), 2 * cell, at(i, j - 1) - at(i, j + 1)).normalize().toArray(), k);
-    if (i + 1 < across && j + 1 < across) { const a = j * across + i, d = a + across; index.push(a, d, a + 1, a + 1, d, d + 1); }
+    position[k] = i * cell - half; position[k + 1] = up[j * across + i]; position[k + 2] = j * cell - half;
+    const x = at(i - 1, j) - at(i + 1, j), z = at(i, j - 1) - at(i, j + 1), long = Math.sqrt(x * x + 4 * cell * cell + z * z);
+    normal[k] = x / long; normal[k + 1] = (2 * cell) / long; normal[k + 2] = z / long;
+    if (i + 1 < across && j + 1 < across) { const a = j * across + i, d = a + across; index[used++] = a; index[used++] = d; index[used++] = a + 1; index[used++] = a + 1; index[used++] = d; index[used++] = d + 1; }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(position, 3));
   g.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
-  g.setIndex(index);
+  g.setIndex(new THREE.BufferAttribute(index, 1));
   const map = { value: null as THREE.Texture | null };
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half } }, side: THREE.DoubleSide }));
   mesh.renderOrder = 5;
@@ -129,7 +133,7 @@ export function buildBeyond(beyond: Beyond, hills: Hills, ground: Ground, wild: 
   let gone = false;
   return {
     mesh,
-    load(url: string, done: () => void) { new THREE.TextureLoader().loadAsync(url).then((t) => { if (gone) return t.dispose(); photo.value = t; done(); }, () => {}); },
+    load(url: string, done: () => void) { picture(url).then((t) => { if (gone) return t.dispose(); photo.value?.dispose(); photo.value = t; done(); }, () => {}); },
     settle(step: number) { if (photo.value) seen.value += (1 - seen.value) * step; },
     dispose() { gone = true; photo.value?.dispose(); },
   };
@@ -138,10 +142,13 @@ export function buildBeyond(beyond: Beyond, hills: Hills, ground: Ground, wild: 
 type Raised = { ground?: (x: number, z: number) => number; /** Which decks are earth ramps. */ banks?: number[]; /** Supports, each as [east, north, height of the road, direction, width of the road]. */ posts?: number[][] };
 
 /** Bridges and raised roads: a road on top, a side you can see, and a soffit. Ramps reach the ground, and edges have a low wall except where another road joins. */
-export function deckGeometry(decks: Deck[], road: string, colors?: string[], { ground = () => 0, banks, posts = [] }: Raised = {}) {
-  const position: number[] = [], normal: number[] = [], wall: number[] = [], build: number[] = [], paint: number[] = [];
+export const deckGeometry = (decks: Deck[], road: string, colors?: string[], raised?: Raised) => decksOf(decks, road, colors, raised)();
+
+/** The same, for making only some of the roads at a time. They still join the others. */
+export function decksOf(decks: Deck[], road: string, colors?: string[], { ground = () => 0, banks, posts = [] }: Raised = {}) {
+  let all: ReturnType<typeof cornersOf>;
   const top = new THREE.Color(road).toArray(), solid = new Set(banks), concrete = new THREE.Color("#a3a29d").toArray();
-  const face = (p: THREE.Vector3[], n: THREE.Vector3, color: number[], isTop = false) => { for (const i of [0, 1, 2, 0, 2, 3]) { position.push(p[i].x, p[i].y, p[i].z); normal.push(n.x, n.y, n.z); wall.push(0, isTop ? -1 : 20); build.push(5, 0, 5, 20); paint.push(...color); } };
+  const face = (p: THREE.Vector3[], n: THREE.Vector3, color: number[], isTop = false) => { for (const i of [0, 1, 2, 0, 2, 3]) { all.start(); all.add(p[i].x, p[i].y, p[i].z); all.add(n.x, n.y, n.z); all.add(0, isTop ? -1 : 20); all.add(5, 0, 5, 20); all.add(color[0], color[1], color[2]); all.end(); } };
   const CELL = 30, squares = new Map<string, { index: number; a: THREE.Vector3; b: THREE.Vector3; half: number }[]>();
   /** Whether another raised road carries on past this edge. */
   const joined = (index: number, x: number, y: number, z: number) => (squares.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []).some((s) => {
@@ -155,7 +162,10 @@ export function deckGeometry(decks: Deck[], road: string, colors?: string[], { g
     if (banks && width >= 2) for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], half = width / 2 + 0.9; for (let x = Math.floor((Math.min(a.x, b.x) - half) / CELL); x <= Math.floor((Math.max(a.x, b.x) + half) / CELL); x++) for (let z = Math.floor((Math.min(a.z, b.z) - half) / CELL); z <= Math.floor((Math.max(a.z, b.z) + half) / CELL); z++) { const k = `${x},${z}`, l = squares.get(k), s = { index, a, b, half }; if (l) l.push(s); else squares.set(k, [s]); } }
     return line;
   });
-  for (const [index, line] of lines.entries()) {
+  return (which = lines.map((_, i) => i), held = posts.map((_, i) => i)) => {
+  all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4, aPaint: 3 });
+  for (const index of which) {
+    const line = lines[index];
     const width = decks[index][0];
     // The Golden Gate Bridge is orange. Everything else here is concrete or steel.
     const side = colors ? (colors[index] ? new THREE.Color(colors[index]).toArray() : concrete) : line.some((p) => p.x < -4400 && p.z < -1300 && p.z > -2700) ? new THREE.Color("#b5452f").toArray() : concrete;
@@ -183,7 +193,7 @@ export function deckGeometry(decks: Deck[], road: string, colors?: string[], { g
       }
     }
   }
-  for (const [x, y, up, turn, width] of posts) {
+  for (const [x, y, up, turn, width] of held.map((i) => posts[i])) {
     // A beam across the road, on one post or two.
     const c = Math.cos(turn), s = Math.sin(turn), box = (side: number, along: number, over: number, low: number, high: number) => {
       const p = [[-along, -over], [along, -over], [along, over], [-along, over]].map(([u, v]) => new THREE.Vector3(x / 2 + c * u - s * (v + side), 0, -y / 2 - s * u - c * (v + side)));
@@ -193,7 +203,6 @@ export function deckGeometry(decks: Deck[], road: string, colors?: string[], { g
     box(0, 0.7, width / 2 - 0.4, high - 1.1, high);
     for (const side of width > 9 ? [-width / 4, width / 4] : [0]) box(side, 0.55, 0.55, foot, high - 1);
   }
-  const g = new THREE.BufferGeometry();
-  for (const [name, list, size] of [["position", position, 3], ["normal", normal, 3], ["aWall", wall, 2], ["aBuild", build, 4], ["aPaint", paint, 3]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
-  return g;
+  return all.done();
+  };
 }

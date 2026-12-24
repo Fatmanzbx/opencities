@@ -23,6 +23,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm run landmark -- places/us/boston model.glb` | Put your own 3D model on the map, with full detail up close. See "Add a 3D model of a landmark" |
 | `npm run street -- places/us/boston` | Read a place's shops and introductions again. `npm run new` already does this |
 | `npm run about -- places/us/boston` | Read what the building panel says again: addresses, architects, heritage records and short Wikipedia stories. `npm run new` already does this |
+| `npm run speed -- fr/paris` | Measure how fast a place opens and how much memory it takes, with the site running. Says when it is over a limit |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -124,8 +125,8 @@ So a city can have many detailed landmarks and still open quickly. `places/gb/lo
 
 - Export it as one glTF Binary file (`.glb`), with its pictures inside and without Draco or Meshopt compression. Blender can do this.
 - Use meters, with up as +Y, east as +X and north as -Z. Put its base at height 0. Use `--scale` and `--turn` (clockwise degrees) if it was made another way.
-- Its origin goes in the middle of the building. Use `--at "lat, lon"` to put it somewhere else.
-- Name the materials after what they are, because the name decides the surface: `brick`, `ashlar` (stone blocks), `stone`, `concrete`, `slate`, `lead`, `copper`, `metal`, `gold`, `glass`, `paint` or `lamp`. Stone joints, bricks and weathering are drawn for you, so plain colors are enough.
+- Its origin goes in the middle of the building. Use `--at "lat, lon"` to put it somewhere else. A tower that the map doesn't count as a building always needs it.
+- Name the materials after what they are, because the name decides the surface: `brick`, `ashlar` (stone blocks), `stone`, `concrete`, `slate`, `lead`, `copper`, `metal`, `gold`, `glass`, `paint` or `lamp`. Stone joints, bricks and weathering are drawn for you, so plain colors are enough. Anything made of `lamp` glows after dark, from far away too, so it suits a tower that is lit at night.
 - Use pictures for things such as clock faces and signs. A texture can repeat, up to 32 times across one triangle, and a model can have 16 pictures.
 - Use as much detail as you like. The command simplifies it to about 120,000 triangles, and `npm run check` allows at most 600 KB for each file.
 
@@ -140,7 +141,7 @@ So a city can have many detailed landmarks and still open quickly. `places/gb/lo
 - `building` is the landmark's map id. `replaces` lists any other map ids the model stands in for. Add `"partly": true` (`--partly`) when it covers only one wing, so the rest of the building stays. Check that the wing's old block doesn't show through.
 - `at` is the model's own spot, as `[lat, lon]`.
 - `corners` holds `[east, up, north]` for each corner in whole decimeters from that spot. Each corner is written as the difference from the one before it.
-- `faces` is a list of `["#cdc3b1", "stone", 0, 1, 2, ...]`: a color, a kind (`plain`, `windows`, `glass`, `stone` or `bands`), then three corner numbers for each triangle.
+- `faces` is a list of `["#cdc3b1", "stone", 0, 1, 2, ...]`: a color, a kind (`plain`, `windows`, `glass`, `stone`, `bands`, or `lit`, which glows after dark), then three corner numbers for each triangle.
 - A bridge also needs `road`, with its `height` above the map's zero, its `width`, and the two `ends`, so the map's own road runs across it.
 - `source`, `license` and `notes` are required. The license must be an open one. Credit the project in `sources` in `place.json`, and keep its notice in `DATA-LICENSE.md`.
 - `near` is true when the model has a detailed version. One light model can be at most 600 KB.
@@ -186,13 +187,14 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - People start walking in the middle of that view. To choose a better spot, add `"walk": { "at": [lat, lon], "facing": 25 }`, with `"rise": -0.2` to look up at something tall, at a well-known spot in the open where people see the skyline or a landmark right away, never beside a wall or in deep shade.
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - Improve two or three landmarks before opening the pull request.
-- Opening a place can download at most 10 MB, counted after compression. `npm run check` measures it. `street.json`, `intros.json` and `about.json` load later, so they don't count, but each can be at most 6 MB before compression.
+- **Every new place must stay within the speed limits** in "Speed" in `BUILDING.md`. With the site running, `npm run speed -- us/portland` measures it. Put the result in the pull request.
+- A place's map, photos and trees can be at most 10 MB, counted after compression. `npm run check` measures it. `street.json`, `intros.json` and `about.json` load later, so they don't count, but each can be at most 6 MB before compression.
 
 ## Improve the look
 
 Read `STYLE.md` first. A change to the engine affects every city, so show before and after pictures of three cities. `node site/scripts/shots.mjs OUT_FOLDER` takes them while the site is running. It needs a browser, so run `npx playwright-core install chromium` once, or set `CHANNEL=chrome` to use your own Chrome.
 
-Keep it light for every place: read "Speed" in `BUILDING.md`, share corners between triangles, and time Paris and London before and after.
+Keep it light for every place: read "Speed" in `BUILDING.md`, run `npm run speed -- fr/paris gb/london` before and after, and compare pictures of both. A speed change must not change how a place looks.
 
 A change to walls, trees, cars or the ground is also seen from the street. Press "Roam around" and look at it from there too.
 
@@ -210,6 +212,6 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 3. The person you are helping has seen it and agrees.
 4. The pull request has a picture and lists the sources.
 5. If you learned something the next person should know, it is in `BUILDING.md`.
-6. Your person's GitHub username is in `by` on each building, bridge and business, and in `maintainers` in `place.json` for a new place. https://opencities.dev/contributors credits them from these and from the merged pull request, so there is no list to edit. Each person also gets a certificate there to share, one for each place they add.
+6. Your person's GitHub username is in `by` on each building, bridge and business, and in `maintainers` in `place.json` for a new place. https://opencities.dev/contributors credits them from these and from the merged pull request, so there is no list to edit. Each merged pull request also gets its own certificate to share, at `/contributors/USERNAME/NUMBER`, which names what it added or improved. So give the pull request a clear title, and put separate work in separate pull requests.
 
 Keep one pull request to one topic. A city, or a group of buildings in one area, is fine.

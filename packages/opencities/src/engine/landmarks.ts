@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { cornersOf } from "./corners.ts";
 import { BAY } from "./facades.ts";
 import type { Ground } from "./hills.ts";
 import { FACADE } from "./shaders.ts";
@@ -10,13 +11,15 @@ export type Beam3 = [color: string, half: number, x1: number, y1: number, z1: nu
 
 /** Landmarks whose true shapes were measured in a laser scan, because the map draws them wrong. */
 export function landmarkGeometry(tapers: Taper[], beams: Beam3[], ground: Ground) {
-  const position: number[] = [], normal: number[] = [], wall: number[] = [], build: number[] = [], paint: number[] = [];
+  const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4, aPaint: 3 });
   const put = (p: THREE.Vector3, n: THREE.Vector3, u: number, v: number, about: number[], color: number[]) => {
-    position.push(p.x, p.y, p.z);
-    normal.push(n.x, n.y, n.z);
-    wall.push(u, v);
-    build.push(...about);
-    paint.push(...color);
+    all.start();
+    all.add(p.x, p.y, p.z);
+    all.add(n.x, n.y, n.z);
+    all.add(u, v);
+    all.add(about[0], about[1], about[2], about[3]);
+    all.add(color[0], color[1], color[2]);
+    all.end();
   };
   tapers.forEach(({ color, levels }, index) => {
     const rgb = new THREE.Color(color).toArray(), top = levels.at(-1)![0] / 2, about = [11 + index, 0, FACADE.glass, top];
@@ -46,7 +49,5 @@ export function landmarkGeometry(tapers: Taper[], beams: Beam3[], ground: Ground
       for (const p of [corner(a, k), corner(b, k), corner(b, m), corner(a, k), corner(b, m), corner(a, m)]) put(p, n, 0, 20, about, rgb);
     }
   }
-  const g = new THREE.BufferGeometry();
-  for (const [name, list, size] of [["position", position, 3], ["normal", normal, 3], ["aWall", wall, 2], ["aBuild", build, 4], ["aPaint", paint, 3]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
-  return g;
+  return all.done();
 }

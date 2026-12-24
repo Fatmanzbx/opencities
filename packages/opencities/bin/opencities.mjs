@@ -43,7 +43,7 @@ async function create(query) {
   const { buildScene, collegesIn, halfOf, mostFor, parksIn, readMap } = await import("../src/builder/scene.mjs");
   const { beyondFor, hillsFor, PHOTOS, photosFor } = await import("../src/builder/ground.mjs");
   const { canopyFor } = await import("../src/builder/canopy.mjs");
-  const { addRecords, cityTrees } = await import("../src/builder/records.mjs");
+  const { addRecords, cityGround, cityTrees } = await import("../src/builder/records.mjs");
   const place = await lookUp(query);
   if (!place) throw new Error(`Nothing called "${query}" was found. Try adding the state or country.`);
   if (values.name) place.name = values.name;
@@ -67,12 +67,13 @@ async function create(query) {
   say(rule.ok ? rule.why : `Approved in ${values.approved}.`);
 
   mkdirSync(folder, { recursive: true });
-  const records = await addRecords(map.buildings, center, box, place.code);
+  const records = await addRecords(map.buildings, center, box, place.code, say);
   if (records) say(`Added ${records.added} heights from official records.`);
+  if (records?.differ?.length) say(`${records.differ.length} heights on the map are far from the official ones, so check these by hand: ${records.differ.slice(0, 25).join(", ")}`);
   const contributed = (kind) => { const from = join(folder, kind); return existsSync(from) ? readdirSync(from).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(from, f), "utf8"))) : []; };
   const bridges = contributed("bridges"), models = contributed("models");
   const park = place.kind === "park";
-  const { hills, relief, survey } = await hillsFor(center, halfOf(reach), park ? 20 : 32, { survey: park && place.code === "us", say });
+  const { hills, relief, survey } = await hillsFor(center, halfOf(reach), park ? 20 : 32, { survey: park && place.code === "us", say, known: await cityGround(center, box, say) });
   // Mountains don't stop at the map's edge, so the country around a park is drawn too.
   const beyond = park && hills && relief > 250 ? await beyondFor(center, hills).catch((e) => (say(`The country beyond the map couldn't be read: ${e.message}`), null)) : null;
   const photo = { country: place.code, year: values["photo-year"] ?? old?.photoYear };
@@ -92,7 +93,7 @@ async function create(query) {
   const names = old?.names ?? (await namesOf(place.osm).catch(() => null));
   const today = new Date().toISOString().slice(0, 10);
   const about = {
-    id, name: place.name, region: place.region, country: place.country, ...(names && { names }), kind: place.kind, center, reach,
+    id, name: place.name, region: old?.region ?? place.region, country: place.country, ...(names && { names }), kind: place.kind, center, reach,
     population: place.population, populationSource: place.populationSource, qualifies: rule.ok ? rule.why : `Approved in ${values.approved}`,
     osm: place.osm, wikidata: place.wikidata, style: old?.style ?? (place.kind === "park" ? "park" : "city"), maintainers: old?.maintainers ?? [], photos, ...(photos && photo.year && { photoYear: photo.year }), ...(most !== mostFor(reach) && { most }), counts, relief: Math.round(relief), built: today, added: old ? old.added : today, ...(old?.view && { view: old.view }), ...(old?.walk && { walk: old.walk }),
     sources: [
@@ -102,7 +103,7 @@ async function create(query) {
       ...(records ? [records.source] : []),
       ...(own ? [own.source] : []),
       // Projects that contributed models came from stay credited.
-      ...(old?.sources ?? []).filter((s) => models.some((m) => m.source.startsWith(s.url))),
+      ...(old?.sources ?? []).filter((s) => s.url !== records?.source.url && models.some((m) => m.source.startsWith(s.url))),
       ...(photos ? [{ ...PHOTOS[place.code].source, used: canopy ? "Aerial photos, and where trees stand in parks" : "Aerial photos" }] : []),
     ],
   };
@@ -111,7 +112,7 @@ async function create(query) {
   save("scene.json", JSON.stringify(scene));
   save("facts.json", `{\n${Object.entries(facts).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}\n`);
   save("trees.bin", trees);
-  say(`Built ${folder}: ${counts.drawn} buildings (${counts.recorded} with a recorded height, ${counts.floors} from their floors, ${counts.guessed} estimated), ${counts.trees} trees, ${Math.round(relief)} m from low to high ground.`);
+  say(`Built ${folder}: ${counts.drawn} buildings (${counts.recorded} with a recorded height, ${counts.floors} from their floors, ${counts.guessed} estimated)${counts.blocks ? `, ${counts.joined} small houses joined into ${counts.blocks} blocks` : ""}, ${counts.trees} trees, ${Math.round(relief)} m from low to high ground.`);
   await (await import("../src/builder/street.mjs")).addStreet(folder, say);
   await (await import("../src/builder/about.mjs")).addAbout(folder, say, { extract: values.extract }).catch((e) => say(`The building panel still works, with less to say (${e.message}). To try again: npm run about -- ${folder}`));
   say("See it with: npm run dev");
@@ -134,7 +135,7 @@ try {
     const at = values.at?.split(",").map(Number), number = (k, usual) => { const n = values[k] === undefined ? usual : Number(values[k]); if (!Number.isFinite(n)) throw new Error(`--${k} must be a number.`); return n; };
     if (at && !(at.length === 2 && at.every(Number.isFinite))) throw new Error("--at must be \"lat, lon\".");
     await (await import("../src/builder/landmark.mjs")).addLandmark(target.replace(/\/$/, ""), file, { ...values, at, turn: number("turn", 0), scale: number("scale", 1), replaces: values.replaces?.split(",").map((s) => s.trim()) }, say);
-  } else if (command === "check") process.exitCode = (await import("../src/check.mjs")).check(target) ? 0 : 1;
+  } else if (command === "check") process.exitCode = (await (await import("../src/check.mjs")).check(target)) ? 0 : 1;
   else { say(HELP); process.exitCode = 1; }
 } catch (e) {
   console.error(`\n${e.message}`);

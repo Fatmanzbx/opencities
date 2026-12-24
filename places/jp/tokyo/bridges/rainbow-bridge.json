@@ -1,0 +1,33 @@
+{
+  "id": "rainbow-bridge",
+  "name": "Rainbow Bridge",
+  "by": "william-wei-zhu",
+  "type": "suspension",
+  "facts": {
+    "height": { "value": 126, "source": "https://en.wikipedia.org/wiki/Rainbow_Bridge_(Tokyo)", "checked": "2026-12-24" },
+    "year": { "value": "1993", "source": "https://en.wikipedia.org/wiki/Rainbow_Bridge_(Tokyo)", "checked": "2026-12-24" }
+  },
+  "deck": 52,
+  "width": 29,
+  "color": "#e4e7e8",
+  "legs": 2,
+  "legThickness": 2.6,
+  "towerWidth": 32.4,
+  "crossbars": [121.5, 29],
+  "towers": [
+    { "at": [35.63753, 139.760234], "top": 126 },
+    { "at": [35.635666, 139.766097], "top": 126 }
+  ],
+  "ends": [
+    [35.6379, 139.759],
+    [35.63524, 139.76733]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1348279701",
+    "https://www.openstreetmap.org/way/1348279694",
+    "https://www.openstreetmap.org/way/1348272540",
+    "https://www.openstreetmap.org/way/1348279692",
+    "https://en.wikipedia.org/wiki/Rainbow_Bridge_(Tokyo)"
+  ],
+  "notes": "Towers, crossbars and anchorages are where the map has them. The road is 52 m up, as published. The lower deck for the Yurikamome line is not drawn. Leg size, deck width and color are estimated."
+}

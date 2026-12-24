@@ -11,6 +11,7 @@
     "street": "node packages/opencities/bin/opencities.mjs street",
     "landmark": "node packages/opencities/bin/opencities.mjs landmark",
     "check": "node packages/opencities/bin/opencities.mjs check",
+    "speed": "node site/scripts/speed.mjs",
     "dev": "npm run dev -w site",
     "build": "npm run build -w site",
     "test": "npm test -w opencities && npm test -w site"

@@ -29,10 +29,13 @@ What we have learned so far about building cities, towns and national parks, and
   - A small, low roof beside a tower can pick up the tower's height. Compare the highest points with the middle ones.
   - Boats, bridge cables and the sides of raised highways are sometimes marked as plants, which puts trees in the harbor and on the road.
   - Some areas are left out on purpose. Washington's scan has gaps around the White House and the Capitol.
+  - **Check what the survey labels.** In Philadelphia, the [2015 Delaware Valley survey](https://www.fisheries.noaa.gov/inport/item/60138) has ground and bridge points but no points marked as roofs or vegetation in Center City. Save the original `trees.bin` and tree count before measuring. If the result reports zero buildings measured and zero trees, keep the original trees and describe which heights actually came from the scan in `place.json`. Check the collection date too. This survey's file name ends in 2017.
 
 - **Some scans mark only the ground.** King County's 2021 scan, which covers Seattle, sorts points into ground, bridges and everything else, with no roofs or plants. `npm run measure` then takes the highest point inside each outline as the roof, and keeps the trees `npm run new` planted. A tree that hangs over a small roof can make it read too high, so look at low houses under big trees.
 - **Compare two sources before you trust either.** Boston publishes its own roof heights, and 95% of them are within 1 m of the scan. Where they differ by a lot, one of them is usually older than the building.
 - **Use the city's own file.** New York publishes a roof height for every building, and `builder/records.mjs` uses it where the map has none. It supplied Citigroup Center, 383 Madison Avenue and others that would have been guesses. Add your city there if it publishes heights that anyone may use.
+- **Japan has PLATEAU,** the government's open 3D models of more than 200 cities. `builder/plateau.mjs` reads its building heights, which gave Tokyo 273,000 heights the map lacked. The map doesn't record PLATEAU's building numbers, so buildings are matched by where they stand. A shop at the foot of a tower can lie inside the tower's outline and pick up its height, so an outline counts only for a building that fills a good part of it.
+- **Two sources can be wrong together.** The map and PLATEAU both give the mall under Tokyo Skytree part of the tower's height. Look at the tallest 50 buildings after every build.
 - **France records every building.** IGN's BD TOPO gives heights, roof materials and wall materials under an open license, and `builder/france.mjs` reads it for any French city. In Paris it covered 43,402 of the 44,200 buildings drawn. Its heights stop at the gutter, so the builder adds a typical roof above and never shows that total as a recorded height.
 - **A roof height is not the highest point.** City files usually leave out spires, so a difference at the Empire State Building is expected.
 - **Unfinished towers are left out.** The map gives 2 World Trade Center its planned 374 m while it is still a building site. The builder skips anything marked as under construction, so check for new towers when you rebuild.
@@ -45,6 +48,8 @@ What we have learned so far about building cities, towns and national parks, and
 - Put detail where people are close enough to see it. `npm run landmark` keeps a light shape in the city and loads the full one only nearby, so detail never slows down the first view.
 - **Simplify by distance, not by triangle count.** London's landmarks may move by at most about 30 cm. A fixed number of triangles cut 6 m off the top of St Paul's.
 - **Set windows slightly behind the wall** before simplifying, or they show through it as dark patches.
+- **Some towers aren't buildings on the map.** Tokyo Skytree is tagged as a tower, so `npm run landmark` needs `--at` to know where it stands.
+- **PLATEAU's most detailed shapes** (LOD2) have real roofs, and `site/scripts/art/tokyo.mjs` turns them into landmarks. They stand at their height above the sea, and some reach below the street, so the script sets the top to the published height and cuts off what is underground. Their photo textures can show ads, so it leaves them out.
 - **Old, dense cities need three things** that a plain block misses: open courtyards, steep mansard roofs with attic windows, and no slope on a wall shared with a neighbor. `builder/mansard.mjs` does all three where roof materials are recorded.
 - **A building can be protected by its architect's copyright.** France's exception for buildings in public places leaves out commercial use, which this project's open license allows. So the Centre Pompidou, whose architects include Renzo Piano, stays a plain block. Check this before modeling any recent landmark.
 - **A palace is one outline on the map.** The Louvre came out as a single flat slab until its wings took their separate heights from the national record. Its model was then drawn in code from the same record: walls up to each wing's gutter, steep roofs set in from the edge, and domes where the record has a taller piece.
@@ -55,6 +60,7 @@ What we have learned so far about building cities, towns and national parks, and
 ## Ground, photos and trees
 
 - **Hills:** the builder keeps ground heights only when a place has at least 25 m of relief. Flat places get sharper streets and shadows without them.
+- **World ground heights include tall buildings.** In Tokyo they put a false hill as high as a house on the avenue in front of the palace. If a flat street climbs beside towers, look for the country's bare ground heights and add them in `builder/records.mjs`, as Tokyo does.
 - **Tall buildings lean in aerial photos,** and their shadows look like stains. Where you can, combine several summers to cancel both out. The viewer shows the photo only on low roofs for the same reason.
 - **Pick the photo's year.** The newest photo of Paris shows a temporary Olympic stadium below the Eiffel Tower, so `--photo-year 2021` asks for an older one.
 - **In a dense city, show less of the photo.** Shadows and cars fill narrow streets. `photo` in a style sets how much of it is seen there.
@@ -99,16 +105,48 @@ What we have learned so far about building cities, towns and national parks, and
 
 ## Speed
 
+**The principle:** load and draw what someone can see first, keep each thing in memory only once, and never pay for speed with looks.
+
+Every place must stay within these limits, measured by `npm run speed -- fr/paris` as a phone with a slow processor:
+
+| | Limit | Paris before | Paris now |
+| --- | --- | --- | --- |
+| Opens in | 2 s | 3.3 s | 1.3 s |
+| Longest freeze | 0.2 s | 3.2 s | 0.1 s |
+| Graphics memory for shapes | 250 MB | 321 MB | 214 MB |
+| Page memory | 150 MB | 384 MB | 29 MB |
+| Map data before it opens | 2.5 MB | 3.5 MB | 1.6 MB |
+
+Times depend on the computer, so compare with Paris on the same one. The other three don't. `npm run check` also works out the graphics memory without a browser, so a new place that is too heavy can't be merged by accident.
+
+Every place loads by squares, and a new one does too without any extra work. On the same test, London went from 3.0 to 1.0 s, New York to 1.0 s and Tokyo to 1.1 s. The smaller cities open in about half a second.
+
+How Paris got there, and what to keep doing:
+
+- **Cut the map into squares.** `cut` in `engine/squares.ts` divides buildings, sections, landmarks and raised roads into squares of 500 m to 4 km, smaller where it is dense. `site/scripts/prepare.mjs` makes the files, so `scene.json` never changes and nobody does this by hand. The viewer cuts `scene.json` the same way when a site serves a place without those files.
+- **First view first.** The place opens when the squares in view are built. The rest follow, nearest first. If a file can't be loaded, the viewer takes that square from `scene.json`.
+- **Nothing waits for what isn't on the screen.** London's landmarks and the facts about its buildings were almost half of what it downloaded before opening. Landmarks now come with their square, and `facts.json` comes after the first view.
+- **Work in short steps.** Anything longer than about 50 ms on a slow phone freezes the page. Give new work to `bringIn` as steps. Pausing after every tiny step is slow too: it took up almost half of Paris's opening time, so steps under 30 ms run together.
+- **Keep shapes once.** After a shape is on the graphics chip, `letGo` drops the page's copy. Whoever needs its corners later, such as someone walking on a roof, makes that one square again with `pieces()`.
+- **Use small numbers.** `compact` stores a corner in 36 to 40 bytes instead of 48 to 60. Positions stay exact.
+- **Unpack photos in the background,** and show a tiny one first. `picture` in `engine/detail.ts` does the first, and `prepare.mjs` makes the tiny ones.
+- **Prove that it looks the same.** Compare pictures of the opening view, from above, at street level, at sunset and at night. Across all 13 places at most 0.05% of the pixels changed.
+
+Older lessons that still hold:
+
 - Show the plain city first, then fade in photos and trees.
 - Save three photo sizes by distance, with smaller copies for phones.
 - Leave out small, unnamed buildings far from the center before you leave out anything people would notice.
 - **Memory matters as much as the download.** Paris downloads about as much as London, but its sloped roofs and courtyards filled about 400 MB of memory, against 53 MB for London's. Phones have little to spare. When you add geometry for a whole city, count its corners first.
-- **Share corners, and fill typed arrays.** `cornersOf` in `engine/corners.ts` reuses the corners that two triangles of a wall have in common, and writes numbers straight into a `Float32Array`. Every building goes through it. That took about a quarter off the memory in every city, and the shapes stayed the same. Use it for any new geometry, and read shapes through `shapes()`, which handles shared corners.
+- **Share corners, and fill typed arrays.** `cornersOf` in `engine/corners.ts` reuses the corners that two triangles of a wall have in common, and writes numbers straight into a `Float32Array`. Every building, bridge, overpass and light landmark goes through it. That took about a quarter off the memory in every city, and the shapes stayed the same. Use it for any new geometry, and read shapes through `shapes()`, which handles shared corners.
+- **Simplify what stands in for many.** Tokyo first took 359 MB of graphics memory against 220 MB for London. Its joined blocks had about eight corners each and rooftop machinery that small houses don't have, and raised roads kept every corner loose. Outlines may now stray 4 m from the houses, `joinedFrom` in `scene.json` tells the viewer to leave those roofs bare, and raised roads and flat roofs share their corners too. That took it to 274 MB, and it opens and runs as fast as London.
 - **A very long landmark is simplified until it fits.** `npm run landmark` removes more small detail from the light shape of a palace such as the Louvre, and keeps the detail up close.
 
 ## By kind of place
 
 - **Big cities:** the skyline and the waterfront carry the view. Expect the map to have many recorded heights and real sections downtown, and few farther out. Around New York there are about 97,000 buildings within 6 km, so most of them can't be drawn. When water divides the city, the shore the map is centered on is kept fullest.
+- **Very dense cities:** Tokyo has about 319,000 buildings in 6 km, twelve times what can be drawn one by one. When a map has more than ten times the limit, `builder/scene.mjs` draws the large, tall and named ones, and `builder/blocks.mjs` joins the small houses between them into simple blocks that never cross a street. The blocks are not real outlines, and they can't be tapped. Estimates for missing heights must use all the buildings, not only the ones drawn alone: those are the tall ones, and they once made the Imperial Palace's guardhouses 40 m high.
+- **Map files have edges.** A city's extract may end just past the map, and a coastline cut there can flood the land or fill the sea. Look at the coast first, and use the region's file if it breaks.
 - **Towns:** expect almost no recorded heights. Pitched roofs, trees and the main street matter most. Fix the town hall, the church, the library and the campus by hand.
 - **National parks:** Yosemite was the first. What it taught us:
   - **Center the map on the sights,** not on the park. The middle of a park is often empty, and most parks are far larger than one map. `--at "37.737,-119.603" --reach 7000` holds Yosemite Valley from Tunnel View to Half Dome.
@@ -126,7 +164,7 @@ What we have learned so far about building cities, towns and national parks, and
 
 | Limit | Ideas |
 | --- | --- |
-| `npm run measure` reads only US scans | Add other countries' public scans to `builder/scan.mjs` |
+| `npm run measure` reads only US scans | Add other countries' public scans to `builder/scan.mjs`, or their official heights to `builder/records.mjs` |
 | Buildings newer than the scan keep their map height, which can be wrong | Official records, or a newer scan |
 | Window patterns, and most wall colors, are typical and not real | Read them from openly licensed photos, and record which ones are real |
 | Aerial photos cover only the lower 48 US states and France | Add a country to `PHOTOS` in `builder/ground.mjs` |
@@ -135,7 +173,7 @@ What we have learned so far about building cities, towns and national parks, and
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
 | Freeways in trenches are drawn at street level | Cut the ground open along them |
 | Landmarks have a detailed version up close, but the buildings around them are plain at every distance | Load detailed walls, shopfronts and street furniture block by block, the same way |
-| A place loads all at once. It is limited to a 10 MB download, and to 26,000 buildings and 6 km from the center, or about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km) | Split places into tiles that load as you move, with less detail far away |
+| A place is limited to a 10 MB download, and to 26,000 buildings and 6 km from the center, or about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km). Even with squares, the whole map loads in the end | Load squares only as people move, with less detail far away |
 | Trees share a few typical shapes and keep their leaves all year | Local species and seasons |
 | Automatic checks cover format, position, size and whether a source is listed. They can't tell whether a fact is true | A checker that opens each source and compares it with the fact |
 | Places don't update when the map changes | A scheduled job that finds changed buildings and opens a pull request |

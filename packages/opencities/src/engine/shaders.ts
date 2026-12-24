@@ -69,15 +69,17 @@ export const sunlight = /* glsl */ `
 
 export const buildingVertex = /* glsl */ `
   attribute vec2 aWall; // window bays along the wall, meters up (up is -1 on roofs)
-  attribute vec4 aBuild; // seed, how much is known (0 to 3), facade, height in meters
+  attribute vec4 aTurn; attribute vec2 aLow; // which way it faces, with what is known (0 to 3) and the facade in one number, then seed and height in meters
   #ifdef PAINT
-  attribute vec3 aPaint; flat varying vec3 vPaint; // its real color, or below 0 when nobody recorded one
+  attribute vec4 aPaint; flat varying vec3 vPaint; // its real color, or below 0 when nobody recorded one, which the fourth number of aPaint says
   #endif
   varying vec2 vWall; flat varying vec4 vBuild; varying vec3 vNormal2; varying vec3 vPos; varying float vDist;
   void main() {
-    vWall = aWall; vBuild = aBuild; vNormal2 = normal; vPos = position;
+    vWall = aWall; vPos = position;
+    float both = floor(aTurn.w * 32767.0 + 0.5), known = floor(both / 8.0);
+    vBuild = vec4(aLow.x, known, both - known * 8.0, aLow.y); vNormal2 = aTurn.xyz;
     #ifdef PAINT
-    vPaint = aPaint;
+    vPaint = aPaint.a > 0.5 ? aPaint.rgb : vec3(-1.0);
     #endif
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vDist = -mv.z;
@@ -86,7 +88,7 @@ export const buildingVertex = /* glsl */ `
 `;
 
 /** Facades. The map doesn't say which one a real building has, so each is picked by height. */
-export const FACADE = { punched: 0, glass: 1, ribbon: 2, piers: 3, plant: 4, plain: 5 } as const;
+export const FACADE = { punched: 0, glass: 1, ribbon: 2, piers: 3, plant: 4, plain: 5, lit: 6 } as const;
 
 export const buildingFragment = /* glsl */ `
   #ifdef MODEL
@@ -97,7 +99,7 @@ export const buildingFragment = /* glsl */ `
   ${fog}
   ${photo}
   ${sunlight}
-  uniform vec3 uTone[4]; uniform float uHelp; uniform vec3 uWalls[6]; uniform vec3 uRoofs[3]; uniform float uStorm; uniform vec3 uSky; uniform vec3 uMid;
+  uniform vec3 uTone[4]; uniform float uHelp; uniform float uShow; uniform vec3 uWalls[6]; uniform vec3 uRoofs[3]; uniform float uStorm; uniform vec3 uSky; uniform vec3 uMid;
   varying vec2 vWall; flat varying vec4 vBuild; varying vec3 vNormal2; varying vec3 vPos; varying float vDist;
   #ifdef PAINT
   flat varying vec3 vPaint;
@@ -227,7 +229,9 @@ export const buildingFragment = /* glsl */ `
     if (!roof) lit += paint * vec3(0.55, 0.36, 0.19) * uNight * exp(-max(over, 0.0) / 7.0) * (1.0 - pane);
     // Floodlights on the crowns of some tall towers.
     if (!roof && tall > 90.0 && pick > 0.5) lit += mix(vec3(1.0, 0.84, 0.62), vec3(0.80, 0.88, 1.0), step(0.8, pick)) * (0.25 + paint) * uNight * 0.55 * smoothstep(tall - 16.0, tall, vWall.y);
-    gl_FragColor = vec4(haze(lit, vDist) + lamps * (1.0 - smoothstep(uFar * 0.5, uFar * 1.6, vDist)), 1.0);
+    // A landmark whose whole frame is lit after dark, in the same light as its detailed version.
+    if (facade > 5.5) lit = mix(lit, mix(paint, vec3(1.0, 0.76, 0.46), 0.42) * (0.78 + 0.37 * abs(n.x * 0.8 + n.z * 0.6)), uNight);
+    gl_FragColor = vec4(haze(lit, vDist) + lamps * (1.0 - smoothstep(uFar * 0.5, uFar * 1.6, vDist)), uShow);
   }
 `;
 
@@ -241,8 +245,17 @@ export const flatVertex = /* glsl */ `
   }
 `;
 
+// Far water mirrors the sky near the horizon when it is seen from low down, and shows its own color from above. The sea and the rivers painted on the ground share this, so they match.
+const water = /* glsl */ `
+  vec3 mirrored(vec3 c, vec3 at, float far) {
+    float low = 1.0 - clamp(normalize(cameraPosition - at).y, 0.0, 1.0);
+    return mix(c, uHorizon, smoothstep(150.0, 2200.0, far) * 0.55 * low * low * low * low);
+  }
+`;
+
 export const flatFragment = /* glsl */ `
   ${fog}
+  ${water}
   ${photo}
   uniform vec3 uColor; uniform float uWater; uniform float uLamp; uniform float uTime;
   varying vec3 vPos; varying float vDist;
@@ -252,7 +265,7 @@ export const flatFragment = /* glsl */ `
       float w = sin(vPos.x * 0.055 + uTime * 0.5) * sin(vPos.z * 0.11 - uTime * 0.7) + 0.6 * sin(vPos.x * 0.021 - vPos.z * 0.05 + uTime * 0.35);
       float fade = 1.0 - smoothstep(300.0, 1400.0, vDist);
       c += vec3(0.32, 0.33, 0.32) * smoothstep(0.75, 1.5, w) * 0.4 * fade;
-      c = mix(c * uGround, uHorizon, smoothstep(150.0, 2200.0, vDist) * 0.55);
+      c = mirrored(c * uGround, vPos, vDist);
     }
     #ifdef PHOTO
     if (uWater < 0.5) {
@@ -288,6 +301,7 @@ export const terrainVertex = /* glsl */ `
 
 export const terrainFragment = /* glsl */ `
   ${fog}
+  ${water}
   ${photo}
   ${sunlight}
   uniform sampler2D uPaint; uniform vec3 uWaterColor; uniform vec3 uRoadColor; uniform float uHalf; uniform float uStorm;
@@ -340,6 +354,7 @@ export const terrainFragment = /* glsl */ `
     float facing = dot(n, uSun) / uSun.y;
     c *= mix(1.0, clamp(facing, 0.45, 1.4), 0.55 * (1.0 - uStorm * 0.6));
     c = mix(c, vec3(0.13, 0.16, 0.24), uDark * (1.0 - uStorm * 0.8) * (1.0 - reached(vPos, n))) * uGround;
+    c = mix(mirrored(c, vPos, vDist), c, dry);
     #ifndef COUNTRY
     c += (1.0 - smoothstep(0.015, 0.05, distance(plain.rgb, uRoadColor))) * uNight * vec3(0.30, 0.17, 0.07);
     #endif

@@ -1,4 +1,5 @@
 // Turns open map data into one scene file: buildings with their permanent map IDs, streets, water, parks and trees.
+import { mergeHouses } from "./blocks.mjs";
 import { area, boxOf, inside, insideOf, middle, project, simplify, tidy } from "./geo.mjs";
 import { groundFrom, knownBridges, shapeBridge } from "./bridges.mjs";
 import { readExtract } from "./extract.mjs";
@@ -16,6 +17,8 @@ const PATHS = { path: 1.6, footway: 1.6, track: 2.6, cycleway: 2 };
 export const MOST = 26000;
 /** The most trees added from the photo. */
 const CANOPY = 60000;
+/** Past this many times more buildings than can be drawn, leaving some out would empty whole districts, so small houses are joined into blocks instead. */
+const DENSE = 10;
 /** A mountain park has far more, on slopes that would look bare without them. */
 const FOREST = 90000;
 /** Maps that reach further than most may draw more, because they were asked for on purpose. */
@@ -146,7 +149,21 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     return true;
   });
   const mapped = found.length;
-  if (found.length > most) {
+  const dense = found.length > most * DENSE;
+  let houses = [];
+  if (dense) {
+    // The largest and tallest stay themselves, and so does everything with a name of its own, or close to a well-known sight.
+    const sights = [[0, 0], ...found.filter((b) => b.t.wikidata && (b.t.tourism === "attraction" || b.t.historic)).map((b) => middle(b.ring))];
+    const worth = (b) => { const [x, y] = middle(b.ring), d = sights.reduce((n, q) => Math.min(n, Math.hypot(q[0] - x, q[1] - y)), Infinity); return b.t.name || b.t.wikidata ? Infinity : b.size * Math.max(1, (number(b.t.height) ?? 8) / 8) ** 1.5 * (1 + 3 * Math.exp(-((d / 500) ** 2))); };
+    const rank = found.map((b) => [worth(b), b]).sort((a, b) => b[0] - a[0]).map(([, b]) => b), named = rank.findIndex((b) => !b.t.name && !b.t.wikidata);
+    // Named buildings can use up the room, but large plain ones make the skyline too.
+    houses = rank.slice(Math.max(most, named + Math.round(most / 4)));
+    const joined = new Set(houses);
+    found = found.filter((b) => !joined.has(b));
+    // A landmark's own pieces go, because a joined block couldn't be taken away again.
+    const gone = replacedBy(models);
+    houses = houses.filter((b) => !gone.has(b.id));
+  } else if (found.length > most) {
     // In a city split by water, the shore the map is centered on stays fullest. Elsewhere, small and far goes first.
     const home = land?.length > 1 ? land.find((r) => inside([0, 0], r)) : null, box = home && boxOf(home);
     const across = (b) => { if (!home) return false; const [x, y] = middle(b.ring); return !(x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3] && inside([x, y], home)); };
@@ -160,10 +177,10 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   }
   // Buildings with no recorded height get the usual one for their size here, never a made-up exact number.
   const bands = [[0, 250, 6.5], [250, 900, 9], [900, Infinity, 12]].map(([lo, hi, usual]) => {
-    const known = found.filter((b) => b.size >= lo && b.size < hi).map((b) => heightOf(b.t, 0)).filter(([, how]) => how).map(([v]) => v);
+    const known = [...found, ...houses].filter((b) => b.size >= lo && b.size < hi).map((b) => heightOf(b.t, 0)).filter(([, how]) => how).map(([v]) => v);
     return [hi, known.length >= 20 ? Math.max(3.5, median(known)) : usual];
   });
-  for (const b of found) [b.height, b.how] = heightOf(b.t, bands.find(([hi]) => b.size < hi)[1] * (0.85 + 0.3 * roll(b.n, 1)));
+  for (const b of [...found, ...houses]) [b.height, b.how] = heightOf(b.t, bands.find(([hi]) => b.size < hi)[1] * (0.85 + 0.3 * roll(b.n, 1)));
   for (const b of found) if (BOAT.test(b.t.building)) { b.official = null; if (!number(b.t.height)) [b.height, b.how] = [b.t.leisure === "marina" ? 2.5 : 5.5, 0]; }
   for (const b of found) b.pieces = solemn(b.t) || ROOFS[b.t["roof:shape"]] ? [] : piecesOf(b);
   const joined = sharedWalls(found.flatMap((b) => (b.pieces.length ? b.pieces : [b])));
@@ -173,6 +190,8 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     b.row = ROOFS[b.t["roof:shape"]] || solemn(b.t) ? null : roofRow(b, joined, roll(b.n, 6));
     if (b.row && b.typical) b.height = b.row[0] / 2;
   }
+
+  const blocks = houses.length ? mergeHouses(houses, map.ground.filter((e) => e.type === "way" && ROADS[e.tags?.highway] && e.tags.tunnel !== "yes").map((e) => line(e.geometry)), h, most) : [];
 
   // Real sections: setbacks, towers, domes and spires.
   const pieces = map.parts.flatMap((e) => {
@@ -228,6 +247,10 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     if (row[2] || row[6] || row[7]) parts.push([...row, group, id, ...ring.flat()]);
     else buildings.push([id, Math.round(b.height * 2), ...ring.flat()]);
   }
+
+  // Blocks of small houses have no map id, because each stands for several.
+  const joinedFrom = buildings.length;
+  for (const b of blocks) buildings.push([0, Math.round(b.height * 2), ...b.ring.flat()]);
 
   // Ground.
   const roads = [], green = [], woods = [], water = [], islands = [], piers = [], drivable = [], mappedTrees = [], peaks = [], streams = [], flows = [];
@@ -286,7 +309,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   }
 
   // Trees: the mapped ones, then typical ones where the photo or the map shows woods and parks.
-  const counts = {};
+  const counts = houses.length ? { joined: houses.length, blocks: blocks.length } : {};
   const taken = new Set(), spot = (x, y) => `${Math.round(x / 12)},${Math.round(y / 12)}`;
   const mark = (x, y, r) => { for (let i = -r; i <= r; i += 10) for (let j = -r; j <= r; j += 10) taken.add(spot(x + i, y + j)); };
   for (const [w, ...l] of roads) if (w > 3) for (let i = 0; i + 3 < l.length; i += 2) { const d = Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); for (let s = 0; s <= d; s += 10) mark(l[i] + ((l[i + 2] - l[i]) * s) / (d || 1), l[i + 1] + ((l[i + 3] - l[i + 1]) * s) / (d || 1), w + 4); }
@@ -312,7 +335,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     }
   };
   // Trees never grow through a building.
-  for (const b of found) for (let x = b.box[0]; x <= b.box[2]; x += 10) for (let y = b.box[1]; y <= b.box[3]; y += 10) taken.add(spot(x, y));
+  for (const b of [...found, ...blocks.map((b) => ({ box: boxOf(b.ring) }))]) for (let x = b.box[0]; x <= b.box[2]; x += 10) for (let y = b.box[1]; y <= b.box[3]; y += 10) taken.add(spot(x, y));
   if (canopy) {
     // Under every treetop in the photo, so lawns, ballfields and paths stay open.
     const APART = 15, spots = new Map();
@@ -343,7 +366,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
 
   const flat = (rings) => rings.map((r) => r.flat());
   return {
-    scene: { reach, buildings, parts, stadiums, roads, green: flat([...woods, ...green]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
+    scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, green: flat([...woods, ...green]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
     half,
     facts,
     trees: Buffer.from(list.buffer),

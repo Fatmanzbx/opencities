@@ -6,7 +6,7 @@ import { type Body, stopsOf } from "../traffic.ts";
 import { loadAvatar } from "./avatar.ts";
 import { type Car, loadCar } from "./car.ts";
 import { worldOf } from "./collide.ts";
-import { roofsOf } from "./roofs.ts";
+import { roofsNear } from "./roofs.ts";
 import { driveOf } from "./drive.ts";
 import { diveOf, FALL, hoverOf, launch } from "./jump.ts";
 import { postsOf } from "./posts.ts";
@@ -16,7 +16,7 @@ import { thingsOf } from "./things.ts";
 import { streetNear } from "./street-near.ts";
 import { streetsOf } from "./streets.ts";
 
-type Setting = { city: ReturnType<typeof buildCity>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** People drive on the left here. */ left: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
+type Setting = { city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** People drive on the left here. */ left: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
 /** Where someone starts, in the scene's meters. */
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean; /** How far they look down at first. */ rise?: number };
 const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
@@ -25,7 +25,7 @@ export type Doing = { driving: boolean; hovering: boolean; /** Well above the gr
 
 /** Someone in the city, on foot or in a car, seen from behind. */
 export async function explorer({ city, renderer, solids, decks, green, roads, reach, shops: file, spot, left }: Setting, folder: string, name: string, start: Start) {
-  const avatar = await loadAvatar(folder, name, renderer, city.light), walls = worldOf(solids, city.ground, decks, roofsOf(city.shapes())), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
+  const avatar = await loadAvatar(folder, name, renderer, city.light), walls = worldOf(solids, city.ground, decks, roofsNear(city.pieces())), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
   /** Buildings, and also trees, posts and cars. */
   const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number) { const a = things.push(p, radius, tall), b = walls.push(p, radius, tall); return a || b; } };
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();

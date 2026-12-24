@@ -123,7 +123,7 @@ export const nearFragment = /* glsl */ `
     if (uNight > 0.0) {
       vec3 warm = vec3(1.0, 0.76, 0.46);
       if (vKind == 10) lit = mix(lit, paint * vec3(1.0, 0.95, 0.82), uNight * lamp);
-      else if (vKind == 9) lit = mix(lit, max(paint, warm * 0.9), uNight);
+      else if (vKind == 9) lit = mix(lit, mix(paint, warm, 0.42) * (0.78 + 0.37 * abs(n.x * 0.8 + n.z * 0.6)), uNight);
       else if (vKind == 8) lit += warm * lamp * uNight * 0.7;
       else lit += paint * vec3(1.0, 0.72, 0.42) * uNight * (0.22 + 0.5 * exp(-max(over, 0.0) / 22.0)) * mix(0.35, 1.0, open) * (0.65 - 0.35 * n.y);
     }
