@@ -30,15 +30,13 @@ if (process.argv[3]) {
   (async () => {
     const p = await open(big, "/");
     await loaded(p);
-    await p.getByRole("button", { name: "Add to the map" }).click(); await p.screenshot({ path: `${out}/add.png` });
+    await p.getByRole("button", { name: "Contribute to the map" }).click(); await p.screenshot({ path: `${out}/contribute.png` });
     await p.getByRole("button", { name: /← Back/ }).click();
     await p.getByRole("button", { name: "Use in my project" }).click(); await p.screenshot({ path: `${out}/use.png` });
-    await p.getByRole("button", { name: /← Back/ }).click();
-    await p.getByRole("button", { name: "Help fix" }).click(); await p.waitForTimeout(2500); await p.screenshot({ path: `${out}/help.png` });
-    await p.locator("ol button").first().click(); await p.waitForTimeout(2500); await p.screenshot({ path: `${out}/picked.png` });
+    await p.mouse.click(900, 480); await p.waitForTimeout(2500); await p.screenshot({ path: `${out}/picked.png` });
   })(),
-  (async () => { const p = await open(phone, "/", { deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: "dark" }); await loaded(p); await p.screenshot({ path: `${out}/phone.png` }); await p.getByRole("button", { name: "Add to the map" }).click(); await p.screenshot({ path: `${out}/phone-add.png` }); console.log("phone overflow", await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)); })(),
-  (async () => { const p = await open(big, "/"); await loaded(p); await p.getByRole("button", { name: /Explore all/ }).click(); await p.waitForTimeout(3000); await p.screenshot({ path: `${out}/explore.png` }); })(),
+  (async () => { const p = await open(phone, "/", { deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: "dark" }); await loaded(p); await p.screenshot({ path: `${out}/phone.png` }); await p.getByRole("button", { name: "Contribute to the map" }).click(); await p.screenshot({ path: `${out}/phone-contribute.png` }); console.log("phone overflow", await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)); })(),
+  (async () => { const p = await open(big, "/"); await loaded(p); await p.getByRole("button", { name: /Explore other/ }).click(); await p.waitForTimeout(3000); await p.screenshot({ path: `${out}/explore.png` }); })(),
   (async () => { const p = await open(big, "/about"); await p.screenshot({ path: `${out}/about.png` }); })(),
 ]);
 console.log(problems.length ? problems.join("\n") : "no errors in the console");

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SITE, type Listed } from "@/lib/brand";
-import { type Job, promptFor } from "@/lib/prompts";
+import { contributePrompt } from "@/lib/prompts";
 
 // A read-only MCP server. It answers from the files in this repo, so it needs no keys and stores nothing.
 type Facts = Record<string, { name?: string; year?: string; architect?: string; wikidata?: string; height?: number }>;
@@ -14,15 +14,13 @@ const TOOLS = [
   { name: "list_places", description: "Every city and national park on OpenCities, with ids and data links.", inputSchema: { type: "object", properties: {} } },
   { name: "find_buildings", description: "Search a place's buildings by name. Returns map ids and known facts.", inputSchema: { type: "object", properties: { place, query: { type: "string", description: "Part of a building's name" } }, required: ["place", "query"] } },
   { name: "find_work", description: "Named buildings in a place that nobody has improved yet, tallest first. Good first contributions.", inputSchema: { type: "object", properties: { place }, required: ["place"] } },
-  { name: "how_to_contribute", description: "Step-by-step instructions for adding a place, area, building, business or style change.", inputSchema: { type: "object", properties: { job: { type: "string", enum: ["place", "area", "building", "business", "style"] }, place: { ...place, description: "Place id, for anything inside an existing place" }, subject: { type: "string", description: "What to add or improve, such as Willis Tower" } }, required: ["job"] } },
+  { name: "how_to_contribute", description: "Step-by-step instructions for adding or improving a place, area, building, business or the look of the map.", inputSchema: { type: "object", properties: { place: { ...place, description: "Place id, for anything inside an existing place" }, subject: { type: "string", description: "What to add or improve, such as add Portland, Maine" } } } },
 ] as const;
 
 async function call(name: string, a: Record<string, unknown>) {
   if (name === "list_places") return (await places()).map((p) => ({ ...p, data: `${SITE}/places/${p.id}/`, view: `${SITE}/${p.id}` }));
   if (name === "how_to_contribute") {
-    const jobs: Job[] = ["place", "area", "building", "business", "style"];
-    if (!jobs.includes(a.job as Job)) throw new Error(`"job" must be one of ${jobs.join(", ")}.`);
-    return promptFor(a.job as Job, { place: a.place ? await find(a.place) : undefined, subject: typeof a.subject === "string" ? a.subject.slice(0, 200) : undefined });
+    return contributePrompt({ place: a.place ? await find(a.place) : undefined, subject: typeof a.subject === "string" ? a.subject.slice(0, 200) : undefined });
   }
   if (name !== "find_buildings" && name !== "find_work") throw new Error(`No tool called ${name}.`);
   const p = await find(a.place), facts = await read<Facts>(`${p.id}/facts.json`), edits = await read<{ buildings: Record<string, unknown> }>(`${p.id}/edits.json`);

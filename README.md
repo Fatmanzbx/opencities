@@ -10,17 +10,17 @@ OpenCities is a **100% open-source** 3D map of real cities and national parks. A
 
 ![Downtown San Francisco on OpenCities](docs/san-francisco.jpg)
 
-## Add to the map
+## Contribute to the map
 
 Paste this into Claude Code, Codex, Antigravity, Grok Build or any coding agent:
 
 ```text
 Help me contribute to OpenCities, an open-source 3D map of real cities.
 Fork and clone https://github.com/william-wei-zhu/opencities, read AGENTS.md, and run npm install.
-Then ask me what I want to add: a city or national park, an area, a building, a business, or a better look.
+Then ask me what I want to do: add a city or national park, improve a building or area, add a business, fix a mistake, or make the map look better.
 ```
 
-[opencities.dev](https://opencities.dev) writes a more specific prompt for you. Click any building there to get one for that building.
+Or click any building on [opencities.dev](https://opencities.dev) to get a prompt for that building.
 
 You can add:
 
@@ -40,7 +40,12 @@ You can add:
 </script>
 ```
 
-There is no key and no sign-up. You can also download the plain JSON from `https://opencities.dev/places/us/chicago/`.
+There is no key and no sign-up.
+
+- **Every place and its id:** `https://opencities.dev/places/index.json`
+- **Controls:** pass `onReady: (city) => {}` to get `zoom`, `turn`, `tilt`, `reset`, `goTo([lat, lon])`, `select(buildingId)` and `weather("snow")`. Pass `onPick: (picked) => {}` to know what someone clicked. `mountCity` returns a function that removes the city.
+- **Plain data:** `place.json`, `scene.json`, `facts.json` and `edits.json` in `https://opencities.dev/places/us/chicago/`. [AGENTS.md](AGENTS.md) explains the formats.
+- **Credit:** keep the credit line in the corner of the map, and share improvements to the city data under the same license.
 
 To let your agent search the map, paste this:
 

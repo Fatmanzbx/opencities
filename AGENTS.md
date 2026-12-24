@@ -2,7 +2,9 @@
 
 This file is for AI coding agents and for people. It tells you everything you need to add something and open a pull request.
 
-OpenCities is an open-source 3D map of real cities and national parks. Accuracy comes first: **if you can't find a source for a fact, leave it out.**
+OpenCities is an open-source 3D map of real cities and national parks. People can add a city, town, national park, building or business, improve an area, fix a mistake, or make every city look better. If the person you are helping isn't sure, suggest named buildings from `facts.json` that have no file in `buildings/` yet.
+
+Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 
 ## Commands
 
