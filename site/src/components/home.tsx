@@ -14,6 +14,7 @@ import { Walk, WalkButton } from "./walk";
 import { type Sky, TimeOfDay, Weather } from "./weather";
 
 const Explore = dynamic(() => import("./explore").then((m) => m.Explore), { ssr: false });
+const World = dynamic(() => import("./world").then((m) => m.World), { ssr: false });
 /** Pages with their own address, so people can share them. */
 export type Page = "contribute" | "use" | "explore";
 export type To = { page?: Page; building?: string };
@@ -21,7 +22,7 @@ export type To = { page?: Page; building?: string };
 export function Home({ places: all, id, page, building, onGo }: { places: Listed[]; id: string; page?: Page; building?: string; onGo: (id: string, to?: To) => void }) {
   const { t } = useText(), { where } = useWhere(), said = useRef("");
   const places = usePlaces(all);
-  const [picked, setPicked] = useState<Picked | null>(null), exploring = page === "explore", panel = page === "contribute" ? "add" : page === "use" ? "use" : picked ? "picked" : "home";
+  const [picked, setPicked] = useState<Picked | null>(null), exploring = page === "explore", world = page === "contribute", away = exploring || world, panel = page === "contribute" ? "add" : page === "use" ? "use" : picked ? "picked" : "home";
   // What someone searched for stays out of the address. A crafted link could otherwise put words into the prompt people copy.
   const [subject, setSubject] = useState("");
   const [load, setLoad] = useState<{ id: string; state: "loading" | "ready" | "failed" | "no3d"; tileError: boolean }>({ id, state: "loading", tileError: false });
@@ -65,9 +66,11 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   changed.current = onGo;
   const reveal = useCallback(() => { side.current?.scrollTo(0, 0); setHeight((h) => (h === "closed" ? "open" : h)); setOpen(true); }, []);
   useEffect(() => { if (page === "contribute" || page === "use") reveal(); }, [page, reveal]);
-  // Someone who arrives on Explore doesn't wait for a city they can't see yet.
-  const [seen, setSeen] = useState(!exploring);
-  if (!exploring && !seen) setSeen(true);
+  // The globe on Contribute needs the panel beside it.
+  useEffect(() => { if (world) setFull(false); }, [world]);
+  // Someone who arrives on Explore or Contribute doesn't wait for a city they can't see yet.
+  const [seen, setSeen] = useState(!away);
+  if (!away && !seen) setSeen(true);
 
   useEffect(() => {
     if (!seen) return;
@@ -141,9 +144,10 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
         </main>
         </div>
         {!full && <Divider width={width} open={open} onWidth={setWidth} onOpen={setOpen} />}
-        <div className={`relative bg-[#0a0a0a] max-lg:absolute max-lg:inset-x-0 max-lg:top-0 max-lg:bottom-(--map) lg:flex-1 ${rising ? "max-lg:[transition:bottom_0s_.25s]" : ""} ${exploring ? "invisible" : ""}`}>
-          {/* Hidden while exploring, so only one 3D view runs at a time. */}
-          <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={exploring ? "hidden" : "absolute inset-0"} />
+        <div className={`relative bg-[#0a0a0a] max-lg:absolute max-lg:inset-x-0 max-lg:top-0 max-lg:bottom-(--map) lg:flex-1 ${rising ? "max-lg:[transition:bottom_0s_.25s]" : ""} ${away ? "invisible" : ""}`}>
+          {world && <World places={places} current={place} onPick={go} />}
+          {/* Hidden while a globe shows, so only one 3D view runs at a time. */}
+          <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0"} />
           {walk && <Walk key={id} city={city} ready={state === "ready"} step={walk} onStep={stroll} />}
           {hint === "shown" && !tileError && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
           {state !== "ready" && <div className="pointer-events-none absolute inset-x-6 top-1/2 grid justify-items-center gap-2 text-center text-white">
