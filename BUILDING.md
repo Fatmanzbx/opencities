@@ -104,6 +104,32 @@ What we have learned so far about building cities, towns and national parks, and
 
 ## Speed
 
+**The principle:** load and draw what someone can see first, keep each thing in memory only once, and never pay for speed with looks.
+
+Every place must stay within these limits, measured by `npm run speed -- fr/paris` as a phone with a slow processor:
+
+| | Limit | Paris before | Paris now |
+| --- | --- | --- | --- |
+| Opens in | 2 s | 3.3 s | 1.3 s |
+| Longest freeze | 0.2 s | 3.2 s | 0.1 s |
+| Graphics memory for shapes | 250 MB | 321 MB | 214 MB |
+| Page memory | 150 MB | 384 MB | 29 MB |
+| Map data before it opens | 2.5 MB | 3.5 MB | 1.6 MB |
+
+Times depend on the computer, so compare with Paris on the same one. The other three don't. Paris and Yosemite load by squares today. The other places still load whole, and some are over these limits until they switch.
+
+How Paris got there, and what to keep doing:
+
+- **Cut the map into squares.** `cut` in `engine/squares.ts` divides buildings, sections and raised roads into squares of 500 m to 4 km, smaller where it is dense. `site/scripts/prepare.mjs` makes the files, so `scene.json` never changes and nobody does this by hand. `SQUARES` there lists the places that use them.
+- **First view first.** The place opens when the squares in view are built. The rest follow, nearest first. If a file can't be loaded, the viewer takes that square from `scene.json`.
+- **Work in short steps.** Anything longer than about 50 ms on a slow phone freezes the page. Give new work to `bringIn` as steps. Pausing after every tiny step is slow too: it took up almost half of Paris's opening time, so steps under 30 ms run together.
+- **Keep shapes once.** After a shape is on the graphics chip, `letGo` drops the page's copy. Whoever needs its corners later, such as someone walking on a roof, makes that one square again with `pieces()`.
+- **Use small numbers.** `compact` stores a corner in 36 to 40 bytes instead of 48 to 60. Positions stay exact.
+- **Unpack photos in the background,** and show a tiny one first. `picture` in `engine/detail.ts` does the first, and `prepare.mjs` makes the tiny ones.
+- **Prove that it looks the same.** Compare pictures of the opening view, from above, at street level, at sunset and at night. In Paris at most 0.007% of the pixels changed, and in Yosemite none.
+
+Older lessons that still hold:
+
 - Show the plain city first, then fade in photos and trees.
 - Save three photo sizes by distance, with smaller copies for phones.
 - Leave out small, unnamed buildings far from the center before you leave out anything people would notice.
@@ -143,7 +169,7 @@ What we have learned so far about building cities, towns and national parks, and
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
 | Freeways in trenches are drawn at street level | Cut the ground open along them |
 | Landmarks have a detailed version up close, but the buildings around them are plain at every distance | Load detailed walls, shopfronts and street furniture block by block, the same way |
-| A place loads all at once. It is limited to a 10 MB download, and to 26,000 buildings and 6 km from the center, or about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km) | Split places into tiles that load as you move, with less detail far away |
+| A place is limited to a 10 MB download, and to 26,000 buildings and 6 km from the center, or about 44,000 buildings and 8 km when asked for (Scottsdale, made earlier, reaches 12 km). Even with squares, the whole map loads in the end | Load squares only as people move, with less detail far away |
 | Trees share a few typical shapes and keep their leaves all year | Local species and seasons |
 | Automatic checks cover format, position, size and whether a source is listed. They can't tell whether a fact is true | A checker that opens each source and compares it with the fact |
 | Places don't update when the map changes | A scheduled job that finds changed buildings and opens a pull request |

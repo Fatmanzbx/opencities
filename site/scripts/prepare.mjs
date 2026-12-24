@@ -4,6 +4,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { build } from "esbuild";
+import sharp from "sharp";
 import { piecesOf } from "../../packages/opencities/src/builder/about.mjs";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), ".."), from = join(site, "../places"), to = join(site, "public/places");
@@ -14,7 +15,7 @@ mkdirSync(to, { recursive: true });
 const { outputFiles: [engine] } = await build({ stdin: { contents: 'export { cut } from "./squares.ts"; export { applyEdits } from "./data.ts"; export { STYLES } from "./styles.ts";', resolveDir: join(site, "../packages/opencities/src/engine"), loader: "ts" }, bundle: true, format: "esm", platform: "node", write: false });
 const { cut, applyEdits, STYLES } = await import(`data:text/javascript;base64,${Buffer.from(engine.contents).toString("base64")}`);
 /** Places that load a square at a time. The others still load whole. */
-const SQUARES = new Set(["fr/paris"]);
+const SQUARES = new Set(["fr/paris", "us/yosemite"]);
 const list = [], credits = {}, works = {};
 // GitHub usernames ignore capitals, so the same person always lands on one line.
 const credit = (user, place, kind) => { const u = (credits[user.toLowerCase()] ??= { user, places: {} }), p = (u.places[place] ??= {}); p[kind] = (p[kind] ?? 0) + 1; return p; };
@@ -37,6 +38,8 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
     const made = hash.digest("hex").slice(0, 12), into = join(to, relative(from, folder), "squares", made);
     mkdirSync(into, { recursive: true });
     for (const [name, text] of files) writeFileSync(join(into, `${name}.json`), text);
+    // Tiny photos to look at while the real ones load.
+    if (place.photos) await Promise.all(["near", "mid", "far"].map((n) => sharp(join(folder, `${n}-small.webp`)).resize(512).webp({ quality: 60 }).toFile(join(to, relative(from, folder), `${n}-first.webp`))));
     writeFileSync(join(to, relative(from, folder), "place.json"), JSON.stringify({ ...place, squares: { made, spots } }));
   }
   // The building panel downloads one small piece of what is known, and never the whole file.
