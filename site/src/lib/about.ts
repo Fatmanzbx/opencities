@@ -5,6 +5,8 @@ type Names = { en: string } & Record<string, string>;
 export type About = {
   address?: string; hours?: string; zone?: string; entry?: "free" | "ticket"; record?: string; material?: string; website?: string;
   year?: string; architect?: Names[]; style?: Names[]; heritage?: Names[]; named?: Names[];
+  /** Streets around it, when it has a name but no address. */
+  near?: string[];
   /** The map's year probably isn't when the building went up, so it isn't shown. */
   doubt?: true;
   /** Two sentences from Wikipedia, by language. */

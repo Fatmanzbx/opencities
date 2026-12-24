@@ -126,11 +126,26 @@ export function insideOf(scene, center, shops) {
   return found;
 }
 
+const streetOf = (address) => address.replace(/^[\d\s,;–-]+[a-z]?\s+(?=\p{L})/iu, "");
+/** The streets around each building that has a name but no address, nearest first, so a search can tell it from another with the same name. */
+export function streetsNear(scene, facts, buildings, most = 4, reach = 220) {
+  const at = standing(scene), cells = new Map(), near = {}, cell = (v) => Math.floor(v / reach);
+  for (const [id, { address }] of Object.entries(buildings)) if (address && at.has(id)) { const [x, y] = at.get(id), k = `${cell(x)},${cell(y)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push([x, y, streetOf(address)]); }
+  for (const [id, f] of Object.entries(facts)) {
+    if (!f.name || buildings[id]?.address || !at.has(id)) continue;
+    const [x, y] = at.get(id), around = [];
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, street] of cells.get(`${cell(x) + i},${cell(y) + j}`) ?? []) { const d = Math.hypot(a - x, b - y); if (d <= reach) around.push([d, street]); }
+    const streets = [...new Set(around.sort((a, b) => a[0] - b[0]).map(([, s]) => s))].slice(0, most);
+    if (streets.length) near[id] = streets;
+  }
+  return near;
+}
+
 /** Everything about each building in one place, cut into the pieces the site downloads. */
 export function piecesOf(folder) {
   const json = (f, none) => (existsSync(join(folder, f)) ? JSON.parse(readFileSync(join(folder, f), "utf8")) : none), about = json("about.json", { names: {}, buildings: {}, stories: {} }), { intros } = json("intros.json", { intros: {} }), street = json("street.json", { shops: [] }), facts = json("facts.json", {});
-  const inside = insideOf(json("scene.json"), json("place.json").center, street.shops), pieces = Array.from({ length: PIECES }, () => ({})), two = (text, l) => sentencesOf(text, l).slice(0, 2).join("").trim();
-  for (const id of new Set([...Object.keys(about.buildings), ...Object.keys(intros), ...inside.keys()])) {
+  const scene = json("scene.json"), near = streetsNear(scene, facts, about.buildings), inside = insideOf(scene, json("place.json").center, street.shops), pieces = Array.from({ length: PIECES }, () => ({})), two = (text, l) => sentencesOf(text, l).slice(0, 2).join("").trim();
+  for (const id of new Set([...Object.keys(about.buildings), ...Object.keys(intros), ...inside.keys(), ...Object.keys(near)])) {
     const b = { ...about.buildings[id] }, story = {}, own = facts[id]?.name?.toLowerCase();
     for (const k of ["architect", "style", "heritage", "named"]) if (b[k]) { b[k] = b[k].map((q) => about.names[q]).filter(Boolean); if (!b[k].length) delete b[k]; }
     // "Named after: shard" says nothing. A person's or a place's name does, if it is in the building's own: Chrysler the company has since been renamed Stellantis.
@@ -138,7 +153,7 @@ export function piecesOf(folder) {
     if (intros[id]) story.en = { text: two(intros[id].text), url: intros[id].url };
     for (const [l, all] of Object.entries(about.stories)) if (all[id]) story[l] = { text: two(all[id].text, l), url: all[id].url };
     const shops = (inside.get(id) ?? []).filter((s) => s.name.toLowerCase() !== own).sort((x, y) => x.name.localeCompare(y.name)).map(({ name, kind, website }) => tidy({ name, kind, website }));
-    pieces[pieceOf(id)][id] = tidy({ ...b, story: Object.keys(story).length ? story : undefined, inside: shops, zone: b.hours ? street.timeZone : undefined });
+    pieces[pieceOf(id)][id] = tidy({ ...b, story: Object.keys(story).length ? story : undefined, inside: shops, near: near[id], zone: b.hours ? street.timeZone : undefined });
   }
   return pieces;
 }

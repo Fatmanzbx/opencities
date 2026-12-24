@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { doubts, fromMap, fromWikidata, insideOf, pieceOf, piecesOf } from "../src/builder/about.mjs";
+import { doubts, fromMap, fromWikidata, insideOf, pieceOf, piecesOf, streetsNear } from "../src/builder/about.mjs";
 import { checkAbout } from "../src/check.mjs";
 
 const claim = (value, more = {}) => ({ rank: "normal", mainsnak: { datavalue: { value } }, ...more }), item = (id, more) => claim({ id }, more), date = (year, precision = 9) => claim({ time: `+${year}-01-01T00:00:00Z`, precision });
@@ -36,6 +36,10 @@ const scene = { reach: 1000, buildings: [["w1", 30, 0, 0, 40, 0, 40, 40, 0, 40],
 test("a shop belongs to the building it stands in", () => {
   const inside = insideOf(scene, [0, 0], [shop("In", 0.00009), shop("Next door", 0.00054), shop("On the street", 0.0003)]);
   assert.deepEqual([...inside].map(([id, l]) => [id, l.map((s) => s.name)]), [["w1", ["In"]], ["w2", ["Next door"]]]);
+});
+test("a named building without an address knows the streets around it", () => {
+  const near = streetsNear(scene, { w1: { name: "Hall" }, w2: { name: "Shop" } }, { w2: { address: "10-14 Main Street" } });
+  assert.deepEqual(near, { w1: ["Main Street"] });
 });
 test("each building's piece has two sentences, names in every language, and no shop twice", () => {
   const folder = mkdtempSync(join(tmpdir(), "about-")), put = (f, o) => writeFileSync(join(folder, f), JSON.stringify(o));

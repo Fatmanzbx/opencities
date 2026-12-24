@@ -6,22 +6,34 @@ const asked = { name: "Elizabeth Tower (Big Ben)", address: "1 Bridge Street", c
 const reply = (content, page, url = A) => ({ results: [{ url, text: page }], output: { content, grounding: ["surprise", "story.text", "inside[0].text", "inside[1].text"].map((field) => ({ field, citations: [{ url }] })) } });
 const one = (surprise, page, url) => checked(reply({ surprise }, page, url), asked).surprise;
 test("a surprise needs a source that names the building, by either name or its address", () => {
-  for (const page of ["The Elizabeth Tower reopened.", "Big Ben rang again.", "At 1 Bridge Street, work ended."]) assert.deepEqual(one("It reopened.", page), { text: "It reopened.", url: A });
+  for (const page of ["The Elizabeth Tower in London reopened.", "London: Big Ben rang again.", "At 1 Bridge St., London, work ended."]) assert.deepEqual(one("It reopened.", page), { text: "It reopened.", url: A });
   assert.equal(one("It reopened.", "Another tower in Leeds reopened."), undefined);
   assert.deepEqual(checked({ ...reply({}, "Big Ben"), output: { content: { surprise: "It reopened." } } }, asked), { inside: [] });
 });
 test("every number has to be in the source, however it is written", () => {
-  assert.ok(one("它于1859年落成。", "Big Ben was finished in 1859."));
-  assert.ok(one("Pesa 13.700 kilos.", "Big Ben weighs 13,700 kg."));
-  assert.equal(one("It was finished in 1924.", "Big Ben was finished in 1859."), undefined);
-  assert.equal(one("It has 33 steps.", "Big Ben has 334 steps."), undefined);
+  assert.ok(one("它于1859年落成。", "Big Ben, London, was finished in 1859."));
+  assert.ok(one("Pesa 13.700 kilos.", "London's Big Ben. London. Big Ben weighs 13,700 kg."));
+  assert.equal(one("It was finished in 1924.", "Big Ben, London, was finished in 1859."), undefined);
+  assert.equal(one("It has 33 steps.", "London: Big Ben has 334 steps."), undefined);
+});
+test("without an address, the source has to name a street nearby", () => {
+  const diamond = { name: "Irene Diamond Building", near: ["West 65th Street", "Broadway"], city: "New York, NY", language: "en" }, says = (page) => checked(reply({ surprise: "It has a glass studio." }, page), diamond).surprise;
+  assert.ok(says("Juilliard's Irene Diamond Building, on W. 65th St, was enlarged."));
+  assert.equal(says("The Irene Diamond Building in New York, on Fifth Avenue."), undefined);
+  assert.match(questionFor(diamond).query, /Irene Diamond Building, near West 65th Street and Broadway, New York/);
+});
+test("a building with only an address is found by any of its numbers", () => {
+  const plainOne = { address: "10-14 Main Street", city: "Boston, MA", language: "en" }, says = (page) => checked(reply({ surprise: "It was a bakery." }, page), plainOne).surprise;
+  assert.ok(says("The bakery at 14 Main St in Boston closed."));
+  for (const page of ["The bakery at 114 Main St in Boston.", "The bakery at 14 Main St in Salem."]) assert.equal(says(page), undefined);
 });
 test("a story and what is inside are checked one by one", () => {
-  const got = checked(reply({ story: { title: "A crack", text: "The bell cracked in 1859." }, inside: [{ name: "The bell", text: "It weighs 99 tons." }, { name: "The clock", text: "Its hands are 14 feet long." }] }, "Big Ben cracked in 1859. Its hands are 14 feet long."), asked);
+  const got = checked(reply({ story: { title: "A crack", text: "The bell cracked in 1859." }, inside: [{ name: "The bell", text: "It weighs 99 tons." }, { name: "The clock", text: "Its hands are 14 feet long." }] }, "London: Big Ben cracked in 1859. Its hands are 14 feet long."), asked);
   assert.deepEqual(got, { story: { title: "A crack", text: "The bell cracked in 1859.", url: A }, inside: [{ name: "The clock", text: "Its hands are 14 feet long.", url: A }] });
 });
 test("listings, reviews and odd links are never sources", () => {
-  for (const url of ["https://www.rightmove.co.uk/1", "https://uk.linkedin.com/in/x", "javascript:alert(1)", "nonsense"]) assert.equal(one("It reopened.", "Big Ben", url), undefined);
+  for (const url of ["https://www.rightmove.co.uk/1", "https://uk.linkedin.com/in/x", "https://agent.com/properties/12-main-street", "https://agent.com/office-for-rent/1", "javascript:alert(1)", "nonsense"]) assert.equal(one("It reopened.", "Big Ben, London", url), undefined);
+  assert.ok(one("It reopened.", "Big Ben, London", "https://historicengland.org.uk/listing/the-list/list-entry/1402283"));
   assert.deepEqual(checked({}, asked), { inside: [] });
 });
 test("the question names the place, the language and what is already said", () => {

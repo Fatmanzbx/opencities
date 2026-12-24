@@ -120,8 +120,7 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
         <Go href={`https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: named ? [named, a.address, place.name].filter(Boolean).join(", ") : at.join(",") })}`}>{t("link.google")}</Go>
         {a.record && <Go href={a.record}>{t("link.record")}</Go>}
       </p>
-      {/* Without an address or a Wikidata entry, another building with the same name could be found instead. */}
-      {about && f.name && (a.address || f.wikidata) && <More place={place.id} building={id} />}
+      {about && (f.name || a.address) && <More place={place.id} building={id} />}
       <Copy fold label={t("improve")} text={contributePrompt(text, { place, building: { id, name: named, at } })} />
       <p className="-mt-2 text-[15px] text-muted">{t("paste.building")}</p>
       {edit?.notes && <p>{edit.notes}</p>}

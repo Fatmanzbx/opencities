@@ -23,13 +23,13 @@ export async function GET(request: Request) {
   if (!key) return no(503);
   const listed = (await read<Listed[]>("index.json")).find((p) => p.id === place);
   if (!listed) return no(404);
-  const [facts, piece] = await Promise.all([read<Record<string, { name?: string; wikidata?: string }>>(`${place}/facts.json`), read<Record<string, About>>(`${place}/about/${pieceOf(building)}.json`)]);
-  const name = facts[building]?.name, address = piece[building]?.address;
-  if (!name || !(address || facts[building].wikidata)) return no(404);
+  const [facts, piece] = await Promise.all([read<Record<string, { name?: string }>>(`${place}/facts.json`), read<Record<string, About>>(`${place}/about/${pieceOf(building)}.json`)]);
+  const name = facts[building]?.name, { address, near, story } = piece[building] ?? {};
+  if (!name && !address) return no(404);
   const kept = getCache({ namespace: "exa" }), day = `asked-${new Date().toISOString().slice(0, 10)}`, asked = Number((await kept.get(day).catch(() => 0)) ?? 0);
   if (asked >= DAILY) return no(429);
   await kept.set(day, asked + 1, { ttl: 2 * 86400 }).catch(() => {});
-  const about = { name, address, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), language, known: piece[building]?.story?.en?.text };
+  const about = { name, address, near, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), language, known: story?.en?.text };
   try {
     const r = await fetch("https://api.exa.ai/search", { method: "POST", headers: { "x-api-key": key, "Content-Type": "application/json" }, body: JSON.stringify(questionFor(about)), signal: AbortSignal.timeout(20_000), cache: "no-store" });
     if (!r.ok) { console.error(`Exa answered ${r.status}`); return no(502); }

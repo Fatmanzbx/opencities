@@ -3,7 +3,7 @@ type Sourced = { url: string };
 /** One surprising fact, one short story, and what is worth seeing inside. Any of them can be missing. */
 export type Found = { surprise?: Sourced & { text: string }; story?: Sourced & { title: string; text: string }; inside: (Sourced & { name: string; text: string })[] };
 /** `known` is what the panel already says, so it isn't said twice. */
-export type Asked = { name: string; address?: string; city: string; language: string; known?: string };
+export type Asked = { name?: string; address?: string; /** Streets around a building with no address. */ near?: string[]; city: string; language: string; known?: string };
 type Content = { surprise?: string; story?: { title?: string; text?: string }; inside?: { name?: string; text?: string }[] };
 export type Reply = { results?: { url: string; text?: string }[]; output?: { content?: Content; grounding?: { field: string; citations?: { url: string }[] }[] } };
 
@@ -13,11 +13,11 @@ const LANGUAGE: Record<string, string> = { en: "English", zh: "Simplified Chines
 
 const says = (description: string) => ({ type: "string", description });
 
-export function questionFor({ name, address, city, language, known }: Asked) {
-  const where = [address, city].filter(Boolean).join(", ");
+export function questionFor({ name, address, near, city, language, known }: Asked) {
+  const where = [name && address, !address && near?.length && `near ${near.slice(0, 2).join(" and ")}`, city].filter(Boolean).join(", "), it = name ?? address;
   return {
-    query: `surprising stories, secrets and little-known history of ${name}, ${where}, and what to see inside`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
-    systemPrompt: `You write short, lively museum labels about the building "${name}" at ${where} only. Skip pages about other buildings with a similar name. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards, amenities or business news.${known ? ` The reader already knows this, so don't repeat it: ${known}` : ""} Never mention residents, living private people, suicides, crimes by living people, reviews, prices, or homes for sale or rent. No advertising words. Write in ${LANGUAGE[language] ?? "English"}.`,
+    query: `surprising stories, secrets and little-known history of ${it}, ${where}, and what to see inside`, type: "auto", numResults: 10, excludeDomains: SKIPPED,
+    systemPrompt: `You write short, lively museum labels about the building "${it}" (${where}) only. Skip pages about other buildings with a similar name or address. Use only what the pages say, and never exaggerate. Prefer odd, human and concrete details over size, awards, amenities or business news.${known ? ` The reader already knows this, so don't repeat it: ${known}` : ""} Never mention residents, living private people, suicides, crimes by living people, reviews, prices, or any home, office or space for sale or rent. No advertising words. Write in ${LANGUAGE[language] ?? "English"}.`,
     outputSchema: {
       type: "object", required: ["surprise", "story", "inside"],
       properties: {
@@ -30,21 +30,32 @@ export function questionFor({ name, address, city, language, known }: Asked) {
   };
 }
 
-const plain = (s: string) => ` ${s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
+const SHORT: Record<string, string> = { street: "st", avenue: "ave", road: "rd", boulevard: "blvd", drive: "dr", place: "pl", square: "sq", lane: "ln", court: "ct", west: "w", east: "e", north: "n", south: "s", northwest: "nw", northeast: "ne", southwest: "sw", southeast: "se", saint: "st" };
+/** Words only, with "West 65th Street" and "W. 65th St." the same. */
+const plain = (s: string) => ` ${s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").map((w) => SHORT[w] ?? w).join(" ")} `;
+/** "10-14 Main Street" and "10, 12 Main Street" are found by any of their numbers. */
+const addressesOf = (address: string) => { const m = address.match(/^(\d+[a-z]?(?:\s*[,;–-]\s*\d+[a-z]?)+)\s+(.+)$/i); return (m ? m[1].split(/\s*[,;–-]\s*/).map((n) => `${n} ${m[2]}`) : [address]).map(plain); };
 /** "Elizabeth Tower (Big Ben)" is known by either name. */
 const namesOf = (name: string) => [name.replace(/\s*\([^)]*\)/g, ""), ...[...name.matchAll(/\(([^)]*)\)/g)].map((m) => m[1])].map((n) => plain(n).replace(/^ the /, " ")).filter((n) => n.trim().length > 2);
-const allowed = (url: string) => { try { const { protocol, hostname: h } = new URL(url); return /^https?:$/.test(protocol) && !SKIPPED.some((d) => h === d || h.endsWith(`.${d}`)); } catch { return false; } };
+/** Pages of agents with something to sell or let. */
+const LISTING = /\/(propert(y|ies)|(office-|apartments?-|space-)?(for|to)-(sale|rent|lease|let)|rentals?|listings?(?!\/the-list))(\/|-|$)/i;
+const allowed = (url: string) => { try { const { protocol, hostname: h, pathname } = new URL(url); return /^https?:$/.test(protocol) && !LISTING.test(pathname) && !SKIPPED.some((d) => h === d || h.endsWith(`.${d}`)); } catch { return false; } };
 
 /** "4,000", "4.000" and "4 000" are one number. */
 const numbers = (s: string) => s.replace(/(?<=\d)[,.\u00a0\u202f ](?=\d{3}(?!\d))/g, "");
 
-/** Keeps something only if a page it came from names this building, or its address, and has every number it mentions. */
-export function checked({ results, output }: Reply, { name, address }: Asked): Found {
-  const pages = new Map((results ?? []).map((r) => [r.url, r.text ?? ""])), names = [...namesOf(name), ...(address ? [plain(address)] : [])], { surprise, story, inside } = output?.content ?? {};
+/** Whether a page is about this building: it gives the address, or the name with a street or city that fits. */
+function isAbout({ name, address, near, city }: Asked) {
+  const names = name ? namesOf(name) : [], addresses = address ? addressesOf(address) : [], streets = (near ?? []).map(plain), town = plain(city.split(",")[0]);
+  return (text: string) => { const page = plain(text), has = (list: string[]) => list.some((x) => page.includes(x)); return (has(addresses) && page.includes(town)) || (has(names) && (address || !streets.length ? page.includes(town) : has(streets))); };
+}
+/** Keeps something only if a page it came from is about this building, and has every number it mentions. */
+export function checked({ results, output }: Reply, asked: Asked): Found {
+  const pages = new Map((results ?? []).map((r) => [r.url, r.text ?? ""])), about = isAbout(asked), { surprise, story, inside } = output?.content ?? {};
   const from = (field: string, ...said: (string | undefined)[]) => {
     if (!said.every((s) => typeof s === "string" && s.trim() && s.length <= 500)) return undefined;
     const figures = numbers(said.join(" ")).match(/\d{2,}/g) ?? [];
-    return (output?.grounding ?? []).filter((g) => g.field === field).flatMap((g) => g.citations ?? []).find(({ url }) => { const page = pages.get(url); return page && allowed(url) && names.some((n) => plain(page).includes(n)) && figures.every((n) => new RegExp(`(?<!\\d)${n}(?!\\d)`).test(numbers(page))); })?.url;
+    return (output?.grounding ?? []).filter((g) => g.field === field).flatMap((g) => g.citations ?? []).find(({ url }) => { const page = pages.get(url); return page && allowed(url) && about(page) && figures.every((n) => new RegExp(`(?<!\\d)${n}(?!\\d)`).test(numbers(page))); })?.url;
   };
   const one = from("surprise", surprise), two = from("story.text", story?.title, story?.text);
   return {
