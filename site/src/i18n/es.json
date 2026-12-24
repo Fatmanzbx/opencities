@@ -200,7 +200,6 @@
   "about": "Acerca de",
   "contributors": "Colaboradores",
   "privacy": "Privacidad",
-  "credit": "Creado por <a>{a}</a> y <b>{b}</b>",
   "about.title": "Un mapa 3D de código abierto que todos pueden construir",
   "about.intro": "Los mejores mapas 3D pertenecen a empresas, y los desarrolladores solo pueden alquilarlos. OpenCities es de código abierto: puedes descargarlo, cambiarlo y usarlo en tu propio producto. Cualquiera puede mejorarlo con la IA que ya usa.",
   "about.open": "Qué significa aquí código abierto",

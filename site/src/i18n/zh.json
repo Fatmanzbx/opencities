@@ -200,7 +200,6 @@
   "about": "关于",
   "contributors": "贡献者",
   "privacy": "隐私",
-  "credit": "由 <a>{a}</a> 和 <b>{b}</b> 共同打造",
   "about.title": "人人都能参与建造的开源 3D 地图",
   "about.intro": "最好的 3D 地图都属于公司，开发者只能租用。OpenCities 是开源的，你可以下载、修改，并用在自己的产品里。任何人都可以用自己已有的 AI 来完善它。",
   "about.open": "这里的开源是什么意思",

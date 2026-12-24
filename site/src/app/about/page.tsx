@@ -82,7 +82,7 @@ export default function About() {
             <p className="max-w-3xl"><T k="about.licenses.text" links={{ a: `${REPO}/blob/main/DATA-LICENSE.md` }} /></p>
           </Part>
         </div>
-        <Footer credit />
+        <Footer />
       </main>
     </>
   );
