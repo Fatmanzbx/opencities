@@ -83,6 +83,9 @@ test("keeps every shared segment, height and normal identical when a fine patch 
   assert.equal(seam.vertices.length, 33);
   assert.equal(seam.edges.length, 32);
   assert.deepEqual(boundary(next, "x", edge), seam);
+  const down = covering(mesh, -3050, -1500), bottom = near.geometry.boundingBox.max.z;
+  assert.equal(down.geometry.boundingBox.min.z, bottom);
+  assert.deepEqual(boundary(down, "z", bottom), boundary(near, "z", bottom));
 
   terrain.follow(at(3100, 3100), at(3100, 3100), 60);
   const last = covering(mesh, 3100, 3100), previous = covering(mesh, 2800, 3100);

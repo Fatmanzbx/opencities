@@ -118,7 +118,9 @@ export function terrainPatches(hills: Hills, grid: ReturnType<typeof terrainGrid
         const sorted = patches.map((patch, i) => {
           const box = patch.mesh.geometry.boundingBox!;
           const away = Math.min(distanceTo(box, target), distanceTo(box, eye) + 160);
-          return { i, away: away - (patch.fine ? 48 : 0) };
+          // Retain patches a little longer at the edge of the radius without
+          // giving a resident neighbor priority over the ground under the target.
+          return { i, away: away === 0 ? -1 : Math.max(0, away - (patch.fine ? 48 : 0)) };
         }).filter(({ away }) => away <= radius).sort((a, b) => a.away - b.away);
         for (const { i } of sorted.slice(0, MAX_FINE)) wanted.add(i);
       }
