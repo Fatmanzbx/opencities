@@ -97,10 +97,10 @@ export function Home({ places, id, building, onPlace }: { places: Listed[]; id: 
           {/* Hidden while exploring, so only one 3D view runs at a time. */}
           <div ref={box} className={exploring ? "hidden" : "absolute inset-0"} />
           {state !== "ready" && <p role="status" className="absolute inset-x-6 top-1/2 label text-center text-white">{state === "loading" ? `Loading ${place.name}...` : state}</p>}
-          <button onClick={() => setExploring(true)} aria-label={`${place.name}, ${where(place)}. Choose another place`} className="absolute top-3 left-3 flex max-w-[calc(100%-5.5rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left">
-            <Ball />
-            <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold">{place.name}</b><span className="label block truncate">{where(place)}{place.status === "draft" ? ", draft" : ""}</span></span>
-            <svg className="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
+          <button onClick={() => setExploring(true)} aria-label={`${place.name}, ${where(place)}. Choose another place`} className="absolute top-3 left-3 flex max-w-[calc(100%-5.5rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
+            <span className="max-lg:hidden"><Ball /></span>
+            <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}{place.status === "draft" ? ", draft" : ""}</span></span>
+            <svg className="shrink-0 max-lg:size-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
           </button>
           <div className="absolute top-3 right-3 glass grid overflow-hidden rounded-lg">
             <Tool name={full ? "Leave full screen" : "Full screen"} d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} onClick={() => fill(!full)} />
