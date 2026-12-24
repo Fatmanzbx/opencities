@@ -16,6 +16,16 @@ import type { ShopFile } from "./explore/shops.ts";
 import type { SmallMap } from "./explore/map.ts";
 
 export type Picked = { type: "building"; id: string; known: number; facts: Facts; edit?: Edits["buildings"][string]; at: [lat: number, lon: number] } | { type: "business"; business: Business } | { type: "sight"; id: string; sight: Sight };
+export type CameraPose = {
+  at: [lat: number, lon: number];
+  /** Degrees clockwise from north. */
+  facing: number;
+  /** Angle above the ground, in radians. */
+  rise: number;
+  distance: number;
+  /** Elevation to look at in meters. If omitted the view follows the ground. */
+  height?: number;
+};
 export type Options = {
   /** Such as "us/chicago". */
   place: string;
@@ -23,6 +33,8 @@ export type Options = {
   base?: string;
   /** Open the original scene in one piece. When omitted, use squares where available. */
   streamBuildings?: boolean;
+  /** Open at a particular geographic camera pose. */
+  camera?: CameraPose;
   /** What screen readers call the map. */
   label?: string;
   onPick?: (picked: Picked | null) => void;
@@ -57,6 +69,12 @@ const homeOf = (place: Place) => {
   const [x, y] = place.view?.at ? flatten(place.center)(place.view.at) : [0, 0];
   return { angle: (-(place.view?.facing ?? 0) * Math.PI) / 180, rise: place.view?.rise ?? 0.34, distance: place.view?.distance ?? Math.min(2400, place.reach * 0.55), x: x / 2, z: -y / 2 };
 };
+const viewOf = (place: Place, pose: CameraPose) => {
+  const [lat, lon] = pose.at, center = place.center[1];
+  const turn = ((lon - center + 180) % 360 + 360) % 360 - 180;
+  const [x, y] = flatten(place.center)([lat, center + turn]);
+  return { angle: -pose.facing * Math.PI / 180, rise: pose.rise, distance: pose.distance, x: x / 2, z: -y / 2 };
+};
 /** How wide the camera sees up and down, in degrees. Tall screens get more. */
 const fovFor = (width: number, height: number) => (width < 640 && width / height < 0.8 ? 54 : 38);
 /** Where the camera is over the ground, for choosing which squares come first. */
@@ -88,7 +106,7 @@ function readSquare(rows: Rows) {
   return rows;
 }
 
-async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick, onTileError, streamBuildings }: Options, life: AbortController) {
+async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick, onTileError, streamBuildings, camera: initialPose }: Options, life: AbortController) {
   const gone = () => life.signal.aborted;
   const folder = `${base}/${id}`;
   const get = async <T>(name: string, fallback?: T, request?: RequestInit): Promise<T> => {
@@ -112,7 +130,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const factsLoaded = () => (factsAsked ??= get<Record<string, Facts>>("facts.json", {}).then((f) => { Object.assign(facts, f); }, () => {}).then(() => { factsHere = true; }));
   // The files of the first view are asked for along with the streets and the ground, not after them.
   const early = new Map<string, Promise<Rows>>();
-  if (plan && !plan.stream) for (const { key } of plan.spots.filter((s) => turnOf(s, eyeOf(homeOf(place), Math.max(1, el.clientWidth), Math.max(1, el.clientHeight))) < 0)) { const file = get<Rows>(`${within}/${key}.json`); file.catch(() => {}); early.set(key, file); }
+  if (plan && !plan.stream) for (const { key } of plan.spots.filter((s) => turnOf(s, eyeOf(initialPose ? viewOf(place, initialPose) : homeOf(place), Math.max(1, el.clientWidth), Math.max(1, el.clientHeight))) < 0)) { const file = get<Rows>(`${within}/${key}.json`); file.catch(() => {}); early.set(key, file); }
   let local: Promise<ReturnType<typeof cut>> | null = null;
   /** The whole map in one file, cut here when squares are unavailable. */
   const fromWhole = async (streaming = false) => {
@@ -202,7 +220,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
   const up = place.view?.lookUp ?? 40, park = place.kind === "park";
   const home = homeOf(place);
-  const goal = { ...home }, cam = { ...home };
+  const startAt = initialPose ? viewOf(place, initialPose) : home;
+  const goal = { ...startAt }, cam = { ...startAt };
+  let focusHeight = initialPose?.height;
 
   // The chosen building, and tags for businesses.
   const glow = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: "#f5c044", transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }));
@@ -357,7 +377,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const aim = () => {
     // Between mountains, someone who comes close looks at the spot itself, not at the peaks above it or the slope behind.
     const near = park ? Math.min(1, cam.distance / home.distance) : 1;
-    look.set(cam.x, up * near + level(cam.x, cam.z, near), cam.z);
+    look.set(cam.x, focusHeight ?? up * near + level(cam.x, cam.z, near), cam.z);
     const across = Math.cos(cam.rise) * cam.distance;
     camera.position.set(cam.x + Math.sin(cam.angle) * across, look.y + Math.sin(cam.rise) * cam.distance, cam.z + Math.cos(cam.angle) * across);
     // Never inside a hill.
@@ -821,7 +841,17 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     zoom(by: number) { goal.distance *= by; nudge(); },
     turn() { goal.angle += Math.PI / 4; nudge(); },
     tilt() { goal.rise = goal.rise > 0.9 ? home.rise : goal.rise > 0.5 ? 1.3 : 0.7; nudge(); },
-    reset() { Object.assign(goal, home, { angle: home.angle + Math.round((goal.angle - home.angle) / (2 * Math.PI)) * 2 * Math.PI }); nudge(); },
+    reset() { focusHeight = undefined; Object.assign(goal, home, { angle: home.angle + Math.round((goal.angle - home.angle) / (2 * Math.PI)) * 2 * Math.PI }); nudge(); },
+    /** Positions the map camera immediately, so other views can follow the same pose. */
+    setCamera(pose: CameraPose) {
+      if (person || gone()) return;
+      const next = viewOf(place, pose);
+      focusHeight = pose.height;
+      Object.assign(goal, next);
+      Object.assign(cam, next);
+      aim();
+      wake();
+    },
     /** Moves the view to a latitude and longitude, from this many meters away. */
     goTo(at: [lat: number, lon: number], distance = 800) { const [x, y] = flat(at); Object.assign(goal, { x: x / 2, z: -y / 2, distance }); nudge(); },
     /** Highlights a building, or a peak or waterfall with a page, by its map id and moves to it. */
