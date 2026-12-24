@@ -1,4 +1,5 @@
 // Building heights and trees that cities publish themselves. Heights are used only for buildings whose height the map doesn't have.
+import { townGround } from "./bare.mjs";
 import { addFrance } from "./france.mjs";
 import { boxOf, inside, METERS, middle } from "./geo.mjs";
 import { getJson } from "./net.mjs";
@@ -37,6 +38,10 @@ export const CITIES = [
     source: { name: "Project PLATEAU, Ministry of Land, Infrastructure, Transport and Tourism (Japan), edited by OpenCities", license: "CC BY 4.0, also usable under the ODbL", url: "https://www.mlit.go.jp/plateau/", used: "Ground heights, shapes of some landmarks, and heights of buildings that the map has no height for" },
   },
   {
+    // Hong Kong, around the harbor. Its towers stand so close that satellite heights put a 40 m hill on Nathan Road.
+    box: [22.15, 113.98, 22.4, 114.32], ground: townGround,
+  },
+  {
     box: [48.81, 2.22, 48.91, 2.47],
     trees: {
       source: { name: "Ville de Paris, Les arbres", license: "ODbL-1.0", url: "https://opendata.paris.fr/explore/dataset/les-arbres/", used: "Positions and heights of trees" },
@@ -57,7 +62,7 @@ export async function cityTrees(center, box) {
 }
 
 /** The bare ground's height, where a city publishes it. Satellite heights include the tops of tall buildings, which look like hills. */
-export async function cityGround(center, box, say) { return (await cityAt(center)?.ground?.(box, say)) ?? null; }
+export async function cityGround(center, box, say, ways) { return (await cityAt(center)?.ground?.(box, say, ways)) ?? null; }
 
 const lineOf = (b) => (b.geometry ?? b.members?.filter((m) => m.role === "outer").flatMap((m) => m.geometry ?? []) ?? []).filter(Boolean).map((q) => [q.lon, q.lat]);
 

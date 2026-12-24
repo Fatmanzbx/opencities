@@ -64,6 +64,12 @@ export function usePlaces(places: Listed[]) { const { language } = useText(); re
 export function useWhere() {
   const { language } = useText();
   const names = useMemo(() => (language === "en" ? null : new Intl.DisplayNames(language, { type: "region" })), [language]);
-  const country = useCallback((p: Listed) => { try { return names?.of(p.id.split("/")[0].toUpperCase()) ?? p.country; } catch { return p.country; } }, [names]);
+  const country = useCallback((p: Listed) => {
+    try {
+      const code = p.id.split("/")[0].toUpperCase();
+      // Browsers call this region just "Hong Kong", which would repeat the city's name.
+      return names?.of(code === "HK" ? "CN" : code) ?? p.country;
+    } catch { return p.country; }
+  }, [names]);
   return { country, where: useCallback((p: Listed) => (where(p) === p.country ? country(p) : where(p)), [country]) };
 }

@@ -1,0 +1,72 @@
+{
+  "id": "stonecutters-bridge",
+  "name": "Stonecutters Bridge",
+  "by": "william-wei-zhu",
+  "type": "stayed",
+  "facts": {
+    "height": {
+      "value": 295,
+      "source": "https://en.wikipedia.org/wiki/Stonecutters_Bridge",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "2009",
+      "source": "https://en.wikipedia.org/wiki/Stonecutters_Bridge",
+      "checked": "2026-12-24"
+    },
+    "architect": {
+      "value": "Dissing+Weitling, with Ove Arup & Partners",
+      "source": "https://en.wikipedia.org/wiki/Stonecutters_Bridge",
+      "checked": "2026-12-24"
+    },
+    "material": {
+      "value": "Concrete and stainless steel",
+      "source": "https://en.wikipedia.org/wiki/Stonecutters_Bridge",
+      "checked": "2026-12-24"
+    }
+  },
+  "deck": 77,
+  "width": 52,
+  "color": "#e3e6e7",
+  "towerColor": "#c9c7c0",
+  "mast": {
+    "base": 10.5,
+    "tip": 3.5,
+    "metalFrom": 175,
+    "metal": "#b9c1c5"
+  },
+  "stays": 26,
+  "backStays": "sides",
+  "towers": [
+    {
+      "at": [
+        22.328683,
+        114.1147421
+      ],
+      "top": 295
+    },
+    {
+      "at": [
+        22.3228293,
+        114.122362
+      ],
+      "top": 295
+    }
+  ],
+  "ends": [
+    [
+      22.3303413,
+      114.1125834
+    ],
+    [
+      22.321171,
+      114.1245207
+    ]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/node/5998384558",
+    "https://www.openstreetmap.org/node/5998384557",
+    "https://en.wikipedia.org/wiki/Stonecutters_Bridge"
+  ],
+  "notes": "The masts stand where the map has them. The page gives both 293.5 m and 295 m for their height. It says ships have 73.5 m of clearance, and the road is drawn a little above that. Cables, side spans and colors are estimated."
+}

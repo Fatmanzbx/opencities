@@ -2,6 +2,13 @@
 import { area } from "./geo.mjs";
 
 export const LEVEL = 3.4;
+/**
+ * What differs from most of the world, by country code.
+ * `home`: the height of a floor in homes. In Hong Kong, 3.2 m is the middle value of 259 residential towers whose height and floors are both on the map.
+ * `lush`: open hillsides are green all year, so scrub and grassland are drawn as green ground. In a desert the same words mean bare earth.
+ * `towers`: most recorded heights are towers, so a building without one is compared only with its own kind.
+ */
+export const LOCAL = { hk: { home: 3.2, lush: true, towers: true } };
 export const ROOFS = { pyramidal: 1, cone: 1, hipped: 1, side_hipped: 1, "half-hipped": 1, dome: 2, onion: 2, gabled: 3, skillion: 4, mansard: 5 };
 const NAMES = { black: "#1d1f22", white: "#f0eeea", grey: "#8c8f92", gray: "#8c8f92", lightgray: "#c9c9c6", lightgrey: "#c9c9c6", darkgray: "#6b6e71", darkgrey: "#6b6e71", brown: "#7a5a46", red: "#9c4a3c", beige: "#d9ccb2", tan: "#c8b08c", yellow: "#d8bf73", orange: "#c47a4a", green: "#6f8a6a", blue: "#6a86a3", silver: "#b4b9bd", maroon: "#6e3530", cream: "#e8dfc8", pink: "#d3a69c" };
 const MATERIALS = { brick: "#97604e", limestone: "#cfc5b0", stone: "#cdc6b8", marble: "#e8e4db", concrete: "#bdb8ae", cement_block: "#b3afa6", masonry: "#bfb29f", metal: "#9aa3aa", steel: "#98a1a8", bronze: "#5d5344", granite: "#a9a39c", sandstone: "#c2a37f", wood: "#93765a", timber_framing: "#d8cdb9", plaster: "#dcd4c4", stucco: "#dcd0bb", copper: "#7fa08c", slate: "#5e6468", roof_tiles: "#a5654c", tile: "#a5654c" };
@@ -31,11 +38,11 @@ export const color = (v) => { const c = plainColor(v); return c && visible(calm(
 const material = (v) => MATERIALS[(v ?? "").toLowerCase().split(/[;/]/)[0]] ?? "";
 
 /** How tall, and how we know: 2 recorded, 1 worked out from its floors, 0 a guess. */
-export function heightOf(t, guess) {
+export function heightOf(t, guess, home = LEVEL) {
   const recorded = number(t.height);
   if (recorded > 0) return [recorded, 2];
   const floors = number(t["building:levels"]);
-  if (floors > 0) return [floors * LEVEL + (number(t["roof:height"]) ?? 0) + 0.6, 1];
+  if (floors > 0) return [floors * (/^(apartments|residential|house|dormitory)$/.test(t.building ?? t["building:part"] ?? "") ? home : LEVEL) + (number(t["roof:height"]) ?? 0) + 0.6, 1];
   return [guess, 0];
 }
 

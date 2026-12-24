@@ -102,13 +102,13 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 
 `npm run new` raises every bridge off the ground with estimated heights. To give one its towers and cables, write `bridges/<name>.json` and run the same `npm run new` command again. It is drawn when the place is built, so the first four cities don't support it yet.
 
-- `type` is `suspension`, `truss` or `stayed` (straight cables from the towers to the road). For `stayed`, each tower can have its own `deck` height, `stays` is the number of cables on each side of a tower, and `backStays` is `middle` or `sides`.
+- `type` is `suspension`, `truss` or `stayed` (straight cables from the towers to the road). For `stayed`, each tower can have its own `deck` height, `stays` is the number of cables on each side of a tower, and `backStays` is `middle` or `sides`. When each tower is one pole between two roads, add `"mast": { "base": 10.5, "tip": 3.5 }`, half its thickness at the foot and the top, with `metalFrom` and `metal` for a different color higher up.
 - `deck` is the road's height over the water in meters, and `width` is the distance between the outer cables.
 - `towers` is a list of `{ "at": [lat, lon], "top": 82.9 }` in order from one side to the other. `ends` holds the two spots where the cables or trusses meet the road.
 - `legs`, `legThickness` (half a leg's width), `towerWidth` (between the outer legs, if wider than the road), `crossbars` (heights in meters) and `braced` shape the towers. `cables` lists how far each cable is from the middle.
 - `color`, `towerColor`, `facts`, `shapeSources` and `notes` work as they do for buildings.
 
-`places/us/new-york/bridges/` has five examples, and `places/us/boston/bridges/` has a cable-stayed one.
+`places/us/new-york/bridges/` has five examples, `places/us/boston/bridges/` has a cable-stayed one, and `places/hk/hong-kong/bridges/` has one with masts.
 
 ## Add a 3D model of a landmark
 
