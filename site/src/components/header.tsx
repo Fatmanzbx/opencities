@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { NAME, REPO } from "@/lib/brand";
+import { LINKEDIN, NAME, REPO } from "@/lib/brand";
 
 export const Header = ({ middle }: { middle?: React.ReactNode }) => (
   <header className="flex h-16 shrink-0 items-center gap-4 max-sm:gap-2 border-b border-line bg-page px-4 sm:px-5">
@@ -23,6 +23,6 @@ export const Footer = ({ credit }: { credit?: boolean }) => (
   <footer className="flex flex-wrap gap-x-5 text-base text-muted [&_a]:py-2 [&_a]:hover:underline">
     <Link href="/about">About</Link>
     <Link href="/privacy">Privacy</Link>
-    {credit && <a href="https://www.linkedin.com/in/william-wei-zhu/">Built by William Zhu</a>}
+    {credit && <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">Built by William Zhu</a>}
   </footer>
 );

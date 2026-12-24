@@ -1,4 +1,5 @@
 export const NAME = "OpenCities";
+export const LINKEDIN = "https://www.linkedin.com/in/william-wei-zhu/";
 export const TAGLINE = "Build our cities in 3D, together.";
 export const SITE = "https://opencities.dev";
 export const REPO = "https://github.com/william-wei-zhu/opencities";
