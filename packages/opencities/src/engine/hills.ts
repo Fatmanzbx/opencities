@@ -6,7 +6,7 @@ import { beyondFragment, LIGHT, terrainFragment, terrainVertex } from "./shaders
 /** Real ground heights on a square grid, in decimeters above the sea. Each number is the change from the one before it, row by row from the north, which keeps the file small. */
 export type Hills = { half: number; across: number; steps: number[] };
 /** Coarse heights around the hills, which leave a hole for them: `ring` is how many squares wide it is on each side. */
-export type Beyond = Hills & { ring: number };
+export type Beyond = Hills & { ring: number; /** It has no photo of its own. */ bare?: boolean };
 /** A raised road, or a bridge cable when it is under 2 meters wide: width, then east, north and up for each point, in half meters. */
 export type Deck = [width: number, ...line: number[]];
 /** The ground's height in meters at a place in the scene. */
@@ -106,28 +106,32 @@ export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry
   };
 }
 
-/** The mountains past the map's edge. A strip closes the gap where the coarse ground meets the fine. */
-export function buildBeyond(beyond: Beyond, hills: Hills, ground: Ground, wild: string, uniforms: Record<string, THREE.IUniform>) {
+/** Lower than this, in meters, coarse ground by the coast is taken for the sea. */
+const SHORE = 1;
+
+/** The mountains past the map's edge. By the sea, only what stands above the water is drawn. A strip closes the gap where the coarse ground meets the fine. */
+export function buildBeyond(beyond: Beyond, hills: Hills, ground: Ground, wild: string, uniforms: Record<string, THREE.IUniform>, coastal = false) {
   const { half, across, ring } = beyond, up = heightsOf(beyond), cell = (2 * half) / (across - 1), last = across - 1 - ring;
   const position: number[] = [], normal: number[] = [], index: number[] = [], n = new THREE.Vector3();
   const at = (i: number, j: number) => up[Math.min(across - 1, Math.max(0, j)) * across + Math.min(across - 1, Math.max(0, i))];
   for (let j = 0; j < across; j++) for (let i = 0; i < across; i++) {
     position.push(i * cell - half, at(i, j), j * cell - half);
     normal.push(...n.set(at(i - 1, j) - at(i + 1, j), 2 * cell, at(i, j - 1) - at(i, j + 1)).normalize().toArray());
-    if (i + 1 < across && j + 1 < across && !(i >= ring && i < last && j >= ring && j < last)) { const a = j * across + i, d = a + across; index.push(a, d, a + 1, a + 1, d, d + 1); }
+    if (i + 1 < across && j + 1 < across && !(i >= ring && i < last && j >= ring && j < last) && !(coastal && Math.max(at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)) < SHORE)) { const a = j * across + i, d = a + across; index.push(a, d, a + 1, a + 1, d, d + 1); }
   }
   const coarse = groundOf(beyond), fine = hills.across - 1;
   for (const [x0, z0, x1, z1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (let k = 0; k <= fine; k++) {
     const x = hills.half * (x0 + ((x1 - x0) * k) / fine), z = hills.half * (z0 + ((z1 - z0) * k) / fine), a = position.length / 3;
     position.push(x, ground(x, z), z, x, coarse(x, z), z);
     normal.push(0, 1, 0, 0, 1, 0);
-    if (k < fine) index.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
+    // Over the sea there is no gap to close.
+    if (k < fine && !(coastal && coarse(x, z) < SHORE)) index.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
   }
   const g = new THREE.BufferGeometry(), photo = { value: null as THREE.Texture | null }, seen = { value: 0 };
   g.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
   g.setIndex(index);
-  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: terrainVertex, fragmentShader: beyondFragment, uniforms: { ...uniforms, uBeyond: photo, uSeen: seen, uWild: { value: new THREE.Color(wild) }, uHalf: { value: half } }, side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { ...(coastal && { SHORE: SHORE.toFixed(1) }) }, vertexShader: terrainVertex, fragmentShader: beyondFragment, uniforms: { ...uniforms, uBeyond: photo, uSeen: seen, uWild: { value: new THREE.Color(wild) }, uHalf: { value: half } }, side: THREE.DoubleSide }));
   mesh.renderOrder = 5;
   mesh.frustumCulled = false;
   let gone = false;

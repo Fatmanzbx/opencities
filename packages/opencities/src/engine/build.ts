@@ -288,7 +288,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   }
   await rest();
 
-  const past = data.beyond && data.hills ? buildBeyond(data.beyond, data.hills, ground, look.wild ?? look.green, sun) : null;
+  const past = data.beyond && data.hills ? buildBeyond(data.beyond, data.hills, ground, look.wild ?? look.green, sun, coastal) : null;
   if (past) scene.add(past.mesh);
   if (data.falls?.length) scene.add(buildFalls(data.falls, ground, sun, time, scale));
 
@@ -538,7 +538,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       hills?.draw(renderer, detail.small);
       await rest();
       detail.load(renderer, done);
-      past?.load(`${extras.base}/beyond${detail.small ? "-small" : ""}.webp`, done);
+      if (!data.beyond?.bare) past?.load(`${extras.base}/beyond${detail.small ? "-small" : ""}.webp`, done);
     },
     /** Keeps the sky and weather around the view. */
     follow(eye: THREE.Vector3, target: THREE.Vector3, distance: number) {

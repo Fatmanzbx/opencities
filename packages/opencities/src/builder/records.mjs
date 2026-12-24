@@ -3,6 +3,7 @@ import { addFrance } from "./france.mjs";
 import { boxOf, inside, METERS, middle } from "./geo.mjs";
 import { getJson } from "./net.mjs";
 import { plateau, plateauGround } from "./plateau.mjs";
+import { rioGround, rioPieces, setbacks, unmapped } from "./rio.mjs";
 
 /** Each entry covers a box of [south, west, north, east], and gives heights in meters by the city's own building number, which the map records in `tag`. */
 export const CITIES = [
@@ -47,6 +48,11 @@ export const CITIES = [
       },
     },
   },
+  {
+    // Rio de Janeiro without Niterói, which is another city across the bay. `mountains` draws finer ground, bare rock and the hills past the map's edge.
+    box: [-23.09, -43.8, -22.74, -43.09], outlines: rioPieces, ground: rioGround, sections: setbacks, houses: unmapped, mountains: true,
+    source: { name: "Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro, edited by OpenCities", license: "CC BY 4.0", url: "https://www.arcgis.com/home/item.html?id=124f1607b57d4292af5c0dfc2ff8572c", used: "Bare ground (2019), heights and setbacks of buildings (2013), and houses that the map doesn't have" },
+  },
 ];
 const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
 
@@ -55,6 +61,9 @@ export async function cityTrees(center, box) {
   const trees = cityAt(center)?.trees;
   return trees ? { list: await trees.read(box), source: trees.source } : null;
 }
+
+/** Whether mountains stand inside this city, so it needs finer ground and the country around it. */
+export const hasMountains = (center) => Boolean(cityAt(center)?.mountains);
 
 /** The bare ground's height, where a city publishes it. Satellite heights include the tops of tall buildings, which look like hills. */
 export async function cityGround(center, box, say) { return (await cityAt(center)?.ground?.(box, say)) ?? null; }
@@ -96,14 +105,15 @@ export async function addRecords(buildings, center, box, country, say) {
   const city = cityAt(center);
   if (!city) return null;
   if (city.outlines) {
-    const heightAt = heightsFrom(await city.outlines(box, say)), differ = [];
+    const pieces = await city.outlines(box, say), heightAt = heightsFrom(pieces), differ = [];
     let added = 0;
     for (const b of buildings) {
       const line = lineOf(b), m = line.length > 3 ? heightAt(line) : null, said = parseFloat(b.tags?.height);
       if (!m || towers(b.tags, line, m)) continue;
       if (!(said > 0)) { b.tags.height = m.toFixed(1); added++; } else if (Math.abs(said - m) > Math.max(15, m * 0.3)) differ.push([Math.abs(said - m), `${b.type[0]}${b.id} ${b.tags["name:en"] ?? b.tags.name ?? ""} (map ${said} m, city ${m} m)`]);
     }
-    return added ? { added, source: city.source, differ: differ.sort((a, b) => b[0] - a[0]).map(([, d]) => d) } : null;
+    const extra = { sections: city.sections?.(pieces) ?? [], houses: city.houses?.(pieces, buildings.map(lineOf).filter((l) => l.length > 3)) ?? [] };
+    return added ? { added, source: city.source, ...extra, differ: differ.sort((a, b) => b[0] - a[0]).map(([, d]) => d) } : null;
   }
   if (!city.read) return null;
   // Numbers ending in 000000 stand for "not known" and are shared by many buildings.
