@@ -4,7 +4,8 @@ import { checkSights, checkWild } from "../src/check.mjs";
 import { labelled, match } from "../src/builder/sights.mjs";
 import { downhill, dropOn, fallsFrom, streamThrough } from "../src/builder/falls.mjs";
 import { inside, insideOf } from "../src/builder/geo.mjs";
-import { believable, stepsOf, toneOf } from "../src/builder/ground.mjs";
+import { believable, PHOTOS, photosAt, raisePeaks, stepsOf, toneOf } from "../src/builder/ground.mjs";
+import { STYLES } from "../src/engine/styles.ts";
 import { nearRoads, tooSteep } from "../src/builder/scene.mjs";
 
 /** A plateau at 300 m, a wall at x = 0 that drops 200 m in 20 half meters, and a valley. */
@@ -98,4 +99,36 @@ test("a sight's page needs a name and a spot", () => {
   const file = (s) => ({ license: "ODbL", read: "2026-12-24", sights: { n1: { kind: "peak", name: "Bald Rock", at: [1, 2], ...s } } });
   assert.deepEqual(checkSights(file({})), []);
   for (const bad of [{ name: "" }, { at: [1] }, { kind: "hill" }, { website: "javascript:alert(1)" }] ) assert.equal(checkSights(file(bad)).length, 1);
+});
+
+/** A blunt cone 100 m short of its real height, on a grid of 101 by 101 spots, 20 m apart. */
+const N = 101, HALF = 1000, blunt = Array.from({ length: N * N }, (_, k) => 5000 - Math.hypot((k % N) - 50, Math.floor(k / N) - 50) * 20);
+const tip = { lat: 28, lon: 87 };
+
+test("a blurred summit is raised to its recorded height, and the ground far from it stays", () => {
+  const up = raisePeaks(blunt, N, HALF, [28, 87], [{ ...tip, height: 5098 }]);
+  assert.ok(Math.abs(Math.max(...up) - 5098) < 0.01);
+  assert.equal(up.indexOf(Math.max(...up)), 50 * N + 50);
+  assert.equal(up[0], blunt[0]);
+  assert.ok(up.every((v, k) => v >= blunt[k]));
+});
+
+test("a summit is never lowered, or raised by more than blur explains", () => {
+  for (const height of [4900, 5600, NaN]) assert.deepEqual(raisePeaks(blunt, N, HALF, [28, 87], [{ ...tip, height }]), blunt);
+  assert.deepEqual(raisePeaks(blunt, N, HALF, [28, 87], [{ lat: 28.5, lon: 87, height: 5050 }]), blunt);
+});
+
+test("two marks on one summit don't raise it twice", () => {
+  const up = raisePeaks(blunt, N, HALF, [28, 87], [{ ...tip, height: 5098 }, { ...tip, height: 5098 }]);
+  assert.ok(Math.abs(Math.max(...up) - 5098) < 0.01);
+});
+
+test("satellite photos cover Everest, not Kathmandu, and keep the light on the snow", () => {
+  assert.equal(photosAt("np", [27.988, 86.925]), PHOTOS.np);
+  assert.equal(photosAt("np", [27.71, 85.32]), null);
+  assert.ok(PHOTOS.np.snowy && !PHOTOS.np.box && PHOTOS.np.at([86.8, 27.9, 87, 28.1], 512).length === 2);
+});
+
+test("every style has at least the six wall and three roof colors the viewer draws with", () => {
+  for (const [name, look] of Object.entries(STYLES)) assert.ok(look.walls.length >= 6 && look.roofs.length >= 3, name);
 });

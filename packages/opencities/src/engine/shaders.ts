@@ -3,7 +3,7 @@ export const LIGHT = { sky: "#4a80b4", mid: "#9dbfd6", horizon: "#ecdcc6", storm
 /** Where the sun is: east, up, south. Shadows on the ground use the same direction. */
 export const SUN = [-0.62, 0.6, 0.5] as const;
 
-export type Look = { walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number; /** How much of the aerial photo shows on streets and roofs, where 1 is all of it. In narrow streets a photo mostly shows leaning buildings. Parks always show it. */ photo?: number };
+export type Look = { walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number; /** How much of the aerial photo shows on streets and roofs, where 1 is all of it. In narrow streets a photo mostly shows leaning buildings. Parks always show it. */ photo?: number; /** The color of bare cliffs in high mountains, where snow in the photo stays white on them. Without it, cliffs are pale granite. */ rock?: string; /** How far the air is clear in a park, in meters, where 11,000 is typical. Thin mountain air is clearer. */ clear?: number };
 
 /** The time of day. See light.ts. */
 const day = /* glsl */ `
@@ -306,6 +306,9 @@ export const terrainFragment = /* glsl */ `
   ${sunlight}
   uniform sampler2D uPaint; uniform vec3 uWaterColor; uniform vec3 uRoadColor; uniform float uHalf; uniform float uStorm;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
+  #ifdef ROCK
+  uniform vec3 uRock;
+  #endif
   #ifdef CLIFFS
   float dots(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dots(i), dots(i + vec2(1.0, 0.0)), f.x), mix(dots(i + vec2(0.0, 1.0)), dots(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -333,6 +336,14 @@ export const terrainFragment = /* glsl */ `
     // In a city, only what is green in the photo.
     wild = smoothstep(0.98, 1.12, real.g / max(max(real.r, real.b), 0.001));
     #endif
+    #ifdef ROCK
+    // Snow is smooth, and stays on walls where the photo shows it.
+    float white = smoothstep(0.34, 0.62, min(real.r, real.g));
+    // Sunlit snow keeps some room below pure white, so its shape shows.
+    real *= 1.0 - 0.13 * white;
+    vec3 snowy = real;
+    wild = 1.0 - 0.85 * white;
+    #endif
     // Blades and clumps of grass, close up.
     real *= 1.0 + wild * (0.55 * (rough(vPos.xz * 3.0) - 0.5) + 0.3 * (rough(vPos.xz * 0.7) - 0.5)) * (1.0 - smoothstep(20.0, 160.0, vDist));
     // A photo from above is only a smear on a wall, so steep rock is drawn, in the color the photo has around it.
@@ -348,7 +359,11 @@ export const terrainFragment = /* glsl */ `
       vec3 around = texture2D(uPhotoFar, vec2(vPos.x, -vPos.z) / (2.0 * uWidth.z) + 0.5, 4.0).rgb;
       vec2 side = abs(n.xz) / max(0.001, abs(n.x) + abs(n.z));
       float rock = granite(vPos.zy, vDist) * side.x + granite(vPos.xy, vDist) * side.y;
+      #ifdef ROCK
+      real = mix(real, mix(mix(uRock, real, 0.45) * rock, snowy * (0.86 + 0.14 * rock), white), wall * 0.9);
+      #else
       real = mix(real, mix(vec3(0.74, 0.71, 0.66), around, 0.3) * rock, wall * 0.9);
+      #endif
     }
     #endif
     // Rivers and lakes are painted in one color, which tells them apart. A photo of one is often murky, so it keeps only some of it.

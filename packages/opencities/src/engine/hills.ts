@@ -26,6 +26,9 @@ export function groundOf(hills?: Hills): Ground {
   };
 }
 
+/** The highest ground on the map, in meters. */
+export const highestOf = (hills?: Hills) => hills ? heightsOf(hills).reduce((a, b) => Math.max(a, b), 0) : 0;
+
 const kept = new WeakMap<Hills, Float32Array>();
 function heightsOf(hills: Hills) {
   let up = kept.get(hills);
@@ -46,7 +49,7 @@ export function footing(ground: Ground, ring: THREE.Vector2[]) {
 }
 
 /** The hills, wearing the map's own colors until the photos arrive. `paint` holds the flat layers in the order they are painted. */
-export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry; color: string; over?: boolean }[], uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false) {
+export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry; color: string; over?: boolean }[], uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false, rock?: string) {
   const { half, across } = hills, up = heightsOf(hills), cell = (2 * half) / (across - 1);
   const position = new Float32Array(across * across * 3), normal = new Float32Array(across * across * 3), index = new Uint32Array((across - 1) ** 2 * 6);
   let used = 0;
@@ -63,7 +66,7 @@ export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry
   g.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   const map = { value: null as THREE.Texture | null };
-  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half } }, side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }), ...(rock && { ROCK: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half }, ...(rock && { uRock: { value: new THREE.Color(rock) } }) }, side: THREE.DoubleSide }));
   mesh.renderOrder = 5;
   mesh.frustumCulled = false;
   let target: THREE.WebGLRenderTarget | null = null;
