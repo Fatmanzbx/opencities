@@ -68,7 +68,7 @@ const SHORT: Record<string, string> = { street: "st", avenue: "ave", road: "rd",
 const plain = (s: string) => ` ${s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").map((w) => SHORT[w] ?? w).join(" ")} `;
 /** "10-14 Main Street" and "10, 12 Main Street" are found by any of their numbers. */
 const addressesOf = (address: string) => { const m = address.match(/^(\d+[a-z]?(?:\s*[,;–-]\s*\d+[a-z]?)+)\s+(.+)$/i); return (m ? m[1].split(/\s*[,;–-]\s*/).map((n) => `${n} ${m[2]}`) : [address]).map(plain); };
-/** "Elizabeth Tower (Big Ben)" is known by either name. */
+/** "Elizabeth Tower (Big Ben)" is known by either name, and so is a place such as "Sagarmatha (Everest)". */
 const namesOf = (name: string) => [name.replace(/\s*\([^)]*\)/g, ""), ...[...name.matchAll(/\(([^)]*)\)/g)].map((m) => m[1])].map((n) => plain(n).replace(/^ the /, " ")).filter((n) => n.trim().length > 2);
 /** Pages of agents with something to sell or let. */
 const LISTING = /\/(propert(y|ies)|(office-|apartments?-|space-)?(for|to)-(sale|rent|lease|let)|rentals?|sales|lettings|listings?(?!\/the-list))(\/|-|$)/i;
@@ -85,7 +85,7 @@ const JOINED = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 export const canTell = ({ address, near, area, known, sight }: Asked) => Boolean(address || near?.length || area?.length || known || sight);
 /** Whether a page is about this building: it gives the address, or a name with a street or city that fits. */
 function isAbout(asked: Asked) {
-  const { name, address, near, area, known, city, town: local, also = [] } = asked, names = name ? namesOf(name) : [], others = also.flatMap(namesOf), addresses = address ? addressesOf(address) : [], streets = (address ? (known ? [] : [address.replace(/^[\d\s,;–-]+[a-z]?\s+/i, "")]) : near ?? []).map(plain), quarters = (area ?? []).map(plain), towns = [city.split(",")[0], ...(local ? [local] : [])].map(plain);
+  const { name, address, near, area, known, city, town: local, also = [] } = asked, names = name ? namesOf(name) : [], others = also.flatMap(namesOf), addresses = address ? addressesOf(address) : [], streets = (address ? (known ? [] : [address.replace(/^[\d\s,;–-]+[a-z]?\s+/i, "")]) : near ?? []).map(plain), quarters = (area ?? []).map(plain), towns = [city.split(",")[0], ...(local ? [local] : [])].flatMap((t) => t.includes("(") ? namesOf(t) : [plain(t)]);
   return (text: string) => {
     const page = plain(text), has = (list: string[]) => list.some((x) => page.includes(JOINED.test(x) ? x.trim() : x)), town = has(towns);
     // Many cities have the same street. Without a name to go by, the city has to stand near the address, or be what the page is about.

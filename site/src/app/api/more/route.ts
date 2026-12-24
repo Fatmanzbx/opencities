@@ -44,7 +44,8 @@ export async function GET(request: Request) {
   const answer = (found: Found) => Response.json(found, { headers: { "Cache-Control": `public, max-age=3600, s-maxage=${WEEK}` } });
   const country = place.slice(0, 2), about: Asked = { name, address, near, area, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), town: listed.names?.[SPOKEN[country]]?.name, language, known: Boolean(facts[building]?.wikidata || facts[building]?.website || piece[building]?.website), sight: wild ? facts[building]?.kind : undefined };
   if (!canTell(about)) return answer({ inside: [] });
-  const kept = getCache({ namespace: "exa" }), id = `${VERSION}-${place}-${building}-${language}`, before = await kept.get(id).catch(() => null) as Found | null;
+  // Places with two names, such as "Sagarmatha (Everest)", kept empty answers until December 24, 2026, so theirs start again with a "b".
+  const kept = getCache({ namespace: "exa" }), id = `${VERSION}${listed.name.includes("(") ? "b" : ""}-${place}-${building}-${language}`, before = await kept.get(id).catch(() => null) as Found | null;
   if (before) return answer(before);
   const day = `asked-${new Date().toISOString().slice(0, 10)}`, asked = Number((await kept.get(day).catch(() => 0)) ?? 0);
   if (asked >= DAILY) return no(429);

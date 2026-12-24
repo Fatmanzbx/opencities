@@ -1,0 +1,129 @@
+{
+  "id": "nz/fiordland",
+  "name": "Fiordland",
+  "region": "Milford Sound, Southland",
+  "country": "New Zealand",
+  "names": {
+    "zh": {
+      "name": "峡湾国家公园",
+      "region": "米尔福德峡湾，南地大区"
+    },
+    "es": {
+      "name": "Fiordland",
+      "region": "Milford Sound, Southland"
+    },
+    "fr": {
+      "name": "Fiordland",
+      "region": "Milford Sound, Southland"
+    },
+    "ja": {
+      "name": "フィヨルドランド",
+      "region": "ミルフォード・サウンド、サウスランド地方"
+    },
+    "de": {
+      "name": "Fiordland",
+      "region": "Milford Sound, Southland"
+    },
+    "pt": {
+      "name": "Fiordland",
+      "region": "Milford Sound, Southland"
+    },
+    "it": {
+      "name": "Fiordland",
+      "region": "Milford Sound, Southland"
+    },
+    "ko": {
+      "name": "피오르드랜드",
+      "region": "밀퍼드 사운드, 사우스랜드 지방"
+    },
+    "hi": {
+      "name": "Fiordland",
+      "region": "Milford Sound, Southland"
+    }
+  },
+  "kind": "park",
+  "center": [
+    -44.655,
+    167.905
+  ],
+  "reach": 7000,
+  "population": null,
+  "populationSource": null,
+  "qualifies": "Fiordland is a protected national or major park.",
+  "osm": "relation/6998361",
+  "wikidata": "Q877719",
+  "style": "fiordland",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    1400,
+    3220,
+    7350
+  ],
+  "counts": {
+    "mapped": 103,
+    "drawn": 103,
+    "recorded": 96,
+    "floors": 2,
+    "guessed": 5,
+    "sections": 0,
+    "bridges": 0,
+    "trees": 90000,
+    "mappedTrees": 0,
+    "canopy": 1449587
+  },
+  "relief": 1663,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "view": {
+    "at": [
+      -44.653,
+      167.895
+    ],
+    "facing": 308,
+    "distance": 3600,
+    "rise": 0.13,
+    "lookUp": 300
+  },
+  "walk": {
+    "at": [
+      -44.6713,
+      167.924
+    ],
+    "facing": 308,
+    "rise": -0.1
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "The mountains beyond the map"
+    },
+    {
+      "name": "Toitū Te Whenua LINZ, New Zealand 8 m Digital Elevation Model",
+      "license": "CC BY 4.0",
+      "url": "https://github.com/linz/elevation",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Environment Southland and Toitū Te Whenua LINZ, Southland LiDAR 1 m (2020-2024)",
+      "license": "CC BY 4.0",
+      "url": "https://github.com/linz/elevation",
+      "used": "Ground heights around Milford village, heights of buildings, and where trees stand there"
+    },
+    {
+      "name": "The Southland Consortium and Toitū Te Whenua LINZ, Southland 0.75 m Rural Aerial Photos (2005-2011), with deep shade colored from the LINZ 10 m Satellite Imagery (2024-2025)",
+      "license": "CC BY 4.0",
+      "url": "https://github.com/linz/imagery",
+      "used": "Aerial photos, and where trees stand in parks"
+    }
+  ]
+}

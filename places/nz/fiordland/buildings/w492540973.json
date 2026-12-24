@@ -1,0 +1,85 @@
+{
+  "id": "w492540973",
+  "name": "Mitre Peak Lodge, old wing",
+  "by": "william-wei-zhu",
+  "facts": {
+    "year": {
+      "value": "About 1928",
+      "source": "https://www.doc.govt.nz/globalassets/documents/our-work/milford-opportunities-project/technical-reports/mop-heritage-origin-report.pdf",
+      "checked": "2026-12-24"
+    },
+    "floors": {
+      "value": 1,
+      "source": "https://www.doc.govt.nz/globalassets/documents/our-work/milford-opportunities-project/technical-reports/mop-heritage-origin-report.pdf",
+      "checked": "2026-12-24"
+    },
+    "material": {
+      "value": "Weatherboard",
+      "source": "https://www.doc.govt.nz/globalassets/documents/our-work/milford-opportunities-project/technical-reports/mop-heritage-origin-report.pdf",
+      "checked": "2026-12-24"
+    },
+    "use": {
+      "value": "Hotel",
+      "source": "https://www.doc.govt.nz/globalassets/documents/our-work/milford-opportunities-project/technical-reports/mop-heritage-origin-report.pdf",
+      "checked": "2026-12-24"
+    }
+  },
+  "shapeSources": [
+    "https://github.com/linz/elevation",
+    "https://www.doc.govt.nz/globalassets/documents/our-work/milford-opportunities-project/technical-reports/mop-heritage-origin-report.pdf",
+    "https://www.openstreetmap.org/way/492540973"
+  ],
+  "notes": "The roof and chimney were measured from New Zealand's 1 m laser scan. The roof slopes at both ends too, which is drawn as a plain gable. Colors are from photos in the heritage report, whose map marks this wing as older than 1938 and whose text dates the first hotel to 1928.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -44.672523,
+          167.924964
+        ],
+        [
+          -44.672887,
+          167.925327
+        ],
+        [
+          -44.67284,
+          167.92542
+        ],
+        [
+          -44.672476,
+          167.925057
+        ]
+      ],
+      "top": 5.4,
+      "roof": "gable",
+      "roofHeight": 2.1,
+      "wall": "#e8e8e0",
+      "roofColor": "#b7c9ab",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          -44.672708,
+          167.9252045
+        ],
+        [
+          -44.6727226,
+          167.925219
+        ],
+        [
+          -44.6727094,
+          167.925245
+        ],
+        [
+          -44.6726949,
+          167.9252305
+        ]
+      ],
+      "top": 8,
+      "wall": "#b7c9ab",
+      "roofColor": "#8f9b86",
+      "windows": "none"
+    }
+  ]
+}
