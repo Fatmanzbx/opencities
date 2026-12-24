@@ -32,6 +32,7 @@ What we have learned so far about building cities, towns and national parks, and
 
 - **Compare two sources before you trust either.** Boston publishes its own roof heights, and 95% of them are within 1 m of the scan. Where they differ by a lot, one of them is usually older than the building.
 - **Use the city's own file.** New York publishes a roof height for every building, and `builder/records.mjs` uses it where the map has none. It supplied Citigroup Center, 383 Madison Avenue and others that would have been guesses. Add your city there if it publishes heights that anyone may use.
+- **France records every building.** IGN's BD TOPO gives heights, roof materials and wall materials under an open license, and `builder/france.mjs` reads it for any French city. In Paris it covered 43,402 of the 44,200 buildings drawn. Its heights stop at the gutter, so the builder adds a typical roof above and never shows that total as a recorded height.
 - **A roof height is not the highest point.** City files usually leave out spires, so a difference at the Empire State Building is expected.
 - **Unfinished towers are left out.** The map gives 2 World Trade Center its planned 374 m while it is still a building site. The builder skips anything marked as under construction, so check for new towers when you rebuild.
 
@@ -43,12 +44,18 @@ What we have learned so far about building cities, towns and national parks, and
 - Put detail where people are close enough to see it. `npm run landmark` keeps a light shape in the city and loads the full one only nearby, so detail never slows down the first view.
 - **Simplify by distance, not by triangle count.** London's landmarks may move by at most about 30 cm. A fixed number of triangles cut 6 m off the top of St Paul's.
 - **Set windows slightly behind the wall** before simplifying, or they show through it as dark patches.
+- **Old, dense cities need three things** that a plain block misses: open courtyards, steep mansard roofs with attic windows, and no slope on a wall shared with a neighbor. `builder/mansard.mjs` does all three where roof materials are recorded.
+- **A palace is one outline on the map.** The Louvre came out as a single flat slab until its wings took their separate heights from the national record.
+- **Split large walls when shade is baked into a model.** Shade is kept only at corners, so a wall whose corners sit under a ledge turned dark all over. `npm run landmark` now does this for you.
+- **A river inland isn't at sea level.** The Seine is about 26 m up, and its quays are nearly as high as its bridges. Bridges there are measured from the ground around them.
 - **The map may cut a bridge in pieces.** The road through Tower Bridge's towers is tagged as a passage through a building, which the builder normally leaves out.
 
 ## Ground, photos and trees
 
 - **Hills:** the builder keeps ground heights only when a place has at least 25 m of relief. Flat places get sharper streets and shadows without them.
 - **Tall buildings lean in aerial photos,** and their shadows look like stains. Where you can, combine several summers to cancel both out. The viewer shows the photo only on low roofs for the same reason.
+- **Pick the photo's year.** The newest photo of Paris shows a temporary Olympic stadium below the Eiffel Tower, so `--photo-year 2021` asks for an older one.
+- **In a dense city, show less of the photo.** Shadows and cars fill narrow streets. `photo` in a style sets how much of it is seen there.
 - **Match photos to the scene's light.** They are usually too dark and too blue.
 - **Photo servers can shift or leave holes** in large requests. Ask in smaller pieces, turn off any "adjust aspect ratio" setting, and look at the result.
 - **Finding real trees:** plants reflect near infrared light strongly, and walls don't. That test removes most false trees from a scan.
@@ -109,7 +116,7 @@ What we have learned so far about building cities, towns and national parks, and
 | `npm run measure` reads only US scans | Add other countries' public scans to `builder/scan.mjs` |
 | Buildings newer than the scan keep their map height, which can be wrong | Official records, or a newer scan |
 | Window patterns, and most wall colors, are typical and not real | Read them from openly licensed photos, and record which ones are real |
-| Aerial photos cover only the lower 48 US states | A list of open photo sources by country |
+| Aerial photos cover only the lower 48 US states and France | Add a country to `PHOTOS` in `builder/ground.mjs` |
 | Ground heights are 24 to 32 m apart, so cliffs look soft. Arches, caves, overhangs and waterfalls can't be drawn | Finer ground near famous spots, or separate models for them |
 | Outside the US, bridge road heights are estimated from the water they cross and a typical slope | Read them from other countries' scans |
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |

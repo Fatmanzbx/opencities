@@ -6,7 +6,21 @@ import { FACADE } from "./shaders.ts";
 
 /** One real section of a building, as OpenStreetMap or a contributor describes it. Heights are half meters. */
 export type Part = [top: number, base: number, roof: number, rise: number, turn: number, look: number, wall: string, roofColor: string, group: number, id: string | 0, ...ring: number[]];
-const ROOF = { point: 1, dome: 2, gable: 3, slope: 4 };
+const ROOF = { point: 1, dome: 2, gable: 3, slope: 4, mansard: 5 };
+/** Moves the chosen sides of an outline inward. Null when it is too narrow for that. */
+export function setBack(ring: THREE.Vector2[], free: boolean[], by: number) {
+  const n = ring.length, sides = ring.map((a, i) => { const d = ring[(i + 1) % n].clone().sub(a).normalize(), k = free[i] ? by : 0; return { d, p: new THREE.Vector2(a.x - d.y * k, a.y + d.x * k) }; });
+  const deck = ring.map((a, i) => {
+    const s = sides[(i + n - 1) % n], t = sides[i], turn = s.d.cross(t.d);
+    // Where two sides run on in one line, the corner just moves with them.
+    if (Math.abs(turn) < 0.12) return t.p.clone();
+    const k = t.p.clone().sub(s.p).cross(t.d) / turn, q = s.p.clone().addScaledVector(s.d, k);
+    return q.distanceTo(a) > by * 4 ? t.p.clone() : q;
+  });
+  // A side that turned around means two slopes met, so that corner stays where it was.
+  for (let again = 0; again < 3; again++) deck.forEach((q, i) => { const j = (i + 1) % n; if (deck[j].clone().sub(q).dot(sides[i].d) < -0.05) { deck[i] = ring[i].clone(); deck[j] = ring[j].clone(); } });
+  return THREE.ShapeUtils.area(deck) < THREE.ShapeUtils.area(ring) * 0.3 ? null : deck;
+}
 const LOOKS = [null, FACADE.glass, FACADE.ribbon, FACADE.plain, FACADE.punched];
 
 /** Gives small, simple, low buildings a pitched tile roof. Typical of the place, not recorded for each building. */
@@ -103,6 +117,23 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
         return [q.x, q.y, top];
       };
       ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length], ta = tip(a), tb = tip(b); face([a.x, a.y, eaves], [b.x, b.y, eaves], tb); face([a.x, a.y, eaves], tb, ta); });
+    } else if (roof === ROOF.mansard) {
+      // Steep on the sides that face a street or courtyard, with nearly flat metal above. Walls shared with a neighbor go straight up.
+      const free = ring.map((_, i) => Math.floor(turn / 2 ** i) % 2 === 0), deck = setBack(ring, free, rise * 0.45);
+      if (deck) {
+        upTo = () => eaves;
+        ring.forEach((a, i) => {
+          const j = (i + 1) % ring.length, b = ring[j], p = deck[i], q = deck[j], len = a.distanceTo(b);
+          if (len < 0.01) return;
+          const out = [(b.y - a.y) / len, 0, (b.x - a.x) / len], n = free[i] ? [out[0] * 0.9, 0.42, out[2] * 0.9] : out;
+          // The lowest attic floor has windows, like the walls under it.
+          for (const [s, up, u] of [[a, eaves, 0], [b, eaves, len], [q, top, len], [a, eaves, 0], [q, top, len], [p, top, 0]] as const) put([s.x, s.y, up], n, u / BAY[facade], free[i] ? up : -1, roofPaint);
+        });
+        for (const t of THREE.ShapeUtils.triangulateShape(deck, [])) for (const i of t) put([deck[i].x, deck[i].y, top], [0, 1, 0], 0, -1, roofPaint);
+      } else {
+        upTo = () => top;
+        for (const t of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of t) put([ring[i].x, ring[i].y, top], [0, 1, 0], 0, -1, roofPaint);
+      }
     } else if (roof === ROOF.dome) {
       const at = (p: THREE.Vector2, k: number): Spot => { const t = (k / 7) * (Math.PI / 2), q = c.clone().lerp(p, Math.cos(t)); return [q.x, q.y, eaves + rise * Math.sin(t)]; };
       for (let k = 0; k < 7; k++) ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; face(at(a, k), at(b, k), at(b, k + 1)); face(at(a, k), at(b, k + 1), at(a, k + 1)); });

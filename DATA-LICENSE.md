@@ -25,6 +25,8 @@ The background music on opencities.dev is not in this repository and is not cove
 - **Boston:** roof outlines and heights from the City of Boston Planning Department ([Buildings with Roof Breaks](https://data.boston.gov/dataset/boston-buildings-with-roof-breaks)), in the public domain under the [PDDL](https://opendatacommons.org/licenses/pddl/1-0/).
 - **New York:** building heights from the NYC Office of Technology and Innovation and trees from NYC Parks. City law (Administrative Code 23-502) publishes them without license requirements or restrictions on use.
 - **Aerial photos elsewhere in the US:** USDA NAIP, public domain. Treetops in parks are found in the same photos, read through Microsoft's Planetary Computer.
+- **France:** building heights and materials from IGN's [BD TOPO](https://geoservices.ign.fr/bdtopo) and aerial photos from [BD ORTHO](https://geoservices.ign.fr/bdortho), under the [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/), cropped, recolored and simplified.
+- **Paris:** trees from the [City of Paris](https://opendata.paris.fr/explore/dataset/les-arbres/), under the ODbL.
 - **Laser scans and US ground heights:** US Geological Survey, public domain.
 - **Ground heights in places made with `npm run new`:** [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), which combines several open sources.
 - **Landmark shapes** in San Francisco, Chicago and London come from the three MIT projects below, changed to fit this map.

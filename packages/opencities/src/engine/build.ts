@@ -232,7 +232,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
   };
   const standing: THREE.BufferGeometry[] = [];
   const ground = groundOf(data.hills), decks = data.decks ?? [];
-  const detail = buildDetail(extras, scene, () => standing, sun, ground, Boolean(data.hills), shadowOf);
+  const detail = buildDetail({ ...extras, town: look.photo }, scene, () => standing, sun, ground, Boolean(data.hills), shadowOf);
   const extra = { defines: detail.defines, uniforms: detail.uniforms };
 
   // Flat layers are painted in order without depth, so they never flicker against each other.

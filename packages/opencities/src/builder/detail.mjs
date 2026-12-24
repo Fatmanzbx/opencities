@@ -71,6 +71,30 @@ function tidy(m, error) {
   return { ...m, triangles: [...list] };
 }
 
+/** Splits long sides, because shade is kept only at corners. Without this, a wall whose corners sit under a ledge goes dark all over. `long` is in meters. */
+export function split(m, long = 5) {
+  const many = m.triangles.length / 3, most = Math.min(MOST, many * 2 + 6000);
+  for (let limit = long; ; limit *= 1.4) {
+    const corners = [...m.corners], middles = new Map(), out = [], stack = [];
+    for (let i = m.triangles.length - 3; i >= 0; i -= 3) stack.push(m.triangles.slice(i, i + 3));
+    const far = (a, b) => length(corners[a].q.map((v, j) => v - corners[b].q[j])) * m.step;
+    // Two triangles that share a side also share its middle, so no gap opens between them.
+    const middle = (a, b) => {
+      const key = a < b ? `${a},${b}` : `${b},${a}`;
+      if (!middles.has(key)) { const [p, r] = [corners[a], corners[b]], sum = p.n.map((v, j) => v + r.n[j]), l = length(sum) || 1; middles.set(key, corners.length); corners.push({ ...p, q: p.q.map((v, j) => Math.round((v + r.q[j]) / 2)), n: sum.map((v) => Math.round((v / l) * 31)) }); }
+      return middles.get(key);
+    };
+    while (stack.length && out.length / 3 + stack.length <= most) {
+      const t = stack.pop(), sides = [0, 1, 2].map((k) => far(t[k], t[(k + 1) % 3])), k = sides.indexOf(Math.max(...sides));
+      if (sides[k] <= limit || corners[t[0]].kind >= PICTURE) { out.push(...t); continue; }
+      const [a, b, c] = [t[k], t[(k + 1) % 3], t[(k + 2) % 3]], n = middle(a, b);
+      stack.push([a, n, c], [n, b, c]);
+    }
+    if (!stack.length) return { ...m, corners, triangles: out };
+    if (limit > 200) return m;
+  }
+}
+
 /** How much of the sky each corner sees, from 96 sides. This is the soft shade under ledges and between columns. */
 function openness({ corners, triangles, low, high, step }) {
   const side = 1400, mid = low.map((v, j) => (v + high[j]) / 2), radius = length(high.map((v, j) => v - low[j])) / 2 + 1, cell = (2 * radius) / side, n = corners.length;
@@ -181,11 +205,11 @@ export async function packNear(s, { sheet, spots }) {
   };
   const whole = weld(s, 0.008);
   let full, error = 0.012;
-  for (; ; error *= 1.7) { const m = tidy(whole, error); if (m.triangles.length / 3 <= MOST || error > 0.3) { full = write(m, await drawn(230 * 1024, 2048), spots); if (full.length <= 580 * 1024 || error > 0.3) break; } }
+  for (; ; error *= 1.7) { const m = split(tidy(whole, error)); if (m.triangles.length / 3 <= MOST || error > 0.3) { full = write(m, await drawn(230 * 1024, 2048), spots); if (full.length <= 580 * 1024 || error > 0.3) break; } }
   // Clock faces and signs stay on phones. A texture over a whole building would keep every triangle, so there it becomes a color.
   const often = new Map();
   s.kind.forEach((k, t) => k >= PICTURE && often.set(s.picture[t], (often.get(s.picture[t]) ?? 0) + 1));
-  const small = write(weld(fewer(unpictured(s, (t) => often.get(s.picture[t]) > 2500), PHONE, 0.3, { colors: 60 }), 0.03), await drawn(90 * 1024, 1024), spots);
+  const small = write(split(weld(fewer(unpictured(s, (t) => often.get(s.picture[t]) > 2500), PHONE, 0.3, { colors: 60 }), 0.03), 7), await drawn(90 * 1024, 1024), spots);
   return { full, small, faces: facesOf(full), smallFaces: facesOf(small) };
 }
 const facesOf = (file) => { const b = gunzipSync(file); return JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString()).faces; };
