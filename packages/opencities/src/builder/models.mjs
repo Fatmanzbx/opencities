@@ -34,5 +34,5 @@ export function placeModel(m, center, ground) {
     const z = up <= low ? Math.min(foot + up, Math.round(10 * ground([px / 5, py / 5])) - 3) : foot + up;
     return [px, z, py].map((v, j) => { const d = v - last[j]; last[j] = v; return d; });
   });
-  return { name: m.id, id: m.building, ...(m.road && { open: true }), foot, corners, faces: m.faces };
+  return { name: m.id, id: m.building, ...(m.near && { near: [Math.round(east), Math.round(north)] }), ...(m.road && { open: true }), foot, corners, faces: m.faces };
 }

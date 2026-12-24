@@ -180,6 +180,19 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     }
   };
   let person: Awaited<ReturnType<typeof explorer>> | null = null;
+  // Landmarks with a detailed version show it when the view comes close. Places without any never load this.
+  let close: ReturnType<typeof import("./near.ts").nearby> | null = null;
+  const closeUp = async () => {
+    const spots = (data.models ?? []).flatMap((m, index) => {
+      if (!m.near || !m.name) return [];
+      const box = new THREE.Box3(), sum = [0, 0, 0];
+      for (let i = 0; i < m.corners.length; i += 3) { for (const j of [0, 1, 2]) sum[j] += m.corners[i + j]; box.expandByPoint(new THREE.Vector3(sum[0] / 10, sum[1] / 10, -sum[2] / 10)); }
+      return [{ index, name: m.name, at: new THREE.Vector3(m.near[0] / 10, m.foot / 10, -m.near[1] / 10), box }];
+    });
+    if (!spots.length) return;
+    const { nearby } = await import("./near.ts");
+    if (!gone()) { close = nearby(spots, `${folder}/near`, city.closeUp, wake); wake(); }
+  };
   const draw = (now: number) => {
     const dt = Math.max(0, Math.min(0.05, (now - before) / 1000 || 0)), follow = still ? 1 : Math.min(1, dt * 9);
     before = now;
@@ -191,6 +204,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     // The highlight fades to an outline, so the building's own colors show.
     glow.material.opacity = still ? 0 : 0.42 * Math.max(0, Math.min(1, 2.2 - (now - chosenAt) / 900));
     edge.material.opacity = still ? 0.6 : Math.max(0.3, Math.min(1, 3 - (now - chosenAt) / 1200));
+    close?.step(renderer, camera);
     renderer.render(city.scene, camera);
     placeTags();
     if ((!still || person) && visible) frame = requestAnimationFrame(draw);
@@ -272,6 +286,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   watch.observe(box);
   resize();
   city.load(renderer, wake);
+  // The city comes first.
+  void closeUp().catch(() => {});
   wake();
   view.style.opacity = "1";
 
@@ -332,6 +348,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       watch.disconnect();
       glow.geometry.dispose();
       edge.geometry.dispose();
+      close?.dispose();
       city.dispose();
       renderer.dispose();
       box.remove();

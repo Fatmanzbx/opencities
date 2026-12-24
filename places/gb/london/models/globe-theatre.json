@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/terminum-labs/boris-bikes/blob/main/src/models/globe_theatre.js",
   "license": "MIT",
+  "near": true,
   "replaces": [
     "w1128027491"
   ],

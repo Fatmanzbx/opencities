@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/terminum-labs/boris-bikes/blob/main/src/models/barbican.js",
   "license": "MIT",
+  "near": true,
   "replaces": [
     "w34038683",
     "w34038684"

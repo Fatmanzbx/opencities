@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/terminum-labs/boris-bikes/blob/main/src/models/london_eye.js",
   "license": "MIT",
+  "near": true,
   "replaces": [
     "w153273222",
     "w1133007198"

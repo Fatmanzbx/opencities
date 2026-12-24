@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/terminum-labs/boris-bikes/blob/main/src/models/westminster_abbey.js",
   "license": "MIT",
+  "near": true,
   "replaces": [
     "w363961396",
     "w979748251"

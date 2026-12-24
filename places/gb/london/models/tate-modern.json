@@ -9,6 +9,7 @@
   ],
   "source": "https://github.com/terminum-labs/boris-bikes/blob/main/src/models/tate_modern.js",
   "license": "MIT",
+  "near": true,
   "replaces": [
     "w447385309"
   ],
