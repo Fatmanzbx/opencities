@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
 const site = process.env.SITE ?? "http://localhost:3517";
+// Trees and sharp photos may also load by tiles. Without them, the whole-place files are expected.
+const { squares: { scenery: tiled } } = await (await fetch(site + "/places/us/philadelphia/place.json")).json();
 const browser = await chromium.launch({ channel: process.env.CHANNEL, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
 try {
   for (const width of [390, 1280]) {
@@ -12,12 +14,12 @@ try {
     page.on("console", (m) => { if (/THREE.WebGLProgram|WebGL: INVALID/.test(m.text())) errors.push(m.text()); });
     page.on("request", (r) => {
       const path = new URL(r.url()).pathname;
-      if (/\/(scene\.json|trees\.bin|(near|mid|far)(-small)?\.webp)$/.test(path)) full.push(path);
+      if ((tiled ? /\/(scene\.json|trees\.bin|(near|mid|far)(-small)?\.webp)$/ : /\/scene\.json$/).test(path)) full.push(path);
     });
     // Exhaust the retries for one aerial image while the rest of the map stays usable.
     const image = "**/near-first.webp";
     let attempts = 0, offline = true;
-    await page.route(image, (route) => {
+    if (tiled) await page.route(image, (route) => {
       attempts++;
       return offline ? route.fulfill({ status: 503 }) : route.continue();
     });
@@ -30,15 +32,17 @@ try {
         window.unmount = mountCity("main", { place: "us/philadelphia", base: "/places", onError: reject, onTileError: (failed) => { window.tileError = failed; }, onReady: (city) => { window.city = city; resolve(); } });
       });
     });
-    await page.waitForFunction(() => window.tileError && city.sceneryStatus().failed.includes("first_0"));
-    assert.equal(attempts, 3);
-    offline = false;
-    await page.evaluate(() => {
-      window.dispatchEvent(new Event("online"));
-      window.dispatchEvent(new Event("online"));
-    });
-    await page.waitForFunction(() => !window.tileError && city.sceneryStatus().active.includes("first_0"));
-    assert.equal(attempts, 4, "reconnecting should heal the missing image once without a click");
+    if (tiled) {
+      await page.waitForFunction(() => window.tileError && city.sceneryStatus().failed.includes("first_0"));
+      assert.equal(attempts, 3);
+      offline = false;
+      await page.evaluate(() => {
+        window.dispatchEvent(new Event("online"));
+        window.dispatchEvent(new Event("online"));
+      });
+      await page.waitForFunction(() => !window.tileError && city.sceneryStatus().active.includes("first_0"));
+      assert.equal(attempts, 4, "reconnecting should heal the missing image once without a click");
+    }
     await page.evaluate(async () => {
       window.player = await city.explore("/avatars", "a");
     });
@@ -52,14 +56,16 @@ try {
       }));
       const { buildings, scenery, terrain, total } = state;
       assert(buildings && buildings.active.length > 0 && buildings.active.length < total, action + " should keep a local set of buildings");
-      assert(scenery?.active.some((k) => k.startsWith("tree_")), "nearby trees should load");
-      const photos = scenery.active.filter((k) => k.startsWith("photo_"));
-      assert(photos.length > 0 && photos.length <= 16, "high resolution tiles should fit the atlas");
-      assert(scenery.bytes <= (width < 700 ? 9 : 12) * 1024 * 1024);
+      if (tiled) {
+        assert(scenery?.active.some((k) => k.startsWith("tree_")), "nearby trees should load");
+        const photos = scenery.active.filter((k) => k.startsWith("photo_"));
+        assert(photos.length > 0 && photos.length <= 16, "high resolution tiles should fit the atlas");
+        assert(scenery.bytes <= (width < 700 ? 9 : 12) * 1024 * 1024);
+      }
       assert(terrain?.fine > 0 && terrain.coarse > 0, "only nearby ground needs full detail");
-      assert.deepEqual([...buildings.failed, ...scenery.failed], []);
+      assert.deepEqual([...buildings.failed, ...(scenery?.failed ?? [])], []);
       assert.deepEqual(full, [], "street mode should not fetch whole-place maps, trees or sharp photos");
-      console.log(width, action, buildings.active.length, "of", total, "building squares,", scenery.active.length, "scenery tiles,", terrain.fine, "fine terrain patches");
+      console.log(width, action, buildings.active.length, "of", total, "building squares,", scenery?.active.length ?? 0, "scenery tiles,", terrain.fine, "fine terrain patches");
       return state;
     };
     const start = await settled("walking");
@@ -82,8 +88,8 @@ try {
     await settled("riding");
     await page.evaluate(() => player.use("coupe", "blue", "/drive/car.bin"));
     await settled("back in car");
-    // A missing trunk at the destination must keep the car on safe ground.
-    const trees = "**/scenery-*/tree_*.bin";
+    // A missing trunk or wall at the destination must keep the car on safe ground.
+    const trees = tiled ? "**/scenery-*/tree_*.bin" : /\/us\/philadelphia\/(squares\/.*|scene)\.json$/;
     let blocked = 0;
     await page.route(trees, (r) => { blocked++; return r.fulfill({ status: 503 }); });
     // Compare inside the jump. The car can coast between browser calls.
@@ -97,13 +103,15 @@ try {
     assert(blocked >= 3);
     await page.waitForFunction(() => window.tileError);
     await page.unroute(trees);
+    // Blocking the squares made the viewer try the whole map, as it should.
+    if (!tiled) full.length = 0;
     await page.evaluate(() => window.dispatchEvent(new Event("online")));
     assert(await page.evaluate(() => window.tileError), "reconnecting must not perform a failed jump for the player");
     assert(await page.evaluate(() => { city.retryTiles(); return player.go(-1800, 1100); }));
     await page.waitForFunction(() => !window.tileError);
     await page.waitForFunction(() => Math.hypot(player.at.x + 1800, player.at.z - 1100) < 200);
     const end = await settled("new neighborhood");
-    for (const layer of ["buildings", "scenery"]) {
+    for (const layer of tiled ? ["buildings", "scenery"] : ["buildings"]) {
       assert(start[layer].active.some((k) => !end[layer].active.includes(k)), layer + " should release distant data");
       assert(end[layer].active.some((k) => !start[layer].active.includes(k)), layer + " should load new data");
     }

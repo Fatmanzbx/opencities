@@ -939,7 +939,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const caster = new THREE.Raycaster();
       caster.setFromCamera(new THREE.Vector2(x, y), camera);
       // Buildings without a map id have nothing to tell, but they still stand in front of others.
-      const hit = pick(caster.ray, [...solids(), ...walls()], city.ground);
+      const hit = pick(caster.ray, [...solids(), ...(streaming ? mapWalls() : walls())], city.ground);
       select(hit?.id || null);
     },
     /** Tints every building by how much is known about it. */

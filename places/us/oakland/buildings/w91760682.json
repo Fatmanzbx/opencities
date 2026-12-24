@@ -28,5 +28,99 @@
       "source": "https://www.oaklandca.gov/Planning-Building/Historic-Preservation/List-of-Designated-Landmarks/Tribune-Tower",
       "checked": "2026-12-24"
     }
-  }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/91760682",
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/98000813_text#page=30"
+  ],
+  "notes": "The outlines come from OpenStreetMap, and the heights of the roof and both wings from the 2021 USGS laser scan. The flagpole, which the scan sees up to about 119 m, is left out. Colors and the single slope of the roof are estimates.",
+  "sections": [
+    {
+      "outline": [
+        [
+          37.8030256,
+          -122.2710238
+        ],
+        [
+          37.8029852,
+          -122.2710522
+        ],
+        [
+          37.8028729,
+          -122.2707623
+        ],
+        [
+          37.8031244,
+          -122.2706031
+        ],
+        [
+          37.8031918,
+          -122.270768
+        ],
+        [
+          37.803057,
+          -122.2708532
+        ],
+        [
+          37.8029762,
+          -122.2709044
+        ]
+      ],
+      "top": 27,
+      "wall": "#b7a48c",
+      "roofColor": "#8d8a84",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          37.803057,
+          -122.2708532
+        ],
+        [
+          37.8031019,
+          -122.2709726
+        ],
+        [
+          37.8030256,
+          -122.2710238
+        ],
+        [
+          37.8029762,
+          -122.2709044
+        ]
+      ],
+      "top": 39,
+      "wall": "#b7a48c",
+      "roofColor": "#8d8a84",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          37.8031918,
+          -122.270768
+        ],
+        [
+          37.8032367,
+          -122.270893
+        ],
+        [
+          37.8031019,
+          -122.2709726
+        ],
+        [
+          37.803057,
+          -122.2708532
+        ]
+      ],
+      "top": 95,
+      "roof": "pointed",
+      "roofHeight": 16,
+      "wall": "#a98d74",
+      "roofColor": "#6f8d80",
+      "windows": "separate"
+    }
+  ]
 }
