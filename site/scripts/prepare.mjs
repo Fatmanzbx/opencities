@@ -23,7 +23,7 @@ for (const country of readdirSync(from, { withFileTypes: true }).filter((d) => d
   for (const who of place.maintainers ?? []) credit(who, place.id, "added");
   for (const kind of ["buildings", "bridges", "businesses"]) for (const x of read(kind)) {
     const p = credit(x.by, place.id, kind), sections = x.sections?.length ?? 0;
-    // The building they shaped in the most detail is drawn on their certificate.
+    // The building they shaped in the most detail is named on their certificate.
     if (kind === "buildings" && sections > (p.best?.sections ?? 0)) p.best = { id: x.id, name: x.name, sections };
   }
   list.push({ id: place.id, name: place.name, region: place.region, country: place.country, kind: place.kind, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, added: place.added, buildings: place.counts?.drawn ?? null, edits: Object.keys(edits.buildings).length + edits.businesses.length });

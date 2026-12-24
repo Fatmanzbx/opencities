@@ -13,7 +13,7 @@ const config: NextConfig = {
   transpilePackages: ["opencities"],
   outputFileTracingRoot: join(import.meta.dirname, ".."),
   // The contributor pages, the certificates and the MCP server read these files when they answer.
-  outputFileTracingIncludes: { "/contributors": CREDITS, "/contributors/**": CREDITS, "/certificates/**": [...CREDITS, "./assets/*.ttf", "../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf", "./public/brand/logo.png", "./public/places/**/edits.json"], "/api/mcp": ["./public/places/index.json", "./public/places/**/facts.json", "./public/places/**/edits.json"] },
+  outputFileTracingIncludes: { "/contributors": CREDITS, "/contributors/**": CREDITS, "/certificates/**": [...CREDITS, "./assets/*.ttf", "../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf", "../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.ttf", "./public/brand/logo.png", "./public/places/**/preview.jpg"], "/api/mcp": ["./public/places/index.json", "./public/places/**/facts.json", "./public/places/**/edits.json"] },
   async headers() {
     return [
       {

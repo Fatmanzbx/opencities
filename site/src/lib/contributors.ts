@@ -4,11 +4,11 @@ import { REPO } from "./brand";
 import { allPlaces } from "./places";
 
 type Kind = "added" | "buildings" | "bridges" | "businesses";
-type Credit = { user: string; places: Record<string, Partial<Record<Kind, number>> & { /** The building they shaped in the most detail. */ best?: { id: string; name: string } }> };
+type Credit = { user: string; places: Record<string, Partial<Record<Kind, number>> & { /** The building they shaped in the most detail. */ best?: { name: string } }> };
 type Pull = { number: number; title: string; merged_at: string | null; user: { login: string; type: string } | null };
 export type Contributor = { user: string; founder: boolean; places: { id: string; name: string; did: string }[]; pulls: { number: number; title: string }[]; certificates: Certificate[] };
 /** One for each place a person put on the map. Someone who improved places has one, and so does the founder. */
-export type Certificate = { user: string; /** Its address after /contributors/ and /certificates/. */ path: string; name: string; title: string; /** What they made, in one short line. */ made: string; /** The same thing said for posts. */ told: string; /** The place it leads to. */ link: string; open: string; /** The building it shows. */ drawing: { place: string; id: string } | null };
+export type Certificate = { user: string; /** Its address after /contributors/ and /certificates/. */ path: string; name: string; title: string; /** What they made, in one short line. */ made: string; /** The same thing said for posts. */ told: string; /** The place it leads to. */ link: string; open: string; /** The place whose 3D picture it shows. */ picture: string | null };
 
 const FOUNDER = REPO.split("/")[3], USER = /^[a-z\d][a-z\d-]{0,38}$/i;
 
@@ -57,7 +57,7 @@ export async function contributors(): Promise<Contributor[]> {
       return {
         // The first place keeps the short address, so links already shared never change.
         user: c.user, path: i && main ? `${c.user}/${main.id}` : c.user, name: main?.name ?? "OpenCities",
-        link: main ? `/${main.id}` : "/", open: main ? `See ${main.name} in 3D` : "Open the map", drawing: best && main ? { place: main.id, id: best.id } : null,
+        link: main ? `/${main.id}` : "/", open: main ? `See ${main.name} in 3D` : "Open the map", picture: main?.picture ? main.id : null,
         title: `${c.user} ${c.founder ? "started OpenCities" : !main ? "helped build OpenCities" : put ? `put ${main.name} on the map` : `improved ${main.name}`}`,
         made: best ? `${best.name}${rest > 0 ? ` and ${rest} more ${rest === 1 ? "building" : "buildings"}` : ""}, in 3D` : other ? `${other}, in 3D` : "The open-source 3D map",
         told: `${c.user} ${c.founder ? "started" : !main ? "helped build" : put ? `put ${main.name} on` : `improved ${main.name} on`} OpenCities, the open-source 3D map.`,
