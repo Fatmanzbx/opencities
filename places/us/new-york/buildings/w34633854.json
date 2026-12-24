@@ -1,0 +1,27 @@
+{
+  "id": "w34633854",
+  "name": "Empire State Building",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 443.2,
+      "source": "https://en.wikipedia.org/wiki/Empire_State_Building",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 102,
+      "source": "https://en.wikipedia.org/wiki/Empire_State_Building",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "1931",
+      "source": "https://en.wikipedia.org/wiki/Empire_State_Building",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "Shreve, Lamb and Harmon",
+      "source": "https://en.wikipedia.org/wiki/Empire_State_Building",
+      "checked": "2026-12-23"
+    }
+  }
+}

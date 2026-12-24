@@ -1,0 +1,80 @@
+{
+  "id": "queensboro-bridge",
+  "name": "Queensboro Bridge",
+  "by": "william-wei-zhu",
+  "type": "truss",
+  "facts": {
+    "height": {
+      "value": 106.7,
+      "source": "https://en.wikipedia.org/wiki/Queensboro_Bridge",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "1909",
+      "source": "https://en.wikipedia.org/wiki/Queensboro_Bridge",
+      "checked": "2026-12-23"
+    }
+  },
+  "deck": 43,
+  "width": 30,
+  "lowest": 14,
+  "color": "#b5aa9a",
+  "legs": 2,
+  "legThickness": 2,
+  "crossbars": [
+    104,
+    88,
+    72
+  ],
+  "braced": true,
+  "towers": [
+    {
+      "at": [
+        40.75888,
+        -73.95913
+      ],
+      "top": 106.7
+    },
+    {
+      "at": [
+        40.75727,
+        -73.95542
+      ],
+      "top": 106.7
+    },
+    {
+      "at": [
+        40.75641,
+        -73.95345
+      ],
+      "top": 106.7
+    },
+    {
+      "at": [
+        40.75507,
+        -73.95036
+      ],
+      "top": 106.7
+    }
+  ],
+  "ends": [
+    [
+      40.75952,
+      -73.9606
+    ],
+    [
+      40.75444,
+      -73.94892
+    ]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1016487159",
+    "https://www.openstreetmap.org/way/1016487155",
+    "https://www.openstreetmap.org/way/1016487154",
+    "https://www.openstreetmap.org/way/1016487157",
+    "https://en.wikipedia.org/wiki/Queensboro_Bridge",
+    "https://commons.wikimedia.org/wiki/File:Queensboro_Bridge_October_2024_006.jpg"
+  ],
+  "notes": "Tower height is the 350 ft that Wikipedia gives. The truss pattern, road height and color are estimated, and the spires are left out.",
+  "towerColor": "#766a60"
+}

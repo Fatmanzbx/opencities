@@ -118,10 +118,10 @@ export function shapeBridge(b, center, heightAt) {
   const beam = (color, half, p, z, q, w) => beams.push([color, half, n1(p[0]), n1(p[1]), n1(z * 2), n1(q[0]), n1(q[1]), n1(w * 2)]);
   const truss = b.type === "truss", half = b.width / 2, tint = b.towerColor ?? b.color;
   for (const t of b.towers) {
-    const p = spot(t.at), legs = b.legs ?? 2, thick = b.legThickness ?? 2;
-    const place = Array.from({ length: legs }, (_, i) => move(p, -half + (b.width * i) / (legs - 1)));
+    const p = spot(t.at), legs = b.legs ?? 2, thick = b.legThickness ?? 2, wide = b.towerWidth ?? b.width;
+    const place = Array.from({ length: legs }, (_, i) => move(p, -wide / 2 + (wide * i) / (legs - 1)));
     for (const q of place) beam(tint, thick, q, -2, q, t.top);
-    for (const z of b.crossbars ?? [t.top - thick]) beam(tint, Math.min(thick, 2.5), place[0], z, place.at(-1), z);
+    for (const z of b.crossbars ?? [t.top - thick]) beam(tint, thick, place[0], z, place.at(-1), z);
     if (b.braced) for (let z = b.deck + 4; z + 14 < t.top; z += 14) { beam(tint, 0.6, place[0], z, place.at(-1), z + 14); beam(tint, 0.6, place.at(-1), z, place[0], z + 14); }
   }
   for (let i = 0; i + 1 < stops.length; i++) {

@@ -73,7 +73,7 @@ export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry
       eye.up.set(0, 0, -1);
       eye.lookAt(0, 0, 0);
       const used = paint.map(({ geometry, color, over }, i) => {
-        // Streets keep to the land, so one that crosses water doesn't paint a causeway.
+        // Streets and parks keep to the land, so one that crosses water doesn't paint a causeway.
         const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color), side: THREE.DoubleSide, depthTest: false, depthWrite: false, ...(over && { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }) });
         const o = new THREE.Mesh(geometry, m);
         o.renderOrder = i;

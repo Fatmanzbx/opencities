@@ -1,0 +1,27 @@
+{
+  "id": "w261499924",
+  "name": "432 Park Avenue",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 425.5,
+      "source": "https://en.wikipedia.org/wiki/432_Park_Avenue",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 85,
+      "source": "https://en.wikipedia.org/wiki/432_Park_Avenue",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "2015",
+      "source": "https://en.wikipedia.org/wiki/432_Park_Avenue",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "Rafael Viñoly",
+      "source": "https://en.wikipedia.org/wiki/432_Park_Avenue",
+      "checked": "2026-12-23"
+    }
+  }
+}

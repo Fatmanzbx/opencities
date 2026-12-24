@@ -1,0 +1,81 @@
+{
+  "id": "us/new-york",
+  "name": "New York",
+  "region": "New York",
+  "country": "United States",
+  "kind": "city",
+  "center": [
+    40.745,
+    -73.986
+  ],
+  "reach": 6000,
+  "population": 8467513,
+  "populationSource": "https://www.openstreetmap.org/relation/175905",
+  "qualifies": "New York has about 8,467,513 people.",
+  "osm": "relation/175905",
+  "wikidata": "Q60",
+  "style": "new-york",
+  "maintainers": [
+    "william-wei-zhu"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "counts": {
+    "mapped": 95584,
+    "drawn": 26000,
+    "recorded": 24790,
+    "floors": 396,
+    "guessed": 814,
+    "sections": 15276,
+    "bridges": 449,
+    "trees": 71042,
+    "mappedTrees": 124029
+  },
+  "relief": 62,
+  "built": "2026-12-24",
+  "view": {
+    "at": [
+      40.75,
+      -73.985
+    ],
+    "facing": 5,
+    "distance": 1250,
+    "rise": 0.13,
+    "lookUp": 190
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "NYC Office of Technology and Innovation, Building Footprints",
+      "license": "No restrictions (NYC Administrative Code 23-502)",
+      "url": "https://data.cityofnewyork.us/d/5zhs-2jue",
+      "used": "Heights of buildings that the map has no height for"
+    },
+    {
+      "name": "NYC Parks, Forestry Tree Points",
+      "license": "No restrictions (NYC Administrative Code 23-502)",
+      "url": "https://data.cityofnewyork.us/d/hn5i-inap",
+      "used": "Positions of trees. Their heights are estimated from the trunk size"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos"
+    }
+  ]
+}

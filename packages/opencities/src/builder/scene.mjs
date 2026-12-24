@@ -169,8 +169,8 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     else if (t.highway && !t.tunnel && t.area !== "yes") { const w = ROADS[t.highway] ?? PATHS[t.highway]; if (t.bridge && t.bridge !== "no" && ROADS[t.highway]) { lifted.push({ width: w, layer: Math.max(1, number(t.layer) ?? 1), line: line(e.geometry) }); continue; } for (const l of clipLine(line(e.geometry), h)) roads.push([w, ...simplify(l, 1.2).flat()]); }
   }
   // Where a river meets the sea the map often draws it twice. The sea already shows outside the land, so only water inside the land is kept.
+  const dry = (land ?? []).map((r) => [boxOf(r), r]), onLand = (q) => !land || dry.some(([b, r]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && inside(q, r));
   if (land) {
-    const dry = land.map((r) => [boxOf(r), r]), onLand = (q) => dry.some(([b, r]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && inside(q, r));
     for (let i = water.length - 1; i >= 0; i--) {
       const [x0, y0, x1, y1] = boxOf(water[i]);
       let all = 0, ashore = 0;
@@ -178,13 +178,12 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
       if (all && ashore < all / 2) water.splice(i, 1);
     }
   }
-  // A river drawn as an area doesn't also need its center line.
-  const wet = water.map((r) => [boxOf(r), r]), isWet = (q) => wet.some(([b, r]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && inside(q, r));
-  const rivers = streams.filter(([, ...l]) => { const m = Math.floor(l.length / 4) * 2, q = [l[m], l[m + 1]]; return !isWet(q) && (!land?.length || land.some((r) => inside(q, r))); });
+  // A river drawn as an area, or one that is part of the sea, doesn't also need its center line.
+  const wet = water.map((r) => [boxOf(r), r]), isWet = (q) => wet.some(([b, r]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && inside(q, r)), wetAt = (q) => isWet(q) || !onLand(q);
+  const rivers = streams.filter(([, ...l]) => { const m = Math.floor(l.length / 4) * 2; return !wetAt([l[m], l[m + 1]]); });
 
   // Bridges. Short ones over land stay painted on the ground, where they look right.
-  const shore = (land ?? []).map((r) => [boxOf(r), r]), on = (list, q) => list.some(([b, r]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && inside(q, r));
-  const wetAt = (q) => isWet(q) || (shore.length > 0 && !on(shore, q)), up = groundFrom(hills);
+  const up = groundFrom(hills);
   const spanOf = joined(lifted), high = lifted.filter((l) => l.line.length > 1 && (spanOf.get(l) > 160 || l.line.some(wetAt)));
   const highs = new Set(high);
   for (const l of lifted) if (!highs.has(l)) for (const c of clipLine(l.line, h)) roads.push([l.width, ...simplify(c, 1.2).flat()]);
@@ -215,7 +214,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
       for (let x = x0; x < x1; x += step) for (let y = y0; y < y1; y += step) {
         n++;
         const q = [Math.round(x + roll(n, 3) * step), Math.round(y + roll(n, 4) * step)];
-        if (inside(q, r) && !taken.has(spot(...q)) && !isWet(q)) trees.push([...q, tall * (0.65 + 0.6 * roll(n, 5))]);
+        if (inside(q, r) && !taken.has(spot(...q)) && !wetAt(q)) trees.push([...q, tall * (0.65 + 0.6 * roll(n, 5))]);
       }
     }
   };

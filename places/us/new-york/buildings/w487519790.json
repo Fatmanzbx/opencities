@@ -1,0 +1,27 @@
+{
+  "id": "w487519790",
+  "name": "30 Rockefeller Plaza",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 259.1,
+      "source": "https://en.wikipedia.org/wiki/30_Rockefeller_Plaza",
+      "checked": "2026-12-23"
+    },
+    "floors": {
+      "value": 66,
+      "source": "https://en.wikipedia.org/wiki/30_Rockefeller_Plaza",
+      "checked": "2026-12-23"
+    },
+    "year": {
+      "value": "1933",
+      "source": "https://en.wikipedia.org/wiki/30_Rockefeller_Plaza",
+      "checked": "2026-12-23"
+    },
+    "architect": {
+      "value": "Raymond Hood",
+      "source": "https://en.wikipedia.org/wiki/30_Rockefeller_Plaza",
+      "checked": "2026-12-23"
+    }
+  }
+}
