@@ -18,7 +18,13 @@ export function Copy({ text, label, fold }: { text: string; label: string; fold?
           {seen ? "Hide the prompt" : "See the prompt"}
         </button>
       )}
-      {seen && <pre tabIndex={0} className="rounded-lg border border-line bg-surface p-5 font-sans text-[17px] leading-relaxed break-words whitespace-pre-wrap">{text}</pre>}
+      {/* Dark and monospaced in both themes, so the prompt never reads as part of the page. */}
+      {seen && (
+        <div className="overflow-hidden rounded-lg border border-[#333] bg-[#0f1113] text-[#ededed]">
+          <p className="label border-b border-[#333] px-4 py-2.5">Prompt</p>
+          <pre tabIndex={0} className="p-4 font-mono text-[15px] leading-[1.65] break-words whitespace-pre-wrap">{text}</pre>
+        </div>
+      )}
     </div>
   );
 }
