@@ -97,7 +97,7 @@ export function Home({ places, id, building, onPlace }: { places: Listed[]; id: 
                 </div>
               </>
             )}
-            {panel === "add" && <ContributePanel place={place} subject={subject} />}
+            {panel === "add" && <ContributePanel subject={subject} />}
             {panel === "use" && <UsePanel place={place} />}
             {panel === "picked" && picked && <PickedPanel picked={picked} place={place} />}
             {panel === "home" && <Footer />}

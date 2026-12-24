@@ -14,7 +14,8 @@ const Prompt = ({ title, text }: { title: string; text: string }) => (
     <Copy label="Copy prompt" text={text} />
   </>
 );
-export const ContributePanel = ({ place, subject }: { place: Listed; subject: string }) => <Prompt title={subject ? `Build ${subject}` : "Contribute to the map"} text={contributePrompt({ place, subject: subject && `add ${subject}` })} />;
+/** Names no city unless someone searched for a missing one, so adding and improving both stay open. */
+export const ContributePanel = ({ subject }: { subject: string }) => <Prompt title={subject ? `Build ${subject}` : "Contribute to the map"} text={contributePrompt({ subject: subject && `add ${subject}` })} />;
 export const UsePanel = ({ place }: { place: Listed }) => <Prompt title="Use in my project" text={usePrompt(place)} />;
 
 const KNOWN = ["Nothing known yet", "Little known", "Several facts known", "Checked by a contributor"];

@@ -16,8 +16,14 @@ Paste this into Claude Code, Codex, Antigravity, Grok Build or any coding agent:
 
 ```text
 Help me contribute to OpenCities, an open-source 3D map of real cities.
-Fork and clone https://github.com/william-wei-zhu/opencities, read AGENTS.md, and run npm install.
-Then ask me what I want to do: add a city or national park, improve a building or area, add a business, fix a mistake, or make the map look better.
+
+Fork and clone https://github.com/william-wei-zhu/opencities, then read AGENTS.md and follow it.
+
+Ask me which one I want to do, and suggest a few ideas for each:
+1. Add a new place: major cities or national parks missing from the map.
+2. Improve a place already on the map: buildings or attractions that need help.
+
+Show me the result before you open a pull request.
 ```
 
 Or click any building on [opencities.dev](https://opencities.dev) to get a prompt for that building.
