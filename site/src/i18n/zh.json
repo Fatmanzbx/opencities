@@ -56,6 +56,8 @@
   "walk.drive": "开车",
   "walk.roam": "步行",
   "walk.space": "空格",
+  "walk.down": "下降",
+  "walk.shift": "Shift",
   "shop.open": "营业至 {time}",
   "shop.closed": "已打烊，{time} 开门",
   "shop.closed.day": "已打烊，{day} {time} 开门",

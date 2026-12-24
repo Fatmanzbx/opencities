@@ -29,7 +29,7 @@ export const WalkButton = ({ place, onClick }: { place: string; onClick: () => v
 /** Choosing a person and an outfit, then walking around the city as them. */
 export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; onStep: (to: "walk" | null) => void }) {
   const { t } = useText(), [person, setPerson] = useState("a"), [outfit, setOutfit] = useState<Outfit>("hoodie"), [state, setState] = useState<"idle" | "loading" | "failed">("idle"), [help, setHelp] = useState(true);
-  const [driving, setDriving] = useState(false), [gliding, setGliding] = useState(false), [car, setCar] = useState<"idle" | "loading" | "failed">("idle");
+  const [driving, setDriving] = useState(false), [gliding, setGliding] = useState(false), [high, setHigh] = useState(false), [diving, setDiving] = useState(false), [car, setCar] = useState<"idle" | "loading" | "failed">("idle");
   const [big, setBig] = useState(false), bigNow = useRef(big);
   const [shop, setShop] = useState<ShopCard | null>(null), shopNow = useRef(shop);
   bigNow.current = big; shopNow.current = shop;
@@ -51,7 +51,7 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
       const walker = await city.current?.explore(FOLDER, a);
       if (!walker) return setState("failed");
       me.current = walker;
-      walker.watch((now) => { setDriving(now.driving); setGliding(now.gliding); });
+      walker.watch((now) => { setDriving(now.driving); setGliding(now.gliding); setHigh(now.high); setDiving(now.diving); });
       done.current("walk");
     } catch { setState("failed"); }
   };
@@ -74,9 +74,9 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
       if (e.code === "Space" && e.target instanceof HTMLButtonElement) return;
       const once = { Space: () => me.current?.jump(), KeyG: () => me.current?.glide(), KeyF: () => void swapNow.current() }[e.code];
       if (once) { e.preventDefault(); if (!e.repeat) once(); }
-      if (KEYS[e.code]) { e.preventDefault(); me.current?.held.add(KEYS[e.code]); setHelp(false); }
+      if (KEYS[e.code]) { e.preventDefault(); me.current?.held.add(KEYS[e.code]); if (KEYS[e.code] === "fast" && !e.repeat) me.current?.dive(true); setHelp(false); }
     };
-    const up = (e: KeyboardEvent) => { if (KEYS[e.code]) me.current?.held.delete(KEYS[e.code]); }, stop = () => me.current?.held.clear();
+    const up = (e: KeyboardEvent) => { if (KEYS[e.code]) me.current?.held.delete(KEYS[e.code]); if (KEYS[e.code] === "fast") me.current?.dive(false); }, stop = () => { me.current?.held.clear(); me.current?.dive(false); };
     addEventListener("keydown", down); addEventListener("keyup", up); addEventListener("blur", stop);
     return () => { removeEventListener("keydown", leave); removeEventListener("keydown", down); removeEventListener("keyup", up); removeEventListener("blur", stop); };
   }, [step]);
@@ -130,7 +130,9 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
       <SmallMap city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
       {shop && !big && <Shop key={shop.id} shop={shop} onClose={() => { setShop(null); area.current?.focus({ preventScroll: true }); }} />}
       {!big && <Stick onMove={(x, y) => me.current?.push(x, y)} />}
-      {!big && <div role="group" aria-label={t("walk.moves")} className="absolute right-3 bottom-12 grid grid-cols-[repeat(3,auto)] gap-2 pointer-coarse:right-4 pointer-coarse:bottom-14 pointer-coarse:grid-cols-2">
+      {!big && <div role="group" aria-label={t("walk.moves")} className="absolute right-3 bottom-12 flex gap-2 pointer-coarse:right-4 pointer-coarse:bottom-14 pointer-coarse:grid pointer-coarse:grid-cols-2">
+        {/* First, so the other buttons stay where they are when it comes and goes. */}
+        {high && <Move name={t("walk.down")} hint={t("walk.shift")} wide on={diving} onPress={() => me.current?.dive(true)} onRelease={() => me.current?.dive(false)} icon="M12 5v14M5.500 12.500 12 19l6.500-6.500" />}
         <Move name={t(driving ? "walk.roam" : "walk.drive")} hint="F" busy={car === "loading"} onPress={swap} icon={driving ? PERSON : CAR} />
         <Move name={t("walk.glide")} hint="G" on={gliding} onPress={() => me.current?.glide()} icon="M2 15c2.500-6.500 7.500-7.500 10-1.500 2.500-6 7.500-5 10 1.500-2.700-2.300-6-2.500-10 1-4-3.500-7.300-3.300-10-1Z" />
         <Move name={t("walk.jump")} hint={t("walk.space")} wide onPress={() => me.current?.jump()} icon="M12 19V5M5.500 11.500 12 5l6.500 6.500" />
@@ -140,10 +142,10 @@ export function Walk({ city, ready, step, onStep }: { city: RefObject<CityView |
   );
 }
 
-/** One way to move. It acts as soon as it is pressed, and keeps the keyboard with the city, so Space still jumps after a click. */
-function Move({ name, hint, icon, on, wide, busy, onPress }: { name: string; hint: string; icon: string; on?: boolean; wide?: boolean; busy?: boolean; onPress: () => void }) {
+/** One way to move. It acts as soon as it is pressed, or for as long as it is held if it has `onRelease`, and keeps the keyboard with the city, so Space still jumps after a click. */
+function Move({ name, hint, icon, on, wide, busy, onPress, onRelease }: { name: string; hint: string; icon: string; on?: boolean; wide?: boolean; busy?: boolean; onPress: () => void; onRelease?: () => void }) {
   return (
-    <button aria-pressed={on} disabled={busy} onMouseDown={(e) => e.preventDefault()} onPointerDown={(e) => { if (e.button === 0) onPress(); }} onKeyDown={(e) => { if (!e.repeat && (e.code === "Enter" || e.code === "Space")) { e.preventDefault(); onPress(); } }} onContextMenu={(e) => e.preventDefault()}
+    <button aria-pressed={on} disabled={busy} onMouseDown={(e) => e.preventDefault()} onPointerDown={(e) => { if (e.button !== 0) return; if (onRelease) e.currentTarget.setPointerCapture(e.pointerId); onPress(); }} onPointerUp={onRelease} onPointerCancel={onRelease} onKeyUp={onRelease} onBlur={onRelease} onKeyDown={(e) => { if (!e.repeat && (e.code === "Enter" || e.code === "Space")) { e.preventDefault(); onPress(); } }} onContextMenu={(e) => e.preventDefault()}
       className={`flex min-h-12 touch-manipulation items-center justify-center gap-2 rounded-lg px-3.5 text-[15px] font-medium select-none disabled:opacity-60 pointer-coarse:min-h-15 pointer-coarse:min-w-19 pointer-coarse:flex-col pointer-coarse:gap-0.5 pointer-coarse:px-2 pointer-coarse:text-[13px] ${wide ? "pointer-coarse:col-span-2 pointer-coarse:min-h-17" : ""} ${on ? "bg-[#f3c56b] text-black" : "glass"}`}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={busy ? "animate-pulse" : ""} aria-hidden><path d={icon} /></svg>
       {name}

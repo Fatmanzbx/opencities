@@ -56,6 +56,8 @@
   "walk.drive": "Conduire",
   "walk.roam": "Marcher",
   "walk.space": "Espace",
+  "walk.down": "Descendre",
+  "walk.shift": "Maj",
   "shop.open": "Ouvert jusqu’à {time}",
   "shop.closed": "Fermé, ouvre à {time}",
   "shop.closed.day": "Fermé, ouvre {day} à {time}",

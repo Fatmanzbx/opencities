@@ -56,6 +56,8 @@
   "walk.drive": "Drive",
   "walk.roam": "Walk",
   "walk.space": "Space",
+  "walk.down": "Down",
+  "walk.shift": "Shift",
   "shop.open": "Open until {time}",
   "shop.closed": "Closed, opens at {time}",
   "shop.closed.day": "Closed, opens {day} at {time}",

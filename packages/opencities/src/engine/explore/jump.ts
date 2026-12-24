@@ -7,7 +7,7 @@ export const CEILING = 1000;
 /** How quickly people come down, in meters per second, every second. */
 export const FALL = 13.5;
 
-/** Gliding, in meters per second: almost level, so people cross a whole city. `nose` goes from -1, slow, to 1, fast. Letting go is the way down. */
+/** Gliding, in meters per second: almost level, so people cross a whole city. `nose` goes from -1, slow, to 1, fast. Letting go falls, and diving is the quick way down. */
 export const glideOf = (nose: number) => nose > 0 ? { ahead: 50 + 35 * nose, sink: 0.5 + 0.7 * nose } : { ahead: 50 + 25 * nose, sink: 0.5 + 0.2 * nose };
 
 /** How high n jumps in a row go. The first three add the same height, and each later one adds 10 meters more than the one before. */
@@ -18,3 +18,8 @@ export const launch = (up: number, n: number) => {
   const last = reachOf(JUMPS), to = n <= JUMPS ? reachOf(n) : Math.max(last, up + last - reachOf(JUMPS - 1));
   return Math.sqrt(2 * FALL * Math.max(0.1, Math.min(CEILING - up, Math.max(HIGH / 5, to - up))));
 };
+
+/** How fast diving comes down, in meters per second. From the ceiling it takes about ten seconds. */
+export const DIVE = 100;
+/** The speed up or down after diving for a moment. Someone who already falls faster just keeps falling. */
+export const diveOf = (rising: number, dt: number) => rising > -DIVE ? rising + (-DIVE - rising) * Math.min(1, dt * 3) : rising - FALL * dt;

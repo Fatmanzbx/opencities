@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CEILING, FALL, glideOf, HIGH, JUMPS, launch, reachOf } from "../src/engine/explore/jump.ts";
+import { CEILING, DIVE, diveOf, FALL, glideOf, HIGH, JUMPS, launch, reachOf } from "../src/engine/explore/jump.ts";
 
 test("every jump reaches its full height, whenever it is pressed", () => {
   for (const wait of [0.2, 1, 1.9, 3]) {
@@ -31,4 +31,14 @@ test("jumps never run out, even for someone who has fallen a long way, and stop 
   let y = 0;
   for (let n = 1; n < 300; n++) y = top(y, n);
   assert.ok(y > CEILING - 1 && y < CEILING + 40, `reached ${y}`);
+});
+
+test("diving comes down from the ceiling in about ten seconds, and never slows a faster fall", () => {
+  let y = CEILING, rising = -0.5, time = 0;
+  while (y > 0) { rising = diveOf(rising, 1 / 60); y += rising / 60; time += 1 / 60; assert.ok(rising >= -DIVE); }
+  assert.ok(time > 8 && time < 13, `${time}`);
+  assert.ok(diveOf(-150, 1 / 60) < -150);
+  // Also on the way up.
+  let up = 40; for (let i = 0; i < 30; i++) up = diveOf(up, 1 / 60);
+  assert.ok(up < 0, `${up}`);
 });

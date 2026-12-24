@@ -56,6 +56,8 @@
   "walk.drive": "運転",
   "walk.roam": "歩く",
   "walk.space": "スペース",
+  "walk.down": "下降",
+  "walk.shift": "Shift",
   "shop.open": "営業中、{time}まで",
   "shop.closed": "営業時間外、{time}に開店",
   "shop.closed.day": "営業時間外、{day} {time}に開店",

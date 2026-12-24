@@ -8,7 +8,7 @@ import { type Car, loadCar } from "./car.ts";
 import { worldOf } from "./collide.ts";
 import { roofsOf } from "./roofs.ts";
 import { driveOf } from "./drive.ts";
-import { FALL, glideOf, launch } from "./jump.ts";
+import { diveOf, FALL, glideOf, launch } from "./jump.ts";
 import { postsOf } from "./posts.ts";
 import { roadsOf } from "./roads.ts";
 import { type ShopFile, shopsOf } from "./shops.ts";
@@ -21,7 +21,7 @@ type Setting = { city: ReturnType<typeof buildCity>; solids: Solid[]; decks: Dec
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean };
 const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
 /** What someone is doing, for the buttons on the screen. */
-export type Doing = { driving: boolean; gliding: boolean };
+export type Doing = { driving: boolean; gliding: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean };
 
 /** Someone in the city, on foot or in a car, seen from behind. */
 export async function explorer({ city, renderer, solids, decks, green, roads, reach, shops: file, spot, left }: Setting, folder: string, name: string, start: Start) {
@@ -31,8 +31,10 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
   let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, soaring = false, above = 0, close = 0, jumps = 0, from = 0, speed = 1, sideways = 0, forward = 0;
   /** `wings` is on from the moment someone asks to glide until they land or ask again. */
+  /** `high` is on from well above the ground until landing. `diving` is on while someone asks to come down. */
+  let high = false, diving = false;
   let wings = false, driving = false, car: Car | null = null, coming: Promise<Car> | null = null, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
-  const drive = driveOf(world), say = () => tell({ driving, gliding: wings });
+  const drive = driveOf(world), say = () => tell({ driving, gliding: wings, high, diving });
   /** Puts the person beside the nearest street or on the nearest bridge, never inside a building. */
   const go = (px: number, pz: number, exact = false) => {
     const side = exact ? null : streetNear(roads, decks, px, pz, driving ? { left, facing: yaw } : undefined), facing = yaw;
@@ -48,6 +50,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
   const jump = () => {
     if (!air) { from = at.y; jumps = 0; }
     jumps++;
+    diving = false;
     rising = speed = launch(at.y - from, jumps);
     air = true;
     if (driving) car!.jump(jumps > 1 ? 1 : 0);
@@ -81,6 +84,8 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       if (wings && at.y - world.floor(at.x, at.y, at.z) < 6) jump();
       say();
     },
+    /** Comes down fast for as long as it is on, falling or gliding. It does nothing on the ground, so holding the key to run doesn't cut a jump short. */
+    dive(on: boolean) { const to = on && air; if (to !== diving) { diving = to; say(); } },
     /** Changes between walking and driving, right where someone is. The car is loaded the first time. */
     async drive(url: string) {
       if (!driving && !car) {
@@ -116,7 +121,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       if (!planted) { const list = city.trees(); if (list) { things.plant(list); planted = true; } }
       // Only traffic that could be reached in this step.
       things.drive(city.cars.filter((c) => Math.abs(c.x - at.x) < 14 && Math.abs(c.z - at.z) < 14));
-      const ahead = Number(held.has("up")) - Number(held.has("down")) + forward, side = Number(held.has("right")) - Number(held.has("left")) + sideways, gliding = air && wings && rising < 3 && (soaring || at.y - world.floor(at.x, at.y, at.z) > 4), going = !gliding && !driving && Math.hypot(ahead, side) > 0.15, fast = held.has("fast") || Math.hypot(sideways, forward) > 0.92 ? RUN : WALK;
+      const ahead = Number(held.has("up")) - Number(held.has("down")) + forward, side = Number(held.has("right")) - Number(held.has("left")) + sideways, gliding = air && wings && rising < 3 && (soaring || at.y - world.floor(at.x, at.y, at.z) > 4), going = !gliding && !driving && Math.hypot(ahead, side) > 0.15, fast = (held.has("fast") && !diving) || Math.hypot(sideways, forward) > 0.92 ? RUN : WALK;
       if (going) {
         const way = Math.atan2(-Math.sin(yaw) * ahead + Math.cos(yaw) * side, -Math.cos(yaw) * ahead - Math.sin(yaw) * side), off = Math.atan2(Math.sin(way - turn), Math.cos(way - turn));
         turn += off * Math.min(1, dt * 12);
@@ -125,7 +130,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
         for (let i = 0; i < n; i++) { at.x += (Math.sin(way) * fast * dt) / n; at.z += (Math.cos(way) * fast * dt) / n; world.push(at, RADIUS, TALL); }
         at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
       }
-      const boost = driving && !gliding && held.has("fast") && ahead > 0;
+      const boost = driving && !gliding && !diving && held.has("fast") && ahead > 0;
       if (driving && !gliding) turn = drive.step(at, turn, dt, { gas: Math.max(-1, Math.min(1, ahead)), steer: Math.max(-1, Math.min(1, side)), boost, air });
       soaring = gliding;
       if (gliding) {
@@ -134,7 +139,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
         yaw -= side * 1.1 * dt;
         const off = yaw + Math.PI - turn, n = Math.ceil((pace * dt) / 0.25);
         turn += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 6);
-        rising += (-sink - rising) * Math.min(1, dt * 5);
+        if (!diving) rising += (-sink - rising) * Math.min(1, dt * 5);
         for (let i = 0; i < n; i++) { at.x -= (Math.sin(yaw) * pace * dt) / n; at.z -= (Math.cos(yaw) * pace * dt) / n; if (driving) drive.settle(at, turn); else world.push(at, RADIUS, TALL); }
         // The car keeps this speed when it stops gliding.
         if (driving) drive.set(pace, turn);
@@ -146,8 +151,10 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
       const floor = driving ? drive.floor(at, turn) : world.floor(at.x, at.y, at.z);
       // Small drops, such as a slope, are walked down instead of fallen.
       if (!air && at.y > floor + 0.5) { air = true; from = at.y; jumps = 0; speed = 1; }
-      if (air) { if (!gliding) rising -= FALL * dt; at.y += rising * dt; if (rising <= 0 && at.y <= floor) { at.y = floor; air = false; if (driving) car!.land(-rising); else if (!going) avatar.land(); if (wings) { wings = false; say(); } } } else at.y = floor;
+      if (air) { if (diving) rising = diveOf(rising, dt); else if (!gliding) rising -= FALL * dt; at.y += rising * dt; if (rising <= 0 && at.y <= floor) { at.y = floor; air = false; if (driving) car!.land(-rising); else if (!going) avatar.land(); if (wings) { wings = false; say(); } } } else at.y = floor;
       if (!air) rising = 0;
+      const up = air && (high || at.y - floor > 8);
+      if (up !== high || (diving && !air)) { high = up; diving &&= air; say(); }
       if (driving) {
         const ground = (o: number) => world.floor(at.x + Math.sin(turn) * o, at.y, at.z + Math.cos(turn) * o), rise = ground(1.4) - ground(-1.4);
         car!.pose(dt, { x: at.x, y: at.y, z: at.z, heading: turn, speed: drive.along(turn), wheel: gliding ? -side * 0.4 : drive.wheel, slope: Math.abs(rise) > 1.6 ? 0 : Math.atan(rise / 2.8), high: at.y - floor, air, gliding, boost, rising });
