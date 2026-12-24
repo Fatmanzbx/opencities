@@ -24,7 +24,10 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   const [picked, setPicked] = useState<Picked | null>(null), exploring = page === "explore", panel = page === "contribute" ? "add" : page === "use" ? "use" : picked ? "picked" : "home";
   // What someone searched for stays out of the address. A crafted link could otherwise put words into the prompt people copy.
   const [subject, setSubject] = useState("");
-  const [state, setState] = useState<"loading" | "ready" | string>("loading");
+  const [load, setLoad] = useState<{ id: string; state: "loading" | "ready" | "failed" | "no3d"; tileError: boolean }>({ id, state: "loading", tileError: false });
+  const state = load.id === id ? load.state : "loading", tileError = state === "ready" && load.tileError;
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => { setLoad({ id, state: "loading", tileError: false }); setAttempt((n) => n + 1); };
   const box = useRef<HTMLDivElement>(null), side = useRef<HTMLDivElement>(null), city = useRef<CityView | null>(null), wanted = useRef(building), changed = useRef(onGo), had = useRef(false);
   const [full, setFull] = useState(false), [height, setHeight] = useState<Height>("open"), [rising, setRising] = useState(false), [width, setWidth] = useState(WIDTH), [open, setOpen] = useState(true);
   // The weather and time of day stay the same from one city to the next.
@@ -68,12 +71,15 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
 
   useEffect(() => {
     if (!seen) return;
-    setState("loading");
+    let active = true;
+    setLoad({ id, state: "loading", tileError: false });
     const remove = mountCity(box.current!, {
       place: id, base: "/places", label: said.current,
-      onReady: (c) => { city.current = c; setState("ready"); if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
-      onError: (e) => setState(e.message),
+      onReady: (c) => { if (!active) return; city.current = c; setLoad((l) => ({ ...l, state: "ready" })); if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
+      onError: (e) => { if (active) setLoad({ id, state: /3D/.test(e.message) ? "no3d" : "failed", tileError: false }); },
+      onTileError: (failed) => { if (active) setLoad((l) => ({ ...l, tileError: failed })); },
       onPick: (p) => {
+        if (!active) return;
         setPicked(p);
         // Clicking empty ground changes the page only if it closes a building.
         if (p || had.current) changed.current(id, { building: p && p.type !== "business" ? p.id : undefined });
@@ -81,8 +87,8 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
         if (p) reveal();
       },
     });
-    return () => { city.current = null; remove(); };
-  }, [id, seen, reveal]);
+    return () => { active = false; city.current = null; remove(); };
+  }, [id, seen, reveal, attempt]);
 
   /** Opens a page, or the city itself. */
   const show = useCallback((to?: Page) => { city.current?.select(null); side.current?.scrollTo(0, 0); onGo(id, { page: to }); }, [id, onGo]);
@@ -139,8 +145,15 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
           {/* Hidden while exploring, so only one 3D view runs at a time. */}
           <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={exploring ? "hidden" : "absolute inset-0"} />
           {walk && <Walk key={id} city={city} ready={state === "ready"} step={walk} onStep={stroll} />}
-          {hint === "shown" && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
-          {state !== "ready" && <p role="status" className="absolute inset-x-6 top-1/2 label text-center text-white">{state === "loading" ? t("map.loading", { place: place.name }) : /3D/.test(state) ? t("map.no3d") : t("map.failed", { place: place.name })}</p>}
+          {hint === "shown" && !tileError && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
+          {state !== "ready" && <div className="pointer-events-none absolute inset-x-6 top-1/2 grid justify-items-center gap-2 text-center text-white">
+            <p role="status" className="label">{state === "no3d" ? t("map.no3d") : t(state === "loading" ? "map.loading" : "map.failed", { place: place.name })}</p>
+            {state === "failed" && <button type="button" onClick={retry} className="pointer-events-auto min-h-11 glass rounded-lg px-4 text-[15px] font-medium">{t("map.retry")}</button>}
+          </div>}
+          {tileError && <div className="absolute inset-x-3 bottom-7 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-2 glass rounded-lg pl-3">
+            <p role="status" className="label">{t("map.tilesFailed")}</p>
+            <button type="button" onClick={() => city.current?.retryTiles()} className="min-h-11 rounded-r-lg px-3 text-[15px] font-medium underline">{t("map.retry")}</button>
+          </div>}
           <button hidden={walk === "walk"} onClick={() => show("explore")} aria-label={t("map.choose", { place: place.name, where: where(place) })} className="absolute top-3 left-3 flex [&[hidden]]:hidden max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
             <span className="max-lg:hidden"><Ball /></span>
             <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>

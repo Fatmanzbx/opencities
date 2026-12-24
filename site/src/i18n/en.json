@@ -19,6 +19,8 @@
   "search.build": "Build it",
   "map.loading": "Loading {place}...",
   "map.failed": "{place} could not be loaded.",
+  "map.tilesFailed": "Some map details could not be loaded.",
+  "map.retry": "Retry",
   "map.no3d": "This browser can't show 3D. Try turning on hardware acceleration.",
   "map.label": "3D map of {place}. Arrow keys move, Shift with arrows turns and tilts, plus and minus zoom.",
   "map.choose": "{place}, {where}. Choose another place",

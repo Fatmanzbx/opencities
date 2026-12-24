@@ -19,6 +19,8 @@
   "search.build": "만들기",
   "map.loading": "{place} 불러오는 중...",
   "map.failed": "지도를 불러오지 못했습니다: {place}",
+  "map.tilesFailed": "일부 지도 정보를 불러올 수 없습니다.",
+  "map.retry": "다시 시도",
   "map.no3d": "이 브라우저에서는 3D를 표시할 수 없습니다. 하드웨어 가속을 켜 보세요.",
   "map.label": "{place} 3D 지도. 화살표 키로 이동하고, Shift와 화살표 키로 회전하거나 기울이고, 더하기와 빼기 키로 확대하거나 축소합니다.",
   "map.choose": "{place}, {where}. 다른 장소 선택",

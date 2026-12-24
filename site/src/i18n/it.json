@@ -19,6 +19,8 @@
   "search.build": "Costruisci",
   "map.loading": "Caricamento di {place}...",
   "map.failed": "Impossibile caricare {place}.",
+  "map.tilesFailed": "Impossibile caricare alcuni dettagli della mappa.",
+  "map.retry": "Riprova",
   "map.no3d": "Questo browser non può mostrare il 3D. Prova ad attivare l'accelerazione hardware.",
   "map.label": "Mappa 3D di {place}. Le frecce spostano la mappa, Maiusc con le frecce la ruota e la inclina, più e meno regolano lo zoom.",
   "map.choose": "{place}, {where}. Scegli un altro luogo",
