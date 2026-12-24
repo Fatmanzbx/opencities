@@ -29,6 +29,7 @@ What we have learned so far about building cities, towns and national parks, and
   - A small, low roof beside a tower can pick up the tower's height. Compare the highest points with the middle ones.
   - Boats, bridge cables and the sides of raised highways are sometimes marked as plants, which puts trees in the harbor and on the road.
   - Some areas are left out on purpose. Washington's scan has gaps around the White House and the Capitol.
+  - **Check what the survey labels.** In Philadelphia, the [2015 Delaware Valley survey](https://www.fisheries.noaa.gov/inport/item/60138) has ground and bridge points but no points marked as roofs or vegetation in Center City. Save the original `trees.bin` and tree count before measuring. If the result reports zero buildings measured and zero trees, keep the original trees and describe which heights actually came from the scan in `place.json`. Check the collection date too. This survey's file name ends in 2017.
 
 - **Compare two sources before you trust either.** Boston publishes its own roof heights, and 95% of them are within 1 m of the scan. Where they differ by a lot, one of them is usually older than the building.
 - **Use the city's own file.** New York publishes a roof height for every building, and `builder/records.mjs` uses it where the map has none. It supplied Citigroup Center, 383 Madison Avenue and others that would have been guesses. Add your city there if it publishes heights that anyone may use.

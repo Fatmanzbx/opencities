@@ -1,0 +1,106 @@
+{
+  "id": "us/philadelphia",
+  "name": "Philadelphia",
+  "region": "Pennsylvania",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "费城",
+      "region": "宾夕法尼亚"
+    },
+    "es": {
+      "name": "Filadelfia",
+      "region": "Pensilvania"
+    },
+    "fr": {
+      "name": "Philadelphie",
+      "region": "Pennsylvanie"
+    },
+    "ja": {
+      "name": "フィラデルフィア",
+      "region": "ペンシルベニア州"
+    }
+  },
+  "kind": "city",
+  "center": [
+    39.95244,
+    -75.16358
+  ],
+  "reach": 3000,
+  "population": 1603797,
+  "populationSource": "https://www.openstreetmap.org/relation/188022",
+  "qualifies": "Philadelphia has about 1,603,797 people.",
+  "osm": "relation/188022",
+  "wikidata": "Q1345",
+  "style": "washington",
+  "maintainers": [
+    "Grimnoth"
+  ],
+  "photos": [
+    600,
+    1380,
+    3150
+  ],
+  "counts": {
+    "mapped": 84015,
+    "drawn": 26000,
+    "recorded": 19611,
+    "floors": 2152,
+    "guessed": 4237,
+    "sections": 1278,
+    "bridges": 626,
+    "trees": 20038,
+    "mappedTrees": 2332,
+    "canopy": 17706,
+    "measured": 0,
+    "notMeasured": 25826
+  },
+  "relief": 33,
+  "built": "2026-12-24",
+  "added": "2026-12-24",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.fisheries.noaa.gov/inport/item/60138",
+      "used": "Ground and bridge heights from the 2015 Delaware Valley lidar survey"
+    }
+  ],
+  "measured": "2026-12-24",
+  "heights": "Building heights from OpenStreetMap, floor counts or estimates. The 2015 Delaware Valley survey supplied ground and bridge heights but no classified roofs.",
+  "view": {
+    "at": [
+      39.9528,
+      -75.16565
+    ],
+    "facing": 299,
+    "distance": 1010,
+    "rise": 0.33,
+    "lookUp": 40
+  },
+  "walk": {
+    "at": [
+      39.95003,
+      -75.14979
+    ],
+    "facing": 189
+  }
+}
