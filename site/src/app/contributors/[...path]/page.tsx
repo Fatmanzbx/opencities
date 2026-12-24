@@ -26,10 +26,8 @@ export default async function Certificate(props: Props) {
         <h1 className="sr-only">{w.title}</h1>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/certificates/${w.path}.jpg`} alt={`Certificate for ${w.user}. ${w.title}. ${w.made}.`} width={1200} height={630} className="h-auto w-full rounded-lg bg-[#faf7f0] shadow-[0_1px_2px_rgb(0_0_0/.12),0_18px_50px_-12px_rgb(0_0_0/.35)]" />
-        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-2.5 pt-2">
-          <ShareCertificate page={`${SITE}/contributors/${w.path}`} image={`/certificates/${w.path}.jpg`} title={w.title} text={w.told} />
-          <Link href={w.link} {...out} className="flex min-h-12 items-center justify-center rounded-lg border border-line px-5 font-semibold hover:border-ink max-sm:w-full">{w.open}</Link>
-        </div>
+        <Link href={w.link} {...out} className="mt-2 flex min-h-16 items-center justify-center gap-3 rounded-lg bg-[#f3c56b] px-6 py-3 text-center text-xl font-semibold text-black hover:brightness-105 sm:min-h-18 sm:text-2xl">{w.open}<span aria-hidden>→</span></Link>
+        <ShareCertificate page={`${SITE}/contributors/${w.path}`} image={`/certificates/${w.path}.jpg`} title={w.title} text={w.told} />
         <Footer />
       </main>
     </>
