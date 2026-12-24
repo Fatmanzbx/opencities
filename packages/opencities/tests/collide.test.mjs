@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { streetNear } from "../src/engine/explore/street-near.ts";
+import { worldOf } from "../src/engine/explore/collide.ts";
+
+/** A 20 meter square building with its middle at 0, 0. Outlines are east and north. */
+const box = (low, high, r = 10) => ({ id: "w1", low, high, ring: [[-r, -r], [r, -r], [r, r], [-r, r]].map(([x, y]) => ({ x, y })), box: { min: { x: -r, y: low, z: -r }, max: { x: r, y: high, z: r } } });
+
+test("a wall stops someone, who slides along it", () => {
+  const world = worldOf([box(0, 30)], () => 0, []), at = { x: -14, y: 0, z: 0 };
+  for (let i = 0; i < 100; i++) { at.x += 0.1; at.z += 0.05; world.push(at, 0.35, 1.8); }
+  assert.ok(Math.abs(at.x + 10.35) < 0.01, `stopped at ${at.x}`);
+  assert.ok(at.z > 4.9);
+});
+test("someone who starts inside a building is moved out", () => {
+  const world = worldOf([box(0, 30)], () => 0, []), at = { x: 8, y: 0, z: 1 };
+  world.push(at, 0.35, 1.8);
+  assert.ok(at.x >= 10.3);
+});
+test("people walk under something high, and stand on a roof", () => {
+  const under = worldOf([box(6, 30)], () => 0, []), at = { x: 0, y: 0, z: 0 };
+  assert.equal(under.push(at, 0.35, 1.8), false);
+  const roof = worldOf([box(0, 30)], () => 0, []);
+  assert.equal(roof.floor(0, 30.2, 0), 30);
+  assert.equal(roof.floor(0, 0, 0), 0);
+});
+test("a bridge holds someone on it, and not someone below it", () => {
+  // Data is in half meters: a flat road 10 meters up, going east.
+  const world = worldOf([], () => 0, [[8, -200, 0, 20, 200, 0, 20]]);
+  assert.equal(world.floor(0, 10, 0), 10);
+  assert.equal(world.floor(0, 0, 0), 0);
+  assert.equal(world.floor(0, 10, 30), 0);
+});
+test("a hill carries someone up", () => {
+  const world = worldOf([], (x) => x * 0.2, []);
+  assert.equal(world.floor(10, 1.9, 0), 2);
+});
+test("choosing a spot leads to the sidewalk of the nearest street, or onto a bridge", () => {
+  // A street going north at 0, 0, and a bridge going east 100 meters north of it, 10 meters up.
+  const roads = [[10, 0, -100, 0, 100]], decks = [[10, -400, 200, 20, 400, 200, 20]];
+  const street = streetNear(roads, decks, 8, 5), bridge = streetNear(roads, decks, 90, -95);
+  assert.ok(Math.abs(Math.abs(street.x) - 6.6) < 1e-6 && street.z === 5 && street.y === undefined);
+  assert.equal(bridge.y, 10);
+  assert.ok(Math.abs(bridge.z + 100) < 5);
+});

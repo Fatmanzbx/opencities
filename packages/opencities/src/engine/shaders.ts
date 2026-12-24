@@ -478,10 +478,66 @@ export const shadowFragment = /* glsl */ `
   void main() { gl_FragColor = vec4(vec3(0.13, 0.16, 0.24) * uGround, uDark * (1.0 - uStorm * 0.8) * (1.0 - smoothstep(uFar * 0.4, uFar, vDist))); }
 `;
 
-export const carVertex = /* glsl */ `
-  varying vec3 vColor; varying vec3 vN; varying float vUp; varying float vEnd; varying float vDist;
+/** Streets around a person. `aRoad` is how far across, how far from the nearest crossing, half the road's width, and how far along. */
+export const streetVertex = /* glsl */ `
+  attribute vec4 aRoad;
+  varying vec4 vRoad; varying vec3 vPos; varying float vDist;
   void main() {
-    vColor = instanceColor;
+    vRoad = aRoad; vPos = position;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vDist = -mv.z;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+export const streetFragment = /* glsl */ `
+  ${fog}
+  ${photo}
+  ${sunlight}
+  uniform float uWalk; uniform float uStorm;
+  varying vec4 vRoad; varying vec3 vPos; varying float vDist;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
+  // 1 between a and b, with edges one pixel soft.
+  float within(float x, float a, float b) { float w = max(fwidth(x), 0.001); return smoothstep(a - w, a + w, x) * (1.0 - smoothstep(b - w, b + w, x)); }
+  void main() {
+    float across = vRoad.x, free = vRoad.y, half_ = vRoad.z, along = vRoad.w, off = abs(across), close = 1.0 - smoothstep(25.0, 90.0, vDist);
+    float grain = (soft(vPos.xz * 9.0) - 0.5) * close + (soft(vPos.xz * 0.35) - 0.5) * 0.9;
+    vec3 c;
+    if (uWalk > 0.5) {
+      c = vec3(0.60, 0.59, 0.57) * (1.0 + 0.10 * grain);
+      // Slabs, and a lighter curb along the road.
+      vec2 slab = vec2(off - half_, along) / 1.8;
+      c *= 1.0 + 0.06 * (hash(floor(slab)) - 0.5) * close;
+      c *= 1.0 - 0.16 * close * max(within(fract(slab.x), 0.0, 0.02), within(fract(slab.y), 0.0, 0.02));
+      c = mix(c, vec3(0.71, 0.70, 0.67), within(off - half_, 0.0, 0.32));
+    } else {
+      c = vec3(0.245, 0.250, 0.262) * (1.0 + 0.22 * grain);
+      c *= 1.0 - 0.28 * smoothstep(half_ - 0.55, half_, off) * step(0.0, free);
+      float worn = 0.72 + 0.28 * soft(vPos.xz * 3.0), line = 0.0;
+      // Dashes between lanes, which stop before a crossing.
+      if (half_ >= 4.0) line = max(line, within(off, -1.0, 0.07) * within(fract(along / 9.0), 0.0, 0.34) * step(7.0, free));
+      if (half_ >= 6.4) line = max(line, within(abs(off - half_ * 0.5), -1.0, 0.07) * within(fract(along / 9.0), 0.0, 0.34) * step(7.0, free));
+      if (half_ >= 3.0) {
+        line = max(line, within(free, 1.0, 4.0) * within(fract(across / 1.3), 0.25, 0.75) * step(off, half_ - 0.5));
+        line = max(line, within(free, 5.2, 5.6) * step(off, half_ - 0.4));
+      }
+      c = mix(c, vec3(0.80, 0.80, 0.77), line * worn * 0.85);
+    }
+    c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * (uWalk > 0.5 ? 0.85 : 0.55));
+    c *= 1.0 - 0.18 * uStorm * (1.0 - uSnow);
+    #ifdef HILLS
+    c = mix(c, c * vec3(0.62, 0.64, 0.69), (1.0 - uStorm * 0.8) * (1.0 - reached(vPos, vec3(0.0, 1.0, 0.0))) * smoothstep(0.0, 0.3, uDark));
+    #endif
+    // Lamplight pools on the street after dark.
+    c = c * uGround + c * uNight * vec3(0.62, 0.42, 0.22) * (0.6 + 0.4 * cos(along * 0.2417));
+    gl_FragColor = vec4(haze(c, vDist), 1.0 - smoothstep(210.0, 270.0, vDist));
+  }
+`;
+
+export const carVertex = /* glsl */ `
+  varying vec3 vColor; varying vec3 vN; varying float vUp; varying float vEnd; varying float vDist; varying vec3 vAt;
+  void main() {
+    vColor = instanceColor; vAt = position;
     vN = normalize(mat3(instanceMatrix) * normal);
     vUp = position.y; vEnd = normal.z;
     vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
@@ -493,13 +549,22 @@ export const carVertex = /* glsl */ `
 export const carFragment = /* glsl */ `
   ${day}
   uniform float uFar; uniform vec3 uHorizon;
-  varying vec3 vColor; varying vec3 vN; varying float vUp; varying float vEnd; varying float vDist;
+  varying vec3 vColor; varying vec3 vN; varying float vUp; varying float vEnd; varying float vDist; varying vec3 vAt;
   void main() {
     // Dark glass around the upper half, body color on the roof and below.
     vec3 c = vN.y < 0.5 && vUp > 1.7 ? vec3(0.16, 0.19, 0.23) : vColor;
     c *= 0.62 * uShade + 0.45 * uBeam / vec3(1.0, 0.91, 0.76) * max(dot(vN, uSun), 0.0);
+    #ifdef CLOSE
+    if (vUp > 1.74 && vUp < 2.84) c = vec3(0.13, 0.16, 0.20) * (0.5 + 0.5 * uShade);
+    // Tires, a bumper line, and lamps the size of real ones.
+    if (vUp < 0.62 || abs(vAt.x) > 1.86) c = vec3(0.07) * (0.4 + uShade);
+    bool lamp = abs(vEnd) > 0.5 && abs(vAt.x) > 1.05 && abs(vAt.x) < 1.75 && vUp > 1.05 && vUp < 1.5;
+    if (lamp) c = vEnd > 0.0 ? vec3(0.85, 0.86, 0.84) : vec3(0.55, 0.08, 0.06);
+    #else
+    bool lamp = abs(vEnd) > 0.5 && vUp < 1.8;
+    #endif
     // Headlights in front, tail lights behind.
-    if (abs(vEnd) > 0.5 && vUp < 1.8) c = mix(c, vEnd > 0.0 ? vec3(1.0, 0.93, 0.78) : vec3(0.85, 0.10, 0.06), uNight);
+    if (lamp) c = mix(c, vEnd > 0.0 ? vec3(1.0, 0.93, 0.78) : vec3(0.85, 0.10, 0.06), uNight);
     gl_FragColor = vec4(mix(c, uHorizon, smoothstep(uFar * 0.32, uFar * 1.25, vDist)), 1.0);
   }
 `;

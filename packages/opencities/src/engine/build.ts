@@ -174,6 +174,24 @@ function roadGeometry(roads: SceneData["roads"]) {
   return flatGeometry(quads);
 }
 
+/** A small car, in the same double size as the plain one: a body, a cabin that narrows toward the roof, and wheels. */
+function carGeometry() {
+  const position: number[] = [], quad = (a: number[], b: number[], c: number[], d: number[]) => position.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const block = (x0: number, z0: number, z1: number, y0: number, x2: number, z2: number, z3: number, y1: number) => {
+    const low = [[-x0, y0, z0], [x0, y0, z0], [x0, y0, z1], [-x0, y0, z1]], top = [[-x2, y1, z2], [x2, y1, z2], [x2, y1, z3], [-x2, y1, z3]];
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(low[j], low[i], top[i], top[j]); }
+    quad(top[3], top[2], top[1], top[0]);
+  };
+  block(1.82, -4.4, 4.4, 0.62, 1.82, -4.4, 4.4, 1.2);
+  block(1.82, -4.4, 4.4, 1.2, 1.7, -4.2, 4.1, 1.72);
+  block(1.62, -3.3, 2.3, 1.72, 1.3, -2.4, 0.9, 2.86);
+  const solid = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  for (const x of [-1.62, 1.62]) for (const z of [-2.8, 2.8]) { const w = new THREE.CylinderGeometry(0.66, 0.66, 0.5, 14).rotateZ(Math.PI / 2).translate(x, 0.66, z).toNonIndexed(); position.push(...w.attributes.position.array); }
+  solid.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  solid.computeVertexNormals();
+  return solid;
+}
+
 type Car = { points: THREE.Vector2[]; /** Set on a bridge, whose road leaves the ground. */ heights?: number[]; lengths: number[]; total: number; at: number; speed: number };
 
 function lights(count: number, scale: THREE.IUniform<number>, level: THREE.IUniform<number>, fade: THREE.IUniform<number> = { value: 1e9 }) {
@@ -302,7 +320,9 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
       next -= long;
     }
   }
-  const lamps = lights(spots.length, scale, glow, uFar);
+  // From the street, a lamp is a lamp, not a glow the size of a house.
+  const bulb = { value: 1 };
+  const lamps = lights(spots.length, bulb, glow, uFar);
   spots.forEach(([x, y, z, wide], i) => {
     lamps.geometry.attributes.position.setXYZ(i, x, y, z);
     lamps.geometry.attributes.aColor.setXYZ(i, 1, 0.66, 0.32);
@@ -333,12 +353,14 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     cars.push({ points: routes[r], heights: raised.get(routes[r]), lengths: weights[r], total: totals[r], at: rand() * totals[r], speed: (rand() > 0.5 ? 1 : -1) * (9 + rand() * 7) });
   }
   // Real car proportions, in the scene's half meters.
-  const body = new THREE.BoxGeometry(3.8, 3, 9).translate(0, 1.6, 0);
-  const traffic = new THREE.InstancedMesh(body, new THREE.ShaderMaterial({ vertexShader: carVertex, fragmentShader: carFragment, uniforms: { ...light.uniforms, uFar } }), cars.length);
+  const body: THREE.BufferGeometry = new THREE.BoxGeometry(3.8, 3, 9).translate(0, 1.6, 0);
+  const traffic = new THREE.InstancedMesh<THREE.BufferGeometry, THREE.ShaderMaterial>(body, new THREE.ShaderMaterial({ vertexShader: carVertex, fragmentShader: carFragment, uniforms: { ...light.uniforms, uFar } }), cars.length);
   traffic.frustumCulled = false;
   const paints = ["#f1f1ef", "#34363c", "#b8bcc3", "#8f2f28", "#3a557f"].map((c) => new THREE.Color(c));
   cars.forEach((_, i) => traffic.setColorAt(i, paints[i % paints.length]));
   const seat = new THREE.Object3D();
+  let real = false;
+  const near = { body: carGeometry(), paint: new THREE.ShaderMaterial({ defines: { CLOSE: 1 }, vertexShader: carVertex, fragmentShader: carFragment, uniforms: { ...light.uniforms, uFar } }) }, far = { body, paint: traffic.material };
   scene.add(traffic);
 
   // Weather: streaks for rain, flakes for snow.
@@ -379,6 +401,8 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
       // The lights show which way a car is going.
       const way = Math.sign(c.speed);
       seat.rotation.set(-Math.atan(climb) * way, Math.atan2(dx * way, -dy * way), 0, "YXZ");
+      // Twice their real size on the map, so they can be seen from far away.
+      seat.scale.setScalar(real ? 0.5 : 1);
       seat.updateMatrix();
       traffic.setMatrixAt(i, seat.matrix);
     });
@@ -408,6 +432,11 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
       }
       traffic.visible = distance < 3500;
     },
+    /** Draws things at their real size, for someone standing in the street. */
+    close(on: boolean) { real = on; traffic.geometry = on ? near.body : far.body; traffic.material = on ? near.paint : far.paint; },
+    /** What a new surface needs to share the city's light, shadows and weather. */
+    skin: { defines: extra.defines, uniforms: { ...extra.uniforms, ...sun } },
+    spots,
     /** Tints every building by how much is known about it, for people looking for something to improve. */
     setHelp(on: boolean) {
       help = on ? 1 : 0;
@@ -434,6 +463,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
       ballpark.value = 0.04 + 0.5 * night;
       glow.value = night * 0.85;
       lamps.visible = night > 0.05;
+      bulb.value = scale.value * (real ? 0.16 : 1);
     },
     update(dt: number) {
       time.value += dt;
@@ -442,6 +472,7 @@ export function buildCity(data: SceneData, look: Look, extras: Extras, known: Kn
     dispose() {
       detail.dispose();
       hills?.dispose();
+      for (const c of [near, far]) { c.body.dispose(); c.paint.dispose(); }
       scene.traverse((o) => {
         if (o instanceof THREE.Mesh || o instanceof THREE.Points || o instanceof THREE.LineSegments) {
           o.geometry.dispose();

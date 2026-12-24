@@ -32,5 +32,7 @@ const first = ["us/new-york", "us/chicago", "us/san-francisco", "us/washington",
 list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
 writeFileSync(join(to, "index.json"), JSON.stringify(list));
 writeFileSync(join(to, "credits.json"), JSON.stringify(Object.values(credits)));
-await build({ entryPoints: [join(site, "../packages/opencities/src/engine/index.ts")], bundle: true, minify: true, format: "esm", target: "es2022", outfile: join(site, "public/opencities.js"), logLevel: "warning" });
+// Walking is in files of its own, so a site that only shows a map never downloads it.
+rmSync(join(site, "public/viewer"), { recursive: true, force: true });
+await build({ entryPoints: { opencities: join(site, "../packages/opencities/src/engine/index.ts") }, bundle: true, splitting: true, minify: true, format: "esm", target: "es2022", outdir: join(site, "public"), chunkNames: "viewer/[name]-[hash]", logLevel: "warning" });
 console.log(`${list.length} places ready`);

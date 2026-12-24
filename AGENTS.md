@@ -36,6 +36,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `places/<country>/<place>/bridges/<name>.json` | **Contributed bridges** |
 | `places/<country>/<place>/street.json`, `intros.json` | Shops, raised buildings and short introductions for street level. Made by a command, so never edit them by hand |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
+| `packages/opencities/src/engine/explore` | Walking around a city: the avatar, collisions, streets up close and the small map. Loaded only when someone walks |
 | `packages/opencities/src/builder` | Turns open map data into a place |
 | `packages/opencities/src/check.mjs` | The checks |
 | `site/` | opencities.dev (Next.js) |
@@ -141,6 +142,8 @@ npm run new -- "Kyoto, Japan" --reach 3000
 ## Improve the look
 
 Read `STYLE.md` first. A change to the engine affects every city, so show before and after pictures of three cities. `node site/scripts/shots.mjs OUT_FOLDER` takes them while the site is running. It needs a browser, so run `npx playwright-core install chromium` once, or set `CHANNEL=chrome` to use your own Chrome.
+
+A change to walls, trees, cars or the ground is also seen from the street. Press "Walk around" and look at it from there too.
 
 ## Change words, or add a language
 

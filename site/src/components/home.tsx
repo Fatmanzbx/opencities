@@ -10,6 +10,7 @@ import { ContributePanel, PickedPanel, UsePanel } from "./panels";
 import { Search } from "./search";
 import { useText, useWhere } from "./text";
 import { Handle, type Height, HEIGHTS } from "./sheet";
+import { Walk, WalkButton } from "./walk";
 import { type Sky, TimeOfDay, Weather } from "./weather";
 
 const Explore = dynamic(() => import("./explore").then((m) => m.Explore), { ssr: false });
@@ -37,6 +38,12 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
   const pass = (to: Time) => { timeNow.current = to; setTime(to); city.current?.time(to); };
   const settle = useCallback((h: Height) => setHeight((was) => { setRising(was === "closed" && h !== "closed"); return h; }), []);
   const place = places.find((p) => p.id === id)!;
+  // Walking fills the page, and leaving goes back to the map as it was.
+  const [walk, setWalk] = useState<"pick" | "walk" | null>(null), wasFull = useRef(false);
+  const stroll = (to: "walk" | null) => { if (to) { wasFull.current = full; setFull(true); } else if (walk === "walk") setFull(wasFull.current); setWalk(to); };
+  const strollNow = useRef(stroll);
+  strollNow.current = stroll;
+  useEffect(() => strollNow.current(null), [id, page]);
 
   // The map fills the page, and the whole screen where the browser allows it. iPhones only allow the first.
   const fill = (on: boolean) => {
@@ -46,11 +53,11 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
   };
   useEffect(() => {
     if (!full) return;
-    const left = () => { if (!document.fullscreenElement) setFull(false); }, key = (e: KeyboardEvent) => { if (e.key === "Escape") setFull(false); };
+    const left = () => { if (!document.fullscreenElement && !walk) setFull(false); }, key = (e: KeyboardEvent) => { if (e.key === "Escape" && !walk) setFull(false); };
     document.addEventListener("fullscreenchange", left);
     addEventListener("keydown", key);
     return () => { document.removeEventListener("fullscreenchange", left); removeEventListener("keydown", key); };
-  }, [full]);
+  }, [full, walk]);
   changed.current = onGo;
   const reveal = useCallback(() => { side.current?.scrollTo(0, 0); setHeight((h) => (h === "closed" ? "open" : h)); setOpen(true); }, []);
   useEffect(() => { if (page === "contribute" || page === "use") reveal(); }, [page, reveal]);
@@ -111,6 +118,7 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
                   <p className="text-[1.3rem] leading-snug font-bold lg:text-[clamp(1rem,5.3cqi,1.6rem)] max-sm:text-[1.12rem] tracking-tight">{t("home.anyone")}<br />{t("home.use")}</p>
                 </div>
                 <div className="grid gap-2.5 pt-1 max-sm:pt-0">
+                  <WalkButton place={place.name} onClick={() => setWalk("pick")} />
                   <Action icon="M4 20V9l6-3.5V20M10 20v-9h6v9M2.5 20h15M19 3v6M16 6h6" color="bg-[#0b5cad] text-white" onClick={() => add("")}>{t("contribute")}</Action>
                   <Action icon="M8 6.5 2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5M13.5 4.5l-3 15" color="bg-[#1d6b4c] text-white" onClick={() => show("use")}>{t("use")}</Action>
                   <Action icon="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19ZM2.5 12h19M12 2.5c2.8 2.6 4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5s1.4-6.9 4.2-9.5Z" color="bg-[#f3c56b] text-black" onClick={() => show("explore")}>{t("explore")}</Action>
@@ -128,23 +136,29 @@ export function Home({ places, id, page, building, onGo }: { places: Listed[]; i
         <div className={`relative bg-[#0a0a0a] max-lg:absolute max-lg:inset-x-0 max-lg:top-0 max-lg:bottom-(--map) lg:flex-1 ${rising ? "max-lg:[transition:bottom_0s_.25s]" : ""} ${exploring ? "invisible" : ""}`}>
           {/* Hidden while exploring, so only one 3D view runs at a time. */}
           <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={exploring ? "hidden" : "absolute inset-0"} />
+          {walk && <Walk key={id} city={city} ready={state === "ready"} step={walk} onStep={stroll} />}
           {hint === "shown" && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
           {state !== "ready" && <p role="status" className="absolute inset-x-6 top-1/2 label text-center text-white">{state === "loading" ? t("map.loading", { place: place.name }) : /3D/.test(state) ? t("map.no3d") : t("map.failed", { place: place.name })}</p>}
-          <button onClick={() => show("explore")} aria-label={t("map.choose", { place: place.name, where: where(place) })} className="absolute top-3 left-3 flex max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
+          <button hidden={walk === "walk"} onClick={() => show("explore")} aria-label={t("map.choose", { place: place.name, where: where(place) })} className="absolute top-3 left-3 flex [&[hidden]]:hidden max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
             <span className="max-lg:hidden"><Ball /></span>
             <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>
             <svg className="shrink-0 max-lg:size-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
           </button>
           <div className={`absolute top-3 right-3 glass grid rounded-lg [&>button:first-child]:rounded-t-lg ${more ? "short:grid-cols-2" : ""}`}>
             <Tool name={t(full ? "tool.leave" : "tool.full")} d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} onClick={() => fill(!full)} />
+            {walk !== "walk" && <>
+            {state === "ready" && <Tool name={t("walk")} d="M13 3.200a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200ZM8 12l1.500-3.500L12.500 8l2 3 3 1.200M12 8.500l-1 5.500 3 2.500 1 4.500M11 14l-1 3.500L7.500 21" onClick={() => setWalk(walk ? null : "pick")} />}
             <Tool name={t("tool.in")} d="M12 5v14M5 12h14" onClick={() => city.current?.zoom(0.7)} />
             <Tool name={t("tool.out")} d="M5 12h14" onClick={() => city.current?.zoom(1.4)} />
+            </>}
             {/* The rest is optional, so it stays folded away. Music keeps playing when it is. */}
             <button onClick={() => setMore(!more)} aria-expanded={more} aria-label={t(more ? "tool.less" : "tool.more")} title={t(more ? "tool.less" : "tool.more")} className={`grid size-11 place-items-center ${more ? "" : "rounded-b-lg"}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={more ? 1.8 : 3} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={more ? "M5 15l7-7 7 7" : "M5 12h.01M12 12h.01M19 12h.01"} /></svg></button>
             <div className={`${more ? "contents" : "hidden"} [&>button:last-child]:rounded-b-lg`}>
+              {walk !== "walk" && <>
               <Tool name={t("tool.turn")} d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" onClick={() => city.current?.turn()} wide />
               <Tool name={t("tool.tilt")} d="M4 17l8 4 8-4M4 12l8 4 8-4-8-4z" onClick={() => city.current?.tilt()} />
               <Tool name={t("tool.reset")} d="M4 11l8-7 8 7M6 10v9h12v-9" onClick={() => city.current?.reset()} />
+              </>}
               <TimeOfDay time={time} onChange={pass} />
               <Weather sky={sky} onChange={change} />
               <Music />
