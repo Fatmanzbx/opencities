@@ -9,7 +9,7 @@ import { CLOSED } from "./sources.mjs";
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[wr]\d+$/, NAME = /^[a-z0-9-]+$/;
 const FACTS = ["height", "floors", "year", "architect", "style", "use", "address", "material", "renovated"];
 const BUSINESS = ["id", "name", "category", "at", "building", "address", "website", "hours", "source", "checked", "by"];
-const FILES = /^(place\.json|scene\.json|facts\.json|street\.json|intros\.json|about\.json|sights\.json|trees\.bin|(near|mid|far|beyond)(-small)?\.webp|preview\.jpg|preview-small\.webp)$/;
+const FILES = /^(place\.json|scene\.json|facts\.json|street\.json|about\.json|sights\.json|trees\.bin|(near|mid|far|beyond)(-small)?\.webp|preview\.jpg|preview-small\.webp)$/;
 
 const link = (v, what) => {
   let u;
@@ -138,7 +138,7 @@ export function checkModel(m, file, { center, reach, outlines }) {
 }
 
 const SHOP = ["id", "name", "kind", "at", "cuisine", "address", "website", "hours", "level", "checked"];
-/** `street.json` and `intros.json` are made by commands, so only their shape is checked. */
+/** `street.json` is made by a command, so only its shape is checked. */
 export function checkStreet({ source, read, shops, timeZone, raised, buried }, { center, reach }) {
   if (!/OpenStreetMap/.test(source ?? "") || !DAY.test(read ?? "") || !Array.isArray(shops)) return ["must be made with npm run street"];
   const bad = [], ids = new Set(), { to } = project(center);
@@ -156,9 +156,10 @@ export function checkStreet({ source, read, shops, timeZone, raised, buried }, {
   return bad;
 }
 const ABOUT = ["address", "hours", "entry", "record", "material", "website", "year", "architect", "style", "heritage", "named", "doubt"];
-export function checkAbout({ license, storyLicense, read, names, buildings, stories }) {
-  if (license !== "ODbL" || storyLicense !== "CC BY-SA 4.0" || !DAY.test(read ?? "") || !names || !buildings || !stories) return ["must be made with npm run about"];
+export function checkAbout({ license, read, names, buildings, areas, stories }) {
+  if (license !== "ODbL" || !DAY.test(read ?? "") || !names || !buildings || stories) return ["must be made with npm run about"];
   const bad = Object.entries(names).filter(([q, n]) => !/^Q\d+$/.test(q) || !text(n.en, 300)).map(([q]) => `${q} needs a name in English`);
+  for (const a of areas ?? []) if (!text(a.name, 100) || !Array.isArray(a.in) || !a.in.every((id) => ID.test(id))) bad.push("a neighborhood needs a name and its buildings");
   for (const [id, b] of Object.entries(buildings)) {
     const say = (m) => m && bad.push(`${id}: ${m}`);
     if (!ID.test(id)) say("isn't a map id");
@@ -166,19 +167,12 @@ export function checkAbout({ license, storyLicense, read, names, buildings, stor
     for (const k of ["website", "record"]) if (b[k] !== undefined) say(link(b[k], k));
     if (b.entry !== undefined && !["free", "ticket"].includes(b.entry)) say("\"entry\" must be free or ticket");
   }
-  for (const [l, all] of Object.entries(stories)) for (const [id, s] of Object.entries(all)) if (!ID.test(id) || !text(s.text, 2000) || !(s.url ?? "").startsWith(`https://${l}.wikipedia.org/`)) bad.push(`${id} needs a text and its ${l} Wikipedia page`);
   return bad;
 }
-export function checkIntros({ license, read, intros }) {
-  if (license !== "CC BY-SA 4.0" || !DAY.test(read ?? "") || !intros) return ["must be made with npm run street"];
-  return Object.entries(intros).filter(([id, i]) => !ID.test(id) || !text(i.title, 200) || !text(i.text, 2000) || !/^https:\/\/en\.wikipedia\.org\/wiki\//.test(i.url ?? "")).map(([id]) => `${id} needs a title, a text and its Wikipedia page`);
-}
-
 /** `sights.json` holds the pages of a park's peaks and waterfalls. */
-export function checkSights({ license, storyLicense, read, sights }) {
-  if (license !== "ODbL" || storyLicense !== "CC BY-SA 4.0" || !DAY.test(read ?? "") || !sights) return ["must be made with npm run sights"];
-  const told = ([l, s]) => /^[a-z]{2}$/.test(l) && text(s.text, 2000) && new RegExp(`^https://${l}\\.wikipedia\\.org/`).test(s.url ?? "");
-  return Object.entries(sights).filter(([id, s]) => !/^n\d+$/.test(id) || !text(s.name, 120) || !["peak", "fall"].includes(s.kind) || s.at?.length !== 2 || !s.at.every(Number.isFinite) || (s.website && !/^https?:\/\//.test(s.website)) || !Object.entries(s.story ?? {}).every(told)).map(([id]) => `${id} needs a name, a kind, a spot, and stories that link to Wikipedia`);
+export function checkSights({ license, read, sights }) {
+  if (license !== "ODbL" || !DAY.test(read ?? "") || !sights || Object.values(sights).some((s) => s.story)) return ["must be made with npm run sights"];
+  return Object.entries(sights).filter(([id, s]) => !/^n\d+$/.test(id) || !text(s.name, 120) || !["peak", "fall"].includes(s.kind) || s.at?.length !== 2 || !s.at.every(Number.isFinite) || (s.website && !/^https?:\/\//.test(s.website))).map(([id]) => `${id} needs a name, a kind and a spot`);
 }
 
 /** Every building's outline by map id, in half meters. */
@@ -241,7 +235,7 @@ export function checkPlace(folder) {
     if (f === "buildings" || f === "businesses" || f === "bridges" || f === "models" || f === "near" || f === ".DS_Store") continue;
     if (!FILES.test(f)) say(f, "isn't a file we use. Places hold data only, never code");
     // These load later: the shops when someone walks the streets, and the rest in small pieces, one building at a time.
-    else if (f === "street.json" || f === "intros.json" || f === "about.json" || f === "sights.json") { const { size: big } = statSync(join(folder, f)); if (big > 6 * MB) say("size", `${f} is ${(big / MB).toFixed(1)} MB, over its 6 MB limit`); }
+    else if (f === "street.json" || f === "about.json" || f === "sights.json") { const { size: big } = statSync(join(folder, f)); if (big > 6 * MB) say("size", `${f} is ${(big / MB).toFixed(1)} MB, over its 6 MB limit`); }
     else size += downloadOf(f, readFileSync(join(folder, f)));
   }
   try { place = read("place.json"); scene = read("scene.json"); if (existsSync(join(folder, "facts.json"))) read("facts.json"); } catch (e) { return { bad: [`${folder}: ${e.message}`], edits: 0 }; }
@@ -260,7 +254,7 @@ export function checkPlace(folder) {
   if (scene.posts?.some((p) => p.length !== 5 || !p.every(Number.isFinite))) say("scene.json", "each of \"posts\" needs five numbers. Run \"npm run roads\" again");
   for (const m of checkWild(scene)) say("scene.json", m);
   const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) };
-  for (const [f, test] of [["street.json", checkStreet], ["intros.json", checkIntros], ["about.json", checkAbout], ["sights.json", checkSights]]) if (existsSync(join(folder, f))) try { for (const m of test(read(f), about).slice(0, 20)) say(f, m); } catch (e) { say(f, `can't be read: ${e.message}`); }
+  for (const [f, test] of [["street.json", checkStreet], ["about.json", checkAbout], ["sights.json", checkSights]]) if (existsSync(join(folder, f))) try { for (const m of test(read(f), about).slice(0, 20)) say(f, m); } catch (e) { say(f, `can't be read: ${e.message}`); }
   let edits = 0;
   for (const [kind, test] of [["buildings", checkBuilding], ["businesses", checkBusiness], ["bridges", checkBridge], ["models", checkModel]]) {
     if (!existsSync(join(folder, kind))) continue;

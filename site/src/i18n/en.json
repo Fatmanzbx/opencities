@@ -160,7 +160,6 @@
   "fact.source": "Source",
   "fact.shape": "Shape: {site}",
   "fact.when": "Checked {date}",
-  "story.from": "From <a>Wikipedia</a>, <b>CC BY-SA</b>",
   "fact.heritage": "Protected",
   "fact.named": "Named after",
   "fact.entry": "Entry",

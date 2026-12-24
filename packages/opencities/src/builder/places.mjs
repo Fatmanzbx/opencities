@@ -43,7 +43,7 @@ export async function lookUp(query) {
 }
 
 /** What other languages call a place and its region, from OpenStreetMap. The site has a file for each of these languages. */
-export async function namesOf(osm, languages = Object.keys(LANGUAGES)) {
+export async function namesOf(osm, languages = LANGUAGES) {
   const names = {}, [type, id] = osm.split("/");
   for (const l of languages) {
     const [hit] = await getJson(`https://nominatim.openstreetmap.org/lookup?${new URLSearchParams({ osm_ids: `${type[0].toUpperCase()}${id}`, format: "jsonv2", addressdetails: "1", "accept-language": l === "zh" ? "zh-Hans,zh-CN,zh" : l })}`), a = hit?.address ?? {};

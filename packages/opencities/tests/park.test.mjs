@@ -94,8 +94,8 @@ test("a named peak or waterfall finds its own mark on the map", () => {
   assert.deepEqual(labels.map((l) => found.get(l).id), [2, 1]);
   assert.equal(match(labels, [at(3, 5000, 0, { natural: "peak" })], [0, 0]).size, 0);
 });
-test("a sight's page needs a name, a spot and stories from Wikipedia", () => {
-  const file = (s) => ({ license: "ODbL", storyLicense: "CC BY-SA 4.0", read: "2026-12-24", sights: { n1: { kind: "peak", name: "Bald Rock", at: [1, 2], ...s } } });
-  assert.deepEqual(checkSights(file({ story: { de: { text: "Ein Fels.", url: "https://de.wikipedia.org/wiki/Fels" } } })), []);
-  for (const bad of [{ name: "" }, { at: [1] }, { kind: "hill" }, { website: "javascript:alert(1)" }, { story: { de: { text: "Ein Fels.", url: "https://example.com" } } }]) assert.equal(checkSights(file(bad)).length, 1);
+test("a sight's page needs a name and a spot", () => {
+  const file = (s) => ({ license: "ODbL", read: "2026-12-24", sights: { n1: { kind: "peak", name: "Bald Rock", at: [1, 2], ...s } } });
+  assert.deepEqual(checkSights(file({})), []);
+  for (const bad of [{ name: "" }, { at: [1] }, { kind: "hill" }, { website: "javascript:alert(1)" }] ) assert.equal(checkSights(file(bad)).length, 1);
 });
