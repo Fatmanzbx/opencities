@@ -78,8 +78,8 @@ export function raisePeaks(up, across, half, [lat0, lon0], peaks) {
   return Array.from(up, (v, k) => v + rise[k]);
 }
 
-/** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets, with the heights in `flat`, so the map can still say how high it is. With `survey`, the US survey is asked first. `peaks` are summits with a recorded height, for the world's heights only. */
-export async function hillsFor(center, half, step = 32, { survey = false, keep = false, known = null, tall = null, lakes = [], peaks = [], say = () => {} } = {}) {
+/** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets, with the heights in `flat`, so the map can still say how high it is. `keep` keeps low hills, such as Mumbai's island; `forceFlat` levels a wide coastal plain whose coarse heights would blur the streets. With `survey`, the US survey is asked first. `peaks` are summits with a recorded height, for the world's heights only. */
+export async function hillsFor(center, half, step = 32, { survey = false, keep = false, forceFlat = false, known = null, tall = null, lakes = [], peaks = [], say = () => {} } = {}) {
   const across = Math.round((2 * half) / step) + 1;
   let up = survey ? await surveyed(center, half, across).catch((e) => (say(`The US survey's ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)) : null;
   const sharpest = Boolean(up);
@@ -89,7 +89,7 @@ export async function hillsFor(center, half, step = 32, { survey = false, keep =
   if (peaks.length && !sharpest && !known) up = raisePeaks(up, across, half, center, peaks);
   up = Array.from(up, (v) => Math.max(v, -5));
   const sorted = [...up].sort((a, b) => a - b), low = sorted[0], relief = sorted[Math.floor(up.length * 0.98)] - sorted[Math.floor(up.length * 0.02)];
-  if (relief < 25 && !keep) return { hills: null, relief, flat: { up, half, across } };
+  if (forceFlat || (relief < 25 && !keep)) return { hills: null, relief, flat: { up, half, across } };
   return { relief, survey: sharpest, hills: { half, across, low: Math.round(low * 10) / 10, steps: stepsOf(up, low) } };
 }
 

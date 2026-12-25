@@ -1,0 +1,205 @@
+{
+  "id": "w1239705484",
+  "name": "The Walk Retail Arcade — Bahar North",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1239705484",
+    "https://en.wikipedia.org/wiki/The_Walk,_Dubai",
+    "https://commons.wikimedia.org/wiki/File:The_Walk_at_JBR,_Dubai_Marina,_Dubai_(9710295471).jpg",
+    "https://commons.wikimedia.org/wiki/File:The_Walk_at_JBR,_Dubai_Marina,_Dubai_(9710295611).jpg"
+  ],
+  "notes": "Golden-ochre sandstone retail arcade and plaza pavilion on The Walk at JBR with glazed storefronts, cafe awnings, and landscaped roof garden.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.079074,
+          55.135476
+        ],
+        [
+          25.078944,
+          55.135635
+        ],
+        [
+          25.079162,
+          55.135853
+        ],
+        [
+          25.079217,
+          55.135788
+        ],
+        [
+          25.079242,
+          55.13564
+        ]
+      ],
+      "base": 0,
+      "top": 6.6,
+      "wall": "#4c5f6e",
+      "roofColor": "#e4d5b7",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.079074,
+          55.135464
+        ],
+        [
+          25.078934,
+          55.135635
+        ],
+        [
+          25.079162,
+          55.135865
+        ],
+        [
+          25.079224,
+          55.135792
+        ],
+        [
+          25.07925,
+          55.135637
+        ]
+      ],
+      "base": 3,
+      "top": 3.6,
+      "wall": "#3a4d60",
+      "roofColor": "#3a4d60",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.079074,
+          55.135463
+        ],
+        [
+          25.078932,
+          55.135635
+        ],
+        [
+          25.079162,
+          55.135866
+        ],
+        [
+          25.079225,
+          55.135792
+        ],
+        [
+          25.079251,
+          55.135636
+        ]
+      ],
+      "base": 6.6,
+      "top": 7.6,
+      "wall": "#e2ca98",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.079005,
+          55.135543
+        ],
+        [
+          25.078997,
+          55.135552
+        ],
+        [
+          25.079002,
+          55.135557
+        ],
+        [
+          25.07901,
+          55.135547
+        ]
+      ],
+      "base": 0,
+      "top": 6.8,
+      "wall": "#dfc590",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.079041,
+          55.135748
+        ],
+        [
+          25.07905,
+          55.135757
+        ],
+        [
+          25.079054,
+          55.135752
+        ],
+        [
+          25.079046,
+          55.135743
+        ]
+      ],
+      "base": 0,
+      "top": 6.8,
+      "wall": "#dfc590",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.079169,
+          55.135553
+        ],
+        [
+          25.07916,
+          55.135544
+        ],
+        [
+          25.079156,
+          55.135549
+        ],
+        [
+          25.079165,
+          55.135558
+        ]
+      ],
+      "base": 0,
+      "top": 6.8,
+      "wall": "#dfc590",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.079095,
+          55.135549
+        ],
+        [
+          25.07901,
+          55.135651
+        ],
+        [
+          25.079149,
+          55.135791
+        ],
+        [
+          25.079186,
+          55.135748
+        ],
+        [
+          25.079202,
+          55.135653
+        ]
+      ],
+      "base": 7.6,
+      "top": 8,
+      "wall": "#5b8045",
+      "roofColor": "#658a4d",
+      "windows": "none"
+    }
+  ]
+}

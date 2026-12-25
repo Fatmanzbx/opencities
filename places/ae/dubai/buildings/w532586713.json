@@ -1,0 +1,144 @@
+{
+  "id": "w532586713",
+  "name": "The Beach JBR — South Waterfront Pavilion",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/532586713",
+    "https://www.thebeach.ae/en",
+    "https://commons.wikimedia.org/wiki/File:Ferris_Wheel_Ain_Dubai_in_Dubai_01.jpg"
+  ],
+  "notes": "Beachfront pavilion along The Beach at JBR facing Bluewaters Island across Bluewaters Wharf Link; coastal plaster, timber shade overhangs, and heights estimated from Wikimedia Commons photos.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.074416,
+          55.129955
+        ],
+        [
+          25.074242,
+          55.129783
+        ],
+        [
+          25.074147,
+          55.129901
+        ],
+        [
+          25.074112,
+          55.129867
+        ],
+        [
+          25.074015,
+          55.129985
+        ],
+        [
+          25.074224,
+          55.130192
+        ]
+      ],
+      "top": 0.65,
+      "wall": "#e6e1d7",
+      "roofColor": "#dfd9ce",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074405,
+          55.129955
+        ],
+        [
+          25.074242,
+          55.129796
+        ],
+        [
+          25.074147,
+          55.129914
+        ],
+        [
+          25.074112,
+          55.12988
+        ],
+        [
+          25.074026,
+          55.129985
+        ],
+        [
+          25.074224,
+          55.130179
+        ]
+      ],
+      "base": 0.65,
+      "top": 5.8999999999999995,
+      "wall": "#556a7a",
+      "roofColor": "#e6e1d7",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.074426,
+          55.129954
+        ],
+        [
+          25.074241,
+          55.129772
+        ],
+        [
+          25.074146,
+          55.12989
+        ],
+        [
+          25.074111,
+          55.129856
+        ],
+        [
+          25.074005,
+          55.129986
+        ],
+        [
+          25.074225,
+          55.130203
+        ]
+      ],
+      "base": 5.8999999999999995,
+      "top": 6.45,
+      "wall": "#b6936e",
+      "roofColor": "#c29f79",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074419,
+          55.129954
+        ],
+        [
+          25.074241,
+          55.12978
+        ],
+        [
+          25.074146,
+          55.129898
+        ],
+        [
+          25.074111,
+          55.129864
+        ],
+        [
+          25.074012,
+          55.129986
+        ],
+        [
+          25.074225,
+          55.130195
+        ]
+      ],
+      "base": 6.45,
+      "top": 6.8,
+      "wall": "#ece8df",
+      "roofColor": "#e3ded4",
+      "windows": "none"
+    }
+  ]
+}

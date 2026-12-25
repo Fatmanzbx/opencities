@@ -1,0 +1,68 @@
+{
+  "id": "w916056282",
+  "name": "One Za'abeel Tower 2",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 305,
+      "source": "https://en.wikipedia.org/wiki/One_Za%27abeel",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/916056282",
+    "https://en.wikipedia.org/wiki/One_Za%27abeel"
+  ],
+  "notes": "Footprint follows OpenStreetMap; height, floors, 2024 opening and Nikken Sekkei architect are published. Sleek silver-blue curtain-wall glass and upper crown step are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.227158,
+          55.291535
+        ],
+        [
+          25.227419,
+          55.291752
+        ],
+        [
+          25.227719,
+          55.291311
+        ],
+        [
+          25.227457,
+          55.291094
+        ]
+      ],
+      "top": 293,
+      "wall": "#9db4c4",
+      "roofColor": "#c5cacd",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.227186,
+          55.291524
+        ],
+        [
+          25.227421,
+          55.291719
+        ],
+        [
+          25.227691,
+          55.291322
+        ],
+        [
+          25.227455,
+          55.291127
+        ]
+      ],
+      "base": 293,
+      "top": 305,
+      "wall": "#b4c3cd",
+      "roofColor": "#cdd2d6",
+      "windows": "glass"
+    }
+  ]
+}

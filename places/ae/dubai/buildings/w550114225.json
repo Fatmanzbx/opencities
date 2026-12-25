@@ -1,0 +1,214 @@
+{
+  "id": "w550114225",
+  "name": "Bluewaters Marine Transport Pavilion",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/550114225",
+    "https://www.bluewatersdubai.ae/en",
+    "https://commons.wikimedia.org/wiki/File:Ferris_Wheel_Ain_Dubai_in_Dubai_01.jpg",
+    "https://commons.wikimedia.org/wiki/File:Dubai_Eye_-_Bluewaters_Island.jpg",
+    "https://commons.wikimedia.org/wiki/File:Magical_Bluewaters.jpg"
+  ],
+  "notes": "Contemporary flat-roofed Wharf waterfront pavilion replacing generic pitched roof estimate; heights and colors estimated from Wikimedia Commons photos.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.076493,
+          55.123331
+        ],
+        [
+          25.076343,
+          55.123191
+        ],
+        [
+          25.076279,
+          55.123276
+        ],
+        [
+          25.076428,
+          55.123416
+        ]
+      ],
+      "top": 0.65,
+      "wall": "#e0dad0",
+      "roofColor": "#d9d3c8",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.076482,
+          55.123332
+        ],
+        [
+          25.076344,
+          55.123204
+        ],
+        [
+          25.07629,
+          55.123275
+        ],
+        [
+          25.076427,
+          55.123403
+        ]
+      ],
+      "base": 0.65,
+      "top": 4.8999999999999995,
+      "wall": "#506373",
+      "roofColor": "#d8d2c7",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.076488,
+          55.123332
+        ],
+        [
+          25.076344,
+          55.123197
+        ],
+        [
+          25.076284,
+          55.123275
+        ],
+        [
+          25.076427,
+          55.12341
+        ]
+      ],
+      "base": 4.3,
+      "top": 5.1,
+      "wall": "#e1dcd2",
+      "roofColor": "#e1dcd2",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.076501,
+          55.123331
+        ],
+        [
+          25.076343,
+          55.123183
+        ],
+        [
+          25.076271,
+          55.123276
+        ],
+        [
+          25.076428,
+          55.123424
+        ]
+      ],
+      "base": 5.1,
+      "top": 5.8,
+      "wall": "#e3ded4",
+      "roofColor": "#d8d3c9",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.076504,
+          55.12333
+        ],
+        [
+          25.076342,
+          55.123179
+        ],
+        [
+          25.076268,
+          55.123277
+        ],
+        [
+          25.076428,
+          55.123428
+        ]
+      ],
+      "base": 3.8,
+      "top": 4.2,
+      "wall": "#a88563",
+      "roofColor": "#b6936f",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.076423,
+          55.123258
+        ],
+        [
+          25.07642,
+          55.123256
+        ],
+        [
+          25.076422,
+          55.123253
+        ],
+        [
+          25.076425,
+          55.123256
+        ]
+      ],
+      "base": 0.6,
+      "top": 3.85,
+      "wall": "#3c4148",
+      "roofColor": "#3c4148",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.076349,
+          55.123349
+        ],
+        [
+          25.076351,
+          55.123351
+        ],
+        [
+          25.076349,
+          55.123354
+        ],
+        [
+          25.076347,
+          55.123351
+        ]
+      ],
+      "base": 0.6,
+      "top": 3.85,
+      "wall": "#3c4148",
+      "roofColor": "#3c4148",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.076425,
+          55.123322
+        ],
+        [
+          25.076363,
+          55.123264
+        ],
+        [
+          25.076346,
+          55.123285
+        ],
+        [
+          25.076409,
+          55.123343
+        ]
+      ],
+      "base": 5.75,
+      "top": 6.55,
+      "wall": "#5d7182",
+      "roofColor": "#42474e",
+      "windows": "glass"
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "id": "w605586686",
+  "name": "Downtown Views II",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 258.4,
+      "source": "https://www.skyscrapercenter.com/building/downtown-views-ii-tower-1/32457",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/605586686",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+    "https://www.skyscrapercenter.com/building/downtown-views-ii-tower-1/32457",
+    "https://www.skyscrapercenter.com/building/downtown-views-ii-tower-2/32458",
+    "https://www.skyscrapercenter.com/building/downtown-views-ii-tower-3/32459"
+  ],
+  "notes": "The outlines follow OpenStreetMap. Tower 1 in the west is 258.4 m, Tower 2 in the northeast 241.76 m and Tower 3 in the southeast 214.56 m, as published. The stepped crowns and the calm silver-blue glass are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.202787,
+          55.28003
+        ],
+        [
+          25.202533,
+          55.280754
+        ],
+        [
+          25.202993,
+          55.281027
+        ],
+        [
+          25.202718,
+          55.281558
+        ],
+        [
+          25.202628,
+          55.281503
+        ],
+        [
+          25.202585,
+          55.281588
+        ],
+        [
+          25.202117,
+          55.281298
+        ],
+        [
+          25.201799,
+          55.281563
+        ],
+        [
+          25.201672,
+          55.281378
+        ],
+        [
+          25.201504,
+          55.281518
+        ],
+        [
+          25.201318,
+          55.281246
+        ],
+        [
+          25.202015,
+          55.279926
+        ],
+        [
+          25.202179,
+          55.279953
+        ],
+        [
+          25.202221,
+          55.279874
+        ],
+        [
+          25.202621,
+          55.27995
+        ]
+      ],
+      "top": 16,
+      "wall": "#d5cebf",
+      "roofColor": "#c8c1b4",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          25.202981,
+          55.281036
+        ],
+        [
+          25.202771,
+          55.280906
+        ],
+        [
+          25.202723,
+          55.281
+        ],
+        [
+          25.202798,
+          55.281046
+        ],
+        [
+          25.202582,
+          55.281473
+        ],
+        [
+          25.202713,
+          55.281557
+        ]
+      ],
+      "base": 16,
+      "top": 229.76,
+      "wall": "#a3b7c4",
+      "roofColor": "#c4c9cd",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.202955,
+          55.281052
+        ],
+        [
+          25.20277,
+          55.280938
+        ],
+        [
+          25.202728,
+          55.28102
+        ],
+        [
+          25.202794,
+          55.281061
+        ],
+        [
+          25.202604,
+          55.281437
+        ],
+        [
+          25.202719,
+          55.281511
+        ]
+      ],
+      "base": 229.76,
+      "top": 241.76,
+      "wall": "#b4c3cd",
+      "roofColor": "#c8cdd0",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.201798,
+          55.281567
+        ],
+        [
+          25.201655,
+          55.281352
+        ],
+        [
+          25.201734,
+          55.281288
+        ],
+        [
+          25.201784,
+          55.281365
+        ],
+        [
+          25.202141,
+          55.281076
+        ],
+        [
+          25.20223,
+          55.281213
+        ]
+      ],
+      "base": 16,
+      "top": 203.56,
+      "wall": "#aabcc8",
+      "roofColor": "#c4c9cd",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.201809,
+          55.281536
+        ],
+        [
+          25.201683,
+          55.281347
+        ],
+        [
+          25.201753,
+          55.281291
+        ],
+        [
+          25.201797,
+          55.281358
+        ],
+        [
+          25.202111,
+          55.281104
+        ],
+        [
+          25.202189,
+          55.281225
+        ]
+      ],
+      "base": 203.56,
+      "top": 214.56,
+      "wall": "#b8c6cf",
+      "roofColor": "#c8cdd0",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.20269,
+          55.280032
+        ],
+        [
+          25.202467,
+          55.27993
+        ],
+        [
+          25.20243,
+          55.28003
+        ],
+        [
+          25.202509,
+          55.280066
+        ],
+        [
+          25.20234,
+          55.280518
+        ],
+        [
+          25.202479,
+          55.280584
+        ]
+      ],
+      "base": 16,
+      "top": 248.4,
+      "wall": "#a3b7c4",
+      "roofColor": "#c4c9cd",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.202665,
+          55.280051
+        ],
+        [
+          25.202469,
+          55.279962
+        ],
+        [
+          25.202437,
+          55.28005
+        ],
+        [
+          25.202506,
+          55.280081
+        ],
+        [
+          25.202357,
+          55.280479
+        ],
+        [
+          25.20248,
+          55.280537
+        ]
+      ],
+      "base": 248.4,
+      "top": 258.4,
+      "wall": "#b4c3cd",
+      "roofColor": "#c8cdd0",
+      "windows": "glass"
+    }
+  ]
+}
