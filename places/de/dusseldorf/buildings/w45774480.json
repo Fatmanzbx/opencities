@@ -1,20 +1,37 @@
 {
   "id": "w45774480",
-  "name": "Kapelle / Nebengebäude Stiftsplatz",
-  "by": "mbo69",
+  "name": "Stiftsplatz 3",
+  "by": "kinski69",
   "facts": {
-    "height": { "value": 15, "source": "https://www.openstreetmap.org/way/45774480", "checked": "2026-12-25" },
-    "year": { "value": "1900", "source": "https://www.openstreetmap.org/way/45774480", "checked": "2026-12-25" }
+    "address": {
+      "value": "Stiftsplatz 3, 40213 Düsseldorf",
+      "source": "https://www.openstreetmap.org/way/45774480",
+      "checked": "2026-12-25"
+    }
   },
-  "shapeSources": ["https://www.openstreetmap.org/way/45774480"],
-  "notes": "Historic church annex building near Stiftsplatz, modelled via OpenCities standard sections.",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/45774480"
+  ],
+  "notes": "The outline is from OpenStreetMap. The height, roof and colors are estimated.",
   "sections": [
     {
       "outline": [
-        [51.2282278, 6.7709679],
-        [51.2281605, 6.7710070],
-        [51.2281873, 6.7711284],
-        [51.2282645, 6.7711270]
+        [
+          51.2282278,
+          6.7709679
+        ],
+        [
+          51.2281605,
+          6.771007
+        ],
+        [
+          51.2281873,
+          6.7711284
+        ],
+        [
+          51.2282645,
+          6.771127
+        ]
       ],
       "top": 12,
       "wall": "#b8afa1",

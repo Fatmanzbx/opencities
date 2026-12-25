@@ -1,0 +1,33 @@
+{
+  "id": "w23442540",
+  "name": "Neuer Zollhof 3",
+  "by": "kinski69",
+  "facts": {
+    "height": {
+      "value": 50,
+      "source": "https://www.skyscrapercenter.com/complex/5696",
+      "checked": "2026-12-25"
+    },
+    "floors": {
+      "value": 13,
+      "source": "https://www.skyscrapercenter.com/complex/5696",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "1998",
+      "source": "https://www.duesseldorf-realestate.de/fileadmin/dre/media2/immobilienmarkt/Medienhafen_2015-D-Nachdruck-2-barrierefrei.pdf",
+      "checked": "2026-12-25"
+    },
+    "architect": {
+      "value": "Frank Gehry",
+      "source": "https://www.baukunst-nrw.de/objekte/126-neuer-zollhof-am-medienhafen-gehry-bauten",
+      "checked": "2026-12-25"
+    },
+    "material": {
+      "value": "White plaster",
+      "source": "https://www.baukunst-nrw.de/objekte/126-neuer-zollhof-am-medienhafen-gehry-bauten",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "The year is the city's for this building. The Skyscraper Center gives 1998 for all three, and baukunst-nrw gives 1999 for the group."
+}

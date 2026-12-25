@@ -1,0 +1,33 @@
+{
+  "id": "w300707026",
+  "name": "Tonhalle Düsseldorf",
+  "by": "kinski69",
+  "facts": {
+    "height": {
+      "value": 31,
+      "source": "https://www.tonhalle.de/tonhalle-duesseldorf-engl",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "1926",
+      "source": "https://www.tonhalle.de/tonhalle-duesseldorf-engl",
+      "checked": "2026-12-25"
+    },
+    "architect": {
+      "value": "Wilhelm Kreis",
+      "source": "https://www.tonhalle.de/tonhalle-duesseldorf-engl",
+      "checked": "2026-12-25"
+    },
+    "renovated": {
+      "value": "1978",
+      "source": "https://www.baukunst-nrw.de/objekte/1299-tonhalle-duesseldorf",
+      "checked": "2026-12-25"
+    },
+    "material": {
+      "value": "Brick",
+      "source": "https://www.baukunst-nrw.de/objekte/1299-tonhalle-duesseldorf",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "Built as a planetarium. Helmut Hentrich turned it into a concert hall, which opened in 1978."
+}

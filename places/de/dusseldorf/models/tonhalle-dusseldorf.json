@@ -2,12 +2,12 @@
   "id": "tonhalle-dusseldorf",
   "name": "Tonhalle Düsseldorf",
   "building": "w300707026",
-  "by": "mbo69",
+  "by": "kinski69",
   "at": [
     51.23216,
     6.772545
   ],
-  "source": "https://www.wikidata.org/wiki/Q328224",
+  "source": "https://www.wikidata.org/wiki/Q139206",
   "license": "MIT",
   "near": true,
   "replaces": [],

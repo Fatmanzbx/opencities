@@ -2,12 +2,12 @@
   "id": "st-andreas-kirche",
   "name": "St. Andreas-Kirche",
   "building": "w23442766",
-  "by": "mbo69",
+  "by": "kinski69",
   "at": [
     51.227435,
     6.775137
   ],
-  "source": "https://www.wikidata.org/wiki/Q1313360",
+  "source": "https://www.wikidata.org/wiki/Q501527",
   "license": "MIT",
   "near": true,
   "replaces": [],

@@ -2,12 +2,12 @@
   "id": "kaufhof-ko-warenhaus-tietz",
   "name": "Kaufhof Kö (Warenhaus Tietz)",
   "building": "r5138731",
-  "by": "mbo69",
+  "by": "kinski69",
   "at": [
     51.22589,
     6.777834
   ],
-  "source": "https://www.wikidata.org/wiki/Q1737750",
+  "source": "https://www.wikidata.org/wiki/Q2549170",
   "license": "MIT",
   "near": true,
   "replaces": [],
