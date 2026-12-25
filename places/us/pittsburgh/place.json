@@ -1,0 +1,169 @@
+{
+  "id": "us/pittsburgh",
+  "name": "Pittsburgh",
+  "region": "Pennsylvania",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "匹兹堡",
+      "region": "宾夕法尼亚"
+    },
+    "es": {
+      "name": "Pittsburgh",
+      "region": "Pensilvania"
+    },
+    "fr": {
+      "name": "Pittsburgh",
+      "region": "Pennsylvanie"
+    },
+    "ja": {
+      "name": "ピッツバーグ",
+      "region": "ペンシルベニア州"
+    },
+    "de": {
+      "name": "Pittsburgh",
+      "region": "Pennsylvania"
+    },
+    "pt": {
+      "name": "Pittsburgh",
+      "region": "Pensilvânia"
+    },
+    "it": {
+      "name": "Pittsburgh",
+      "region": "Pennsylvania"
+    },
+    "ko": {
+      "name": "피츠버그",
+      "region": "펜실베이니아"
+    },
+    "hi": {
+      "name": "पिट्सबर्ग",
+      "region": "पेनसिल्वेनिया"
+    },
+    "pl": {
+      "name": "Pittsburgh",
+      "region": "Pensylwania"
+    },
+    "ru": {
+      "name": "Питтсбург",
+      "region": "Пенсильвания"
+    },
+    "he": {
+      "name": "פיטסבורג",
+      "region": "פנסילבניה"
+    },
+    "fi": {
+      "name": "Pittsburgh",
+      "region": "Pennsylvania"
+    },
+    "ar": {
+      "name": "بيتسبرغ",
+      "region": "بنسيلفانيا"
+    },
+    "id": {
+      "name": "Pittsburgh",
+      "region": "Pennsylvania"
+    },
+    "tr": {
+      "name": "Pittsburgh",
+      "region": "Pensilvanya"
+    },
+    "vi": {
+      "name": "Pittsburgh",
+      "region": "Pennsylvania"
+    },
+    "ne": {
+      "name": "Pittsburgh",
+      "region": "Pennsylvania"
+    }
+  },
+  "kind": "city",
+  "center": [
+    40.4418,
+    -79.9935
+  ],
+  "reach": 5000,
+  "population": 307632,
+  "populationSource": "https://www.openstreetmap.org/relation/188553",
+  "qualifies": "Pittsburgh has about 307,632 people.",
+  "osm": "relation/188553",
+  "wikidata": "Q1342",
+  "style": "pittsburgh",
+  "maintainers": [
+    "trxphxle"
+  ],
+  "photos": [
+    1000,
+    2300,
+    5250
+  ],
+  "most": 44200,
+  "counts": {
+    "mapped": 78300,
+    "drawn": 44200,
+    "recorded": 885,
+    "floors": 1257,
+    "guessed": 42058,
+    "sections": 2903,
+    "bridges": 1133,
+    "trees": 67711,
+    "mappedTrees": 7711,
+    "canopy": 250562,
+    "measured": 37990,
+    "notMeasured": 6185
+  },
+  "relief": 151,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      40.44198,
+      -80.0061
+    ],
+    "facing": 70,
+    "distance": 1100,
+    "rise": 0.15
+  },
+  "walk": {
+    "at": [
+      40.4443,
+      -80.002842
+    ],
+    "facing": 344
+  },
+  "landmarks": [
+    {"id":"w54834750","name":"Duquesne Incline","wikidata":"Q1266663","names":{"zh":"杜肯缆车","es":"Duquesne Incline","fr":"Funiculaire Duquesne","ja":"デュケイン・インクライン","de":"Duquesne Incline"}},
+    {"id":"w1037461399","name":"Point State Park Fountain"},
+    {"id":"w11713124","name":"Roberto Clemente Bridge","wikidata":"Q7351643","names":{"fr":"Pont Roberto Clemente","ja":"ロベルトクレメンテ橋"}},
+    {"id":"w202809245","name":"PPG Place","also":["w202731620","w202772968","w202809238","w203212250","w202871660"],"wikidata":"Q1322398","names":{"zh":"PPG廣場","es":"PPG Place","fr":"PPG Place","ja":"PPGプレイス","de":"PPG Place","pl":"PPG Place"}},
+    {"id":"w30678664","name":"Cathedral of Learning","wikidata":"Q797017","names":{"zh":"学习大教堂","es":"Cathedral of Learning","fr":"Cathedral of Learning","ja":"学びの聖堂","de":"Cathedral of Learning","it":"Cathedral of Learning","pl":"Cathedral of Learning","ru":"Храм Познания","he":"קתדרלת ההשכלה"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and ground heights from the 2019 laser scan"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    }
+  ],
+  "measured": "2026-12-25",
+  "heights": "Measured by the 2019 laser scan where possible, otherwise from OpenStreetMap or estimated"
+}

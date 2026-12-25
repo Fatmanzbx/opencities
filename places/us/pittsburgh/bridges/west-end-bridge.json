@@ -1,0 +1,52 @@
+{
+  "id": "west-end-bridge",
+  "name": "West End Bridge",
+  "by": "trxphxle",
+  "type": "arch",
+  "deck": 24.5,
+  "width": 13.8,
+  "color": "#d3b24a",
+  "towerColor": "#b0a28a",
+  "legThickness": 2.6,
+  "towerWidth": 22,
+  "arch": {
+    "top": 73.3,
+    "foot": 21.7,
+    "thick": 4.6,
+    "endThick": 3.6,
+    "apart": 13.8,
+    "panels": 26
+  },
+  "towers": [
+    {
+      "at": [
+        40.445631,
+        -80.027387
+      ],
+      "top": 29.5
+    },
+    {
+      "at": [
+        40.447602,
+        -80.026298
+      ],
+      "top": 29.5
+    }
+  ],
+  "ends": [
+    [
+      40.445631,
+      -80.027387
+    ],
+    [
+      40.447602,
+      -80.026298
+    ]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/11819330",
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://pghbridges.com/pittsburghW/0582-4477/westend.htm"
+  ],
+  "notes": "The arch's line, crown, width and ends are measured from the 2019 USGS laser scan. Heights count from the map's lowest ground, 1.6 m under the river. The stone towers' tops are measured too. The depth of the trusses, the number of panels, the steel's thickness and the colors are estimated from openly licensed photos."
+}
