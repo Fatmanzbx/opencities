@@ -11,3 +11,19 @@ export function roundOf(place: string, random: () => number = Math.random) {
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   return [...(THEMES.includes(place) ? [`places/${place.replace("/", "-")}${VERSIONS[place] ? `-${VERSIONS[place]}` : ""}`] : []), ...rest];
 }
+
+/** Why a stretch of listening ended. `left` is a hidden or closed tab, and the same track may go on later. */
+export type End = "finished" | "skipped" | "turned off" | "changed place" | "left" | "failed";
+/** Adds up how long each track is heard. Every second is told once, and a stretch under a second not at all. `at` is how far into the track the player is. */
+export function listening(tell: (heard: { place: string; track: string; seconds: number; ended: End }) => void) {
+  let now: { place: string; track: string; from: number } | null = null;
+  return {
+    start: (place: string, track: string) => { now = { place, track, from: 0 }; },
+    stop: (at: number, ended: End) => {
+      const seconds = now ? Math.round(at - now.from) : 0;
+      if (!now || !(seconds >= 1)) return;
+      now.from = at;
+      tell({ place: now.place, track: now.track, seconds, ended });
+    },
+  };
+}

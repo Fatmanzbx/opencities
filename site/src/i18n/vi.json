@@ -313,6 +313,7 @@
   "privacy.count.posthog": "Để biết cần cải thiện điều gì, chúng tôi đếm lượt truy cập bằng <a>PostHog</a>, một dịch vụ phân tích tại Hoa Kỳ.",
   "privacy.count.receives": "Dịch vụ này nhận các trang và tòa nhà bạn mở, các liên kết và nút bạn nhấn, trang web bạn đến từ đó, cùng trình duyệt, ngôn ngữ, múi giờ, loại thiết bị và kích thước màn hình của bạn.",
   "privacy.count.tours": "Dịch vụ cũng đếm số chuyến tham quan đã bắt đầu, điểm đã thăm, chuyến đã hoàn thành và huy hiệu đã chia sẻ, chỉ kèm tên địa điểm, và với điểm đã thăm thì kèm cả thứ tự: thứ nhất, thứ hai, v.v.",
+  "privacy.count.music": "Khi bạn bật nhạc, dịch vụ cũng đếm việc đó, kèm địa điểm, bài hát, số giây đã phát và cách bài kết thúc, chẳng hạn bị bỏ qua hoặc bị tắt.",
   "privacy.count.ip": "Địa chỉ IP của bạn được dùng để đếm mỗi khách một lần mỗi ngày và không được lưu cùng lượt truy cập.",
   "privacy.count.never": "Dịch vụ không lưu gì trong trình duyệt của bạn, không ghi lại màn hình và không bao giờ nhận nội dung bạn tìm kiếm.",
   "privacy.count.once": "Để biết có bao nhiêu người đã khám phá Thành phố Mở, chúng tôi đếm mỗi trình duyệt một lần, ở lần truy cập đầu tiên. Trình duyệt của bạn giữ một ghi chú rằng nó đã được đếm. Ghi chú này giống nhau với mọi người nên không thể cho chúng tôi biết bạn là ai.",

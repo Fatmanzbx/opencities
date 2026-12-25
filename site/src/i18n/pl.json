@@ -319,6 +319,7 @@
   "privacy.count.posthog": "Aby wiedzieć, co ulepszać, liczymy wizyty za pomocą <a>PostHog</a>, usługi analitycznej w Stanach Zjednoczonych.",
   "privacy.count.receives": "Otrzymuje ona otwierane przez Ciebie strony i budynki, naciskane linki i przyciski, stronę, z której do nas trafiasz, a także przeglądarkę, język, strefę czasową, typ urządzenia i rozmiar ekranu.",
   "privacy.count.tours": "Liczy też rozpoczęte trasy, odwiedzone atrakcje, ukończone trasy i udostępnione odznaki, podając tylko nazwę miejsca, a przy atrakcji także to, czy była pierwsza, druga i tak dalej.",
+  "privacy.count.music": "Gdy włączasz muzykę, liczy także to, podając miejsce, utwór, ile sekund grał i jak się skończył, na przykład przez pominięcie lub wyłączenie.",
   "privacy.count.ip": "Używa Twojego adresu IP, aby policzyć każdą osobę raz dziennie, i nie przechowuje go razem z wizytą.",
   "privacy.count.never": "Niczego nie zapisuje w Twojej przeglądarce, nie nagrywa ekranu i nigdy nie otrzymuje tego, czego szukasz.",
   "privacy.count.once": "Aby wiedzieć, ile osób odkrywało Otwarte Miasta, liczymy każdą przeglądarkę raz, przy pierwszej wizycie. Twoja przeglądarka zapisuje informację, że została już policzona. Jest ona taka sama u wszystkich, więc nie może nam powiedzieć, kim jesteś.",

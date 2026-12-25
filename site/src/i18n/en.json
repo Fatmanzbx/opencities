@@ -313,6 +313,7 @@
   "privacy.count.posthog": "To learn what to improve, we count visits with <a>PostHog</a>, an analytics service in the United States.",
   "privacy.count.receives": "It receives the pages and buildings you open, the links and buttons you press, the site that led you here, and your browser, language, time zone, device type and screen size.",
   "privacy.count.tours": "It also counts tours started, landmarks visited, tours finished and badges shared, with only the name of the place and, for a landmark, whether it was your first, second and so on.",
+  "privacy.count.music": "When you play music, it counts that too, with the place, the song, how many seconds it played and how it ended, such as skipped or turned off.",
   "privacy.count.ip": "It uses your IP address to count each visitor once a day, and doesn't keep it with your visit.",
   "privacy.count.never": "It stores nothing in your browser, doesn't record your screen and never receives what you search for.",
   "privacy.count.once": "To know how many people have explored OpenCities, we count each browser once, on its first visit. Your browser keeps a note that it was counted. The note is the same for everyone, so it can't tell us who you are.",

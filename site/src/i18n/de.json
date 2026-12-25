@@ -313,6 +313,7 @@
   "privacy.count.posthog": "Um zu erfahren, was wir verbessern können, zählen wir Besuche mit <a>PostHog</a>, einem Analysedienst in den USA.",
   "privacy.count.receives": "Er erhält die Seiten und Gebäude, die du öffnest, die Links und Schaltflächen, die du drückst, die Website, über die du gekommen bist, sowie Browser, Sprache, Zeitzone, Gerätetyp und Bildschirmgröße.",
   "privacy.count.tours": "Er zählt auch begonnene Touren, besuchte Wahrzeichen, beendete Touren und geteilte Abzeichen, nur mit dem Namen des Ortes und bei einem Wahrzeichen damit, ob es dein erstes, zweites usw. war.",
+  "privacy.count.music": "Wenn du Musik abspielst, zählt er auch das, mit dem Ort, dem Lied, wie viele Sekunden es lief und wie es endete, zum Beispiel übersprungen oder ausgeschaltet.",
   "privacy.count.ip": "Er verwendet deine IP-Adresse, um jeden Besucher einmal am Tag zu zählen, und speichert sie nicht mit deinem Besuch.",
   "privacy.count.never": "Er legt nichts in deinem Browser ab, zeichnet deinen Bildschirm nicht auf und erfährt nie, wonach du suchst.",
   "privacy.count.once": "Um zu wissen, wie viele Menschen „Offene Städte“ erkundet haben, zählen wir jeden Browser einmal, beim ersten Besuch. Dein Browser merkt sich, dass er gezählt wurde. Dieser Vermerk ist bei allen gleich und kann uns daher nicht verraten, wer du bist.",

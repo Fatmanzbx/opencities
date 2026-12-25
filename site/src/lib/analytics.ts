@@ -2,12 +2,12 @@ import { beenHere, isNew } from "./explorers";
 
 /** Set only on opencities.dev. Without it, as in every fork and local copy, nothing is loaded or sent. */
 const TOKEN = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN, HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST;
-type Send = (event: string, about?: Record<string, string>) => void;
+type Send = (event: string, about?: Record<string, string | number>, /** The page may be closing, so it goes out right away. */ last?: boolean) => void;
 let send: Send | undefined;
 const waiting: Parameters<Send>[] = [];
 
 /** Counts something people do. Never pass anything a visitor typed, or where they are. */
-export const track: Send = (event, about) => { if (send) send(event, about); else if (TOKEN && HOST) waiting.push([event, about]); };
+export const track: Send = (event, about, last) => { if (send) send(event, about, last); else if (TOKEN && HOST) waiting.push([event, about, last]); };
 
 async function load(before: boolean) {
   const [{ posthog }, { AnalyticsExtensions }] = await Promise.all([import("posthog-js/dist/module.slim.no-external"), import("posthog-js/dist/extension-bundles")]);
@@ -19,7 +19,7 @@ async function load(before: boolean) {
     autocapture: { dom_event_allowlist: ["click"], element_allowlist: ["a", "button"] }, rageclick: false,
     disable_session_recording: true, disable_surveys: true, capture_heatmaps: false, capture_dead_clicks: false, capture_exceptions: false, capture_performance: false, advanced_disable_flags: true, disable_external_dependency_loading: true,
   });
-  send = (event, about) => { posthog.capture(event, about); };
+  send = (event, about, last) => { posthog.capture(event, about, last ? { transport: "sendBeacon", send_instantly: true } : undefined); };
   for (const e of waiting.splice(0)) send(...e);
   // How many people have explored OpenCities is the number of these, plus the daily visitors from before the first one.
   if (isNew(() => localStorage, before)) send("new explorer");

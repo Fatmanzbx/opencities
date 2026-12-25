@@ -313,6 +313,7 @@
   "privacy.count.posthog": "Neyi geliştireceğimizi öğrenmek için ziyaretleri ABD'deki bir analiz hizmeti olan <a>PostHog</a> ile sayıyoruz.",
   "privacy.count.receives": "Bu hizmet açtığın sayfaları ve binaları, bastığın bağlantı ve düğmeleri, geldiğin siteyi ve tarayıcını, dilini, saat dilimini, cihaz türünü ve ekran boyutunu alır.",
   "privacy.count.tours": "Ayrıca başlayan turları, gezilen yerleri, tamamlanan turları ve paylaşılan rozetleri sayar. Bunlarda yalnızca yerin adını, gezilen noktada ise ayrıca kaçıncı olduğunu alır.",
+  "privacy.count.music": "Müzik çaldığınızda bunu da sayar. Yeri, şarkıyı, kaç saniye çaldığını ve nasıl bittiğini, örneğin atlandığını veya kapatıldığını alır.",
   "privacy.count.ip": "IP adresini her ziyaretçiyi günde bir kez saymak için kullanır ve ziyaretle birlikte saklamaz.",
   "privacy.count.never": "Tarayıcına hiçbir şey kaydetmez, ekranını kaydetmez ve ne aradığını asla almaz.",
   "privacy.count.once": "Açık Şehirler'i kaç kişinin keşfettiğini bilmek için her tarayıcıyı yalnızca bir kez, ilk ziyaretinde sayarız. Tarayıcın, sayıldığına dair bir not saklar. Bu not herkeste aynıdır, bu yüzden bize kim olduğunu söyleyemez.",

@@ -313,6 +313,7 @@
   "privacy.count.posthog": "Jotta tiedämme, mitä parantaa, laskemme käyntejä <a>PostHogilla</a>, joka on yhdysvaltalainen analytiikkapalvelu.",
   "privacy.count.receives": "Se saa tiedon avaamistasi sivuista ja rakennuksista, painamistasi linkeistä ja painikkeista, sivustosta, jolta tulit, sekä selaimestasi, kielestäsi, aikavyöhykkeestäsi, laitteesi tyypistä ja näytön koosta.",
   "privacy.count.tours": "Se laskee myös aloitetut kierrokset, nähdyt nähtävyydet, valmiit kierrokset ja jaetut merkit. Niistä se saa vain paikan nimen ja nähtävyydestä lisäksi sen, oliko se ensimmäinen, toinen ja niin edelleen.",
+  "privacy.count.music": "Kun soitat musiikkia, se laskee senkin ja saa paikan, kappaleen, soittoajan sekunteina ja sen, miten soitto päättyi, esimerkiksi ohitettiinko kappale vai sammutettiinko musiikki.",
   "privacy.count.ip": "Se käyttää IP-osoitettasi laskeakseen jokaisen kävijän kerran päivässä eikä säilytä osoitetta käynnin yhteydessä.",
   "privacy.count.never": "Se ei tallenna mitään selaimeesi, ei nauhoita näyttöäsi eikä koskaan saa hakujasi.",
   "privacy.count.once": "Jotta tiedämme, kuinka moni on tutkinut Avoimia kaupunkeja, laskemme jokaisen selaimen kerran, ensimmäisellä käynnillä. Selaimesi säilyttää merkinnän siitä, että se on laskettu. Merkintä on kaikilla sama, joten se ei voi kertoa meille, kuka olet.",

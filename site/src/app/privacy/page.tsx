@@ -39,6 +39,7 @@ export default function Privacy() {
               <Point icon="chart"><T k="privacy.count.posthog" links={{ a: "https://posthog.com/privacy" }} /></Point>
               <Point icon="press"><T k="privacy.count.receives" /></Point>
               <Point icon="flag"><T k="privacy.count.tours" /></Point>
+              <Point icon="music"><T k="privacy.count.music" /></Point>
               <Point icon="day"><T k="privacy.count.ip" /></Point>
               <Point icon="never"><T k="privacy.count.never" /></Point>
               <Point icon="people"><T k="privacy.count.once" /></Point>
