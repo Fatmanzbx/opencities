@@ -6,6 +6,8 @@
   "home.contribute": "参与贡献",
   "home.use": "拿去使用",
   "home.explorers": "人探索过开放城市",
+  "home.contributors_one": "<b>{count} 人</b>参与了贡献",
+  "home.contributors_other": "<b>{count} 人</b>参与了贡献",
   "contribute": "为地图做贡献",
   "use": "用在我的项目里",
   "explore": "探索其他城市",

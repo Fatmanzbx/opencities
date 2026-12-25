@@ -6,6 +6,8 @@
   "home.contribute": "Đóng góp",
   "home.use": "Sử dụng",
   "home.explorers": "người đã khám phá Thành phố Mở",
+  "home.contributors_one": "<b>{count} người</b> đã đóng góp",
+  "home.contributors_other": "<b>{count} người</b> đã đóng góp",
   "contribute": "Đóng góp cho bản đồ",
   "use": "Dùng trong dự án của tôi",
   "explore": "Khám phá thành phố khác",

@@ -9,7 +9,7 @@ import { type Listed } from "@/lib/brand";
 import { Divider, WIDTH } from "./divider";
 import { Footer, Header } from "./header";
 import { ContributePanel, PickedPanel, UsePanel } from "./panels";
-import { Explorers } from "./explorers";
+import { Contributors, Explorers } from "./explorers";
 import { Search } from "./search";
 import { addressIn, readAddress } from "@/lib/language";
 import { Back, usePlaces, useText, useWhere } from "./text";
@@ -314,6 +314,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
                   </div>
                   <Action icon="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19ZM2.5 12h19M12 2.5c2.8 2.6 4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5s1.4-6.9 4.2-9.5Z" color="bg-[#f3c56b] text-black" onClick={() => show("explore")}>{t("explore")}</Action>
                   <Explorers />
+                  <Contributors />
                 </div>
               </>
             )}

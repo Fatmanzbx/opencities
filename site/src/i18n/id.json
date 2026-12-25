@@ -6,6 +6,8 @@
   "home.contribute": "Kontribusi",
   "home.use": "Gunakan",
   "home.explorers": "orang telah menjelajahi Kota Terbuka",
+  "home.contributors_one": "<b>{count} orang</b> telah berkontribusi",
+  "home.contributors_other": "<b>{count} orang</b> telah berkontribusi",
   "contribute": "Berkontribusi ke peta",
   "use": "Pakai di proyek saya",
   "explore": "Jelajahi kota lain",

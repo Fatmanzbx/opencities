@@ -6,6 +6,8 @@
   "home.contribute": "기여하기",
   "home.use": "사용하기",
   "home.explorers": "명이 오픈시티즈를 둘러봤습니다",
+  "home.contributors_one": "<b>{count}명</b>이 기여했습니다",
+  "home.contributors_other": "<b>{count}명</b>이 기여했습니다",
   "contribute": "지도에 기여하기",
   "use": "내 프로젝트에 사용하기",
   "explore": "다른 도시 둘러보기",

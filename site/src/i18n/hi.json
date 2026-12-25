@@ -6,6 +6,8 @@
   "home.contribute": "योगदान दें",
   "home.use": "इस्तेमाल करें",
   "home.explorers": "लोग ओपन सिटीज़ देख चुके हैं",
+  "home.contributors_one": "<b>{count} व्यक्ति</b> ने योगदान दिया है",
+  "home.contributors_other": "<b>{count} लोगों</b> ने योगदान दिया है",
   "contribute": "नक्शे में योगदान दें",
   "use": "मेरे प्रोजेक्ट में इस्तेमाल करें",
   "explore": "दूसरे शहर देखें",
