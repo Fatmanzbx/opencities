@@ -1,0 +1,88 @@
+{
+  "id": "de/dusseldorf",
+  "name": "Dusseldorf",
+  "region": "North Rhine-Westphalia",
+  "country": "Germany",
+  "names": {
+    "zh": {
+      "name": "杜塞尔多夫",
+      "region": "北莱茵-威斯特法伦州"
+    },
+    "es": {
+      "name": "Düsseldorf",
+      "region": "Renania del Norte-Westfalia"
+    },
+    "fr": {
+      "name": "Düsseldorf",
+      "region": "Rhénanie-du-Nord-Westphalie"
+    },
+    "ja": {
+      "name": "デュッセルドルフ",
+      "region": "ノルトライン＝ヴェストファーレン州"
+    },
+    "de": {
+      "name": "Düsseldorf",
+      "region": "Nordrhein-Westfalen"
+    },
+    "pt": {
+      "name": "Düsseldorf",
+      "region": "Renânia do Norte-Vestfália"
+    },
+    "it": {
+      "name": "Düsseldorf",
+      "region": "Renania Settentrionale-Vestfalia"
+    },
+    "ko": {
+      "name": "뒤셀도르프",
+      "region": "노르트라인베스트팔렌"
+    },
+    "hi": {
+      "name": "डसेलडॉर्फ़",
+      "region": "Nordrhein-Westfalen"
+    }
+  },
+  "kind": "city",
+  "center": [
+    51.2254,
+    6.77631
+  ],
+  "reach": 6000,
+  "population": 653253,
+  "populationSource": "https://www.openstreetmap.org/relation/62539",
+  "qualifies": "Dusseldorf has about 653,253 people.",
+  "osm": "relation/62539",
+  "wikidata": "Q1718",
+  "style": "city",
+  "maintainers": [
+    "mbo69"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 125533,
+    "drawn": 28552,
+    "recorded": 161,
+    "floors": 3144,
+    "guessed": 25247,
+    "sections": 2651,
+    "bridges": 1125,
+    "trees": 77208,
+    "mappedTrees": 26413
+  },
+  "relief": 81,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ]
+}
