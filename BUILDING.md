@@ -368,6 +368,13 @@ Watch the drive from behind the car as well. The scenery can change hands before
   - **Check the floor counts of famous towers.** Transport Tower had 25 floors on the map and has 34, which made it 86 m instead of 155 m. Abu Dhabi Plaza was too tall: 382 m on the map, and 310.8 m when finished.
   - **A city that changed its name keeps the old one in some languages.** The Japanese and Hindi names still said Nur-Sultan. Compare `names` in `place.json` with Wikidata.
   - **Cones inside cones make a tent.** Khan Shatyr is a few `pointed` sections, each narrower and taller than the last, which gives its hollow curve.
+- **Hawaii:** Honolulu was the first. What it taught us:
+  - **The US aerial photo covers Oʻahu too,** but the server was often too busy, answering 502 or 504 for minutes at a time. Finished pieces are kept, so run `npm run new` again later, and `npm run measure` after it. White roofs came out mint green, so `photo: 0.45` in the style shows less of the photo.
+  - **The photo has no summer date there,** so no trees are planted from it. The woods and single trees come from the map.
+  - **The 2020 scan marks no roofs or plants.** Heights still come out well: Diamond Head's summit is 232.0 m, as the state park says. A tall tower leaves a shadow with no points beside it, so an empty patch isn't a low roof.
+  - **A block can be drawn as high as its tower.** Some mappers tag the outline of the whole block as a tall building part, on top of its real podium and tower. Marco Polo, Waihonua and two hotels were giant slabs. After measuring, compare the large tall sections with the scan, and list the right ones in `buildings/`.
+  - **Whole neighborhoods had almost no houses,** such as Kaimukī and Kapahulu. Overture had 15,000 more, and `--most 44200` left room for all of them. When every house fits, each now keeps its own outline, and they are joined into blocks only when they don't. The laser scan then measures them like any other building. A few harbor cranes come in as buildings too.
+  - **A mountain can be a landmark in a city.** Diamond Head has a `shape` of blocks along its rim, like a bridge's, with the summit first, so the pin stands there.
 - **Bridges:** sample the road along its center line and remove returns from towers and overhead signs. Check both ends against the viewer's ground grid. At Lions Gate, the north approach needed about 7 m of adjustment to meet the coarser ground. Leave the raised road out of the ground streets so cars only cross on the deck.
 
 ## Limits today, and ideas to try
@@ -379,7 +386,7 @@ Watch the drive from behind the car as well. The scenery can change hands before
 | `npm run measure` reads only US scans and Turku's | Add other public scans to `OWN` in `builder/scan.mjs`, as `builder/turku.mjs` does, or their official heights to `builder/records.mjs` |
 | Buildings newer than the scan keep their map height, which can be wrong | Official records, or a newer scan |
 | Window patterns, and most wall colors, are typical and not real | Read them from openly licensed photos, and record which ones are real |
-| Aerial photos cover only the lower 48 US states, France, Rio de Janeiro, Turku, Milford Sound and Mount Fuji, with satellite photos around Everest | Add a country to `PHOTOS` in `builder/ground.mjs` |
+| Aerial photos cover only the lower 48 US states, Oʻahu, France, Rio de Janeiro, Turku, Milford Sound and Mount Fuji, with satellite photos around Everest | Add a country to `PHOTOS` in `builder/ground.mjs` |
 | Ground heights are 20 to 32 m apart, and outside US parks and Milford Sound cliffs look soft. Arches, caves and overhangs can't be drawn | Finer ground near famous spots, separate models for them, and other countries' elevation surveys |
 | Outside the US, bridge road heights are estimated from the water they cross and a typical slope | Read them from other countries' scans |
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
