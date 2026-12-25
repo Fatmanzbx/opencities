@@ -137,11 +137,10 @@ async function cross({ name, areas: expected, path, span, mode, border, upper })
 }
 try {
   // Each trip can have two WebGL contexts alive. Keep one bridge at a time.
-  const done = [];
   for (const route of routes) {
     const group = trips.filter((trip) => trip.name.startsWith(route.name + " "));
-    done.push(...await Promise.allSettled(group.map(cross)));
+    const results = await Promise.allSettled(group.map(cross));
+    results.forEach((r, i) => console.log(r.status === "fulfilled" ? "✓" : "✗", `${group[i].name}:`, r.status === "fulfilled" ? r.value : r.reason.message));
+    if (results.some((r) => r.status === "rejected")) process.exitCode = 1;
   }
-  done.forEach((r, i) => console.log(r.status === "fulfilled" ? "✓" : "✗", `${trips[i].name}:`, r.status === "fulfilled" ? r.value : r.reason.message));
-  if (done.some((r) => r.status === "rejected")) process.exitCode = 1;
 } finally { await browser.close(); }
