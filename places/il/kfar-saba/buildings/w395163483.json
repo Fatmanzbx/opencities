@@ -1,35 +1,13 @@
 {
   "id": "w395163483",
-  "name": "Beit Hapoalim - Amal Cinema",
+  "name": "Amal Cinema",
   "by": "Jamesberg86",
-  "facts": {
-    "year": {
-      "value": 1937,
-      "source": "https://www.streetSigns.co.il/signDetails.asp?s=3978",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Arie Sharon",
-      "source": "https://www.streetSigns.co.il/signDetails.asp?s=3978",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "International Style",
-      "source": "https://www.streetSigns.co.il/signDetails.asp?s=3978",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "workers' house, cinema and cultural center",
-      "source": "https://www.streetSigns.co.il/signDetails.asp?s=3978",
-      "checked": "2026-12-25"
-    }
-  },
+  "facts": {},
   "shapeSources": [
     "https://www.streetSigns.co.il/signDetails.asp?s=3978",
-    "https://www.openstreetmap.org/way/395163483",
-    "https://www.wikidata.org/wiki/Q20502399"
+    "https://www.openstreetmap.org/way/395163483"
   ],
-  "notes": "Built as the Kfar Saba Workers' House, with the Amal cinema, which closed in July 2002. The 12.5 m top is the map's estimated height, kept as an estimate, and the white plaster color is estimated. The outline is OpenStreetMap's.",
+  "notes": "The 12.5 m top is the map's estimated height, and the white plaster color is estimated. The outline is OpenStreetMap's.",
   "sections": [
     {
       "outline": [

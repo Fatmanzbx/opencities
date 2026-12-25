@@ -2,23 +2,12 @@
   "id": "r14151653",
   "name": "G Mall Kfar Saba",
   "by": "Jamesberg86",
-  "facts": {
-    "year": {
-      "value": 2009,
-      "source": "https://en.globes.co.il/en/article-1000436767",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "shopping center and indoor mall",
-      "source": "https://en.globes.co.il/en/article-1000436767",
-      "checked": "2026-12-25"
-    }
-  },
+  "facts": {},
   "shapeSources": [
     "https://en.globes.co.il/en/article-1000436767",
     "https://www.openstreetmap.org/relation/14151653"
   ],
-  "notes": "The first stage opened in March 2009, with later stages the same year. The 14.5 m top is the map's estimated height, kept as an estimate, and the wall color is estimated. The outline is OpenStreetMap's.",
+  "notes": "The 14.5 m top is the map's estimated height, and the wall color is estimated. The outline is OpenStreetMap's.",
   "sections": [
     {
       "outline": [

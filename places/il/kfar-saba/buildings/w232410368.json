@@ -2,28 +2,12 @@
   "id": "w232410368",
   "name": "Sapir Center",
   "by": "Jamesberg86",
-  "facts": {
-    "year": {
-      "value": 1973,
-      "source": "https://en.wikipedia.org/wiki/Mordechai_Ben_Hurin",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Mordechai Ben-Hurin",
-      "source": "https://en.wikipedia.org/wiki/Mordechai_Ben_Hurin",
-      "checked": "2026-12-25"
-    },
-    "address": {
-      "value": "Jerusalem Street",
-      "source": "https://en.wikipedia.org/wiki/Mordechai_Ben_Hurin",
-      "checked": "2026-12-25"
-    }
-  },
+  "facts": {},
   "shapeSources": [
-    "https://en.wikipedia.org/wiki/Mordechai_Ben_Hurin",
+    "https://kfar-saba.muni.il/1173/",
     "https://www.openstreetmap.org/way/232410368"
   ],
-  "notes": "The cultural center on Jerusalem Street, in the Sapir complex with the municipal library, museum and concert hall. The 14.5 m top is the map's estimated height, kept as an estimate, and the warm plaster color is estimated. The outline is OpenStreetMap's.",
+  "notes": "The 14.5 m top is the map's estimated height, and the warm plaster color is estimated. The outline is OpenStreetMap's.",
   "sections": [
     {
       "outline": [

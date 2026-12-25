@@ -6,7 +6,7 @@
   "names": {
     "zh": {
       "name": "凯法萨巴",
-      "region": "中央区 (以色列)"
+      "region": "中央区"
     },
     "es": {
       "name": "Kfar Saba",
@@ -14,11 +14,11 @@
     },
     "fr": {
       "name": "Kfar Saba",
-      "region": "District centre"
+      "region": "District central"
     },
     "ja": {
       "name": "クファル・サバ",
-      "region": "中央地区 (イスラエル)"
+      "region": "中央地区"
     },
     "de": {
       "name": "Kfar Saba",
@@ -34,11 +34,31 @@
     },
     "ko": {
       "name": "크파르사바",
-      "region": "중부구 (이스라엘)"
+      "region": "중부구"
     },
     "hi": {
       "name": "कफ़र सबा",
       "region": "मध्य ज़िला"
+    },
+    "pl": {
+      "name": "Kefar Sawa",
+      "region": "Dystrykt Centralny"
+    },
+    "ru": {
+      "name": "Кфар-Сава",
+      "region": "Центральный округ"
+    },
+    "he": {
+      "name": "כפר סבא",
+      "region": "מחוז המרכז"
+    },
+    "fi": {
+      "name": "Kfar Saba",
+      "region": "Keskinen piiri"
+    },
+    "ar": {
+      "name": "كفار سابا",
+      "region": "المنطقة الوسطى"
     }
   },
   "kind": "city",
@@ -53,22 +73,6 @@
   "osm": "relation/1383631",
   "wikidata": "Q152436",
   "style": "kfar-saba",
-  "view": {
-    "at": [
-      32.17791,
-      34.90566
-    ],
-    "facing": 270,
-    "distance": 1500,
-    "rise": 0.25
-  },
-  "walk": {
-    "at": [
-      32.1776,
-      34.905
-    ],
-    "facing": 265
-  },
   "maintainers": [
     "Jamesberg86"
   ],
@@ -87,6 +91,99 @@
   "relief": 52,
   "built": "2026-12-25",
   "added": "2026-12-25",
+  "view": {
+    "at": [
+      32.17791,
+      34.90566
+    ],
+    "facing": 270,
+    "distance": 1500,
+    "rise": 0.25
+  },
+  "walk": {
+    "at": [
+      32.1776,
+      34.905
+    ],
+    "facing": 265
+  },
+  "landmarks": [
+    {
+      "id": "w232410368",
+      "name": "Sapir Center",
+      "names": {
+        "he": "מרכז ספיר",
+        "ru": "Центр Сапира",
+        "ar": "مركز سابير",
+        "es": "Centro Sapir",
+        "fr": "Centre Sapir",
+        "pt": "Centro Sapir",
+        "it": "Centro Sapir",
+        "pl": "Centrum Sapira"
+      }
+    },
+    {
+      "id": "w395163551",
+      "name": "Great Synagogue",
+      "names": {
+        "he": "בית הכנסת הגדול",
+        "ru": "Большая синагога",
+        "ar": "الكنيس الكبير",
+        "es": "Gran Sinagoga",
+        "fr": "Grande synagogue",
+        "de": "Große Synagoge",
+        "pt": "Grande Sinagoga",
+        "it": "Grande Sinagoga",
+        "pl": "Wielka Synagoga",
+        "fi": "Suuri synagoga",
+        "zh": "大犹太会堂",
+        "ja": "大シナゴーグ"
+      }
+    },
+    {
+      "id": "w236166342",
+      "name": "Meir Medical Center",
+      "also": [
+        "w236166343",
+        "w731562218",
+        "w866645638"
+      ],
+      "wikidata": "Q2918928",
+      "names": {
+        "he": "מרכז רפואי מאיר",
+        "ru": "Медицинский центр «Меир»",
+        "ar": "مركز مئير الطبي",
+        "es": "Centro Médico Meir",
+        "fr": "Centre médical Meir",
+        "pt": "Centro Médico Meir",
+        "it": "Centro medico Meir",
+        "pl": "Centrum Medyczne Meir"
+      }
+    },
+    {
+      "id": "w395163483",
+      "name": "Amal Cinema",
+      "wikidata": "Q20502399",
+      "names": {
+        "he": "קולנוע עמל",
+        "ru": "Кинотеатр «Амаль»",
+        "ar": "سينما عمال",
+        "es": "Cine Amal",
+        "fr": "Cinéma Amal",
+        "de": "Amal-Kino",
+        "pt": "Cinema Amal",
+        "it": "Cinema Amal",
+        "pl": "Kino Amal"
+      }
+    },
+    {
+      "id": "r14151653",
+      "name": "G Mall",
+      "names": {
+        "he": "G כפר סבא"
+      }
+    }
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",
