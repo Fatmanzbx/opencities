@@ -1,0 +1,195 @@
+{
+  "id": "w186351097",
+  "name": "23 Marina",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 392.8,
+      "source": "https://en.wikipedia.org/wiki/23_Marina",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/186351097",
+    "https://en.wikipedia.org/wiki/23_Marina"
+  ],
+  "notes": "Footprint follows OpenStreetMap; architectural height (392.8 m) and top floor (313.5 m) are published. Octagonal upper crown, spire taper and silver-blue glass colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.090062,
+          55.15069
+        ],
+        [
+          25.089691,
+          55.15034
+        ],
+        [
+          25.089348,
+          55.150766
+        ],
+        [
+          25.089641,
+          55.151053
+        ],
+        [
+          25.089804,
+          55.151038
+        ],
+        [
+          25.090055,
+          55.1507
+        ]
+      ],
+      "top": 22,
+      "wall": "#d3ccbe",
+      "roofColor": "#c6bfb2",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          25.090015,
+          55.150702
+        ],
+        [
+          25.089703,
+          55.150408
+        ],
+        [
+          25.089415,
+          55.150766
+        ],
+        [
+          25.089661,
+          55.151007
+        ],
+        [
+          25.089798,
+          55.150994
+        ],
+        [
+          25.090009,
+          55.15071
+        ]
+      ],
+      "base": 22,
+      "top": 314,
+      "wall": "#9bb3c4",
+      "roofColor": "#c2c9ce",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.089968,
+          55.150714
+        ],
+        [
+          25.089715,
+          55.150476
+        ],
+        [
+          25.089482,
+          55.150766
+        ],
+        [
+          25.089681,
+          55.150961
+        ],
+        [
+          25.089792,
+          55.15095
+        ],
+        [
+          25.089963,
+          55.150721
+        ]
+      ],
+      "base": 314,
+      "top": 338,
+      "wall": "#aebfcb",
+      "roofColor": "#cad0d4",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.089914,
+          55.150727
+        ],
+        [
+          25.089729,
+          55.150552
+        ],
+        [
+          25.089557,
+          55.150765
+        ],
+        [
+          25.089704,
+          55.150909
+        ],
+        [
+          25.089785,
+          55.150901
+        ],
+        [
+          25.089911,
+          55.150732
+        ]
+      ],
+      "base": 338,
+      "top": 362,
+      "roof": "pointed",
+      "roofHeight": 16,
+      "wall": "#bccad3",
+      "roofColor": "#cfd4d8",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.089767,
+          55.150788
+        ],
+        [
+          25.089782,
+          55.150781
+        ],
+        [
+          25.089788,
+          55.150765
+        ],
+        [
+          25.089782,
+          55.150748
+        ],
+        [
+          25.089767,
+          55.150741
+        ],
+        [
+          25.089752,
+          55.150748
+        ],
+        [
+          25.089745,
+          55.150765
+        ],
+        [
+          25.089752,
+          55.150781
+        ]
+      ],
+      "base": 356,
+      "top": 392.8,
+      "roof": "pointed",
+      "roofHeight": 24,
+      "wall": "#d9dde0",
+      "roofColor": "#d9dde0",
+      "windows": "none"
+    }
+  ]
+}

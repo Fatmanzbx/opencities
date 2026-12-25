@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { aside } from "./aside.ts";
+import { type Pit, pitWalls, sunk } from "./pit.ts";
 import { APPROACH, CLEARANCE, openings, WALL_HALF, type Tunnel } from "./tunnel.ts";
 import { cornersOf } from "./corners.ts";
 import { picture } from "./detail.ts";
@@ -7,7 +8,7 @@ import { beyondFragment, LIGHT, terrainFragment, terrainVertex } from "./shaders
 import { PATCH_CELLS, terrainGrid, terrainPatches } from "./terrain.ts";
 
 /** Real ground heights on a square grid, in decimeters above the sea. Each number is the change from the one before it, row by row from the north, which keeps the file small. */
-export type Hills = { /** The elevation that counts as 0, where it isn't the sea. */ low?: number; half: number; across: number; steps: number[]; /** Roads that run through a hill. */ tunnels?: Tunnel[] };
+export type Hills = { /** The elevation that counts as 0, where it isn't the sea. */ low?: number; half: number; across: number; steps: number[]; /** Roads that run through a hill. */ tunnels?: Tunnel[]; /** Squares and stairs below the street. */ pits?: Pit[] };
 /** Coarse heights around the hills, which leave a hole for them: `ring` is how many squares wide it is on each side. */
 export type Beyond = Hills & { ring: number; /** It has no photo of its own. */ bare?: boolean };
 /** A raised road, or a bridge cable when it is under 2 meters wide: width, then east, north and up for each point, in half meters. */
@@ -20,13 +21,14 @@ const FLAT: Ground = () => 0;
 export function groundOf(hills?: Hills): Ground {
   if (!hills) return FLAT;
   const { half, across } = hills, up = heightsOf(hills), cell = (2 * half) / (across - 1);
-  return (x, z) => {
+  const plain: Ground = (x, z) => {
     const c = Math.min(across - 1.001, Math.max(0, (x + half) / cell)), r = Math.min(across - 1.001, Math.max(0, (z + half) / cell));
     const i = Math.floor(c), j = Math.floor(r), u = c - i, v = r - j, at = j * across + i;
     const [a, b, d, e] = [up[at], up[at + 1], up[at + across], up[at + across + 1]];
     // The same two triangles the ground is drawn with, so nothing floats or sinks.
     return u + v <= 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v);
   };
+  return hills.pits?.length ? sunk(plain, hills.pits) : plain;
 }
 
 /** The highest ground on the map, in meters. */
@@ -91,12 +93,14 @@ export function buildHills(hills: Hills, paint: Paint, uniforms: Record<string, 
   const map = { value: null as THREE.Texture | null };
   const material = new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(uniforms.uPhotoAtlas && { STREAMED_SCENERY: 1 }), ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }), ...(rock && { ROCK: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half }, ...(rock && { uRock: { value: new THREE.Color(rock) } }) }, side: THREE.DoubleSide });
   if (hills.tunnels) portals(material, hills.tunnels);
+  const below = hills.pits?.length ? pitsOf(hills, hills.pits, material) : null;
   const patches = stream && across > PATCH_CELLS + 1 ? terrainPatches(hills, grid, groundOf(hills), material) : null;
   const mesh = patches?.mesh ?? new THREE.Mesh(grid.exact({ x0: 0, z0: 0, x1: across - 1, z1: across - 1 }), material);
   if (!patches) {
     mesh.renderOrder = 5;
     mesh.frustumCulled = false;
   }
+  if (below) mesh.add(below);
   let target: THREE.WebGLRenderTarget | null = null;
   let closed = false;
   return {
@@ -115,6 +119,8 @@ export function buildHills(hills: Hills, paint: Paint, uniforms: Record<string, 
       if (closed) return;
       closed = true;
       patches?.dispose();
+      below?.geometry.dispose();
+      below?.material.dispose();
       target?.dispose();
       target = null;
       map.value = null;
@@ -225,6 +231,20 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
   }
   return all.done();
   };
+}
+
+/** Cuts the ground open over the pits, and draws their floors and walls in the same colors and light. */
+function pitsOf(hills: Hills, pits: Pit[], material: THREE.ShaderMaterial) {
+  const under = new THREE.ShaderMaterial({ defines: { ...material.defines }, vertexShader: material.vertexShader, fragmentShader: material.fragmentShader, uniforms: material.uniforms, side: THREE.DoubleSide });
+  // Each side of an edge, from one corner to the next. Together they say whether a spot is inside.
+  const sides = pits.flatMap(({ edge }) => edge.map(([x, z], i) => { const [a, b] = edge[(i + 1) % edge.length]; return new THREE.Vector4(x, z, a, b); }));
+  const box = new THREE.Box2().setFromPoints(sides.map((s) => new THREE.Vector2(s.x, s.y)));
+  material.defines.PITS = sides.length;
+  material.uniforms.uPit = { value: sides };
+  material.uniforms.uPitBox = { value: new THREE.Vector4(box.min.x, box.min.y, box.max.x, box.max.y) };
+  const { position, normal } = pitWalls(pits, groundOf({ ...hills, pits: undefined }), (ring) => THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), []));
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3)).setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3)), under);
+  return mesh;
 }
 
 /** Cut only the openings through the hill. Keep the ground above them for flight and landing. */

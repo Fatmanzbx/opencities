@@ -1,0 +1,52 @@
+{
+  "id": "fort-pitt-bridge",
+  "name": "Fort Pitt Bridge",
+  "by": "trxphxle",
+  "type": "arch",
+  "deck": 29.1,
+  "width": 19.2,
+  "color": "#d3b24a",
+  "towerColor": "#a39a8a",
+  "legThickness": 1.7,
+  "towerWidth": 19.2,
+  "arch": {
+    "top": 66.1,
+    "foot": 29.8,
+    "thick": 1.8,
+    "endThick": 1.8,
+    "apart": 19.2,
+    "panels": 16
+  },
+  "towers": [
+    {
+      "at": [
+        40.438248,
+        -80.012491
+      ],
+      "top": 29.3
+    },
+    {
+      "at": [
+        40.439427,
+        -80.010281
+      ],
+      "top": 29.3
+    }
+  ],
+  "ends": [
+    [
+      40.438248,
+      -80.012491
+    ],
+    [
+      40.439427,
+      -80.010281
+    ]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1244965378",
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://pghbridges.com/pittsburghW/0583-4476/ft_pitt_br.htm"
+  ],
+  "notes": "The arch's line, crown, width and ends are measured from the 2019 USGS laser scan. Heights count from the map's lowest ground, 1.6 m under the river. The two ribs are really hollow boxes. Their thickness, the piers' size and the colors are estimated from openly licensed photos."
+}

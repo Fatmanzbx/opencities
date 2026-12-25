@@ -6,6 +6,8 @@
   "home.contribute": "参加する",
   "home.use": "使う",
   "home.explorers": "人がオープンシティーズを探索しました",
+  "home.contributors_one": "<b>{count}人</b>が参加しました",
+  "home.contributors_other": "<b>{count}人</b>が参加しました",
   "contribute": "地図づくりに参加",
   "use": "自分のプロジェクトで使う",
   "explore": "ほかの街を見る",

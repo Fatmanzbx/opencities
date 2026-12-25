@@ -1,0 +1,163 @@
+{
+  "id": "w186351080",
+  "name": "Elite Residence",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 380.5,
+      "source": "https://en.wikipedia.org/wiki/Elite_Residence",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/186351080",
+    "https://en.wikipedia.org/wiki/Elite_Residence"
+  ],
+  "notes": "Footprint follows OpenStreetMap; height (380.5 m) and floors (87) are published. Replaces bright yellow OpenStreetMap tag with warm champagne limestone, glass and classical pyramidal crown.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.089786,
+          55.147874
+        ],
+        [
+          25.089506,
+          55.147601
+        ],
+        [
+          25.089252,
+          55.147919
+        ],
+        [
+          25.089532,
+          55.148192
+        ]
+      ],
+      "top": 24,
+      "wall": "#d8cfbf",
+      "roofColor": "#cac2b4",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.089759,
+          55.147876
+        ],
+        [
+          25.089507,
+          55.147631
+        ],
+        [
+          25.089279,
+          55.147917
+        ],
+        [
+          25.089531,
+          55.148162
+        ]
+      ],
+      "base": 24,
+      "top": 318,
+      "wall": "#d5cbb8",
+      "roofColor": "#c8c1b4",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          25.089711,
+          55.14788
+        ],
+        [
+          25.08951,
+          55.147684
+        ],
+        [
+          25.089327,
+          55.147913
+        ],
+        [
+          25.089528,
+          55.148109
+        ]
+      ],
+      "base": 318,
+      "top": 336,
+      "wall": "#dfd7c8",
+      "roofColor": "#d2ccc0",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.089663,
+          55.147884
+        ],
+        [
+          25.089512,
+          55.147737
+        ],
+        [
+          25.089375,
+          55.147909
+        ],
+        [
+          25.089526,
+          55.148056
+        ]
+      ],
+      "base": 336,
+      "top": 365,
+      "roof": "pointed",
+      "roofHeight": 24,
+      "wall": "#cfd5da",
+      "roofColor": "#d4d9dd",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.089519,
+          55.147914
+        ],
+        [
+          25.08953,
+          55.147909
+        ],
+        [
+          25.089535,
+          55.147897
+        ],
+        [
+          25.08953,
+          55.147884
+        ],
+        [
+          25.089519,
+          55.147879
+        ],
+        [
+          25.089508,
+          55.147884
+        ],
+        [
+          25.089503,
+          55.147897
+        ],
+        [
+          25.089508,
+          55.147909
+        ]
+      ],
+      "base": 360,
+      "top": 380.5,
+      "roof": "pointed",
+      "roofHeight": 15,
+      "wall": "#dce0e4",
+      "roofColor": "#dce0e4",
+      "windows": "none"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { nearPit, type Pit, pushIn } from "../pit.ts";
 import { tunnelAt, WALL_HALF, type Tunnel } from "../tunnel.ts";
 import type { Deck, Ground } from "../hills.ts";
 import type { Solid } from "../pick.ts";
@@ -18,7 +19,8 @@ const inside = (s: Solid, x: number, z: number) => {
 };
 
 /** What a person can stand on and bump into: the ground, buildings and raised roads. Sorted into squares, so only the nearest are ever looked at. */
-export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s: Solid, x: number, z: number) => number = (s) => s.high, tunnels: Tunnel[] = []) {
+export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s: Solid, x: number, z: number) => number = (s) => s.high, tunnels: Tunnel[] = [], pits: Pit[] = []) {
+  const sunken = nearPit(pits);
   const walls = new Map<string, Solid[]>(), roads = new Map<string, Piece[]>();
   const put = <T>(into: Map<string, T[]>, thing: T, x0: number, z0: number, x1: number, z1: number) => {
     for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) { const k = `${i},${j}`, l = into.get(k); if (l) l.push(thing); else into.set(k, [thing]); }
@@ -104,6 +106,7 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
         }
         if (!moved) break;
       }
+      if (pits.length && sunken(p.x, p.z) && pushIn(ground, p, radius, STEP)) touched = true;
       const padding = radius + WALL_HALF;
       const bore = tunnels.length ? tunnelAt(tunnels, p.x, p.y, p.z, 0, padding) : null;
       if (!bore) return touched;

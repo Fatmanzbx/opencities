@@ -6,6 +6,8 @@
   "home.contribute": "Katkıda bulun",
   "home.use": "Kullan",
   "home.explorers": "kişi Açık Şehirler'i keşfetti",
+  "home.contributors_one": "<b>{count} kişi</b> katkıda bulundu",
+  "home.contributors_other": "<b>{count} kişi</b> katkıda bulundu",
   "contribute": "Haritaya katkıda bulun",
   "use": "Projemde kullan",
   "explore": "Diğer şehirleri keşfet",

@@ -57,6 +57,7 @@ async function open(head, folder, place) {
   const files = join(folder, "squares", place.squares.made), base = json(join(files, "base.json"));
   for (const k of LATER) if (Array.isArray(base[k]) ? base[k].length : base[k]) throw new Error(`${head.id} has ${k}, which the shared map can't show yet`);
   if (base.hills?.tunnels) throw new Error(`${head.id} has a tunnel, which the shared map can't show yet`);
+  if (base.hills?.pits) throw new Error(`${head.id} has a square below the street, which the shared map can't show yet`);
   const zero = zeroOf(base.hills, place), level = groundOf(base.hills), things = [];
   const add = (kind, id, rows, ring, high) => { const b = spanOf(ring); things.push({ kind, id, rows, high, size: areaOf(ring) / 4, ring, at: head.degrees((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) }); };
   const known = {};

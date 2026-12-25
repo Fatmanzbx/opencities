@@ -1,0 +1,57 @@
+{
+  "id": "w435305762",
+  "name": "Sheraton Grand Hotel",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 197.45,
+      "source": "https://www.skyscrapercenter.com/building/burj-al-salam/5239",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/435305762",
+    "https://www.skyscrapercenter.com/building/burj-al-salam/5239"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 237 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.2300512,
+          55.2861817
+        ],
+        [
+          25.2299434,
+          55.2863603
+        ],
+        [
+          25.2297682,
+          55.2862313
+        ],
+        [
+          25.229876,
+          55.2860526
+        ],
+        [
+          25.2296829,
+          55.2859087
+        ],
+        [
+          25.2292831,
+          55.2865787
+        ],
+        [
+          25.2298176,
+          55.2869707
+        ],
+        [
+          25.2302174,
+          55.2863008
+        ]
+      ],
+      "top": 197.45,
+      "windows": "auto"
+    }
+  ]
+}

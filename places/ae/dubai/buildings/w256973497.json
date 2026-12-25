@@ -1,0 +1,41 @@
+{
+  "id": "w256973497",
+  "name": "The Gate, DIFC",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 80.0,
+      "source": "https://www.skyscrapercenter.com/building/the-gate/9625",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/256973497",
+    "https://www.skyscrapercenter.com/building/the-gate/9625"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 60 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.2144386,
+          55.2807377
+        ],
+        [
+          25.214178,
+          55.2812836
+        ],
+        [
+          25.2146721,
+          55.2815764
+        ],
+        [
+          25.2149371,
+          55.2810305
+        ]
+      ],
+      "top": 80.0,
+      "windows": "auto"
+    }
+  ]
+}

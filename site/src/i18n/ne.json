@@ -6,6 +6,8 @@
   "home.contribute": "योगदान दिनुहोस्",
   "home.use": "प्रयोग गर्नुहोस्",
   "home.explorers": "जनाले ओपन सिटिज घुमिसके",
+  "home.contributors_one": "<b>{count} जनाले</b> योगदान दिएका छन्",
+  "home.contributors_other": "<b>{count} जनाले</b> योगदान दिएका छन्",
   "contribute": "नक्सामा योगदान दिनुहोस्",
   "use": "मेरो प्रोजेक्टमा प्रयोग गर्ने",
   "explore": "अरू सहर हेर्नुहोस्",

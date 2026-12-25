@@ -1,0 +1,41 @@
+{
+  "id": "w275894962",
+  "name": "Emirates NBD",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 124.0,
+      "source": "https://www.skyscrapercenter.com/building/national-bank-of-dubai-building/9621",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/275894962",
+    "https://www.skyscrapercenter.com/building/national-bank-of-dubai-building/9621"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 90 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.2603333,
+          55.3144236
+        ],
+        [
+          25.2607151,
+          55.3148752
+        ],
+        [
+          25.2610384,
+          55.3145427
+        ],
+        [
+          25.2606567,
+          55.3140911
+        ]
+      ],
+      "top": 124.0,
+      "windows": "auto"
+    }
+  ]
+}
