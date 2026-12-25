@@ -1,0 +1,73 @@
+{
+ "id": "r2739268",
+ "name": "Park Headquarters",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/relation/2739268"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 10.5 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 5.2 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0546577,
+     -112.1222993
+    ],
+    [
+     36.0548329,
+     -112.1222048
+    ],
+    [
+     36.0549452,
+     -112.1223159
+    ],
+    [
+     36.0548194,
+     -112.1223827
+    ],
+    [
+     36.0548733,
+     -112.1225272
+    ],
+    [
+     36.0549991,
+     -112.1224605
+    ],
+    [
+     36.0549452,
+     -112.1223159
+    ],
+    [
+     36.0548329,
+     -112.1222048
+    ],
+    [
+     36.0548149,
+     -112.1221603
+    ],
+    [
+     36.0550485,
+     -112.1220324
+    ],
+    [
+     36.0551698,
+     -112.1223827
+    ],
+    [
+     36.055327,
+     -112.1222993
+    ],
+    [
+     36.0553674,
+     -112.1224105
+    ],
+    [
+     36.0548015,
+     -112.1227162
+    ]
+   ],
+   "top": 5.2
+  }
+ ]
+}

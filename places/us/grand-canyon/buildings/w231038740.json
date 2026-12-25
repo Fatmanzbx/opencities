@@ -1,0 +1,33 @@
+{
+ "id": "w231038740",
+ "name": "Unnamed building",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/231038740"
+ ],
+ "notes": "The map gives this lookout tower 30 m. The highest point of it in the 2019 USGS laser scan is 11.4 m above the ground around it. The scan can miss something as thin as an antenna. The outline is the map's, and the shape is a plain block.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0714427,
+     -112.1545744
+    ],
+    [
+     36.0714247,
+     -112.1545021
+    ],
+    [
+     36.0714696,
+     -112.1544855
+    ],
+    [
+     36.0714831,
+     -112.1545577
+    ]
+   ],
+   "top": 11.4
+  }
+ ]
+}

@@ -2,6 +2,7 @@
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { bareGround, levelWater } from "./bare.mjs";
+import { CANYON, CANYON_CURVE, CANYON_DAY, CANYON_PHOTO, canyonPhoto } from "./canyon.mjs";
 import { METERS } from "./geo.mjs";
 import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { getBytes } from "./net.mjs";
@@ -135,6 +136,8 @@ export const PHOTOS = {
     at: (box, size) => `https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?${new URLSearchParams({ bbox: box.join(","), bboxSR: "4326", imageSR: "4326", size: `${size},${size}`, adjustAspectRatio: "false", format: "jpg", compressionQuality: "92", interpolation: "RSP_BilinearInterpolation", f: "image" })}`,
     source: { name: "USDA NAIP through USGS", license: "Public domain", url: "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip" },
   },
+  // Only around the Grand Canyon, where low sun hides the red walls in the photo above. Treetops still come from its infrared.
+  canyon: { country: "us", area: CANYON, leaves: true, snowy: true, read: (box, size) => canyonPhoto(box, size, { space: satellite(CANYON_DAY, CANYON_CURVE), air: PHOTOS.us.at }), source: CANYON_PHOTO },
   // `year` picks an older photo, because the newest may show a building site or a passing event.
   fr: {
     leaves: true,
@@ -178,9 +181,11 @@ const photoOf = (country, box, size, options, net) => (PHOTOS[country].read ? PH
 /** Whether the photos are one city's own, which end at its border and have gaps to fill. */
 export const endsAtBorder = (from) => Boolean(from?.box && !from.read);
 
+/** Which photos a spot uses: its country's, unless a smaller area in that country has its own. */
+export const photoKey = (country, [lat, lon]) => Object.keys(PHOTOS).find((k) => { const { country: of, area: [s, w, n, e] = [] } = PHOTOS[k]; return of === country && lat > s && lat < n && lon > w && lon < e; }) ?? country;
 /** The open photos that cover a spot, or null. */
 export function photosAt(country, [lat, lon]) {
-  const from = PHOTOS[country], [s, w, n, e] = from?.box ?? from?.area ?? [-90, -180, 90, 180];
+  const from = PHOTOS[photoKey(country, [lat, lon])], [s, w, n, e] = from?.box ?? from?.area ?? [-90, -180, 90, 180];
   return from && lat > s && lat < n && lon > w && lon < e ? from : null;
 }
 

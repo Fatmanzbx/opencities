@@ -1,0 +1,85 @@
+{
+ "id": "w203964274",
+ "name": "Grand Canyon School",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/203964274"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 12.5 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 6.7 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0523221,
+     -112.1389705
+    ],
+    [
+     36.0522952,
+     -112.1391651
+    ],
+    [
+     36.0521425,
+     -112.1391317
+    ],
+    [
+     36.052129,
+     -112.1391261
+    ],
+    [
+     36.0521559,
+     -112.138926
+    ],
+    [
+     36.0520526,
+     -112.1389038
+    ],
+    [
+     36.0520751,
+     -112.1387481
+    ],
+    [
+     36.0520931,
+     -112.1387537
+    ],
+    [
+     36.052147,
+     -112.1384202
+    ],
+    [
+     36.0521964,
+     -112.1384313
+    ],
+    [
+     36.0522009,
+     -112.1383979
+    ],
+    [
+     36.0525467,
+     -112.1384813
+    ],
+    [
+     36.0525287,
+     -112.1385925
+    ],
+    [
+     36.0526141,
+     -112.1386147
+    ],
+    [
+     36.0525647,
+     -112.1389427
+    ],
+    [
+     36.0524748,
+     -112.1389205
+    ],
+    [
+     36.0524659,
+     -112.1390038
+    ]
+   ],
+   "top": 6.7
+  }
+ ]
+}

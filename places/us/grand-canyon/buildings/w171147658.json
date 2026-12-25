@@ -1,0 +1,41 @@
+{
+ "id": "w171147658",
+ "name": "Grand Canyon",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/171147658"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 10 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 5.8 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0568361,
+     -112.136847
+    ],
+    [
+     36.0567328,
+     -112.1368247
+    ],
+    [
+     36.0567508,
+     -112.1366969
+    ],
+    [
+     36.0567239,
+     -112.1366913
+    ],
+    [
+     36.0567463,
+     -112.1365134
+    ],
+    [
+     36.0568811,
+     -112.1365412
+    ]
+   ],
+   "top": 5.8
+  }
+ ]
+}

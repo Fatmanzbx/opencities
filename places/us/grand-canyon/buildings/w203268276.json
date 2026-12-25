@@ -1,0 +1,33 @@
+{
+ "id": "w203268276",
+ "name": "Student Residence Building B",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/203268276"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 10.5 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 6.3 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0501842,
+     -112.1348624
+    ],
+    [
+     36.0502201,
+     -112.134729
+    ],
+    [
+     36.0505525,
+     -112.1348624
+    ],
+    [
+     36.050512,
+     -112.1350014
+    ]
+   ],
+   "top": 6.3
+  }
+ ]
+}

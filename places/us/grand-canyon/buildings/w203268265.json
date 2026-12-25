@@ -1,0 +1,73 @@
+{
+ "id": "w203268265",
+ "name": "Horace M. Albright Training Center",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/203268265"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 12.5 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 5.4 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0511094,
+     -112.133923
+    ],
+    [
+     36.051087,
+     -112.1338674
+    ],
+    [
+     36.0508399,
+     -112.1340286
+    ],
+    [
+     36.0508309,
+     -112.1340064
+    ],
+    [
+     36.0507501,
+     -112.134062
+    ],
+    [
+     36.0508085,
+     -112.1341898
+    ],
+    [
+     36.0507142,
+     -112.134251
+    ],
+    [
+     36.0505974,
+     -112.1339897
+    ],
+    [
+     36.0506962,
+     -112.133923
+    ],
+    [
+     36.0506603,
+     -112.133834
+    ],
+    [
+     36.051069,
+     -112.1335617
+    ],
+    [
+     36.0511184,
+     -112.1336673
+    ],
+    [
+     36.0511004,
+     -112.1336784
+    ],
+    [
+     36.0511858,
+     -112.133873
+    ]
+   ],
+   "top": 5.4
+  }
+ ]
+}
