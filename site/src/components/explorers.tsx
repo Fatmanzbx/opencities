@@ -25,16 +25,16 @@ export function Explorers() {
   const number = new Intl.NumberFormat(language), says = number.format(people), digits = Array.from({ length: 10 }, (_, n) => number.format(n));
   let place = 0;
   return (
-    <div ref={board} className="relative grid justify-items-center gap-2.5 rounded-lg border border-white/15 bg-[#0a0a0a] px-4 py-4 text-white">
+    <div ref={board} className="relative flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg border border-white/15 bg-[#0a0a0a] px-3 py-1.5 text-white">
       <p className="sr-only">{says}+ {t("home.explorers")}</p>
       {/* Numbers read from left to right in every language. */}
-      <div aria-hidden dir="ltr" className="flex items-center gap-1 tabular-nums text-[clamp(1.9rem,11cqi,3.2rem)] leading-none font-semibold">
+      <div aria-hidden dir="ltr" className="flex items-center gap-0.5 tabular-nums text-base leading-none font-semibold">
         {[...says, "+"].map((c, i) => {
           const d = digits.indexOf(c);
-          return d < 0 ? <span key={i} className={c === "+" ? "ms-1" : "-mx-0.5 self-end pb-[0.1em]"}>{c}</span> : <Flap key={i} digit={d} place={place++} digits={digits} run={run} />;
+          return d < 0 ? <span key={i} className={c === "+" ? "ms-0.5" : "self-end pb-[0.1em]"}>{c}</span> : <Flap key={i} digit={d} place={place++} digits={digits} run={run} />;
         })}
       </div>
-      <p aria-hidden className="label text-center">{t("home.explorers")}</p>
+      <p aria-hidden className="text-center text-sm leading-snug">{t("home.explorers")}</p>
     </div>
   );
 }
@@ -57,7 +57,7 @@ function Flap({ digit, place, digits, run }: { digit: number; place: number; dig
     next(0);
     return () => clearTimeout(timer);
   }, [run, digit, place]);
-  const half = (n: number, top: boolean, extra = "") => <span className={`absolute inset-x-0 h-1/2 overflow-hidden ${top ? "top-0 rounded-t-md bg-[#2b2b2b]" : "bottom-0 rounded-b-md bg-[#222]"} ${extra}`}><span className={`absolute inset-x-0 grid h-[200%] place-items-center ${top ? "top-0" : "bottom-0"}`}>{digits[n]}</span></span>;
+  const half = (n: number, top: boolean, extra = "") => <span className={`absolute inset-x-0 h-1/2 overflow-hidden ${top ? "top-0 rounded-t-[3px] bg-[#2b2b2b]" : "bottom-0 rounded-b-[3px] bg-[#222]"} ${extra}`}><span className={`absolute inset-x-0 grid h-[200%] place-items-center ${top ? "top-0" : "bottom-0"}`}>{digits[n]}</span></span>;
   return (
     <span className="relative h-[1.5em] w-[1em] [perspective:6em]">
       {half(now, true)}{half(old, false)}
