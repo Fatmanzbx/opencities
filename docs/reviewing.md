@@ -49,14 +49,17 @@ Copy this into your notes for each review.
 - [ ] Merge once the checks on GitHub pass. The Vercel check on a fork fails until someone authorizes it, and that says nothing about the code
 - [ ] Follow "After a merge" in [AGENTS.md](../AGENTS.md): check the live site, thank the contributor and clean up
 
-**7. Give it a tune (William only)**
+**7. Give it a tune**
 
-Contributors never need to add music, so don't ask for it or hold a merge for it. Until a place has its own tune, it plays the shared tracks.
+Music is optional for contributors, so never ask for it or hold a merge for it. Until a place has its own tune, it plays the shared tracks. Only William decides what goes live.
 
-- [ ] Make one with Higgsfield, in a style the place is known for, with a tempo, meter and instruments that no other place has
+- [ ] If the contributor suggested one, check it against "Suggest a tune" in [AGENTS.md](../AGENTS.md), above all the rights, and listen to all of it
+- [ ] If there is none, or it doesn't fit, make one with Higgsfield, about 120 seconds long. Choose a style the place is known for, with a tempo, meter and instruments that no other place has
+- [ ] Set it to -22 LUFS, as AAC in stereo at 44.1 kHz and 112 kbps, like the others
 - [ ] William hears it before it goes live
 - [ ] Put the file in the music store as `music/places/<country>-<place>.m4a`, never in this repository
 - [ ] Add the place to `THEMES` in `site/src/lib/music.ts`, and play it on the live site
+- [ ] If a contributor made it, credit them, and add its terms to "Not included: the music" in [DATA-LICENSE.md](../DATA-LICENSE.md)
 
 ## Sources
 

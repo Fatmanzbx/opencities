@@ -20,6 +20,12 @@ For a new place only. List the five landmarks of its tour, the same ones as in `
 4. 
 5. 
 
+## A tune (optional)
+
+Only if you want to suggest one. Link to it, and say who made it and how. Never add the file here. See "Suggest a tune" in `AGENTS.md`.
+
+
+
 ## Load speed
 
 Paste the table from `npm run speed -- <your place>`, for a new or changed place or a change to how places are built or drawn.

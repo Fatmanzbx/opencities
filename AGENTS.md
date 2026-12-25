@@ -262,6 +262,26 @@ This shows two of Tokyo's five.
 - `npm run new` keeps the list, and the facts of a landmark with a `shape`, when you build the place again.
 - On the running site, take the whole tour: press "Tour the top 5 landmarks", fly to all five and see the badge. Your avatar flies there by itself when you choose a landmark, and getting near checks it off. A click on a landmark you haven't visited flies you there too, also from the ordinary map, and a checked one opens its page. Then name the five in the pull request.
 
+## Suggest a tune (optional)
+
+Each place can open with its own music. **Nobody has to add any.** A place without a tune plays the shared tracks, and it is never held back for that. If your person would like to suggest one, a maintainer listens to it and decides.
+
+| | What we look for |
+| --- | --- |
+| **Style** | Music the place is known for, such as mariachi for Mexico City. Cheerful or calm, and pleasant to hear again |
+| **Different** | A rhythm, speed and group of instruments that no other place has. Listen to a few on the site first |
+| **Length** | About 2 minutes, and between 1:30 and 2:30 |
+| **Instrumental** | No singing, speech or sound effects |
+| **Start and end** | Music from the first second, and a real ending or a gentle fade |
+| **File** | Stereo, 44.1 kHz or more, as WAV, FLAC, M4A or a 256 kbps MP3. We set the loudness ourselves |
+| **Rights** | Your person made it, or has permission to share it, and lets opencities.dev play it. Never a cover, a sample or a copy of someone's recording or tune. Old music out of copyright is fine if the recording is your person's own |
+
+**Never add the audio file to the pull request.** Put a link to it in the description, where anyone can play it without signing in, and say:
+
+- who made it, and how. If an AI tool made it, name the tool and the plan, because some plans don't allow this use
+- the style, the speed and the instruments, and why they fit the place
+- how to credit them, and that opencities.dev may play it
+
 ## Improve the look
 
 Read `STYLE.md` first. A change to the engine affects every city, so show before and after pictures of three cities. `node site/scripts/shots.mjs OUT_FOLDER` takes them while the site is running. It needs a browser, so run `npx playwright-core install chromium` once, or set `CHANNEL=chrome` to use your own Chrome.
