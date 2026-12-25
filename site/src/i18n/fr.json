@@ -4,6 +4,7 @@
   "home.open": "100 % open source",
   "home.anyone": "Tout le monde peut contribuer.",
   "home.use": "Tout le monde peut l'utiliser dans son propre projet.",
+  "home.explorers": "Plus de {count} personnes ont exploré Villes Ouvertes",
   "contribute": "Contribuer à la carte",
   "use": "Utiliser dans mon projet",
   "explore": "Explorer d'autres villes",

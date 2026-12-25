@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { beenHere, isNew } from "../src/lib/explorers.ts";
+import { beenHere, isNew, roundedDown, totalFrom } from "../src/lib/explorers.ts";
 
 const storeOf = (saved = {}) => { const m = new Map(Object.entries(saved)); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
 const visit = (s) => { const before = beenHere(() => s); return isNew(() => s, before); };
@@ -28,4 +28,12 @@ test("nobody is counted when storage is blocked", () => {
   const blocked = () => { throw new Error("blocked"); };
   assert.equal(beenHere(blocked), false);
   assert.equal(isNew(blocked, false), false);
+});
+test("the home page shows whole hundreds, never more than there are", () => {
+  assert.equal(totalFrom({ results: [[1249]] }), 1249);
+  assert.deepEqual([1249, 1200, 100].map(roundedDown), [1200, 1200, 100]);
+});
+test("a strange answer shows nothing", () => {
+  for (const a of [null, {}, { results: [] }, { results: [["1249"]] }, { results: [[0]] }, { detail: "no" }]) assert.equal(totalFrom(a), null);
+  for (const n of [null, undefined, 0, 99, "1249"]) assert.equal(roundedDown(n), null);
 });

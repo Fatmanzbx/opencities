@@ -9,6 +9,7 @@ import { type Listed } from "@/lib/brand";
 import { Divider, WIDTH } from "./divider";
 import { Footer, Header } from "./header";
 import { ContributePanel, PickedPanel, UsePanel } from "./panels";
+import { Explorers } from "./explorers";
 import { Search } from "./search";
 import { addressIn, readAddress } from "@/lib/language";
 import { Back, usePlaces, useText, useWhere } from "./text";
@@ -298,6 +299,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
                 <div className="grid gap-1.5">
                   <p className="label">{t("home.open")}</p>
                   <p className="text-[1.3rem] leading-snug font-bold lg:text-[clamp(1rem,5.3cqi,1.6rem)] max-sm:text-[1.12rem] tracking-tight">{t("home.anyone")}<br />{t("home.use")}</p>
+                  <Explorers />
                 </div>
                 <div className="grid gap-2.5 pt-1 max-sm:pt-0">
                   <WalkButton place={place.name} onClick={() => setWalk("pick")} />
