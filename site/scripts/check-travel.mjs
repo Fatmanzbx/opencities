@@ -18,6 +18,10 @@ const trips = routes.flatMap(({ name, areas, path, span, border }) => ["drive", 
   { name: name + " " + mode, areas, path, span, mode, border },
   { name: name + " " + mode + " back", areas: areas.toReversed(), path: path.toReversed(), span, mode, border },
 ])).concat([
+  // The full Delaware return trip retraces the eastbound road. Also drive
+  // the separate westbound carriageway across the Ben Franklin Bridge.
+  { name: "delaware drive westbound", mode: "drive", areas: routes[1].areas.toReversed(), border: routes[1].border,
+    path: [[39.952561, -75.131938], [39.952979, -75.134337], [39.953854, -75.139358]], span: routes[1].span },
   // The long return trip retraces the lower road. Drive the upper road too,
   // about five meters northwest of that line, through the same two maps.
   { name: "bay drive upper west", mode: "drive", upper: true, areas: routes[0].areas.slice(0, 2).reverse(),
@@ -123,14 +127,14 @@ async function cross({ name, areas: expected, path, span, mode, border, upper })
       assert.ok(!s.blended, `maps blended at a crossing: ${told}`);
       assert.ok(s.keptMode && !s.maps.failed, told);
       assert.ok(s.jump < 15 && s.rise < (mode === "fly" ? 10 : 3) && s.shift < 2 && s.off < 20, told);
-      if (mode === "drive" && name.startsWith("bay ")) {
+      if (mode === "drive") {
         assert.equal(s.shift, 0, told);
         for (const { deck, next, speed, change } of s.transfers) {
           assert.ok(deck && speed > 15 && Math.abs(change) < 1e-6, told);
           assert.deepEqual(next, deck, told);
           if (upper) assert.equal(deck.level, 1, told);
         }
-        // Catch a jump deferred to the next frame. Both roads slope less than 8%.
+        // Catch a jump deferred to the next frame. These roads slope less than 8%.
         assert.ok(steps.length && steps.every(([, run, rise]) => rise <= run * 0.08 + 0.001), told);
       }
       // The city changes at the real border, in the middle of the river.
