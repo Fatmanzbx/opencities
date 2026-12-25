@@ -1,0 +1,564 @@
+{
+ "id": "r11290149",
+ "name": "Turku Castle",
+ "by": "akx",
+ "facts": {
+  "height": {
+   "value": 38,
+   "source": "https://turunlinna.fi/en/history/",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://avoindata.suomi.fi/data/en_GB/dataset/turun-kaupungin-kaupunkitietomalli"
+ ],
+ "notes": "Outlines and the heights of all eaves, ridges and towers were measured in the City of Turku's laser scan of 2021 (CC BY 4.0). Roof colors come from the city's aerial photo of 2022 (CC BY 4.0). Wall colors are estimated, and the few small windows of the main castle are left out. The map's own parts of the castle are not used, because some of them say they were made from Google's pictures. The museum gives 38 m for the West Tower. The scan agrees from the mound the castle stands on, and the drawn 41 m counts from the lower ground around it.",
+ "sections": [
+  {
+   "outline": [
+    [
+     60.435496,
+     22.228137
+    ],
+    [
+     60.435363,
+     22.22814
+    ],
+    [
+     60.435368,
+     22.228696
+    ],
+    [
+     60.435505,
+     22.228672
+    ]
+   ],
+   "top": 28.9,
+   "roof": "gable",
+   "roofHeight": 5.8,
+   "windows": "none",
+   "wall": "#9a948a",
+   "roofColor": "#93aca6"
+  },
+  {
+   "outline": [
+    [
+     60.43547,
+     22.227792
+    ],
+    [
+     60.435349,
+     22.227795
+    ],
+    [
+     60.435363,
+     22.22814
+    ],
+    [
+     60.435496,
+     22.228137
+    ]
+   ],
+   "top": 28.9,
+   "roof": "gable",
+   "roofHeight": 5.8,
+   "windows": "none",
+   "wall": "#9a948a",
+   "roofColor": "#93aca6"
+  },
+  {
+   "outline": [
+    [
+     60.435425,
+     22.227461
+    ],
+    [
+     60.435316,
+     22.227542
+    ],
+    [
+     60.435349,
+     22.227795
+    ],
+    [
+     60.43547,
+     22.227792
+    ]
+   ],
+   "top": 28.9,
+   "roof": "gable",
+   "roofHeight": 5.8,
+   "windows": "none",
+   "wall": "#9a948a",
+   "roofColor": "#93aca6"
+  },
+  {
+   "outline": [
+    [
+     60.435117,
+     22.227686
+    ],
+    [
+     60.435184,
+     22.228793
+    ],
+    [
+     60.435289,
+     22.228756
+    ],
+    [
+     60.435241,
+     22.227725
+    ]
+   ],
+   "top": 28.6,
+   "roof": "gable",
+   "roofHeight": 5.3,
+   "windows": "none",
+   "wall": "#9a948a",
+   "roofColor": "#93aca6"
+  },
+  {
+   "outline": [
+    [
+     60.435319,
+     22.228105
+    ],
+    [
+     60.435225,
+     22.228107
+    ],
+    [
+     60.435226,
+     22.228252
+    ],
+    [
+     60.43532,
+     22.22825
+    ]
+   ],
+   "top": 27.5,
+   "roof": "gable",
+   "roofHeight": 5.1,
+   "windows": "none",
+   "wall": "#9a948a",
+   "roofColor": "#93aca6"
+  },
+  {
+   "outline": [
+    [
+     60.435369,
+     22.228104
+    ],
+    [
+     60.435319,
+     22.228105
+    ],
+    [
+     60.43532,
+     22.228232
+    ],
+    [
+     60.435369,
+     22.228231
+    ]
+   ],
+   "top": 20.8,
+   "windows": "none",
+   "wall": "#9a948a",
+   "roofColor": "#93aca6"
+  },
+  {
+   "outline": [
+    [
+     60.435393,
+     22.228488
+    ],
+    [
+     60.43541,
+     22.228711
+    ],
+    [
+     60.435292,
+     22.228752
+    ],
+    [
+     60.435272,
+     22.228527
+    ]
+   ],
+   "top": 39.6,
+   "roof": "pointed",
+   "roofHeight": 5.8,
+   "windows": "none",
+   "wall": "#9a948a",
+   "roofColor": "#93aca6"
+  },
+  {
+   "outline": [
+    [
+     60.435293,
+     22.227433
+    ],
+    [
+     60.435339,
+     22.227687
+    ],
+    [
+     60.435212,
+     22.227777
+    ],
+    [
+     60.43517,
+     22.227545
+    ]
+   ],
+   "top": 41,
+   "roof": "pointed",
+   "roofHeight": 7,
+   "windows": "none",
+   "wall": "#9a948a",
+   "roofColor": "#93aca6"
+  },
+  {
+   "outline": [
+    [
+     60.435166,
+     22.228481
+    ],
+    [
+     60.43512,
+     22.228487
+    ],
+    [
+     60.435129,
+     22.22863
+    ],
+    [
+     60.435174,
+     22.22862
+    ]
+   ],
+   "top": 15.2,
+   "windows": "none",
+   "wall": "#9a948a",
+   "roofColor": "#93aca6"
+  },
+  {
+   "outline": [
+    [
+     60.435386,
+     22.228721
+    ],
+    [
+     60.435386,
+     22.228799
+    ],
+    [
+     60.435328,
+     22.228818
+    ],
+    [
+     60.435323,
+     22.22874
+    ]
+   ],
+   "top": 15.3,
+   "windows": "none",
+   "wall": "#9a948a",
+   "roofColor": "#93aca6"
+  },
+  {
+   "outline": [
+    [
+     60.435654,
+     22.228623
+    ],
+    [
+     60.435535,
+     22.228626
+    ],
+    [
+     60.435539,
+     22.229389
+    ],
+    [
+     60.435653,
+     22.229495
+    ]
+   ],
+   "top": 14.6,
+   "roof": "gable",
+   "roofHeight": 4.9,
+   "windows": "separate",
+   "wall": "#d8d0c0",
+   "roofColor": "#76858f"
+  },
+  {
+   "outline": [
+    [
+     60.435535,
+     22.228626
+    ],
+    [
+     60.435509,
+     22.228627
+    ],
+    [
+     60.43551,
+     22.228818
+    ],
+    [
+     60.435536,
+     22.228817
+    ]
+   ],
+   "top": 10.7,
+   "windows": "separate",
+   "wall": "#d8d0c0",
+   "roofColor": "#76858f"
+  },
+  {
+   "outline": [
+    [
+     60.435655,
+     22.229477
+    ],
+    [
+     60.435656,
+     22.229644
+    ],
+    [
+     60.43558,
+     22.229651
+    ],
+    [
+     60.435561,
+     22.229597
+    ],
+    [
+     60.435574,
+     22.229461
+    ]
+   ],
+   "top": 16,
+   "roof": "pointed",
+   "roofHeight": 4.5,
+   "windows": "separate",
+   "wall": "#d8d0c0",
+   "roofColor": "#76858f"
+  },
+  {
+   "outline": [
+    [
+     60.435542,
+     22.229398
+    ],
+    [
+     60.435435,
+     22.229446
+    ],
+    [
+     60.435467,
+     22.229663
+    ],
+    [
+     60.435575,
+     22.229597
+    ]
+   ],
+   "top": 15.5,
+   "roof": "gable",
+   "roofHeight": 3.9,
+   "windows": "separate",
+   "wall": "#d8d0c0",
+   "roofColor": "#76858f"
+  },
+  {
+   "outline": [
+    [
+     60.435435,
+     22.229446
+    ],
+    [
+     60.435467,
+     22.229663
+    ],
+    [
+     60.435391,
+     22.229701
+    ],
+    [
+     60.435359,
+     22.229484
+    ]
+   ],
+   "top": 18.3,
+   "roof": "pointed",
+   "roofHeight": 2.9,
+   "windows": "separate",
+   "wall": "#d8d0c0",
+   "roofColor": "#76858f"
+  },
+  {
+   "outline": [
+    [
+     60.435359,
+     22.229484
+    ],
+    [
+     60.435391,
+     22.229701
+    ],
+    [
+     60.43528,
+     22.229769
+    ],
+    [
+     60.435242,
+     22.229559
+    ]
+   ],
+   "top": 16.2,
+   "roof": "gable",
+   "roofHeight": 4.8,
+   "windows": "separate",
+   "wall": "#d8d0c0",
+   "roofColor": "#76858f"
+  },
+  {
+   "outline": [
+    [
+     60.435175,
+     22.228771
+    ],
+    [
+     60.435247,
+     22.229559
+    ],
+    [
+     60.435153,
+     22.229689
+    ],
+    [
+     60.435068,
+     22.22881
+    ]
+   ],
+   "top": 16,
+   "roof": "gable",
+   "roofHeight": 5.4,
+   "windows": "separate",
+   "wall": "#d8d0c0",
+   "roofColor": "#76858f"
+  },
+  {
+   "outline": [
+    [
+     60.435123,
+     22.229126
+    ],
+    [
+     60.435067,
+     22.229164
+    ],
+    [
+     60.435079,
+     22.2293
+    ],
+    [
+     60.435124,
+     22.229335
+    ],
+    [
+     60.435147,
+     22.229271
+    ],
+    [
+     60.435141,
+     22.229162
+    ]
+   ],
+   "top": 17.8,
+   "roof": "pointed",
+   "roofHeight": 4,
+   "windows": "separate",
+   "wall": "#d8d0c0",
+   "roofColor": "#76858f"
+  },
+  {
+   "outline": [
+    [
+     60.435198,
+     22.230036
+    ],
+    [
+     60.435236,
+     22.230003
+    ],
+    [
+     60.435265,
+     22.229943
+    ],
+    [
+     60.435281,
+     22.229864
+    ],
+    [
+     60.435281,
+     22.22978
+    ],
+    [
+     60.435264,
+     22.229702
+    ],
+    [
+     60.435234,
+     22.229643
+    ],
+    [
+     60.435195,
+     22.229611
+    ],
+    [
+     60.435154,
+     22.229612
+    ],
+    [
+     60.435115,
+     22.229646
+    ],
+    [
+     60.435086,
+     22.229706
+    ],
+    [
+     60.435071,
+     22.229785
+    ],
+    [
+     60.435071,
+     22.229869
+    ],
+    [
+     60.435087,
+     22.229947
+    ],
+    [
+     60.435117,
+     22.230006
+    ],
+    [
+     60.435156,
+     22.230037
+    ]
+   ],
+   "top": 19,
+   "roof": "pointed",
+   "roofHeight": 9,
+   "windows": "none",
+   "wall": "#d8d0c0",
+   "roofColor": "#76858f"
+  }
+ ]
+}

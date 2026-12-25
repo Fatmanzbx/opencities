@@ -236,7 +236,7 @@ export async function measure(folder, say = console.log) {
     place.measured = new Date().toISOString().slice(0, 10);
     place.heights = `Measured by the ${found.year} laser scan${city ? " and the city's own roof records" : ""} where possible, otherwise from OpenStreetMap or estimated`;
     Object.assign(place.counts, { measured: counts.city + counts.scan + counts.sections, sections: scene.parts.length, trees: trees.length / 6, notMeasured: counts.kept });
-    place.sources = [...place.sources, { name: "US Geological Survey 3DEP", license: "Public domain", url: "https://www.usgs.gov/3d-elevation-program", used: `${sorted ? "Building heights, ground heights and trees" : "Building heights and ground heights"} from the ${found.year} laser scan` }, ...(city ? [city.source] : [])];
+    place.sources = [...place.sources, { ...found.source, used: `${sorted ? "Building heights, ground heights and trees" : "Building heights and ground heights"} from the ${found.year} laser scan` }, ...(city ? [city.source] : [])];
     writeFileSync(join(folder, "place.json"), JSON.stringify(place, null, 2) + "\n");
     writeFileSync(join(folder, "scene.json"), JSON.stringify(scene));
     writeFileSync(join(folder, "trees.bin"), trees);

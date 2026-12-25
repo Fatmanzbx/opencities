@@ -47,11 +47,18 @@ export function liftedFrom(elements) {
   return { raised, buried };
 }
 
-/** Writes `street.json`. Running it again fills the gap if the map was busy. */
-export async function addStreet(folder, say) {
+/** The middle of the box around an outline, which is what the free service calls an element's center. */
+const withCenter = (e) => {
+  const line = (e.geometry ?? e.members?.flatMap((m) => m.geometry ?? []) ?? []).filter(Boolean), mid = (k) => { const v = line.map((p) => p[k]); return (Math.min(...v) + Math.max(...v)) / 2; };
+  return line.length ? { ...e, center: { lat: mid("lat"), lon: mid("lon") } } : e;
+};
+
+/** Writes `street.json`. Running it again fills the gap if the map was busy. `extract` is a downloaded map, which saves asking at all. */
+export async function addStreet(folder, say, { extract } = {}) {
   const json = (f) => JSON.parse(readFileSync(join(folder, f), "utf8")), place = json("place.json"), scene = json("scene.json"), [lat, lon] = place.center, today = new Date().toISOString().slice(0, 10);
-  const dLat = scene.reach / 111320, dLon = dLat / Math.cos((lat * Math.PI) / 180), box = `(${[lat - dLat, lon - dLon, lat + dLat, lon + dLon].map((n) => n.toFixed(5)).join(",")})`;
-  const ask = (filters, out) => overpass(`[out:json][timeout:180];(${filters.map((f) => `nwr${f}${box};`).join("")});out ${out};`, { maxAge: RECENT });
+  const dLat = scene.reach / 111320, dLon = dLat / Math.cos((lat * Math.PI) / 180), edges = [lat - dLat, lon - dLon, lat + dLat, lon + dLon].map((n) => n.toFixed(5)), box = `(${edges.join(",")})`;
+  const readExtract = extract && (await import("./extract.mjs")).readExtract;
+  const ask = async (filters, out) => extract ? readExtract(extract, [filters.flatMap((f) => ["node", "way", "relation"].map((type) => type + f))], edges.map(Number))[0].map(withCenter) : overpass(`[out:json][timeout:180];(${filters.map((f) => `nwr${f}${box};`).join("")});out ${out};`, { maxAge: RECENT });
   let missing = false;
   try {
     const shops = shopsFrom(await ask([`["name"]["amenity"~"^(${AMENITY})$"]`, '["name"]["shop"]'], "tags center")), drawn = new Set([...scene.buildings.map((b) => b[0]), ...(scene.parts ?? []).map((p) => p[9])]);
