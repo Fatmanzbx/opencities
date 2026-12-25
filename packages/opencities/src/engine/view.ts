@@ -50,7 +50,7 @@ export type Options = {
   label?: string;
   /** `tapped` is true when someone clicked it on the map, and false when a search, a link or the page chose it. */
   onPick?: (picked: Picked | null, how: { tapped: boolean }) => void;
-  /** Someone roaming clicked a stop of the tour. Giving true keeps its page closed. */
+  /** Someone clicked a stop of the tour, on the map or while roaming. Giving true keeps its page closed. */
   onStop?: (stop: Landmark) => boolean;
   onReady?: (city: CityView) => void;
   onError?: (error: Error) => void;
@@ -480,6 +480,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     } else onPick?.(null, { tapped });
     wake();
   };
+  /** What a click on something does: a stop of the tour can start a flight there, and anything else opens its page. */
+  const choose = (id: string | null) => { const stop = id && marks.find((m) => m.id === id || m.also?.includes(id)); if (!stop || !onStop?.(stop)) select(id, !person, true); };
   let marks: Landmark[] = [], seenMarks = new Set<string>(), aimed: string | null = null;
   const pins = new Map<string, Tag>();
   /** Puts a pin over each stop of the tour. A peak or a waterfall already has its name on the map, so its number joins that. */
@@ -491,7 +493,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         const where = s?.at ?? m.at;
         if (!where) return;
         const [x, y] = flat(where);
-        tag = tagAt("", new THREE.Vector3(x / 2, city.ground(x / 2, -y / 2) + (s ? 12 : 40), -y / 2), "", () => { if (!person || !onStop?.(m)) select(m.id, true, true); });
+        tag = tagAt("", new THREE.Vector3(x / 2, city.ground(x / 2, -y / 2) + (s ? 12 : 40), -y / 2), "", () => choose(m.id));
         tag.pin = m.id;
         // The map itself hears the tap, so a drag that starts on a pin still moves the map.
         Object.assign(tag.node.style, { pointerEvents: "none", borderRadius: "999px", padding: "0", minWidth: "30px", height: "30px", font: "700 15px/30px system-ui,sans-serif", textAlign: "center", border: "2px solid #fff", boxSizing: "content-box" });
@@ -972,7 +974,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       // A drag never counts as a tap.
       if (walked > 8 || fingers.size || e.button) return;
       const name = idUnder(e, e.pointerType === "mouse" ? 2 : 9);
-      if (name) return select(name, true, true);
+      if (name) return choose(name);
       const r = view.getBoundingClientRect(), ray = new THREE.Raycaster();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
       const hit = pick(ray.ray, solids())?.id ?? null;
@@ -981,7 +983,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         const { origin: o, direction: d } = ray.ray, k = d.y < 0 ? (look.y - aloft - o.y) / d.y : 0, x = o.x + d.x * k, z = o.z + d.z * k;
         if (k > 0 && k < 6000 && next.owner(x, z)) { Object.assign(goal, { x, z }); return nudge(); }
       }
-      select(hit, true, true);
+      choose(hit);
     },
     pointercancel: (e: PointerEvent) => lift(e),
     contextmenu: (e: Event) => e.preventDefault(),
@@ -1151,7 +1153,6 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     tap(x: number, y: number) {
       const px = ((x + 1) / 2) * width, py = ((1 - y) / 2) * height, r = box.getBoundingClientRect();
       const name = idUnder({ clientX: r.left + px, clientY: r.top + py }, 6);
-      const choose = (id: string | null) => { const stop = id && marks.find((m) => m.id === id || m.also?.includes(id)); if (!stop || !onStop?.(stop)) select(id, false, true); };
       if (name) return choose(name);
       const caster = new THREE.Raycaster();
       caster.setFromCamera(new THREE.Vector2(x, y), camera);

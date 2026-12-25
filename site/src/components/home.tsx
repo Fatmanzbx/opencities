@@ -166,6 +166,8 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   const auto = useRef(0), fly = useCallback(async (stop: Landmark) => { const c = city.current, turn = ++auto.current; if (await c?.fly(stop) && turn === auto.current && city.current === c) { setAim(null); c!.open(stop); } }, []);
   /** Goes to a stop of the tour. From the map, it starts someone roaming near it. */
   const lead = useCallback((stop: Landmark) => { const at = city.current?.place.id; if (at && progress.begin(at)) track("tour started", { place: at }); setCheer(null); setAim(stop.id); city.current?.select(null); if (strolling.current) void fly(stop); else { setStop(stop); setWalk("pick"); } }, [fly]);
+  /** Someone went back to the map, so clicks there leave them on it. */
+  const settled = useRef(false);
   const leadNow = useRef(lead), begins = useRef(stop);
   leadNow.current = lead; begins.current = stop;
   useEffect(() => { if (walk !== "walk" || !begins.current) return; const s = begins.current, go = setTimeout(() => void fly(s), 900); return () => clearTimeout(go); }, [walk, fly]);
@@ -176,7 +178,8 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   const listen = useCallback((node: HTMLElement): Partial<Options> => ({
     onTileError: (failed) => { if (layer.current?.node === node) setLoad((l) => ({ ...l, tileError: failed })); },
     onEdge: (to) => enter(node, to),
-    onStop: (stop) => { if (layer.current?.node !== node || !strolling.current) return false; leadNow.current(stop); return true; },
+    // A gold pin flies people there, and a checked one opens its page.
+    onStop: (stop) => { if (layer.current?.node !== node || !city.current || progress.read()[city.current.place.id]?.seen[stop.id] || (!strolling.current && settled.current)) return false; leadNow.current(stop); return true; },
     onPick: (p) => {
       // Buildings between two cities belong to neither, so they have no page.
       if (layer.current?.node !== node || (p && areaNow.current?.link)) return;
@@ -308,7 +311,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
           {/* Hidden while a globe shows, so only one 3D view runs at a time. */}
           <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0 isolate"} />
           {arrived && <p role="status" className="pointer-events-none absolute inset-x-3 top-[22%] z-20 mx-auto w-fit glass rounded-lg px-6 py-3 text-center text-3xl font-semibold tracking-tight max-lg:top-[30%] max-lg:px-4 max-lg:py-2 max-lg:text-lg">{arrived}</p>}
-          {walk && <Walk key={roamed} places={places} area={area?.id ?? id} box={box} layer={layer} listen={listen} dress={dress} onCross={cross} city={city} ready={state === "ready"} step={walk} reading={reading} stop={stop} onSwap={() => { stroll(null); setTimeout(() => setWalk("pick")); }} onAir={(up) => { flying.current = up; }} onClose={() => city.current?.select(null)} onStep={stroll} />}
+          {walk && <Walk key={roamed} places={places} area={area?.id ?? id} box={box} layer={layer} listen={listen} dress={dress} onCross={cross} city={city} ready={state === "ready"} step={walk} reading={reading} stop={stop} onSwap={() => { stroll(null); setTimeout(() => setWalk("pick")); }} onAir={(up) => { flying.current = up; }} onClose={() => city.current?.select(null)} onStep={(to) => { if (!to && walk === "walk") settled.current = true; stroll(to); }} />}
           {note && !walk && <p role="status" className="pointer-events-none absolute inset-x-3 bottom-10 z-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{note.place ? t("near.found", { place: note.place }) : t("near.failed")}</p>}
           {hint === "shown" && !note && !cheer && !tileError && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
           {state !== "ready" && <div className="pointer-events-none absolute inset-x-6 top-1/2 grid justify-items-center gap-2 text-center text-white">
