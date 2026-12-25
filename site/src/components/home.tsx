@@ -297,7 +297,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
             {panel !== "home" && <button onClick={() => show()} className="-my-1 -ms-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">{reading ? `✕ ${t("walk.close")}` : <><Back /> {t("back", { place: place.name })}</>}</button>}
             {panel === "home" && (
               <>
-                <h1 className="text-[1.9rem] leading-[1.08] lg:text-[clamp(1.5rem,7.6cqi,2.4rem)] max-sm:text-[clamp(1.15rem,5.2vw,1.4rem)]">{t("tagline")}</h1>
+                <h1 className="text-[1.9rem] leading-[1.08] lg:text-[clamp(1rem,6.6cqi,2.2rem)] max-sm:text-[clamp(1.15rem,5.2vw,1.4rem)]">{t("tagline")}</h1>
                 <div className="grid gap-1.5">
                   <p className="label">{t("home.open")}</p>
                   <p className="text-[1.3rem] leading-snug font-bold lg:text-[clamp(1rem,5.3cqi,1.6rem)] max-sm:text-[1.12rem] tracking-tight">{t("home.anyone")}<br />{t("home.use")}</p>
