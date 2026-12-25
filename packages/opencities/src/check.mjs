@@ -119,7 +119,14 @@ export function checkBridge(b, file) {
 
 const MODEL = ["id", "name", "building", "by", "at", "source", "license", "partly", "near", "replaces", "road", "notes", "corners", "faces"];
 const OPEN = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "ODbL-1.0"], KINDS = ["plain", "windows", "glass", "stone", "bands", "lit"];
-export function checkModel(m, file, { center, reach, outlines }) {
+/** The height of a map's lowest ground above its zero. A measured map counts from the sea, so an inland city's is far above it. */
+export function lowestOf(hills) {
+  let at = 0, low = Infinity;
+  for (const v of hills?.steps ?? []) { at += v; if (at < low) low = at; }
+  return Number.isFinite(low) ? low / 10 : 0;
+}
+
+export function checkModel(m, file, { center, reach, outlines, low = 0 }) {
   const bad = [], say = (x) => x && bad.push(x);
   if (!NAME.test(m.id ?? "") || file !== `${m.id}.json`) say("\"id\" must be simple, such as tower-bridge, and match the file name");
   for (const k of Object.keys(m)) if (!MODEL.includes(k)) say(`"${k}" isn't a field we use`);
@@ -132,8 +139,10 @@ export function checkModel(m, file, { center, reach, outlines }) {
   say(link(m.source, "source"));
   if (!OPEN.includes(m.license)) say(`"license" must be one of ${OPEN.join(", ")}`);
   if (!text(m.notes, 600)) say("needs \"notes\" of at most 600 characters, saying how the shape was made");
-  if (m.road !== undefined && !(m.road?.height > 0 && m.road.height <= 200 && m.road.width > 0 && m.road.width <= 100 && Array.isArray(m.road.ends) && m.road.ends.length === 2 && m.road.ends.every(spot))) say("\"road\" needs a height, a width and two ends");
-  if (m.road?.along !== undefined && !(Array.isArray(m.road.along) && m.road.along.length > 1 && m.road.along.length <= 200 && m.road.along.every((q) => Array.isArray(q) && q.length === 3 && spot(q.slice(0, 2)) && q[2] > 0 && q[2] <= 200))) say("\"road\" needs \"along\" as a list of [latitude, longitude, height]");
+  // A road stands over the lowest ground, by 200 m at most.
+  const high = (h) => h > low && h <= low + 200;
+  if (m.road !== undefined && !(high(m.road?.height) && m.road.width > 0 && m.road.width <= 100 && Array.isArray(m.road.ends) && m.road.ends.length === 2 && m.road.ends.every(spot))) say(`"road" needs a height from ${low} to ${low + 200} m, a width and two ends`);
+  if (m.road?.along !== undefined && !(Array.isArray(m.road.along) && m.road.along.length > 1 && m.road.along.length <= 200 && m.road.along.every((q) => Array.isArray(q) && q.length === 3 && spot(q.slice(0, 2)) && high(q[2])))) say(`"road" needs "along" as a list of [latitude, longitude, height], with heights from ${low} to ${low + 200} m`);
   if (!Array.isArray(m.corners) || m.corners.length < 9 || m.corners.length % 3 || !m.corners.every(Number.isInteger)) return [...bad, "\"corners\" must be whole decimeters, three for each corner"];
   if (!Array.isArray(m.faces) || !m.faces.length) return [...bad, "needs \"faces\""];
   const count = m.corners.length / 3, at = [0, 0, 0];
@@ -341,7 +350,7 @@ export function checkPlace(folder) {
   for (const m of checkJoins(place, scene)) say("place.json", m);
   if (place.pits) { if (!scene.hills) say("place.json", "has \"pits\", which need a map with hills"); else for (const m of checkPits(place.pits, { center: place.center, reach: scene.reach })) say("place.json", m); }
   for (const m of checkWild(scene)) say("scene.json", m);
-  const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) }, drawn = new Set(about.outlines.keys()), shapes = (Array.isArray(place.landmarks) ? place.landmarks : []).filter((l) => l?.shape && !checkBlocks(l.shape));
+  const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene), low: lowestOf(scene.hills) }, drawn = new Set(about.outlines.keys()), shapes = (Array.isArray(place.landmarks) ? place.landmarks : []).filter((l) => l?.shape && !checkBlocks(l.shape));
   // A bridge isn't a building, but its facts are kept like one's.
   for (const l of shapes) { if (drawn.has(l.id)) say("place.json", `landmark ${l.name} is already a building on this map, so it needs no "shape"`); else about.outlines.set(l.id, []); if (!read("facts.json")[l.id]?.name) say("facts.json", `needs an entry with the "name" of ${l.name}, ${l.id}, because it has a "shape"`); }
   for (const [f, test] of [["street.json", checkStreet], ["about.json", checkAbout], ["sights.json", checkSights], ["border.json", checkBorder]]) if (existsSync(join(folder, f))) try { for (const m of test(read(f), about).slice(0, 20)) say(f, m); } catch (e) { say(f, `can't be read: ${e.message}`); }

@@ -1,0 +1,341 @@
+{
+  "id": "iq/baghdad",
+  "name": "Baghdad",
+  "region": "Baghdad Governorate",
+  "country": "Iraq",
+  "names": {
+    "zh": {
+      "name": "巴格达",
+      "region": "巴格达省"
+    },
+    "es": {
+      "name": "Bagdad",
+      "region": "Gobernación de Bagdad"
+    },
+    "fr": {
+      "name": "Bagdad",
+      "region": "Bagdad"
+    },
+    "ja": {
+      "name": "バグダード",
+      "region": "バグダード県"
+    },
+    "de": {
+      "name": "Bagdad",
+      "region": "Gouvernement Bagdad"
+    },
+    "pt": {
+      "name": "Bagdade",
+      "region": "Bagdá (província)"
+    },
+    "it": {
+      "name": "Bagdad",
+      "region": "Governatorato di Baghdad"
+    },
+    "ko": {
+      "name": "바그다드",
+      "region": "바그다드주"
+    },
+    "hi": {
+      "name": "बग़दाद",
+      "region": "बग़दाद प्रान्त"
+    },
+    "pl": {
+      "name": "Bagdad",
+      "region": "Bagdad (muhafaza)"
+    },
+    "ru": {
+      "name": "Багдад",
+      "region": "Багдад (мухафаза)"
+    },
+    "he": {
+      "name": "בגדד",
+      "region": "מחוז בגדאד"
+    },
+    "fi": {
+      "name": "Bagdad",
+      "region": "Bagdad (maakunta)"
+    },
+    "ar": {
+      "name": "بغداد",
+      "region": "محافظة بغداد"
+    },
+    "id": {
+      "name": "Bagdad",
+      "region": "Kegubernuran Bagdad"
+    },
+    "tr": {
+      "name": "Bağdat",
+      "region": "Bağdat ili"
+    },
+    "vi": {
+      "name": "Bagdad"
+    },
+    "ne": {
+      "name": "बगदाद"
+    }
+  },
+  "kind": "city",
+  "center": [
+    33.3415,
+    44.391
+  ],
+  "reach": 5600,
+  "elevation": 38.9,
+  "population": 7216040,
+  "populationSource": "https://www.openstreetmap.org/relation/5638803",
+  "qualifies": "Baghdad has about 7,216,040 people.",
+  "osm": "relation/5638803",
+  "wikidata": "Q1530",
+  "style": "baghdad",
+  "maintainers": [
+    "dark13b"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 23447,
+    "drawn": 23447,
+    "recorded": 193,
+    "floors": 571,
+    "guessed": 22683,
+    "sections": 1893,
+    "bridges": 685,
+    "trees": 13661,
+    "mappedTrees": 6458
+  },
+  "relief": 16,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      33.3396,
+      44.3886
+    ],
+    "facing": 52,
+    "distance": 620,
+    "rise": 0.28
+  },
+  "walk": {
+    "at": [
+      33.3383,
+      44.3882
+    ],
+    "facing": 65,
+    "rise": -0.1
+  },
+  "landmarks": [
+    {"id":"w1058585283","name":"Al-Kadhimiya Mosque","wikidata":"Q154116","names":{"zh":"卡济米耶清真寺","es":"Mezquita Al-Kadhimiya","fr":"Mausolée d'Al-Kadhimiya","ja":"カージマイン・モスク","de":"Al-Kazimiyya-Moschee","ko":"알 카디미야 사원","hi":"अल काज़िमिया मस्जिद","pl":"Meczet Al-Kazimijja","ru":"Аль-Казимия","he":"מסגד כאט'מיה","ar":"العتبة الكاظمية المقدسة","id":"Masjid Al-Kadhimiya","tr":"Musa Kazım Camii"}},
+    {"id":"r1244584","name":"Al-Mustansiriya Madrasa","wikidata":"Q15260416","names":{"es":"Madrasa Mustansiriya","ja":"ムスタンスィリーヤ学院","hi":"मुस्तंसिरिया मदरसा","ru":"Медресе аль-Мустансира","he":"אוניברסיטת אל-מוסתנסריה","ar":"المدرسة المستنصرية","tr":"Müstansıriyye Medresesi"}},
+    {"id":"w1089342601","name":"Al-Shaheed Monument","wikidata":"Q310023","also":["w1089342602"],"names":{"zh":"巴格达殉教者纪念碑","es":"Monumento Al Shaheed","fr":"Monument Al-Shaheed","ja":"アルシャヒード・モニュメント","de":"Al-Schahid-Monument","pt":"Monumento Al-Shaheed","hi":"अल-शहीद स्मारक","ru":"Нусб Аш-Шахид","he":"אנדרטת השהידים","ar":"نصب الشهيد","tr":"Irak Şehitleri Anıtı"}},
+    {"id":"w1091808365","name":"Baghdad Tower","wikidata":"Q1407266","names":{"zh":"巴格达塔","es":"Torre de Bagdad","fr":"Tour de Bagdad","de":"Fernsehturm Bagdad","ko":"바그다드 타워","ru":"Багдадская башня","he":"מגדל בגדאד","ar":"برج بغداد","tr":"Bağdat Kulesi"}},
+    {"id":"r16327620","name":"Baghdad Central Station","wikidata":"Q3544831","names":{"zh":"巴格达中央车站","es":"Estación Central de Bagdad","fr":"Gare centrale de Bagdad","ja":"バグダード・セントラル駅","hi":"बगदाद रेलवे स्टेशन","pl":"Bagdad Centralny","ar":"محطة بغداد المركزية","tr":"Bağdat Garı"}}
+  ],
+  "unfinished": [
+    {
+      "id": "w1160126110",
+      "why": "Al-Rahman Mosque, halted in 2003 as an unfinished concrete shell.",
+      "source": "https://en.wikipedia.org/wiki/Al-Rahman_mosque",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1145007793",
+      "why": "Tower inside Royal City Complex, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1145007792",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1145007795",
+      "why": "Tower inside Royal City Complex, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1145007792",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1145007796",
+      "why": "Tower inside Royal City Complex, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1145007792",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1145007797",
+      "why": "Tower inside Royal City Complex, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1145007792",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1145007798",
+      "why": "Tower inside Royal City Complex, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1145007792",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1145007799",
+      "why": "Tower inside Royal City Complex, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1145007792",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1145007800",
+      "why": "Tower inside Royal City Complex, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1145007792",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1145007801",
+      "why": "Tower inside Royal City Complex, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1145007792",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1145007802",
+      "why": "Tower inside Royal City Complex, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1145007792",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1145007803",
+      "why": "Tower inside Royal City Complex, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1145007792",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1145007804",
+      "why": "Tower inside Royal City Complex, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1145007792",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1145007805",
+      "why": "Tower inside Royal City Complex, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1145007792",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991668",
+      "why": "Tower inside Downtown Baghdad, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1197551337",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991669",
+      "why": "Tower inside Downtown Baghdad, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1197551337",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991670",
+      "why": "Tower inside Downtown Baghdad, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1197551337",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991671",
+      "why": "Tower inside Downtown Baghdad, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1197551337",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991672",
+      "why": "Tower inside Downtown Baghdad, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1197551337",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991674",
+      "why": "Tower inside Downtown Baghdad, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1197551337",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991675",
+      "why": "Tower inside Downtown Baghdad, mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/1197551337",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991655",
+      "why": "Tower inside construction site mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/82816530",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991656",
+      "why": "Tower inside construction site mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/82816530",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991657",
+      "why": "Tower inside construction site mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/82816530",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991660",
+      "why": "Tower inside construction site mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/82816530",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991661",
+      "why": "Tower inside construction site mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/82816530",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991662",
+      "why": "Tower inside construction site mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/82816530",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991663",
+      "why": "Tower inside construction site mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/82816530",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991664",
+      "why": "Tower inside construction site mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/82816530",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991665",
+      "why": "Tower inside construction site mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/82816530",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991666",
+      "why": "Tower inside construction site mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/82816530",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1538991667",
+      "why": "Tower inside construction site mapped as landuse=construction.",
+      "source": "https://www.openstreetmap.org/way/82816530",
+      "checked": "2026-12-25"
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "dark13b",
+      "license": "MIT",
+      "url": "https://github.com/dark13b/opencities",
+      "used": "3D models of 13 public-domain historic Baghdad landmarks (Al-Kadhimiya Mosque, Al-Mustansiriya Madrasa, Baghdad Central Station, Al-Qishla, Qishla Clock Tower, Al-Wazeer Mosque, Al-Asifiya Mosque, Suq al-Ghazl Minaret, Abbasid Palace, Zumurrud Khatun Mausoleum, Al-Shaab International Stadium, Shabandar Cafe, and Baghdad Cultural Center)"
+    }
+  ]
+}

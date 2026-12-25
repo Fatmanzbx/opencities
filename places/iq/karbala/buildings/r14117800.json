@@ -1,0 +1,13 @@
+{
+  "id": "r14117800",
+  "name": "Imam Husayn Shrine",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 35,
+      "source": "https://imamhussain.org/arabic/29043",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "Official Imam Hussain Holy Shrine figures: twin golden minarets 35 m above the courtyard floor, expanded golden dome 33 m (+~2.8 m finial), outer sahn walls 11.3 m. Detailed 3D geometry is provided as a Blender landmark model."
+}

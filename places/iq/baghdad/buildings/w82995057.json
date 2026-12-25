@@ -1,0 +1,13 @@
+{
+  "id": "w82995057",
+  "name": "Al-Qishla",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 9.5,
+      "source": "https://whc.unesco.org/en/tentativelists/5880/",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "Two-story 1853-1869 Ottoman brick barracks wing along the Tigris (described as two floors on UNESCO Tentative List 5880). Detailed 3D geometry with its two-story semicircular arched colonnade veranda and pedimented Al-Mutanabbi entrance is provided as a public-domain Blender landmark model."
+}

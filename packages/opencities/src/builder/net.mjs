@@ -10,14 +10,14 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /** For commands that read something again: answers kept longer than this, in milliseconds, are asked for anew. */
 export const RECENT = 12 * 3600 * 1000;
 
-/** `range` is [first byte, how many], for a piece of a very large file. */
-export async function getBytes(url, { body, type = "application/x-www-form-urlencoded", tries = 4, timeout = 200_000, maxAge = Infinity, range } = {}) {
+/** `range` is [first byte, how many], for a piece of a very large file. `headers` is called before each request, for a server that wants a pass. */
+export async function getBytes(url, { body, type = "application/x-www-form-urlencoded", tries = 4, timeout = 200_000, maxAge = Infinity, range, headers } = {}) {
   const file = join(cacheDir, createHash("sha256").update(url + (body ?? "") + (range ? ` ${range}` : "")).digest("hex").slice(0, 32));
   if (existsSync(file) && Date.now() - statSync(file).mtimeMs < maxAge) return readFileSync(file);
   let last, asked = 0;
   for (let i = 0; i < tries; i++) {
     try {
-      const r = await fetch(url, { method: body ? "POST" : "GET", body, headers: { "User-Agent": AGENT, ...(body && { "Content-Type": type }), ...(range && { Range: `bytes=${range[0]}-${range[0] + range[1] - 1}` }) }, signal: AbortSignal.timeout(timeout) });
+      const r = await fetch(url, { method: body ? "POST" : "GET", body, headers: { "User-Agent": AGENT, ...(await headers?.()), ...(body && { "Content-Type": type }), ...(range && { Range: `bytes=${range[0]}-${range[0] + range[1] - 1}` }) }, signal: AbortSignal.timeout(timeout) });
       // Without this, a server that ignores the range would send the whole file.
       if (range && r.ok && r.status !== 206) { await r.body?.cancel(); throw new Error(`${new URL(url).host} can't send part of a file`); }
       if (r.ok) {

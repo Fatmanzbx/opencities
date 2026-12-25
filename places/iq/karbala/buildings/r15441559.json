@@ -1,0 +1,13 @@
+{
+  "id": "r15441559",
+  "name": "Karbala International Stadium",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 35,
+      "source": "https://bkaarchitecture.com/work/karbala-international-stadium",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "30,000-seat stadium completed in 2016 with a cantilevered roof reaching 35 m (Bahadir Kul Architects). Rendered as an open-pitch stadium bowl by the builder with a clickable landmark shape in place.json."
+}

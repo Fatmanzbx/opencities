@@ -1,0 +1,92 @@
+{
+  "id": "w893596189",
+  "name": "Ministry of Interior",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 50,
+      "source": "https://www.openstreetmap.org/way/893596189",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/893596189"
+  ],
+  "notes": "Ministry of Interior headquarters tower on Palestine Street (50 m per OSM).",
+  "sections": [
+    {
+      "outline": [
+        [
+          33.33324,
+          44.428603
+        ],
+        [
+          33.333132,
+          44.428737
+        ],
+        [
+          33.333878,
+          44.429582
+        ],
+        [
+          33.333986,
+          44.429447
+        ]
+      ],
+      "top": 12.5,
+      "wall": "#c7bc9f",
+      "roofColor": "#bfb49c",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          33.333278,
+          44.428662
+        ],
+        [
+          33.333183,
+          44.42878
+        ],
+        [
+          33.33384,
+          44.429523
+        ],
+        [
+          33.333935,
+          44.429404
+        ]
+      ],
+      "bottom": 12.5,
+      "top": 46.5,
+      "wall": "#cfc7b8",
+      "roofColor": "#c5bca8",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          33.333329,
+          44.42874
+        ],
+        [
+          33.333252,
+          44.428836
+        ],
+        [
+          33.333789,
+          44.429445
+        ],
+        [
+          33.333866,
+          44.429348
+        ]
+      ],
+      "bottom": 46.5,
+      "top": 50,
+      "wall": "#446072",
+      "roofColor": "#a8a49c",
+      "windows": "glass"
+    }
+  ]
+}

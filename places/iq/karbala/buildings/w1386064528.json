@@ -1,0 +1,13 @@
+{
+  "id": "w1386064528",
+  "name": "Al-Abbas Shrine",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 38.5,
+      "source": "https://pic.alkafeel.net/post/22540?lang=pr",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "Official Al-Abbas Holy Shrine figures: twin golden minarets 38.5 m above the courtyard floor (44 m from underground foundations), golden dome 33 m (+~2.5 m finial), outer walls 11 m. Detailed 3D geometry is provided as a Blender landmark model."
+}

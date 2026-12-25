@@ -45,3 +45,14 @@ export const simplify = (line, off) => {
   }
   return line.filter((_, i) => keep[i]);
 };
+/** A transverse Mercator grid on the GRS 80 ellipsoid, as many countries use: meters east of its middle line `lon0` and north of the equator, as [longitude, latitude]. `K` is its scale along that line. */
+export function fromMercator(east, north, lon0, K) {
+  const F = 1 / 298.257222101, N = F / (2 - F), A = (6378137 / (1 + N)) * (1 + N ** 2 / 4 + N ** 4 / 64), deg = 180 / Math.PI;
+  const x = north / (K * A), y = east / (K * A);
+  const back = [N / 2 - (2 * N ** 2) / 3 + (37 * N ** 3) / 96, N ** 2 / 48 + N ** 3 / 15, (17 * N ** 3) / 480], up = [2 * N - (2 * N ** 2) / 3 - 2 * N ** 3, (7 * N ** 2) / 3 - (8 * N ** 3) / 5, (56 * N ** 3) / 15];
+  let u = x, v = y;
+  back.forEach((b, i) => { const j = 2 * (i + 1); u -= b * Math.sin(j * x) * Math.cosh(j * y); v -= b * Math.cos(j * x) * Math.sinh(j * y); });
+  const w = Math.asin(Math.sin(u) / Math.cosh(v));
+  const lat = up.reduce((s, d, i) => s + d * Math.sin(2 * (i + 1) * w), w), lon = Math.atan2(Math.sinh(v), Math.cos(u));
+  return [lon0 + lon * deg, lat * deg].map((d) => Math.round(d * 1e7) / 1e7);
+}

@@ -1,0 +1,21 @@
+{
+  "id": "r1849830",
+  "name": "Altare della Patria",
+  "by": "armandParser",
+  "facts": {
+    "height": {
+      "value": 81,
+      "source": "https://turismoroma.it/en/places/monument-vittorio-emanuele-ii-vittoriano",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/relation/1849830",
+    "https://turismoroma.it/en/places/monument-vittorio-emanuele-ii-vittoriano",
+    "https://commons.wikimedia.org/wiki/File:Vittoriano_Altare_della_Patria_2013-09-16.jpg",
+    "https://commons.wikimedia.org/wiki/File:917RomaVittorianoSMariaAracoeli.JPG",
+    "https://commons.wikimedia.org/wiki/File:Roma-aracoleli02.jpg",
+    "https://commons.wikimedia.org/wiki/File:Ala_ovest_-_panoramio.jpg"
+  ],
+  "notes": "The shape and heights of the terraces, colonnade and side towers are the open map's, in the monument's white marble. Turismo Roma gives 81 m to the top of the bronze chariots. Windows, pilasters, ledges and round panels follow the photos, but their number and spacing are estimated. The chariots and the king's statue are simple blocks."
+}
