@@ -1,0 +1,13 @@
+{
+ "id": "w1177971224",
+ "name": "FNB Financial Center",
+ "by": "trxphxle",
+ "facts": {
+  "height": {
+   "value": 127.4,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Pittsburgh",
+   "checked": "2026-12-25"
+  }
+ },
+ "notes": "Built after the 2019 laser scan."
+}

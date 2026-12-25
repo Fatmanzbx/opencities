@@ -1,0 +1,162 @@
+{
+  "id": "w522996800",
+  "name": "The Beach Waterfront Dining Pavilion",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/522996800",
+    "https://www.thebeach.ae/en",
+    "https://commons.wikimedia.org/wiki/File:The_Walk,_JBR.jpg"
+  ],
+  "notes": "Corrects unrecorded OpenStreetMap height (previously guessed 36.5 m) to a two-story coastal whitewashed limestone and timber dining pavilion on The Beach at JBR.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.077658,
+          55.132377
+        ],
+        [
+          25.077513,
+          55.132565
+        ],
+        [
+          25.077702,
+          55.132742
+        ],
+        [
+          25.077841,
+          55.132555
+        ]
+      ],
+      "top": 0.65,
+      "wall": "#e3ddd2",
+      "roofColor": "#ddd6ca",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077659,
+          55.132393
+        ],
+        [
+          25.077527,
+          55.132563
+        ],
+        [
+          25.0777,
+          55.132726
+        ],
+        [
+          25.077827,
+          55.132557
+        ]
+      ],
+      "base": 0.65,
+      "top": 6.7,
+      "wall": "#4d6475",
+      "roofColor": "#e6e1d7",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.077658,
+          55.132378
+        ],
+        [
+          25.077513,
+          55.132565
+        ],
+        [
+          25.077702,
+          55.132741
+        ],
+        [
+          25.077841,
+          55.132556
+        ]
+      ],
+      "base": 3.4,
+      "top": 3.9,
+      "wall": "#b38e68",
+      "roofColor": "#bd9872",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077657,
+          55.132373
+        ],
+        [
+          25.077509,
+          55.132565
+        ],
+        [
+          25.077702,
+          55.132746
+        ],
+        [
+          25.077844,
+          55.132555
+        ]
+      ],
+      "base": 6.7,
+      "top": 7.8,
+      "wall": "#eeeae2",
+      "roofColor": "#e6e1d8",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077608,
+          55.132559
+        ],
+        [
+          25.07769,
+          55.132636
+        ],
+        [
+          25.077748,
+          55.13256
+        ],
+        [
+          25.077666,
+          55.132484
+        ]
+      ],
+      "base": 7.8,
+      "top": 8.1,
+      "wall": "#bd9973",
+      "roofColor": "#c6a27c",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.07762,
+          55.132557
+        ],
+        [
+          25.07769,
+          55.132623
+        ],
+        [
+          25.077736,
+          55.132562
+        ],
+        [
+          25.077667,
+          55.132497
+        ]
+      ],
+      "base": 9.9,
+      "top": 10.4,
+      "wall": "#a8835f",
+      "roofColor": "#b5906b",
+      "windows": "none"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "w1169398138",
+  "name": "Suq al-Ghazl Minaret",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 34,
+      "source": "https://alimar.moch.gov.iq/jami3alkhulafaa13102024.html",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "Public-domain 1279 CE Abbasid/Ilkhanid brick minaret beside Al-Khulafa Mosque (34 m per Iraq Ministry of Construction and Housing, correcting a 40 m part in OpenStreetMap). Detailed 3D geometry with its octagonal plinth, three-tier flared brick muqarnas gallery, and bulbous cap is provided as a Blender landmark model."
+}

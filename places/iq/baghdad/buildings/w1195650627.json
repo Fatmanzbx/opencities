@@ -1,0 +1,154 @@
+{
+  "id": "w1195650627",
+  "name": "Al-Mutanabbi Street Heritage Bookshops (East)",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 10.5,
+      "source": "https://www.openstreetmap.org/way/1195650627",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1195650627",
+    "https://commons.wikimedia.org/wiki/File:2013_street_Baghdad_Iraq_8560464140.jpg",
+    "https://commons.wikimedia.org/wiki/File:Al-Mutanabbi_Street_Gate.png"
+  ],
+  "notes": "Renovated three-story warm ochre-brick Baghdadi heritage bookshop block along Al-Mutanabbi Street with ground-floor stone arcade and upper brick parapet.",
+  "sections": [
+    {
+      "outline": [
+        [
+          33.340566,
+          44.388607
+        ],
+        [
+          33.340449,
+          44.388473
+        ],
+        [
+          33.34035,
+          44.388634
+        ],
+        [
+          33.3404,
+          44.388683
+        ],
+        [
+          33.340283,
+          44.388887
+        ],
+        [
+          33.3404,
+          44.389005
+        ],
+        [
+          33.340507,
+          44.388828
+        ],
+        [
+          33.340494,
+          44.388812
+        ],
+        [
+          33.340521,
+          44.388737
+        ]
+      ],
+      "top": 4.2,
+      "wall": "#c9b38c",
+      "roofColor": "#c2ac86",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          33.340564,
+          44.38861
+        ],
+        [
+          33.340449,
+          44.388478
+        ],
+        [
+          33.340352,
+          44.388636
+        ],
+        [
+          33.340401,
+          44.388684
+        ],
+        [
+          33.340286,
+          44.388884
+        ],
+        [
+          33.340401,
+          44.389
+        ],
+        [
+          33.340506,
+          44.388826
+        ],
+        [
+          33.340493,
+          44.388811
+        ],
+        [
+          33.340519,
+          44.388737
+        ]
+      ],
+      "bottom": 4.2,
+      "top": 9.8,
+      "wall": "#d3b888",
+      "roofColor": "#c9b48e",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          33.34056,
+          44.388614
+        ],
+        [
+          33.340449,
+          44.388486
+        ],
+        [
+          33.340355,
+          44.388639
+        ],
+        [
+          33.340402,
+          44.388686
+        ],
+        [
+          33.340291,
+          44.38888
+        ],
+        [
+          33.340402,
+          44.388992
+        ],
+        [
+          33.340504,
+          44.388824
+        ],
+        [
+          33.340491,
+          44.388808
+        ],
+        [
+          33.340517,
+          44.388737
+        ]
+      ],
+      "bottom": 9.8,
+      "top": 10.5,
+      "wall": "#ad8858",
+      "roofColor": "#c9b48e",
+      "windows": "none"
+    }
+  ]
+}

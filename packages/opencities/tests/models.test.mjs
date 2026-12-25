@@ -6,7 +6,7 @@ import { cornersOf, coverOf, heightsAlong, heldBy, isOpen, placeModel, replacedB
 import { layOut, levels } from "../src/builder/roads.mjs";
 import { buildScene } from "../src/builder/scene.mjs";
 import { clipLine } from "../src/builder/shapes.mjs";
-import { checkModel } from "../src/check.mjs";
+import { checkModel, lowestOf } from "../src/check.mjs";
 import { solidsOf } from "../src/engine/pick.ts";
 
 // Points are written in meters east and north of the center.
@@ -38,6 +38,15 @@ test("contributed models are checked", () => {
   assert.equal(check({ road: { ...road, along: [[...at(-50, 0), 12], [...at(50, 0), 13]] } }), "");
   assert.match(check({ road: { ...road, along: [at(-50, 0), at(50, 0)] } }), /along/);
   assert.match(check({ script: "x" }), /isn't a field/);
+});
+
+test("a bridge's road is counted from the city's lowest ground, not from the sea", () => {
+  assert.equal(lowestOf(undefined), 0);
+  assert.equal(lowestOf({ steps: [2200, -52, 300] }), 214.8);
+  const check = (h, low) => checkModel({ ...model, road: { height: h, width: 16, ends: [at(-50, 0), at(50, 0)], along: [[...at(-50, 0), h], [...at(50, 0), h]] } }, "old-hall.json", { center, reach: 1000, outlines: new Map([["w1", []]]), low });
+  assert.deepEqual(check(235, 214.8), []);
+  // Too high over the river, under the ground, and an inland height on a map by the sea.
+  for (const [h, low] of [[415, 214.8], [12, 214.8], [235, 0]]) assert.equal(check(h, low).length, 2);
 });
 
 test("a model takes the place of its blocks and leaves the rest", () => {

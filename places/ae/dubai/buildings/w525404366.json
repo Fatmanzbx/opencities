@@ -1,0 +1,264 @@
+{
+  "id": "w525404366",
+  "name": "The Wharf Retail Pavilion A1",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/525404366",
+    "https://www.bluewatersdubai.ae/en",
+    "https://commons.wikimedia.org/wiki/File:Ferris_Wheel_Ain_Dubai_in_Dubai_01.jpg",
+    "https://commons.wikimedia.org/wiki/File:Dubai_Eye_-_Bluewaters_Island.jpg",
+    "https://commons.wikimedia.org/wiki/File:Magical_Bluewaters.jpg"
+  ],
+  "notes": "Contemporary flat-roofed Wharf waterfront pavilion replacing generic pitched roof estimate; heights and colors estimated from Wikimedia Commons photos.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.078343,
+          55.123833
+        ],
+        [
+          25.07815,
+          55.12387
+        ],
+        [
+          25.078185,
+          55.124093
+        ],
+        [
+          25.078378,
+          55.124056
+        ]
+      ],
+      "top": 0.65,
+      "wall": "#e0dad0",
+      "roofColor": "#d9d3c8",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.078336,
+          55.123843
+        ],
+        [
+          25.07816,
+          55.123877
+        ],
+        [
+          25.078192,
+          55.124083
+        ],
+        [
+          25.078368,
+          55.124049
+        ]
+      ],
+      "base": 0.65,
+      "top": 5.8999999999999995,
+      "wall": "#506373",
+      "roofColor": "#d8d2c7",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.07834,
+          55.123837
+        ],
+        [
+          25.078154,
+          55.123873
+        ],
+        [
+          25.078188,
+          55.124089
+        ],
+        [
+          25.078374,
+          55.124053
+        ]
+      ],
+      "base": 5.3,
+      "top": 6.1,
+      "wall": "#ded9cf",
+      "roofColor": "#ded9cf",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.078345,
+          55.12383
+        ],
+        [
+          25.078148,
+          55.123868
+        ],
+        [
+          25.078183,
+          55.124096
+        ],
+        [
+          25.07838,
+          55.124058
+        ]
+      ],
+      "base": 6.1,
+      "top": 6.8,
+      "wall": "#3c4148",
+      "roofColor": "#d8d3c9",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.07835,
+          55.123822
+        ],
+        [
+          25.078141,
+          55.123862
+        ],
+        [
+          25.078178,
+          55.124104
+        ],
+        [
+          25.078387,
+          55.124064
+        ]
+      ],
+      "base": 3.8,
+      "top": 4.2,
+      "wall": "#a88563",
+      "roofColor": "#b6936f",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.078248,
+          55.123845
+        ],
+        [
+          25.078244,
+          55.123846
+        ],
+        [
+          25.078244,
+          55.123843
+        ],
+        [
+          25.078247,
+          55.123842
+        ]
+      ],
+      "base": 0.6,
+      "top": 3.85,
+      "wall": "#3c4148",
+      "roofColor": "#3c4148",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.078162,
+          55.12398
+        ],
+        [
+          25.078163,
+          55.123984
+        ],
+        [
+          25.07816,
+          55.123985
+        ],
+        [
+          25.078159,
+          55.123981
+        ]
+      ],
+      "base": 0.6,
+      "top": 3.85,
+      "wall": "#3c4148",
+      "roofColor": "#3c4148",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.07828,
+          55.124081
+        ],
+        [
+          25.078284,
+          55.12408
+        ],
+        [
+          25.078284,
+          55.124083
+        ],
+        [
+          25.078281,
+          55.124084
+        ]
+      ],
+      "base": 0.6,
+      "top": 3.85,
+      "wall": "#3c4148",
+      "roofColor": "#3c4148",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.078366,
+          55.123946
+        ],
+        [
+          25.078365,
+          55.123942
+        ],
+        [
+          25.078368,
+          55.123941
+        ],
+        [
+          25.078369,
+          55.123945
+        ]
+      ],
+      "base": 0.6,
+      "top": 3.85,
+      "wall": "#3c4148",
+      "roofColor": "#3c4148",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.078297,
+          55.124005
+        ],
+        [
+          25.078282,
+          55.123911
+        ],
+        [
+          25.078231,
+          55.123921
+        ],
+        [
+          25.078246,
+          55.124015
+        ]
+      ],
+      "base": 6.75,
+      "top": 7.55,
+      "wall": "#5d7182",
+      "roofColor": "#42474e",
+      "windows": "glass"
+    }
+  ]
+}

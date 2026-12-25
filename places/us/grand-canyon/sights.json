@@ -1,0 +1,23 @@
+{"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"2026-12-25",
+"sights":{
+"n359246906":{"kind":"peak","name":"Isis Temple","at":[36.1410495,-112.137374],"elevation":2037,"wikidata":"Q6081230"},
+"n359243359":{"kind":"peak","name":"Brahma Temple","at":[36.1302609,-112.0387786],"elevation":2275,"wikidata":"Q49015262"},
+"n359251642":{"kind":"peak","name":"Shiva Temple","at":[36.1644263,-112.1610044],"elevation":2321,"wikidata":"Q49073397"},
+"n359249153":{"kind":"peak","name":"Newton Butte","at":[36.060261,-112.0529447],"elevation":1781,"wikidata":"Q8536581"},
+"n359244978":{"kind":"peak","name":"Deva Temple","at":[36.1519275,-112.032112],"elevation":2224,"wikidata":"Q49024387"},
+"n359243561":{"kind":"peak","name":"Buddha Temple","at":[36.1524825,-112.099336],"elevation":2175,"wikidata":"Q49016391"},
+"n359253795":{"kind":"peak","name":"Zoroaster Temple","at":[36.1185942,-112.0454452],"elevation":2172,"wikidata":"Q49091489"},
+"n359248321":{"kind":"peak","name":"Manu Temple","at":[36.1666492,-112.0846136],"elevation":2110,"wikidata":"Q49047795"},
+"n359249446":{"kind":"peak","name":"Osiris Temple","at":[36.1449818,-112.1876715],"elevation":1958,"wikidata":"Q49058997"},
+"n359246711":{"kind":"peak","name":"Horus Temple","at":[36.1322042,-112.1798935],"elevation":1862,"wikidata":"Q49037546"},
+"n359252697":{"kind":"peak","name":"Tower of Set","at":[36.1208154,-112.1785045],"elevation":1823,"wikidata":"Q49084467"},
+"n359252414":{"kind":"peak","name":"The Battleship","at":[36.0755384,-112.1385029],"elevation":1779,"wikidata":"Q49082134"},
+"n359249323":{"kind":"peak","name":"O'Neill Butte","at":[36.0713719,-112.0904459],"elevation":1775,"wikidata":"Q49057856"},
+"n359244222":{"kind":"peak","name":"Cheops Pyramid","at":[36.1202394,-112.1199468],"elevation":1646,"wikidata":"Q49019925"},
+"n359244833":{"kind":"peak","name":"Dana Butte","at":[36.0913715,-112.1504478],"elevation":1513,"wikidata":"Q49023568"},
+"n359244554":{"kind":"peak","name":"Cope Butte","at":[36.0876727,-112.1973721],"elevation":1374,"wikidata":"Q49021941"},
+"n5885859269":{"kind":"peak","name":"Tower of Ra","at":[36.1411499,-112.203691],"elevation":1868,"wikidata":"Q104476252"},
+"n359249772":{"kind":"peak","name":"Pattie Butte","at":[36.0713721,-112.0560005],"elevation":1563,"wikidata":"Q49060203"},
+"n359285715":{"kind":"peak","name":"Sumner Butte","at":[36.1133162,-112.0757238],"elevation":1562,"wikidata":"Q49079995"},
+"n359252190":{"kind":"peak","name":"Sumner Point","at":[36.1124829,-112.0765571],"elevation":1560,"wikidata":"Q49080001"}
+}}

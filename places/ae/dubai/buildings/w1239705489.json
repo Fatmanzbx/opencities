@@ -1,0 +1,237 @@
+{
+  "id": "w1239705489",
+  "name": "The Walk Retail Arcade — Bahar South",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1239705489",
+    "https://en.wikipedia.org/wiki/The_Walk,_Dubai",
+    "https://commons.wikimedia.org/wiki/File:The_Walk_at_JBR,_Dubai_Marina,_Dubai_(9710295471).jpg",
+    "https://commons.wikimedia.org/wiki/File:The_Walk_at_JBR,_Dubai_Marina,_Dubai_(9710295611).jpg"
+  ],
+  "notes": "Golden-ochre sandstone retail arcade and plaza pavilion on The Walk at JBR with glazed storefronts, cafe awnings, and landscaped roof garden.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.077876,
+          55.134355
+        ],
+        [
+          25.077846,
+          55.134403
+        ],
+        [
+          25.07783,
+          55.134565
+        ],
+        [
+          25.077881,
+          55.134569
+        ],
+        [
+          25.077872,
+          55.134738
+        ],
+        [
+          25.0782,
+          55.13478
+        ],
+        [
+          25.078197,
+          55.134647
+        ]
+      ],
+      "base": 0,
+      "top": 6.6,
+      "wall": "#4c5f6e",
+      "roofColor": "#e4d5b7",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.077874,
+          55.134343
+        ],
+        [
+          25.077839,
+          55.1344
+        ],
+        [
+          25.077822,
+          55.134573
+        ],
+        [
+          25.077873,
+          55.134577
+        ],
+        [
+          25.077864,
+          55.134745
+        ],
+        [
+          25.078208,
+          55.13479
+        ],
+        [
+          25.078204,
+          55.134643
+        ]
+      ],
+      "base": 3,
+      "top": 3.6,
+      "wall": "#3a4d60",
+      "roofColor": "#3a4d60",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077874,
+          55.134341
+        ],
+        [
+          25.077838,
+          55.134399
+        ],
+        [
+          25.077821,
+          55.134574
+        ],
+        [
+          25.077872,
+          55.134578
+        ],
+        [
+          25.077863,
+          55.134746
+        ],
+        [
+          25.078209,
+          55.134791
+        ],
+        [
+          25.078205,
+          55.134643
+        ]
+      ],
+      "base": 6.6,
+      "top": 7.6,
+      "wall": "#e2ca98",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.078029,
+          55.13477
+        ],
+        [
+          25.078041,
+          55.134772
+        ],
+        [
+          25.078042,
+          55.134765
+        ],
+        [
+          25.07803,
+          55.134763
+        ]
+      ],
+      "base": 0,
+      "top": 6.8,
+      "wall": "#dfc590",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.078101,
+          55.134545
+        ],
+        [
+          25.078092,
+          55.134537
+        ],
+        [
+          25.078088,
+          55.134542
+        ],
+        [
+          25.078097,
+          55.13455
+        ]
+      ],
+      "base": 0,
+      "top": 6.8,
+      "wall": "#dfc590",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077992,
+          55.134446
+        ],
+        [
+          25.077983,
+          55.134438
+        ],
+        [
+          25.077979,
+          55.134443
+        ],
+        [
+          25.077988,
+          55.134451
+        ]
+      ],
+      "base": 0,
+      "top": 6.8,
+      "wall": "#dfc590",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077906,
+          55.134436
+        ],
+        [
+          25.077885,
+          55.134469
+        ],
+        [
+          25.077875,
+          55.134574
+        ],
+        [
+          25.077906,
+          55.134577
+        ],
+        [
+          25.077901,
+          55.134681
+        ],
+        [
+          25.07811,
+          55.134708
+        ],
+        [
+          25.078108,
+          55.134621
+        ]
+      ],
+      "base": 7.6,
+      "top": 8,
+      "wall": "#5b8045",
+      "roofColor": "#658a4d",
+      "windows": "none"
+    }
+  ]
+}

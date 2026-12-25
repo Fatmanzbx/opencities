@@ -2,6 +2,7 @@
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { bareGround, levelWater } from "./bare.mjs";
+import { CANYON, CANYON_CURVE, CANYON_DAY, CANYON_PHOTO, canyonPhoto } from "./canyon.mjs";
 import { METERS } from "./geo.mjs";
 import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { getBytes } from "./net.mjs";
@@ -78,8 +79,8 @@ export function raisePeaks(up, across, half, [lat0, lon0], peaks) {
   return Array.from(up, (v, k) => v + rise[k]);
 }
 
-/** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets, with the heights in `flat`, so the map can still say how high it is. With `survey`, the US survey is asked first. `peaks` are summits with a recorded height, for the world's heights only. */
-export async function hillsFor(center, half, step = 32, { survey = false, keep = false, known = null, tall = null, lakes = [], peaks = [], say = () => {} } = {}) {
+/** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets, with the heights in `flat`, so the map can still say how high it is. `keep` keeps low hills, such as Mumbai's island; `forceFlat` levels a wide coastal plain whose coarse heights would blur the streets. With `survey`, the US survey is asked first. `peaks` are summits with a recorded height, for the world's heights only. */
+export async function hillsFor(center, half, step = 32, { survey = false, keep = false, forceFlat = false, known = null, tall = null, lakes = [], peaks = [], say = () => {} } = {}) {
   const across = Math.round((2 * half) / step) + 1;
   let up = survey ? await surveyed(center, half, across).catch((e) => (say(`The US survey's ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)) : null;
   const sharpest = Boolean(up);
@@ -89,7 +90,7 @@ export async function hillsFor(center, half, step = 32, { survey = false, keep =
   if (peaks.length && !sharpest && !known) up = raisePeaks(up, across, half, center, peaks);
   up = Array.from(up, (v) => Math.max(v, -5));
   const sorted = [...up].sort((a, b) => a - b), low = sorted[0], relief = sorted[Math.floor(up.length * 0.98)] - sorted[Math.floor(up.length * 0.02)];
-  if (relief < 25 && !keep) return { hills: null, relief, flat: { up, half, across } };
+  if (forceFlat || (relief < 25 && !keep)) return { hills: null, relief, flat: { up, half, across } };
   return { relief, survey: sharpest, hills: { half, across, low: Math.round(low * 10) / 10, steps: stepsOf(up, low) } };
 }
 
@@ -135,6 +136,8 @@ export const PHOTOS = {
     at: (box, size) => `https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?${new URLSearchParams({ bbox: box.join(","), bboxSR: "4326", imageSR: "4326", size: `${size},${size}`, adjustAspectRatio: "false", format: "jpg", compressionQuality: "92", interpolation: "RSP_BilinearInterpolation", f: "image" })}`,
     source: { name: "USDA NAIP through USGS", license: "Public domain", url: "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip" },
   },
+  // Only around the Grand Canyon, where low sun hides the red walls in the photo above. Treetops still come from its infrared.
+  canyon: { country: "us", area: CANYON, leaves: true, snowy: true, read: (box, size) => canyonPhoto(box, size, { space: satellite(CANYON_DAY, CANYON_CURVE), air: PHOTOS.us.at }), source: CANYON_PHOTO },
   // `year` picks an older photo, because the newest may show a building site or a passing event.
   fr: {
     leaves: true,
@@ -146,6 +149,12 @@ export const PHOTOS = {
     box: [-23.09, -43.8, -22.74, -43.09],
     at: (box, size) => `https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Imagens/Mosaico_2024/ImageServer/exportImage?${new URLSearchParams({ bbox: box.join(","), bboxSR: "4326", imageSR: "4326", size: `${size},${size}`, adjustAspectRatio: "false", format: "png32", noData: "255,255,255", noDataInterpretation: "esriNoDataMatchAll", interpolation: "RSP_BilinearInterpolation", f: "image" })}`,
     source: { name: "Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro, Mosaico 2024", license: "CC BY 4.0", url: "https://www.arcgis.com/home/item.html?id=64ca106e893945ce9657af09cc7c34f5" },
+  },
+  // Mainland Portugal, from the spring and summer of 2025. The photos end a little way out to sea, and come back see-through there. The agency's other server, cartografia.dgterritorio.gov.pt, paints that part white.
+  pt: {
+    box: [36.9, -9.55, 42.16, -6.18], leaves: true, cast: [1.03, 1, 0.95],
+    at: ([w, s, e, n], size, { infrared } = {}) => `https://geo.dgterritorio.gov.pt/wms/ortos2025?${new URLSearchParams({ SERVICE: "WMS", VERSION: "1.3.0", REQUEST: "GetMap", LAYERS: `Ortos2025-${infrared ? "IRG" : "RGB"}`, STYLES: "", CRS: "EPSG:4326", BBOX: [s, w, n, e].join(","), WIDTH: size, HEIGHT: size, FORMAT: "image/png", TRANSPARENT: "TRUE" })}`,
+    source: { name: "Direção-Geral do Território, Ortofotos 25 cm, Portugal Continental, 2025", license: "CC BY 4.0", url: "https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/" },
   },
   // Only around Mount Fuji.
   jp: { area: FUJI, snowy: true, read: fujiPhoto, source: FUJI_PHOTO },
@@ -172,9 +181,11 @@ const photoOf = (country, box, size, options, net) => (PHOTOS[country].read ? PH
 /** Whether the photos are one city's own, which end at its border and have gaps to fill. */
 export const endsAtBorder = (from) => Boolean(from?.box && !from.read);
 
+/** Which photos a spot uses: its country's, unless a smaller area in that country has its own. */
+export const photoKey = (country, [lat, lon]) => Object.keys(PHOTOS).find((k) => { const { country: of, area: [s, w, n, e] = [] } = PHOTOS[k]; return of === country && lat > s && lat < n && lon > w && lon < e; }) ?? country;
 /** The open photos that cover a spot, or null. */
 export function photosAt(country, [lat, lon]) {
-  const from = PHOTOS[country], [s, w, n, e] = from?.box ?? from?.area ?? [-90, -180, 90, 180];
+  const from = PHOTOS[photoKey(country, [lat, lon])], [s, w, n, e] = from?.box ?? from?.area ?? [-90, -180, 90, 180];
   return from && lat > s && lat < n && lon > w && lon < e ? from : null;
 }
 
@@ -188,8 +199,8 @@ async function photoFrom(address, options) {
 /** Brightens deep shade, and holds back sand and white roofs, which would burn out. Takes and gives a brightness from 0 to 255. */
 export const evenLight = (l) => (l < 90 ? 34 + l * 0.86 : l < 170 ? 111.4 + (l - 90) * 1.05 : 195.4 + (l - 170) * 0.5);
 
-/** Fills the parts of a photo that were never taken: deep water, or plain country where `onLand` says there is land. Evens out the light in the rest, and takes out its yellow cast. Deep shade has no color of its own, so it turns green where `wooded` says there are trees and gray elsewhere. The spots are given from 0 to 1, from the left and the top. */
-export async function fillGaps(photo, { onLand = () => false, wooded = () => false, sea = [58, 82, 88], land = [112, 118, 94] } = {}) {
+/** Fills the parts of a photo that were never taken: deep water, or plain country where `onLand` says there is land. Evens out the light in the rest, and multiplies red, green and blue by `cast`, which takes the yellow out of Rio's photos unless another is given. Deep shade has no color of its own, so it turns green where `wooded` says there are trees and gray elsewhere. The spots are given from 0 to 1, from the left and the top. */
+export async function fillGaps(photo, { onLand = () => false, wooded = () => false, sea = [58, 82, 88], land = [112, 118, 94], cast = [0.99, 0.97, 1.1] } = {}) {
   const { data, info } = await sharp(photo).ensureAlpha().raw().toBuffer({ resolveWithObject: true }), { width, height } = info, out = Buffer.alloc(width * height * 3), STEP = 8, known = new Map();
   /** What a small square is: whether it is land or wooded, and how to fill a gap in it. The server also leaves out pure white, so a small gap on land is a white roof. */
   const square = (x, y) => {
@@ -205,8 +216,8 @@ export async function fillGaps(photo, { onLand = () => false, wooded = () => fal
   for (let y = 0, i = 0, k = 0; y < height; y++) for (let x = 0; x < width; x++, i += 4, k += 3) {
     const { fill, shade } = square(x, y);
     if (data[i + 3] <= 127) { for (let c = 0; c < 3; c++) out[k + c] = fill[c]; continue; }
-    const l = (data[i] + data[i + 1] + data[i + 2]) / 3, to = evenLight(l), own = Math.min(1, Math.max(0, (l - 25) / 60)), blue = l < 150 ? 1.1 : Math.max(1, 1.1 - (l - 150) / 500);
-    for (let c = 0; c < 3; c++) out[k + c] = Math.min(255, to * (own * (data[i + c] / Math.max(l, 1)) * [0.99, 0.97, blue][c] + (1 - own) * shade[c]));
+    const l = (data[i] + data[i + 1] + data[i + 2]) / 3, to = evenLight(l), own = Math.min(1, Math.max(0, (l - 25) / 60)), blue = l < 150 ? cast[2] : cast[2] + (Math.min(1, cast[2]) - cast[2]) * Math.min(1, (l - 150) / 50);
+    for (let c = 0; c < 3; c++) out[k + c] = Math.min(255, to * (own * (data[i + c] / Math.max(l, 1)) * [cast[0], cast[1], blue][c] + (1 - own) * shade[c]));
   }
   return sharp(out, { raw: { width, height, channels: 3 } }).png({ compressionLevel: 1 }).toBuffer();
 }
@@ -230,7 +241,7 @@ export async function photosFor([lat0, lon0], reach, folder, { country = "us", y
       for (const [x, y] of at) pieces.push({ input: await get(3, size / 2, 2, x, y), left: (x * size) / 2, top: (y * size) / 2 });
       return sharp({ create: { width: size, height: size, channels: 4, background: "#0000" } }).composite(pieces).png().toBuffer();
     };
-    const got = await (wide ? quarters() : get(1, size).catch(quarters).catch(() => get(2, size))).catch(() => get(3, size / 2)), own = endsAtBorder(PHOTOS[country]), photo = sharp(own ? await fillGaps(got, { onLand: onLand && ((u, v) => onLand([((u * 2 - 1) * w + mx) * 2, ((1 - v * 2) * w + my) * 2])), wooded: wooded && ((u, v) => wooded([((u * 2 - 1) * w + mx) * 2, ((1 - v * 2) * w + my) * 2])) }) : got);
+    const got = await (wide ? quarters() : get(1, size).catch(quarters).catch(() => get(2, size))).catch(() => get(3, size / 2)), own = endsAtBorder(PHOTOS[country]), photo = sharp(own ? await fillGaps(got, { cast: PHOTOS[country].cast, onLand: onLand && ((u, v) => onLand([((u * 2 - 1) * w + mx) * 2, ((1 - v * 2) * w + my) * 2])), wooded: wooded && ((u, v) => wooded([((u * 2 - 1) * w + mx) * 2, ((1 - v * 2) * w + my) * 2])) }) : got);
     const { channels } = await photo.stats();
     if (channels[0].stdev < 3) throw new Error("The photo came back blank.");
     // Photos are darker and bluer than the scene's afternoon light.

@@ -1,0 +1,92 @@
+{
+  "id": "w1328730947",
+  "name": "Ministry of Water Resources",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 34.5,
+      "source": "https://www.openstreetmap.org/way/1328730947",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1328730947"
+  ],
+  "notes": "Ministry of Water Resources headquarters tower near Palestine Street (34.5 m per OSM).",
+  "sections": [
+    {
+      "outline": [
+        [
+          33.341208,
+          44.438098
+        ],
+        [
+          33.340925,
+          44.438356
+        ],
+        [
+          33.341159,
+          44.438722
+        ],
+        [
+          33.341442,
+          44.438463
+        ]
+      ],
+      "top": 8.6,
+      "wall": "#c7bc9f",
+      "roofColor": "#bfb49c",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          33.341205,
+          44.438135
+        ],
+        [
+          33.340956,
+          44.438362
+        ],
+        [
+          33.341162,
+          44.438685
+        ],
+        [
+          33.341411,
+          44.438457
+        ]
+      ],
+      "bottom": 8.6,
+      "top": 31,
+      "wall": "#cbd0d2",
+      "roofColor": "#c5bca8",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          33.341201,
+          44.438185
+        ],
+        [
+          33.340997,
+          44.438371
+        ],
+        [
+          33.341166,
+          44.438635
+        ],
+        [
+          33.34137,
+          44.438448
+        ]
+      ],
+      "bottom": 31,
+      "top": 34.5,
+      "wall": "#3c748c",
+      "roofColor": "#a8a49c",
+      "windows": "glass"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ export const LEVEL = 3.4;
  * `lush`: open hillsides are green all year, so scrub and grassland are drawn as green ground. In a desert the same words mean bare earth.
  * `towers`: most recorded heights are towers, so a building without one is compared only with its own kind.
  */
-export const LOCAL = { hk: { home: 3.2, lush: true, towers: true }, pl: { home: 3.3 } };
+export const LOCAL = { ae: { towers: true }, hk: { home: 3.2, lush: true, towers: true }, iq: { towers: true }, pl: { home: 3.3 } };
 /** Above this many meters over the sea no trees are planted, by place. Fuji's tree line is at 2,400 to 2,500 m (https://doi.org/10.3390/plants9111537, read December 24, 2026). */
 export const TREELINE = { "jp/mount-fuji": 2500 };
 export const ROOFS = { pyramidal: 1, cone: 1, hipped: 1, side_hipped: 1, "half-hipped": 1, dome: 2, onion: 2, gabled: 3, skillion: 4, mansard: 5 };

@@ -1,0 +1,36 @@
+{
+ "id": "r4436575",
+ "name": "Fifth Avenue Place mast",
+ "by": "trxphxle",
+ "facts": {
+  "height": {
+   "value": 187.8,
+   "source": "https://www.skyscrapercenter.com/city/pittsburgh",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/relation/4436575",
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://commons.wikimedia.org/wiki/File:Fifth_Avenue_Place,_2021-07-03.jpg"
+ ],
+ "notes": "The map draws the mast as an outline of its own, about 5 m wide. The laser scan shows a thin pole on the roof. Its width is estimated.",
+ "sections": [
+  {
+   "outline": [
+    [40.4418901, -80.0034364],
+    [40.4418966, -80.0034322],
+    [40.4419034, -80.0034353],
+    [40.4419066, -80.0034438],
+    [40.4419043, -80.0034528],
+    [40.4418978, -80.003457],
+    [40.441891, -80.0034539],
+    [40.4418878, -80.0034454]
+   ],
+   "base": 160,
+   "top": 187.8,
+   "wall": "#dcd8d2",
+   "windows": "none"
+  }
+ ]
+}

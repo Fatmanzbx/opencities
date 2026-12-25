@@ -1,0 +1,107 @@
+{
+  "id": "w850619640",
+  "name": "Al-Mansour Mall",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 18,
+      "source": "https://www.openstreetmap.org/way/850619640",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/850619640"
+  ],
+  "notes": "Four-story commercial mall in Al-Mansour upgraded from default 7.5 m guess to realistic 18 m glazed podium and roof atrium.",
+  "sections": [
+    {
+      "outline": [
+        [
+          33.32048,
+          44.353316
+        ],
+        [
+          33.320493,
+          44.353381
+        ],
+        [
+          33.320596,
+          44.353349
+        ],
+        [
+          33.320628,
+          44.353504
+        ],
+        [
+          33.320807,
+          44.35344
+        ],
+        [
+          33.320812,
+          44.353461
+        ],
+        [
+          33.320888,
+          44.353392
+        ],
+        [
+          33.320758,
+          44.353236
+        ],
+        [
+          33.320583,
+          44.353284
+        ]
+      ],
+      "top": 15,
+      "wall": "#c9bfb0",
+      "roofColor": "#c5bfb4",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          33.320534,
+          44.353332
+        ],
+        [
+          33.320543,
+          44.353379
+        ],
+        [
+          33.320617,
+          44.353356
+        ],
+        [
+          33.32064,
+          44.353468
+        ],
+        [
+          33.320769,
+          44.353421
+        ],
+        [
+          33.320773,
+          44.353437
+        ],
+        [
+          33.320827,
+          44.353387
+        ],
+        [
+          33.320734,
+          44.353275
+        ],
+        [
+          33.320608,
+          44.353309
+        ]
+      ],
+      "bottom": 15,
+      "top": 18,
+      "wall": "#3d6d8c",
+      "roofColor": "#8ea0aa",
+      "windows": "glass"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+ "id": "w126469453",
+ "name": "Canyon Village Market & Deli",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/126469453"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 12.5 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 5.6 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0531396,
+     -112.120904
+    ],
+    [
+     36.0535932,
+     -112.1209151
+    ],
+    [
+     36.0535888,
+     -112.1214877
+    ],
+    [
+     36.0530902,
+     -112.1214821
+    ],
+    [
+     36.0530947,
+     -112.120904
+    ]
+   ],
+   "top": 5.6
+  }
+ ]
+}

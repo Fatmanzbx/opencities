@@ -1,0 +1,13 @@
+{
+  "id": "w950212344",
+  "name": "Qishla Clock Tower",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 23,
+      "source": "https://iraq.un.org/en/169914-baghdad%E2%80%99s-qishla",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "UN Iraq gives 23 m for the 1869 Qishla Clock Tower (fitted with King George V's gift clock in 1927), correcting the 30 m height on an overlapping part in OpenStreetMap. Base, stone balcony, cupola and weathervane proportions are estimated from Wikimedia Commons photos."
+}
