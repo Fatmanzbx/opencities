@@ -5,17 +5,17 @@
  "facts": {
   "height": {
    "value": 297.5,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/mumbai/palais-royale/417/",
    "checked": "2026-12-25"
   },
   "year": {
    "value": "2026",
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/mumbai/palais-royale/417/",
    "checked": "2026-12-25"
   },
   "floors": {
    "value": 84,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/mumbai/palais-royale/417/",
    "checked": "2026-12-25"
   }
  },

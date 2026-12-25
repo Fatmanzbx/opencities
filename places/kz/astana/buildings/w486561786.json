@@ -1,0 +1,106 @@
+{
+ "id": "w486561786",
+ "name": "Abu Dhabi Plaza, main tower",
+ "by": "dickinsonre",
+ "facts": {
+  "height": {
+   "value": 310.8,
+   "source": "https://www.skyscrapercenter.com/building/abu-dhabi-plaza/260",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 75,
+   "source": "https://www.skyscrapercenter.com/building/abu-dhabi-plaza/260",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2022",
+   "source": "https://www.skyscrapercenter.com/building/abu-dhabi-plaza/260",
+   "checked": "2026-12-25"
+  },
+  "architect": {
+   "value": "HKR Architects",
+   "source": "https://www.skyscrapercenter.com/building/abu-dhabi-plaza/260",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/486561786",
+  "https://www.openstreetmap.org/way/1373723368",
+  "https://www.openstreetmap.org/way/1373723369",
+  "https://www.openstreetmap.org/way/1373723370",
+  "https://www.skyscrapercenter.com/building/abu-dhabi-plaza/260"
+ ],
+ "notes": "OpenStreetMap gives 382 m, but the Skyscraper Center gives 310.8 m, which is used here. The outlines of the three steps are from OpenStreetMap. The two lower steps are estimated from their 46 and 21 floors at the main tower’s average floor height. The flat top and the colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     51.1225798,
+     71.4279804
+    ],
+    [
+     51.1224968,
+     71.4284929
+    ],
+    [
+     51.1222621,
+     71.4283964
+    ],
+    [
+     51.1223452,
+     71.4278839
+    ]
+   ],
+   "top": 310.8,
+   "wall": "#8fa3ad",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [
+     51.1225798,
+     71.4279804
+    ],
+    [
+     51.1226971,
+     71.4280287
+    ],
+    [
+     51.1226141,
+     71.4285412
+    ],
+    [
+     51.1224968,
+     71.4284929
+    ]
+   ],
+   "top": 190,
+   "wall": "#8fa3ad",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [
+     51.1223452,
+     71.4278839
+    ],
+    [
+     51.1222279,
+     71.4278356
+    ],
+    [
+     51.1221448,
+     71.4283481
+    ],
+    [
+     51.1222621,
+     71.4283964
+    ]
+   ],
+   "top": 87,
+   "wall": "#8fa3ad",
+   "windows": "glass"
+  }
+ ]
+}

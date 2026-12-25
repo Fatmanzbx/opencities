@@ -4,25 +4,25 @@
  "by": "nmscars",
  "facts": {
   "height": {
-   "value": 260,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": 247,
+   "source": "https://www.skyscrapercenter.com/mumbai/one-avighna-park/14469/",
    "checked": "2026-12-25"
   },
   "year": {
    "value": "2017",
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/mumbai/one-avighna-park/14469/",
    "checked": "2026-12-25"
   },
   "floors": {
-   "value": 64,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": 61,
+   "source": "https://www.skyscrapercenter.com/mumbai/one-avighna-park/14469/",
    "checked": "2026-12-25"
   }
  },
  "shapeSources": [
   "https://www.openstreetmap.org/way/353799786"
  ],
- "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded.",
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded. With its aerials it reaches 251.3 m. Other lists say 260 m and 64 floors.",
  "sections": [
   {
    "outline": [
@@ -59,7 +59,7 @@
      72.8355202
     ]
    ],
-   "top": 260,
+   "top": 247,
    "windows": "auto"
   }
  ]

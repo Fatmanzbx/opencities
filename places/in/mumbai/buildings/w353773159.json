@@ -5,17 +5,17 @@
  "facts": {
   "height": {
    "value": 150,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/building/le-palazzo/15575",
    "checked": "2026-12-25"
   },
   "year": {
    "value": "2013",
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/building/le-palazzo/15575",
    "checked": "2026-12-25"
   },
   "floors": {
    "value": 46,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/building/le-palazzo/15575",
    "checked": "2026-12-25"
   }
  },

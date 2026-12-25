@@ -5,17 +5,17 @@
  "facts": {
   "height": {
    "value": 195,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/build/lodha-altamount/16493",
    "checked": "2026-12-25"
   },
   "year": {
    "value": "2018",
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/build/lodha-altamount/16493",
    "checked": "2026-12-25"
   },
   "floors": {
    "value": 43,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/build/lodha-altamount/16493",
    "checked": "2026-12-25"
   }
  },

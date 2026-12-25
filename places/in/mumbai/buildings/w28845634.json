@@ -5,17 +5,17 @@
  "facts": {
   "height": {
    "value": 26,
-   "source": "https://mumbaicity.gov.in/tourist-place/gateway-of-india/",
+   "source": "https://mumbaicity.gov.in/en/tourist-place/gateway-of-india/",
    "checked": "2026-12-25"
   },
   "year": {
    "value": "1924",
-   "source": "https://en.wikipedia.org/wiki/Gateway_of_India",
+   "source": "https://mumbaicity.gov.in/en/tourist-place/gateway-of-india/",
    "checked": "2026-12-25"
   },
   "architect": {
    "value": "George Wittet",
-   "source": "https://en.wikipedia.org/wiki/Gateway_of_India",
+   "source": "https://mumbaicity.gov.in/en/tourist-place/gateway-of-india/",
    "checked": "2026-12-25"
   },
   "material": {

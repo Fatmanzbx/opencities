@@ -1,0 +1,17 @@
+{
+  "id": "w375157262",
+  "name": "Brooklyn Bridge",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 82.9,
+      "source": "https://en.wikipedia.org/wiki/Brooklyn_Bridge",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "1883",
+      "source": "https://en.wikipedia.org/wiki/Brooklyn_Bridge",
+      "checked": "2026-12-25"
+    }
+  }
+}

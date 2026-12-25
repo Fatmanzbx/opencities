@@ -5,17 +5,17 @@
  "facts": {
   "height": {
    "value": 155,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/mumbai/st-regis-mumbai/11862/",
    "checked": "2026-12-25"
   },
   "year": {
    "value": "2012",
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/mumbai/st-regis-mumbai/11862/",
    "checked": "2026-12-25"
   },
   "floors": {
    "value": 40,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/mumbai/st-regis-mumbai/11862/",
    "checked": "2026-12-25"
   }
  },

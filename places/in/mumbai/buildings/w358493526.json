@@ -5,17 +5,17 @@
  "facts": {
   "height": {
    "value": 193.8,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/buildings?location=country-india&status=completed",
    "checked": "2026-12-25"
   },
   "year": {
    "value": "2012",
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/buildings?location=country-india&status=completed",
    "checked": "2026-12-25"
   },
   "floors": {
    "value": 45,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/buildings?location=country-india&status=completed",
    "checked": "2026-12-25"
   }
  },

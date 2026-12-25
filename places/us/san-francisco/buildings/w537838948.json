@@ -1,0 +1,32 @@
+{
+  "id": "w537838948",
+  "name": "Golden Gate Bridge",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 227.4,
+      "source": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "1937",
+      "source": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge",
+      "checked": "2026-12-25"
+    },
+    "architect": {
+      "value": "Irving Morrow",
+      "source": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge",
+      "checked": "2026-12-25"
+    },
+    "style": {
+      "value": "Art deco",
+      "source": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge",
+      "checked": "2026-12-25"
+    },
+    "material": {
+      "value": "Steel",
+      "source": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge",
+      "checked": "2026-12-25"
+    }
+  }
+}

@@ -3,26 +3,21 @@
  "name": "Celestia Spaces Wing A",
  "by": "nmscars",
  "facts": {
-  "height": {
-   "value": 225,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
-   "checked": "2026-12-25"
-  },
   "year": {
-   "value": "2020",
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": "2022",
+   "source": "https://www.skyscrapercenter.com/building/wd/18356",
    "checked": "2026-12-25"
   },
   "floors": {
-   "value": 58,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": 59,
+   "source": "https://www.skyscrapercenter.com/building/wd/18356",
    "checked": "2026-12-25"
   }
  },
  "shapeSources": [
   "https://www.openstreetmap.org/way/961376739"
  ],
- "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded.",
+ "notes": "The plain shape is OpenStreetMap's outline. No confirmed height was found: lists give 202 to 237 m, so 225 m is an estimate. Setbacks, windows and colours are typical, not recorded.",
  "sections": [
   {
    "outline": [

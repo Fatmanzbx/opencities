@@ -5,17 +5,17 @@
  "facts": {
   "height": {
    "value": 261.6,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/building/nathani-heights/14465",
    "checked": "2026-12-25"
   },
   "year": {
    "value": "2020",
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/building/nathani-heights/14465",
    "checked": "2026-12-25"
   },
   "floors": {
    "value": 72,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/building/nathani-heights/14465",
    "checked": "2026-12-25"
   }
  },

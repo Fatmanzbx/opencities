@@ -7,7 +7,7 @@ import sharp from "sharp";
 export const SURFACES = ["stone blocks", "smooth stone", "brick", "slate or lead", "paint", "metal", "gold", "dull", "glass", "lamp", "lit picture", "picture"];
 const PICTURE = 10, LAMP = 9, GLASS = 8;
 /** At most this many triangles in the detailed shape, the one for phones and the light one. */
-const MOST = 120_000, PHONE = 45_000, LIGHT = 5000;
+const MOST = 250_000, PHONE = 45_000, LIGHT = 5000;
 const hex = (c) => c.toString(16).padStart(6, "0"), length = (v) => Math.hypot(...v);
 const crossOf = (a, b, c) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; return [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; };
 /** How different two colors look, near enough. */
@@ -205,11 +205,14 @@ export async function packNear(s, { sheet, spots }) {
   };
   const whole = weld(s, 0.008);
   let full, error = 0.012;
-  for (; ; error *= 1.7) { const m = split(tidy(whole, error)); if (m.triangles.length / 3 <= MOST || error > 0.3) { full = write(m, await drawn(230 * 1024, 2048), spots); if (full.length <= 580 * 1024 || error > 0.3) break; } }
+  for (; ; error *= 1.7) { const m = split(tidy(whole, error)); if (m.triangles.length / 3 <= MOST || error > 0.3) { full = write(m, await drawn(320 * 1024, 2048), spots); if (full.length <= 1160 * 1024 || error > 0.3) break; } }
   // Clock faces and signs stay on phones. A texture over a whole building would keep every triangle, so there it becomes a color.
   const often = new Map();
   s.kind.forEach((k, t) => k >= PICTURE && often.set(s.picture[t], (often.get(s.picture[t]) ?? 0) + 1));
-  const small = write(split(weld(fewer(unpictured(s, (t) => often.get(s.picture[t]) > 2500), PHONE, 0.3, { colors: 60 }), 0.03), 7), await drawn(90 * 1024, 1024), spots);
+  const plain = unpictured(s, (t) => often.get(s.picture[t]) > 2500), picture = await drawn(90 * 1024, 1024);
+  // A very ornate one gives up more detail until a phone can take it.
+  let small;
+  for (let most = PHONE, error = 0.3; ; most *= 0.75, error *= 1.4) { small = write(split(weld(fewer(plain, most, error, { colors: 60 }), 0.03), 7), picture, spots); if (small.length <= 580 * 1024 || error > 3) break; }
   return { full, small, faces: facesOf(full), smallFaces: facesOf(small) };
 }
 const facesOf = (file) => { const b = gunzipSync(file); return JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString()).faces; };

@@ -4,25 +4,25 @@
  "by": "nmscars",
  "facts": {
   "height": {
-   "value": 217,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": 226.8,
+   "source": "https://www.skyscrapercenter.com/building/lodha-venezia-tower-a/14926",
    "checked": "2026-12-25"
   },
   "year": {
    "value": "2017",
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://www.skyscrapercenter.com/building/lodha-venezia-tower-a/14926",
    "checked": "2026-12-25"
   },
   "floors": {
-   "value": 68,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": 65,
+   "source": "https://www.skyscrapercenter.com/building/lodha-venezia-tower-a/14926",
    "checked": "2026-12-25"
   }
  },
  "shapeSources": [
   "https://www.openstreetmap.org/way/935083295"
  ],
- "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded.",
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded. The two towers of this complex are named the other way around in some lists. This one is taken as the tower finished in 2017.",
  "sections": [
   {
    "outline": [
@@ -43,7 +43,7 @@
      72.8412337
     ]
    ],
-   "top": 217,
+   "top": 226.8,
    "windows": "auto"
   }
  ]

@@ -41,6 +41,12 @@ const photo = /* glsl */ `
       return texture2D(base, uv).rgb;
     }
   #endif
+  #ifdef TILED
+  // On the shared map each tile has one photo: its west and north edge, then how wide and deep it is.
+  uniform sampler2D uPhotoTile; uniform vec4 uTile;
+  vec2 onTile(vec2 at) { return vec2((at.x - uTile.x) / uTile.z, 1.0 - (at.y - uTile.y) / uTile.w); }
+  vec3 fromAbove(vec2 at) { return texture2D(uPhotoTile, onTile(at)).rgb; }
+  #else
   vec3 fromAbove(vec2 at) {
     vec2 to = vec2(at.x, -at.y);
     vec2 mid = to - uMidAt, near = to - uNearAt;
@@ -55,6 +61,7 @@ const photo = /* glsl */ `
     return mix(c, texture2D(uPhotoNear, near / (2.0 * uWidth.x) + 0.5).rgb, 1.0 - smoothstep(0.833 * uWidth.x, 0.992 * uWidth.x, outNear));
     #endif
   }
+  #endif
   #endif
 `;
 /** Whether the sun reaches a spot, or another building is in the way. */
@@ -365,7 +372,11 @@ export const terrainFragment = /* glsl */ `
           abs(dot(p, vec2(axis.y, -axis.x))) < a.w * len && height > -1.0 && height < b.w) discard;
     }
     #endif
+    #ifdef TILED
+    vec4 plain = texture2D(uPaint, onTile(vPos.xz));
+    #else
     vec4 plain = texture2D(uPaint, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5);
+    #endif
     if (plain.a < 0.5) discard;
     vec3 n = normalize(vNormal2), c = plain.rgb;
     vec3 real = fromAbove(vPos.xz);

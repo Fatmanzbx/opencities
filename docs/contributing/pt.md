@@ -13,7 +13,8 @@ O jeito mais fácil é deixar sua IA preparar tudo. Copie um prompt de [openciti
 ## Boas primeiras contribuições
 
 - Clique em um edifício que você conhece no site e escolha “Melhorar este edifício”.
-- Adicione sua cidade.
+- Adicione sua cidade. Todo lugar novo segue [as mesmas regras](../../AGENTS.md#the-rules-for-every-new-place).
+- Crie um edifício famoso com [todos os detalhes que quiser](../../AGENTS.md#add-a-building-or-improve-one). De perto, todos aparecem; de longe, aparece uma versão simples.
 - Corrija uma altura ou um telhado que pareça errado.
 - Corrija uma tradução, ou adicione um idioma, em [`site/src/i18n`](../../site/src/i18n).
 

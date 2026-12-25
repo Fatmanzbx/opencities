@@ -15,7 +15,12 @@
   },
   "year": {
    "value": "1980",
-   "source": "https://en.wikipedia.org/wiki/Phiroze_Jeejeebhoy_Towers",
+   "source": "https://www.skyscrapercenter.com/building/phiroze-jeejeebhoy-towers/4809",
+   "checked": "2026-12-25"
+  },
+  "architect": {
+   "value": "Chandrakant Patel",
+   "source": "https://indianexpress.com/article/express-sunday-eye/building-blocks-taking-stock-bombay-stock-exchange-5814898/",
    "checked": "2026-12-25"
   }
  },

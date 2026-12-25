@@ -5,17 +5,22 @@
  "facts": {
   "height": {
    "value": 195,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "source": "https://skyscraperpage.com/b115547/mumbai/iora",
    "checked": "2026-12-25"
   },
   "year": {
-   "value": "2022",
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": "2023",
+   "source": "https://skyscraperpage.com/b115547/mumbai/iora",
    "checked": "2026-12-25"
   },
   "floors": {
-   "value": 50,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": 51,
+   "source": "https://skyscraperpage.com/b115547/mumbai/iora",
+   "checked": "2026-12-25"
+  },
+  "architect": {
+   "value": "Hafeez Contractor",
+   "source": "https://skyscraperpage.com/b115547/mumbai/iora",
    "checked": "2026-12-25"
   }
  },

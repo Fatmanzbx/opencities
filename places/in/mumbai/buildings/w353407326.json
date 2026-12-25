@@ -4,25 +4,25 @@
  "by": "nmscars",
  "facts": {
   "height": {
-   "value": 187,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": 139.3,
+   "source": "https://avighna9.com/",
    "checked": "2026-12-25"
   },
   "year": {
-   "value": "2020",
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": "2019",
+   "source": "https://www.avighnagroup.com/projects/avighna-ix",
    "checked": "2026-12-25"
   },
   "floors": {
-   "value": 45,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": 44,
+   "source": "https://avighna9.com/",
    "checked": "2026-12-25"
   }
  },
  "shapeSources": [
   "https://www.openstreetmap.org/way/353407326"
  ],
- "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded.",
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded. The sales page gives 457 feet, with 34 floors of homes over 9 of parking and 1 of services. Some lists say 187 m.",
  "sections": [
   {
    "outline": [
@@ -43,7 +43,7 @@
      72.8362233
     ]
    ],
-   "top": 187,
+   "top": 139.3,
    "windows": "auto"
   }
  ]

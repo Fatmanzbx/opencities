@@ -1,28 +1,28 @@
 {
  "id": "w935083294",
- "name": "Lodha Venezia Tower B",
+ "name": "Lodha Azzuro (Lodha Venezia Tower B)",
  "by": "nmscars",
  "facts": {
   "height": {
-   "value": 217,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": 212.8,
+   "source": "https://www.skyscrapercenter.com/building/wd/14927",
    "checked": "2026-12-25"
   },
   "year": {
-   "value": "2021",
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": "2022",
+   "source": "https://www.skyscrapercenter.com/building/wd/14927",
    "checked": "2026-12-25"
   },
   "floors": {
-   "value": 68,
-   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "value": 61,
+   "source": "https://www.skyscrapercenter.com/building/wd/14927",
    "checked": "2026-12-25"
   }
  },
  "shapeSources": [
   "https://www.openstreetmap.org/way/935083294"
  ],
- "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded.",
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded. The two towers of this complex are named the other way around in some lists. This one is taken as the tower finished in 2022.",
  "sections": [
   {
    "outline": [
@@ -43,7 +43,7 @@
      72.8402801
     ]
    ],
-   "top": 217,
+   "top": 212.8,
    "windows": "auto"
   }
  ]
