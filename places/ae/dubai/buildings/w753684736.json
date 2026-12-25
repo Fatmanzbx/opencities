@@ -1,0 +1,229 @@
+{
+  "id": "w753684736",
+  "name": "Address Grand Creek Harbour Tower 1",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 239,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "checked": "2026-12-25"
+    },
+    "floors": {
+      "value": 57,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "2023",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "checked": "2026-12-25"
+    },
+    "use": {
+      "value": "Hotel and residential",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/753684736",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai"
+  ],
+  "notes": "Footprint follows OpenStreetMap; height and floors follow the published Address Harbour Point / Address Grand Creek Harbour figures (OSM swaps Tower 1 and Tower 2 numbering). Stepped waterfront crown and silver-blue glass colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.209684,
+          55.344044
+        ],
+        [
+          25.209446,
+          55.343995
+        ],
+        [
+          25.209411,
+          55.344027
+        ],
+        [
+          25.209296,
+          55.343879
+        ],
+        [
+          25.209335,
+          55.343838
+        ],
+        [
+          25.20936,
+          55.343699
+        ],
+        [
+          25.209398,
+          55.343662
+        ],
+        [
+          25.209757,
+          55.343724
+        ],
+        [
+          25.209792,
+          55.343789
+        ],
+        [
+          25.209753,
+          55.344003
+        ]
+      ],
+      "top": 18,
+      "wall": "#d5cdbf",
+      "roofColor": "#c8c1b4",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          25.209684,
+          55.344044
+        ],
+        [
+          25.209446,
+          55.343995
+        ],
+        [
+          25.209411,
+          55.344027
+        ],
+        [
+          25.209296,
+          55.343879
+        ],
+        [
+          25.209335,
+          55.343838
+        ],
+        [
+          25.20936,
+          55.343699
+        ],
+        [
+          25.209398,
+          55.343662
+        ],
+        [
+          25.209757,
+          55.343724
+        ],
+        [
+          25.209792,
+          55.343789
+        ],
+        [
+          25.209753,
+          55.344003
+        ]
+      ],
+      "base": 18,
+      "top": 213,
+      "wall": "#9cb5c6",
+      "roofColor": "#c4c9cd",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.209658,
+          55.344016
+        ],
+        [
+          25.209458,
+          55.343974
+        ],
+        [
+          25.209429,
+          55.344001
+        ],
+        [
+          25.209332,
+          55.343877
+        ],
+        [
+          25.209365,
+          55.343842
+        ],
+        [
+          25.209386,
+          55.343726
+        ],
+        [
+          25.209418,
+          55.343695
+        ],
+        [
+          25.20972,
+          55.343747
+        ],
+        [
+          25.209749,
+          55.343801
+        ],
+        [
+          25.209716,
+          55.343981
+        ]
+      ],
+      "base": 213,
+      "top": 227,
+      "wall": "#aebfcb",
+      "roofColor": "#cbd0d4",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.209626,
+          55.34398
+        ],
+        [
+          25.209474,
+          55.343949
+        ],
+        [
+          25.209451,
+          55.343969
+        ],
+        [
+          25.209378,
+          55.343874
+        ],
+        [
+          25.209403,
+          55.343848
+        ],
+        [
+          25.209419,
+          55.343759
+        ],
+        [
+          25.209443,
+          55.343735
+        ],
+        [
+          25.209673,
+          55.343775
+        ],
+        [
+          25.209695,
+          55.343817
+        ],
+        [
+          25.20967,
+          55.343954
+        ]
+      ],
+      "base": 227,
+      "top": 239,
+      "wall": "#c2ccd2",
+      "roofColor": "#d0d4d8",
+      "windows": "glass"
+    }
+  ]
+}

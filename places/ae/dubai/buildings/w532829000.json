@@ -1,0 +1,76 @@
+{
+  "id": "w532829000",
+  "name": "DAMAC Maison Cour Jardin",
+  "by": "inikitin",
+  "facts": {
+    "floors": {
+      "value": 19,
+      "source": "https://www.openstreetmap.org/way/532829000",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "2015",
+      "source": "https://www.openstreetmap.org/way/532829000",
+      "checked": "2026-12-25"
+    },
+    "use": {
+      "value": "Hotel",
+      "source": "https://www.openstreetmap.org/way/532829000",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/532829000"
+  ],
+  "notes": "Footprint and 19-floor massing (~66 m) follow OpenStreetMap, replacing a stray saturated blue building part with warm limestone and ribbon windows.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.187794,
+          55.267222
+        ],
+        [
+          25.187545,
+          55.26728
+        ],
+        [
+          25.187568,
+          55.267396
+        ],
+        [
+          25.187315,
+          55.267455
+        ],
+        [
+          25.187363,
+          55.267708
+        ],
+        [
+          25.18765,
+          55.26764
+        ],
+        [
+          25.187665,
+          55.267718
+        ],
+        [
+          25.187842,
+          55.267676
+        ],
+        [
+          25.187828,
+          55.267604
+        ],
+        [
+          25.187865,
+          55.267595
+        ]
+      ],
+      "top": 66,
+      "wall": "#d5cbb9",
+      "roofColor": "#c6bfb2",
+      "windows": "bands"
+    }
+  ]
+}

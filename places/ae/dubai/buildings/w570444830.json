@@ -1,0 +1,185 @@
+{
+  "id": "w570444830",
+  "name": "The Grand at Dubai Creek Harbour",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 256,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "checked": "2026-12-25"
+    },
+    "floors": {
+      "value": 63,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "2023",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "checked": "2026-12-25"
+    },
+    "use": {
+      "value": "Residential",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/570444830",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai"
+  ],
+  "notes": "Podium and main tower footprint follow OpenStreetMap; height (256 m) and floor count (63) are published. Stepped crown setbacks and silver-blue glass colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.20669,
+          55.342424
+        ],
+        [
+          25.206987,
+          55.342665
+        ],
+        [
+          25.207149,
+          55.342567
+        ],
+        [
+          25.207251,
+          55.342779
+        ],
+        [
+          25.207324,
+          55.342736
+        ],
+        [
+          25.207488,
+          55.343096
+        ],
+        [
+          25.207794,
+          55.343244
+        ],
+        [
+          25.208108,
+          55.342431
+        ],
+        [
+          25.207023,
+          55.341955
+        ],
+        [
+          25.206712,
+          55.341867
+        ],
+        [
+          25.206742,
+          55.342144
+        ]
+      ],
+      "top": 16,
+      "wall": "#d5cdbf",
+      "roofColor": "#c7c0b3",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          25.207615,
+          55.342565
+        ],
+        [
+          25.207324,
+          55.342736
+        ],
+        [
+          25.207251,
+          55.342779
+        ],
+        [
+          25.207149,
+          55.342567
+        ],
+        [
+          25.207113,
+          55.342492
+        ],
+        [
+          25.207477,
+          55.342279
+        ]
+      ],
+      "base": 16,
+      "top": 234,
+      "wall": "#a3b8c6",
+      "roofColor": "#c5cacd",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.207568,
+          55.342566
+        ],
+        [
+          25.207324,
+          55.342709
+        ],
+        [
+          25.207262,
+          55.342746
+        ],
+        [
+          25.207177,
+          55.342567
+        ],
+        [
+          25.207146,
+          55.342504
+        ],
+        [
+          25.207452,
+          55.342326
+        ]
+      ],
+      "base": 234,
+      "top": 246,
+      "wall": "#b4c3cd",
+      "roofColor": "#cbd0d4",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.207515,
+          55.342567
+        ],
+        [
+          25.207323,
+          55.342679
+        ],
+        [
+          25.207275,
+          55.342708
+        ],
+        [
+          25.207208,
+          55.342568
+        ],
+        [
+          25.207184,
+          55.342518
+        ],
+        [
+          25.207424,
+          55.342378
+        ]
+      ],
+      "base": 246,
+      "top": 256,
+      "wall": "#c4cdd2",
+      "roofColor": "#d0d4d8",
+      "windows": "glass"
+    }
+  ]
+}

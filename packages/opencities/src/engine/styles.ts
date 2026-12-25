@@ -27,6 +27,8 @@ export const STYLES: Record<string, Look> = {
   seattle: { walls: ["#8f9ea8", "#c9c5bb", "#7f8f9a", "#9a5d4a", "#b3bcc0", "#d7d2c6"], roofs: ["#9b9e9f", "#83888b", "#bcbfbd"], ground: "#a09e97", road: "#616569", green: "#4f7048", tiles: ["#5f6468", "#52595d", "#7a5a4c"] },
   // Honey sandstone, red-brown brick, pale render and blue-gray glass, with terracotta tiles on the houses.
   sydney: { walls: ["#c8ab7f", "#99604a", "#ddd5c6", "#8fa0aa", "#b8b3a9", "#a8745a", "#e6e0d4"], roofs: ["#a9a7a2", "#8b8c8c", "#c8c5be"], ground: "#9f9c8e", road: "#616367", green: "#647d46", tiles: ["#a5583f", "#8f4b38", "#b0694c", "#6a6664", "#7c5a4c"], glass: 0.55 },
+  // Warm sandy limestone, champagne plaster and silver-blue glass, with pale sand roofs on desert ground.
+  dubai: { walls: ["#d9ceb9", "#ccbba0", "#9fb2be", "#e0d8c9", "#8ea5b5", "#bfb19a"], roofs: ["#c4bdb0", "#afa89c", "#d2ccc0"], ground: "#c2b49a", road: "#5f6166", green: "#5c7d46", tiles: ["#b58766", "#a67456", "#c09a7a"], glass: 1.65 },
   desert: { walls: ["#cdb496", "#b99a7b", "#dccbb3", "#a98a70", "#c4ab8e", "#e3d8c7"], roofs: ["#d9d4ca", "#c0b7a9", "#a97c5c"], ground: "#b3a288", road: "#6d6a68", green: "#73824f", tiles: ["#a8674a", "#b4785a", "#94614c", "#b08a6c", "#bfa184"] },
   // Gray and cream plaster, timber and metal siding, dark and blue tile roofs, and deep green forest on black and rust-colored cinders.
   fuji: { walls: ["#d5cdbf", "#b9b1a3", "#c8b194", "#e2dcd0", "#8f7a66", "#a9a59b"], roofs: ["#7c8084", "#9a9a95", "#5f666d"], ground: "#8b8878", road: "#6a6b6c", green: "#51683f", tiles: ["#4d535a", "#5a6673", "#6e6a66", "#7b5548", "#4a5c70"], wild: "#50633f", conifers: true, country: true, clear: 30_000, fades: true },

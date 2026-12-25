@@ -40,7 +40,7 @@ export async function readMap(center, reach, kind, { trees = true, extract, lush
     ['way["building"]', 'relation["building"]'],
     ['way["building:part"]', 'relation["building:part"]'],
     [`way["highway"~"^(${roads})$"]`, 'way["highway"~"^(service|footway|cycleway)$"]["bridge"]["name"]', 'way["man_made"="bridge"]["name"]'],
-    ['way["natural"~"^(water|wood|coastline)$"]', 'relation["natural"~"^(water|wood)$"]', 'way["landuse"~"^(forest|grass|recreation_ground|cemetery|meadow)$"]', 'relation["landuse"="forest"]', 'way["leisure"~"^(park|golf_course|garden|pitch|stadium)$"]', 'relation["leisure"~"^(park|golf_course|garden|stadium)$"]', 'way["man_made"="pier"]', 'way["waterway"~"^(river|stream)$"]', ...(kind === "park" ? ['node["waterway"="waterfall"]'] : []), ...(lush ? ['way["natural"~"^(scrub|heath|grassland|shrubbery)$"]', 'relation["natural"~"^(scrub|heath|grassland)$"]'] : [])],
+    ['way["natural"~"^(water|wood|coastline)$"]', 'relation["natural"~"^(water|wood)$"]', 'way["landuse"~"^(forest|grass|recreation_ground|cemetery|meadow)$"]', 'relation["landuse"="forest"]', 'way["leisure"~"^(park|golf_course|garden|pitch|stadium|swimming_pool)$"]', 'relation["leisure"~"^(park|golf_course|garden|stadium)$"]', 'way["man_made"="pier"]', 'way["waterway"~"^(river|stream)$"]', ...(kind === "park" ? ['node["waterway"="waterfall"]'] : []), ...(lush ? ['way["natural"~"^(scrub|heath|grassland|shrubbery)$"]', 'relation["natural"~"^(scrub|heath|grassland)$"]'] : [])],
     // Skipped where the city's own list of trees is used.
     ...(trees ? [['node["natural"~"^(tree|peak)$"]', 'way["amenity"~"^(university|college)$"]', 'relation["amenity"~"^(university|college)$"]', 'node["amenity"~"^(university|college)$"]']] : []),
   ];
@@ -102,9 +102,9 @@ export function parksIn(map, center) {
   return map.ground.filter((e) => e.type !== "node" && isGreen(e.tags ?? {})).map((e) => boxOf((e.geometry ?? e.members.flatMap((m) => m.geometry ?? [])).filter(Boolean).map(to))).filter((b) => Number.isFinite(b[0]));
 }
 /** An indoor arena is often mapped as a stadium. Nobody plays these under the open sky in a large one. */
-export const hasRoof = (t) => /basketball|hockey|volleyball|handball/.test(t.sport ?? "") && !/field_hockey|soccer|football|baseball|softball|athletics|rugby|cricket|tennis/.test(t.sport);
+export const hasRoof = (t) => (/basketball|hockey|volleyball|handball/.test(t.sport ?? "") || (!t.sport && /\barena\b/i.test(t["name:en"] ?? t.name ?? ""))) && !/field_hockey|soccer|football|baseball|softball|athletics|rugby|cricket|tennis/.test(t.sport);
 const HILLSIDE = /^(scrub|heath|grassland|shrubbery)$/;
-const isGreen = (t) => t.natural === "wood" || (t.leisure !== "stadium" && Boolean(t.leisure || t.landuse));
+const isGreen = (t) => t.natural === "wood" || (t.leisure !== "stadium" && t.leisure !== "swimming_pool" && Boolean(t.leisure || t.landuse));
 
 /** Whether the ground at a spot is a rock wall, steeper than about 48 degrees, where no tree stands. `up` takes half meters and gives meters. */
 export const tooSteep = ([x, y], up) => Math.hypot(up([x + 20, y]) - up([x - 20, y]), up([x, y + 20]) - up([x, y - 20])) > 22;
@@ -199,7 +199,9 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     // In a city split by water, the shore the map is centered on stays fullest. Elsewhere, small and far goes first.
     const home = land?.length > 1 ? land.find((r) => inside([0, 0], r)) : null, box = home && boxOf(home);
     const across = (b) => { if (!home) return false; const [x, y] = middle(b.ring); return !(x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3] && inside([x, y], home)); };
-    const loose = found.filter((b) => !b.t.name && !b.t.wikidata).map((b) => ({ b, across: across(b) })).filter(({ b, across }) => across || (eyes.length ? fromEyes(middle(b.ring)) > 1200 : b.away > far * 0.4));
+    // Note: keep focus spots well covered even across canals or islands.
+    const nearEye = (b) => eyes.length > 0 && fromEyes(middle(b.ring)) <= 1400;
+    const loose = found.filter((b) => !b.t.name && !b.t.wikidata).map((b) => ({ b, across: !eyes.length && across(b) })).filter(({ b, across }) => across || (eyes.length ? fromEyes(middle(b.ring)) > 1400 : b.away > far * 0.4));
     // The streets around a famous sight on another shore stay too, so it doesn't stand alone.
     const sights = found.filter((b) => (b.t.wikidata || b.t["building"] === "stadium") && (b.t.tourism === "attraction" || b.t.historic || (/^stadium$/.test(b.t.building) && b.size > 8000))).map((b) => middle(b.ring));
     const around = (b) => { const [x, y] = middle(b.ring); return sights.some((q) => Math.hypot(q[0] - x, q[1] - y) < 1600); };
@@ -301,6 +303,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
       else if (t.natural === "peak" && t.name) peaks.push([t["name:en"] ?? t.name, ...at, Math.round(number(t.ele) ?? 0), fame[t.wikidata] ?? 0]);
     } else if (t.natural === "coastline") continue;
     else if (t.natural === "water") { if (t.intermittent !== "yes") { put(water, e, 60); for (const r of holes(e)) { const c = clip(tidy(r) ?? [], h); if (c && area(c) > 300) islands.push(c); } } }
+    else if (t.leisure === "swimming_pool") { if (t.location !== "indoor" && t.location !== "roof" && t.covered !== "yes") put(water, e, 150); }
     else if (t.natural === "wood" || t.landuse === "forest") put(woods, e, 200);
     else if (t.leisure === "stadium") continue;
     else if (t.leisure || t.landuse) put(green, e, 80);

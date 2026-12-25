@@ -1,0 +1,124 @@
+{
+  "id": "ae/dubai",
+  "name": "Dubai",
+  "region": null,
+  "country": "United Arab Emirates",
+  "names": {
+    "zh": {
+      "name": "迪拜",
+      "region": null
+    },
+    "es": {
+      "name": "Dubái",
+      "region": null
+    },
+    "fr": {
+      "name": "Doubaï",
+      "region": null
+    },
+    "ja": {
+      "name": "ドバイ",
+      "region": null
+    },
+    "de": {
+      "name": "Dubai",
+      "region": null
+    },
+    "pt": {
+      "name": "Dubai",
+      "region": null
+    },
+    "it": {
+      "name": "Dubai",
+      "region": null
+    },
+    "ko": {
+      "name": "두바이",
+      "region": null
+    },
+    "hi": {
+      "name": "दुबई",
+      "region": null
+    }
+  },
+  "kind": "city",
+  "center": [
+    25.165,
+    55.24
+  ],
+  "reach": 13500,
+  "population": 4248200,
+  "populationSource": "https://www.openstreetmap.org/node/31248510",
+  "qualifies": "Dubai has about 4,248,200 people.",
+  "osm": "node/31248510",
+  "wikidata": "Q612",
+  "style": "dubai",
+  "maintainers": [
+    "inikitin"
+  ],
+  "photos": null,
+  "photoSpots": {
+    "near": [
+      25.1972,
+      55.2744
+    ],
+    "mid": [
+      25.0805,
+      55.1403
+    ]
+  },
+  "counts": {
+    "mapped": 156029,
+    "drawn": 44200,
+    "recorded": 2643,
+    "floors": 2565,
+    "guessed": 38992,
+    "sections": 1569,
+    "bridges": 1607,
+    "trees": 17629,
+    "mappedTrees": 15452
+  },
+  "relief": 41,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      25.1972,
+      55.2744
+    ],
+    "facing": 50,
+    "distance": 2150,
+    "rise": 0.14,
+    "lookUp": 280
+  },
+  "walk": {
+    "at": [
+      25.1942,
+      55.272
+    ],
+    "facing": 38,
+    "rise": -0.25
+  },
+  "unfinished": [
+    {
+      "id": "w700483115",
+      "why": "Marina 106 / Franck Muller Aeternitas Tower in Dubai Marina is still under construction (planned 449.5 m).",
+      "source": "https://en.wikipedia.org/wiki/Marina_106",
+      "checked": "2026-12-25"
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ]
+}

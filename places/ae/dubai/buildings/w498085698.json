@@ -1,0 +1,198 @@
+{
+  "id": "w498085698",
+  "name": "Harbour Views",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 208,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "checked": "2026-12-25"
+    },
+    "floors": {
+      "value": 51,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "2020",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "checked": "2026-12-25"
+    },
+    "use": {
+      "value": "Residential",
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/498085698",
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai"
+  ],
+  "notes": "Podium and twin tower footprints follow OpenStreetMap; height (208 m) and floor count (51) are published. Stepped crowns and reflective glass colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.204801,
+          55.345055
+        ],
+        [
+          25.204705,
+          55.345561
+        ],
+        [
+          25.205106,
+          55.345633
+        ],
+        [
+          25.205499,
+          55.345644
+        ],
+        [
+          25.205885,
+          55.345608
+        ],
+        [
+          25.206247,
+          55.345528
+        ],
+        [
+          25.20616,
+          55.345067
+        ],
+        [
+          25.206087,
+          55.345079
+        ],
+        [
+          25.206037,
+          55.344817
+        ],
+        [
+          25.205766,
+          55.344877
+        ],
+        [
+          25.205503,
+          55.344902
+        ],
+        [
+          25.205225,
+          55.344897
+        ],
+        [
+          25.204939,
+          55.34484
+        ],
+        [
+          25.204883,
+          55.345076
+        ]
+      ],
+      "top": 18,
+      "wall": "#d6cebf",
+      "roofColor": "#c8c1b4",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          25.205654,
+          55.344907
+        ],
+        [
+          25.205686,
+          55.345075
+        ],
+        [
+          25.206068,
+          55.344986
+        ],
+        [
+          25.206036,
+          55.344818
+        ]
+      ],
+      "base": 18,
+      "top": 194,
+      "wall": "#a6bac7",
+      "roofColor": "#c5cacd",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.205687,
+          55.344913
+        ],
+        [
+          25.205714,
+          55.345054
+        ],
+        [
+          25.206035,
+          55.34498
+        ],
+        [
+          25.206008,
+          55.344839
+        ]
+      ],
+      "base": 194,
+      "top": 208,
+      "wall": "#bac8d1",
+      "roofColor": "#ced2d6",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.204938,
+          55.34483
+        ],
+        [
+          25.204907,
+          55.344998
+        ],
+        [
+          25.205289,
+          55.345085
+        ],
+        [
+          25.205321,
+          55.344917
+        ]
+      ],
+      "base": 18,
+      "top": 194,
+      "wall": "#a6bac7",
+      "roofColor": "#c5cacd",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.204966,
+          55.34485
+        ],
+        [
+          25.20494,
+          55.344992
+        ],
+        [
+          25.205261,
+          55.345065
+        ],
+        [
+          25.205288,
+          55.344923
+        ]
+      ],
+      "base": 194,
+      "top": 208,
+      "wall": "#bac8d1",
+      "roofColor": "#ced2d6",
+      "windows": "glass"
+    }
+  ]
+}
