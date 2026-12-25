@@ -48,7 +48,6 @@
   "tour.next": "Als Nächstes: {name}",
   "tour.fly": "Flugziel: {name}",
   "tour.there": "Hinfliegen",
-  "tour.jump": "Bring mich hin",
   "tour.away": "{distance} entfernt",
   "tour.checked": "{name} besucht",
   "tour.flew": "Hingeflogen",

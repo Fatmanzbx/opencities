@@ -50,6 +50,8 @@ export type Options = {
   label?: string;
   /** `tapped` is true when someone clicked it on the map, and false when a search, a link or the page chose it. */
   onPick?: (picked: Picked | null, how: { tapped: boolean }) => void;
+  /** Someone roaming clicked a stop of the tour. Giving true keeps its page closed. */
+  onStop?: (stop: Landmark) => boolean;
   onReady?: (city: CityView) => void;
   onError?: (error: Error) => void;
   /** The middle of the view moved into the city next door, or back, which is null. */
@@ -143,7 +145,7 @@ export function landingChecks(resolve: () => void) {
   };
 }
 
-async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick, onTileError, streamBuildings, requireSquares, camera: initialPose, onEdge }: Options, life: AbortController) {
+async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick, onStop, onTileError, streamBuildings, requireSquares, camera: initialPose, onEdge }: Options, life: AbortController) {
   const gone = () => life.signal.aborted;
   const folder = `${base}/${id}`;
   const get = async <T>(name: string, fallback?: T, request?: RequestInit): Promise<T> => {
@@ -375,7 +377,17 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   };
   /** The buildings of a stop. They are looked for again until the map has them. */
   const parts = new Map<string, Solid[]>(), partsOf = (stop: Landmark) => { let mine = parts.get(stop.id); if (!mine?.length) parts.set(stop.id, (mine = parkSights[stop.id] ? [] : solids().filter((o) => o.id === stop.id || stop.also?.includes(o.id)))); return mine; };
-  /** Where to be let down for a stop: in the air, a short flight away, with a clear view of it. */
+  /** The height that clears every building along a line, with some room. */
+  const clearOf = (x0: number, z0: number, x1: number, z1: number, least: number, skip: Solid[] = []) => {
+    const way = new THREE.Box3(new THREE.Vector3(Math.min(x0, x1) - 15, -1e4, Math.min(z0, z1) - 15), new THREE.Vector3(Math.max(x0, x1) + 15, 1e4, Math.max(z0, z1) + 15)), long = Math.hypot(x1 - x0, z1 - z0) || 1;
+    let clear = least;
+    for (const o of [...solids(), ...(streaming ? mapWalls() : walls())]) {
+      if (o.high + 15 <= clear || !o.box.intersectsBox(way) || skip.some((m) => m.id === o.id)) continue;
+      for (let k = 0; k < 1; k += 15 / long) if (apart(o.ring, x0 + (x1 - x0) * k, -(z0 + (z1 - z0) * k)) < 12) { clear = o.high + 15; break; }
+    }
+    return clear;
+  };
+  /** Where a flight to a stop turns in: in the air, a little away, with a clear view of it. */
   const approach = (stop: Landmark) => {
     const s = parkSights[stop.id], spot = s?.at ?? stop.at;
     if (!spot) return null;
@@ -387,11 +399,18 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (past(angle) > 0) angle = [1, -1, 2, -2, 3].map((k) => angle + (k * Math.PI) / 3).reduce((a, b) => (past(b) < past(a) ? b : a), angle);
     const px = c.x + Math.sin(angle) * far, pz = c.z + Math.cos(angle) * far, top = mine.length ? box.max.y - size.y * 0.35 : c.y + (s?.kind === "peak" ? 60 : 40);
     // High enough to fly straight there, over whatever stands in between.
-    const way = new THREE.Box3(new THREE.Vector3(Math.min(px, c.x) - 15, -1e4, Math.min(pz, c.z) - 15), new THREE.Vector3(Math.max(px, c.x) + 15, 1e4, Math.max(pz, c.z) + 15)), between = [...solids(), ...(streaming ? mapWalls() : walls())].filter((o) => !mine.some((m) => m.id === o.id) && o.box.intersectsBox(way));
-    let clear = city.ground(px, pz) + 60;
-    for (let k = 0; k < 1 && between.length; k += 15 / far) { const wx = px + (c.x - px) * k, wz = pz + (c.z - pz) * k; for (const o of between) if (o.high + 15 > clear && apart(o.ring, wx, -wz) < 12) clear = o.high + 15; }
-    return { x: px, z: pz, facing: angle, high: Math.max(top, clear) };
+    return { x: px, z: pz, facing: angle, high: clearOf(px, pz, c.x, c.z, Math.max(top, city.ground(px, pz) + 60), mine), cx: c.x, cz: c.z, cy: c.y };
   };
+  /** How many meters someone roaming still has to go until a stop counts, below 0 once it does. */
+  const shortOf = (stop: Landmark, p: THREE.Vector3) => {
+    const s = parkSights[stop.id], spot = s?.at ?? stop.at, mine = partsOf(stop);
+    if (mine.length) return p.y < Math.max(...mine.map((o) => o.high)) + 300 ? Math.min(...mine.map((o) => apart(o.ring, p.x, -p.z))) - THERE.building : Infinity;
+    if (!spot) return Infinity;
+    const [x, y] = flat(spot);
+    return Math.hypot(x / 2 - p.x, -y / 2 - p.z, city.ground(x / 2, -y / 2) - p.y) - (s ? THERE[s.kind] : THERE.building * 2);
+  };
+  /** The stop that someone is being flown to. Others on the way don't count. */
+  let bound: Landmark | null = null;
   /** Where someone was last looked for, and where they were before they set off. */
   let steps: { who: unknown; at: THREE.Vector3; from: THREE.Vector3; off: boolean } | null = null;
   let lit: Tag | null = null;
@@ -472,7 +491,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         const where = s?.at ?? m.at;
         if (!where) return;
         const [x, y] = flat(where);
-        tag = tagAt("", new THREE.Vector3(x / 2, city.ground(x / 2, -y / 2) + (s ? 12 : 40), -y / 2), "", () => select(m.id, true, true));
+        tag = tagAt("", new THREE.Vector3(x / 2, city.ground(x / 2, -y / 2) + (s ? 12 : 40), -y / 2), "", () => { if (!person || !onStop?.(m)) select(m.id, true, true); });
         tag.pin = m.id;
         // The map itself hears the tap, so a drag that starts on a pin still moves the map.
         Object.assign(tag.node.style, { pointerEvents: "none", borderRadius: "999px", padding: "0", minWidth: "30px", height: "30px", font: "700 15px/30px system-ui,sans-serif", textAlign: "center", border: "2px solid #fff", boxSizing: "content-box" });
@@ -1132,12 +1151,13 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     tap(x: number, y: number) {
       const px = ((x + 1) / 2) * width, py = ((1 - y) / 2) * height, r = box.getBoundingClientRect();
       const name = idUnder({ clientX: r.left + px, clientY: r.top + py }, 6);
-      if (name) return select(name, false, true);
+      const choose = (id: string | null) => { const stop = id && marks.find((m) => m.id === id || m.also?.includes(id)); if (!stop || !onStop?.(stop)) select(id, false, true); };
+      if (name) return choose(name);
       const caster = new THREE.Raycaster();
       caster.setFromCamera(new THREE.Vector2(x, y), camera);
       // Buildings without a map id have nothing to tell, but they still stand in front of others.
       const hit = pick(caster.ray, [...solids(), ...(streaming ? mapWalls() : walls())], city.ground);
-      select(hit?.id || null, false, true);
+      choose(hit?.id || null);
     },
     /** Shows the stops of a tour as numbered pins. `seen` holds the ids already visited, and `aim` the one someone is on the way to, which shows its name. */
     tour(stops: Landmark[], seen: string[] = [], aim: string | null = null) {
@@ -1161,38 +1181,41 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       framed = { aloft: (c.y - level(c.x, c.z, near)) / near, distance: far };
       nudge();
     },
-    /** Takes the person roaming to a stop of the tour. They land in the air a short flight away, so they still arrive by themselves. */
+    /** Flies the person roaming to a stop of the tour, close enough to count. It gives false if they take over or leave. */
     async fly(stop: Landmark) {
-      const who = person, to = who && !gone() ? approach(stop) : null;
-      if (!who || !to || !await who.soar(to) || person !== who || gone()) return false;
-      if (!still) view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
+      const who = person;
+      let way = who && !gone() ? approach(stop) : null;
+      if (!who || !way) return false;
+      // People who prefer less motion skip the long part of the flight.
+      if (still && Math.hypot(who.at.x - way.cx, who.at.z - way.cz) > 1500 && (!await who.soar(way) || person !== who || gone())) return false;
+      const over = () => clearOf(who.at.x, who.at.z, way!.x, way!.z, way!.high);
+      // The highest ground on the way, so the whole flight is one arc.
+      const peakOf = () => { let most = -Infinity; for (let k = 0; k <= 60; k++) most = Math.max(most, city.ground(who.at.x + (way!.x - who.at.x) * k / 60, who.at.z + (way!.z - who.at.z) * k / 60)); return most + 80; }, peak = peakOf();
+      let known = partsOf(stop).length, top = over(), next = performance.now() + 400;
+      const mine = bound = stop, trip = who.fly(() => {
+        if (gone() || person !== who) return null;
+        // The buildings near the stop arrive on the way.
+        if (performance.now() > next) { next = performance.now() + 400; const now = partsOf(stop).length; if (now !== known) { known = now; way = approach(stop) ?? way; top = over(); } }
+        const room = known ? THERE.building : parkSights[stop.id] ? THERE[parkSights[stop.id].kind] : THERE.building * 2;
+        return { ...way!, over: top, peak, left: shortOf(stop, who.at) + room * 0.1 };
+      });
       wake();
-      return true;
+      const there = await trip;
+      if (bound === mine) bound = null;
+      if (there && person === who) steps = { who, at: who.at.clone(), from: who.at.clone(), off: true };
+      return there && person === who && !gone();
     },
-    /** Turns the person roaming toward a stop, so flying straight on gets there. */
-    face(stop: Landmark) {
-      const spot = parkSights[stop.id]?.at ?? stop.at;
-      if (!person || !spot || gone()) return;
-      const [x, y] = flat(spot);
-      person.face(Math.atan2(person.at.x - x / 2, person.at.z + y / 2));
-      wake();
-    },
+    /** Opens the page of a stop while someone roams. */
+    open(stop: Landmark) { select(stop.id, false, true); },
     /** The stops that the person roaming has reached, which can be two next to each other. Only moving there counts, not appearing beside them. */
     reached(stops: Landmark[]) {
       if (!person || gone()) { steps = null; return []; }
       const p = person.at;
-      // Nobody moves this far between two looks, so the map took them there.
-      if (steps?.who !== person || steps.at.distanceTo(p) > 120) steps = { who: person, at: p.clone(), from: p.clone(), off: false };
+      // Nobody steers this far between two looks, so the map took them there.
+      if (steps?.who !== person || (!bound && steps.at.distanceTo(p) > 120)) steps = { who: person, at: p.clone(), from: p.clone(), off: false };
       steps.at.copy(p);
       steps.off ||= steps.from.distanceTo(p) > 40;
-      if (!steps.off) return [];
-      return stops.filter((stop) => {
-        const s = parkSights[stop.id], spot = s?.at ?? stop.at, mine = partsOf(stop);
-        if (mine.length) return p.y < Math.max(...mine.map((o) => o.high)) + 300 && mine.some((o) => apart(o.ring, p.x, -p.z) < THERE.building);
-        if (!spot) return false;
-        const [x, y] = flat(spot);
-        return Math.hypot(x / 2 - p.x, -y / 2 - p.z, city.ground(x / 2, -y / 2) - p.y) < (s ? THERE[s.kind] : THERE.building * 2);
-      });
+      return steps.off ? stops.filter((stop) => (!bound || bound.id === stop.id) && shortOf(stop, p) < 0) : [];
     },
     /** How far a spot is from the person roaming, in meters, and how far to turn for it, in degrees clockwise. */
     toward(at: [lat: number, lon: number]) {

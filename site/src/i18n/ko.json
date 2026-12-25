@@ -48,7 +48,6 @@
   "tour.next": "다음: {name}",
   "tour.fly": "날아가기: {name}",
   "tour.there": "날아서 가기",
-  "tour.jump": "바로 이동",
   "tour.away": "{distance} 거리",
   "tour.checked": "방문 완료: {name}",
   "tour.flew": "날아서 도착",

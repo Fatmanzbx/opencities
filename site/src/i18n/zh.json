@@ -48,7 +48,6 @@
   "tour.next": "下一站：{name}",
   "tour.fly": "飞往{name}",
   "tour.there": "飞过去",
-  "tour.jump": "直接带我去",
   "tour.away": "距离 {distance}",
   "tour.checked": "已参观{name}",
   "tour.flew": "飞行到达",
