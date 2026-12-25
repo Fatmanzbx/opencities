@@ -1,0 +1,44 @@
+{
+ "id": "w384553865",
+ "name": "Haji Ali Dargah, mosque",
+ "by": "william-wei-zhu",
+ "facts": {
+  "use": {
+   "value": "Mosque",
+   "source": "https://hajialidargah.in/hajiali_complex3.html",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/384553865",
+  "https://commons.wikimedia.org/wiki/File:Haji_Ali_Dargah,_Mumbai.JPG"
+ ],
+ "notes": "The outline is OpenStreetMap's. The height is estimated from a photo.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9829236,
+     72.8089383
+    ],
+    [
+     18.9829189,
+     72.8090483
+    ],
+    [
+     18.9830502,
+     72.8090545
+    ],
+    [
+     18.9830548,
+     72.8089445
+    ]
+   ],
+   "base": 3.5,
+   "top": 9,
+   "wall": "#ece9e1",
+   "windows": "separate",
+   "roofColor": "#ece9e1"
+  }
+ ]
+}

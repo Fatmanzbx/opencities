@@ -1,0 +1,136 @@
+{
+ "id": "w28846517",
+ "name": "The Taj Mahal Palace",
+ "by": "nmscars",
+ "facts": {
+  "floors": {
+   "value": 6,
+   "source": "https://www.openstreetmap.org/way/28846517",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "1903",
+   "source": "https://www.huffpost.com/archive/in/entry/how-mumbais-taj-mahal-palace-hotel-became-the-first-indian-buil_a_22491458",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/28846517",
+  "https://www.openstreetmap.org/way/1447947852"
+ ],
+ "notes": "Kept to two plain blocks on purpose, without its dome, because the owner has registered the image of the building and the dome as a trademark. Heights are OpenStreetMap's: 6 floors for the palace and 76 m for the tower wing.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9214033,
+     72.8324661
+    ],
+    [
+     18.9211335,
+     72.8331225
+    ],
+    [
+     18.9220547,
+     72.8335457
+    ],
+    [
+     18.922118,
+     72.8333917
+    ],
+    [
+     18.9222005,
+     72.8334296
+    ],
+    [
+     18.9221493,
+     72.833554
+    ],
+    [
+     18.9223264,
+     72.8336353
+    ],
+    [
+     18.9224417,
+     72.8333547
+    ],
+    [
+     18.9225318,
+     72.8333965
+    ],
+    [
+     18.9226705,
+     72.8330619
+    ],
+    [
+     18.9225768,
+     72.8330185
+    ],
+    [
+     18.9225403,
+     72.8331066
+    ],
+    [
+     18.9223601,
+     72.8330231
+    ],
+    [
+     18.9220655,
+     72.8328893
+    ],
+    [
+     18.9219294,
+     72.8332206
+    ],
+    [
+     18.9214492,
+     72.8330001
+    ],
+    [
+     18.9216266,
+     72.8325687
+    ]
+   ],
+   "top": 21,
+   "wall": "#b7ada0",
+   "roofColor": "#a4604c",
+   "windows": "separate"
+  },
+  {
+   "outline": [
+    [
+     18.9225768,
+     72.8330185
+    ],
+    [
+     18.9225403,
+     72.8331066
+    ],
+    [
+     18.9223601,
+     72.8330231
+    ],
+    [
+     18.9222579,
+     72.8332695
+    ],
+    [
+     18.9224417,
+     72.8333547
+    ],
+    [
+     18.9225318,
+     72.8333965
+    ],
+    [
+     18.9226705,
+     72.8330619
+    ]
+   ],
+   "base": 21,
+   "top": 76,
+   "wall": "#ddd5c6",
+   "windows": "separate"
+  }
+ ]
+}

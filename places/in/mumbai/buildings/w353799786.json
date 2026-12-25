@@ -1,0 +1,66 @@
+{
+ "id": "w353799786",
+ "name": "One Avighna Park",
+ "by": "nmscars",
+ "facts": {
+  "height": {
+   "value": 247,
+   "source": "https://www.skyscrapercenter.com/mumbai/one-avighna-park/14469/",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2017",
+   "source": "https://www.skyscrapercenter.com/mumbai/one-avighna-park/14469/",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 61,
+   "source": "https://www.skyscrapercenter.com/mumbai/one-avighna-park/14469/",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/353799786"
+ ],
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded. With its aerials it reaches 251.3 m. Other lists say 260 m and 64 floors.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9944821,
+     72.8354835
+    ],
+    [
+     18.9942207,
+     72.8355098
+    ],
+    [
+     18.9942327,
+     72.8357263
+    ],
+    [
+     18.9941767,
+     72.8357316
+    ],
+    [
+     18.9942307,
+     72.8362444
+    ],
+    [
+     18.9942773,
+     72.836281
+    ],
+    [
+     18.9946041,
+     72.8362522
+    ],
+    [
+     18.9945311,
+     72.8355202
+    ]
+   ],
+   "top": 247,
+   "windows": "auto"
+  }
+ ]
+}
