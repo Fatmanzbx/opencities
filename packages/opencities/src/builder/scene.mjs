@@ -235,7 +235,9 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     if (b.row && b.typical) b.height = b.row[0] / 2;
   }
 
-  const blocks = houses.length ? mergeHouses(houses, map.ground.filter((e) => e.type === "way" && ROADS[e.tags?.highway] && e.tags.tunnel !== "yes").map((e) => line(e.geometry)), h, most, hills ? groundFrom(hills) : null) : [];
+  // Where there is room for every house, each keeps its own outline.
+  const single = houses.length > 0 && found.length + houses.length <= most;
+  const blocks = single ? houses.map(({ ring, height }) => ({ ring, height, houses: 1 })) : houses.length ? mergeHouses(houses, map.ground.filter((e) => e.type === "way" && ROADS[e.tags?.highway] && e.tags.tunnel !== "yes").map((e) => line(e.geometry)), h, most, hills ? groundFrom(hills) : null) : [];
 
   // Some mappers say in a note that they drew a section from Google's pictures. Nothing here may come from those.
   const closed = (t) => Object.entries(t).some(([k, v]) => /^(note|source|description|comment)/.test(k) && /google/i.test(v));
@@ -358,7 +360,8 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   }
 
   // Trees: the mapped ones, then typical ones where the photo or the map shows woods and parks.
-  const counts = houses.length ? { joined: houses.length, blocks: blocks.length } : {};
+  const told = houses.filter((b) => b.how === 2).length;
+  const counts = single ? { drawn: found.length + houses.length, recorded: recorded + told, guessed: found.length - recorded - floors + houses.length - told } : houses.length ? { joined: houses.length, blocks: blocks.length } : {};
   const taken = new Set(), spot = (x, y) => `${Math.round(x / 12)},${Math.round(y / 12)}`;
   const mark = (x, y, r) => { for (let i = -r; i <= r; i += 10) for (let j = -r; j <= r; j += 10) taken.add(spot(x + i, y + j)); };
   for (const [w, ...l] of roads) if (w > 3) for (let i = 0; i + 3 < l.length; i += 2) { const d = Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1]); for (let s = 0; s <= d; s += 10) mark(l[i] + ((l[i + 2] - l[i]) * s) / (d || 1), l[i + 1] + ((l[i + 3] - l[i + 1]) * s) / (d || 1), w + 4); }

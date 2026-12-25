@@ -1,0 +1,48 @@
+{
+ "id": "w1448151147",
+ "name": "Ulana",
+ "by": "william-wei-zhu",
+ "facts": {
+  "height": {
+   "value": 114.3,
+   "source": "https://dbedt.hawaii.gov/hcda/files/2021/03/FINAL-EXHIBIT-U-18-Frederick-Hong-Direct-Testimony-Presentation-Ulana-Ward-Village918264.1.pdf",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://dbedt.hawaii.gov/hcda/files/2021/03/FINAL-EXHIBIT-U-18-Frederick-Hong-Direct-Testimony-Presentation-Ulana-Ward-Village918264.1.pdf",
+  "https://www.openstreetmap.org/way/1448151147"
+ ],
+ "notes": "The height is the 375 feet its architect planned, without up to 18 feet of rooftop elements. The map had 140 m, worked out from its floors. The outline is the map's.",
+ "sections": [
+  {
+   "outline": [
+    [
+     21.2965596,
+     -157.8581845
+    ],
+    [
+     21.2964791,
+     -157.8581172
+    ],
+    [
+     21.2964996,
+     -157.8580888
+    ],
+    [
+     21.296439,
+     -157.8580382
+    ],
+    [
+     21.2968706,
+     -157.8574432
+    ],
+    [
+     21.2970119,
+     -157.8575612
+    ]
+   ],
+   "top": 114.3
+  }
+ ]
+}
