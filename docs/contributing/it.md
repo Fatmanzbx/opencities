@@ -7,7 +7,7 @@ Il modo più semplice è lasciare che la tua IA prepari tutto. Copia un prompt d
 ## Cosa succede alla tua pull request
 
 1. **I controlli automatici** verificano formato, posizione, dimensioni e fonti.
-2. **Una persona** confronta i dati con le fonti e guarda il risultato in 3D.
+2. **Una persona** guarda il risultato in 3D.
 3. Una volta accettata, appare su opencities.dev e il tuo nome utente GitHub compare nella pagina dei collaboratori.
 
 ## Buoni primi contributi

@@ -7,7 +7,7 @@ Am einfachsten überlässt du die Einrichtung deiner KI. Kopiere einen Prompt vo
 ## Was mit deinem Pull Request passiert
 
 1. **Automatische Prüfungen** kontrollieren Format, Position, Größe und Quellen.
-2. **Ein Mensch** vergleicht die Angaben mit ihren Quellen und sieht sich das Ergebnis in 3D an.
+2. **Ein Mensch** sieht sich das Ergebnis in 3D an.
 3. Sobald der Pull Request angenommen ist, erscheint dein Beitrag auf opencities.dev, und dein GitHub-Benutzername kommt auf die Seite der Mitwirkenden.
 
 ## Gute erste Beiträge

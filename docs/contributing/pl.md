@@ -7,7 +7,7 @@ Najłatwiej pozwolić, aby Twoja AI zajęła się przygotowaniem. Skopiuj polece
 ## Co dzieje się z pull requestem
 
 1. **Automatyczna kontrola** sprawdza format, położenie, rozmiar i źródła.
-2. **Człowiek** porównuje informacje ze źródłami i ogląda wynik w 3D.
+2. **Człowiek** ogląda wynik w 3D.
 3. Po scaleniu zmiana trafia na opencities.dev, a Twoja nazwa użytkownika z GitHuba na stronę współtwórców.
 
 ## Dobre pomysły na początek

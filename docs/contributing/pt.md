@@ -7,7 +7,7 @@ O jeito mais fácil é deixar sua IA preparar tudo. Copie um prompt de [openciti
 ## O que acontece com o seu pull request
 
 1. **Verificações automáticas** conferem o formato, a posição, o tamanho e as fontes.
-2. **Uma pessoa** compara as informações com as fontes e olha o resultado em 3D.
+2. **Uma pessoa** olha o resultado em 3D.
 3. Depois de aceito, ele aparece no opencities.dev, e seu nome de usuário do GitHub entra na página de colaboradores.
 
 ## Boas primeiras contribuições

@@ -7,7 +7,7 @@ En kolay yol, hazırlığı yapay zekâna bırakmaktır. [opencities.dev](https:
 ## Pull request'ine ne olur
 
 1. **Otomatik kontroller** biçimi, konumu, boyutu ve kaynakları inceler.
-2. **Bir kişi** şekli ve yüksekliği kaynaklarıyla karşılaştırır ve sonuca 3D olarak bakar.
+2. **Bir kişi** sonuca 3D olarak bakar.
 3. Birleştirildikten sonra değişikliğin opencities.dev'de yayımlanır ve GitHub kullanıcı adın katkıda bulunanlar sayfasına eklenir.
 
 ## İyi ilk katkılar

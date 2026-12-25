@@ -7,7 +7,7 @@ Le plus simple est de laisser votre IA tout préparer. Copiez un prompt sur [ope
 ## Ce que devient votre pull request
 
 1. **Des contrôles automatiques** vérifient le format, la position, la taille et les sources.
-2. **Une personne** compare les informations à leurs sources et regarde le résultat en 3D.
+2. **Une personne** regarde le résultat en 3D.
 3. Une fois acceptée, elle est en ligne sur opencities.dev, avec votre nom d'utilisateur GitHub à côté.
 
 ## Pour une première contribution
