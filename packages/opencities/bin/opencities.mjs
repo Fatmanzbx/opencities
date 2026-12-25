@@ -24,7 +24,7 @@ const HELP = `OpenCities: build our cities in 3D, together.
   opencities measure places/us/portland  Measure its heights, ground and trees with a public laser scan (US only)
   opencities roads places/us/portland    Read its roads again, with overpasses and interchanges at their right heights
   opencities street places/us/portland   Read its shops and introductions again, for street level ("new" already does this)
-  opencities about places/us/portland    Read what the building panel says: address, year, record, website ("new" already does this)
+  opencities about places/us/portland    Read what the building panel says: address, hours, record, website ("new" already does this)
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
   opencities areas places/jp/tokyo        Find the neighborhood of each named building, where streets have no names ("new" already does this)
   opencities sights places/us/yosemite   Read what each named peak and waterfall in a park says when tapped ("new" already does this)
