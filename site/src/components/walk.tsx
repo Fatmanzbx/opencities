@@ -74,13 +74,19 @@ export const WalkButton = ({ place, onClick }: { place: string; onClick: () => v
 };
 
 /** Choosing a person and an outfit, then walking around the city as them. */
-export function Walk({ places, area: areaId, box, layer, listen, dress, onCross, city, ready, step, reading, stop, onAir, onClose, onStep, onSwap }: { /** The tour starts here, right away, with the avatar someone had last. */ stop?: Landmark | null; /** Goes back to choose another avatar. */ onSwap: () => void; /** Whether someone is in the air: hovering, flying or high up. */ onAir: (up: boolean) => void; places: Listed[]; /** The map someone is in now. */ area: string; /** What the maps are stacked in, and the one on the screen. */ box: RefObject<HTMLDivElement | null>; layer: RefObject<{ node: HTMLElement; remove: () => void } | null>; listen: (node: HTMLElement) => Partial<Options>; dress: (view: CityView) => void; onCross: (to: Region, shown: Shown) => void; city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; /** A building's details are open beside the city. */ reading: boolean; onClose: () => void; onStep: (to: "walk" | null) => void }) {
+export function Walk({ places, area: areaId, box, layer, listen, dress, onCross, city, ready, step, reading, stop, onAir, onWorn, onClose, onStep, onSwap }: { /** Whether someone wears a headset. */ onWorn: (on: boolean) => void; /** The tour starts here, right away, with the avatar someone had last. */ stop?: Landmark | null; /** Goes back to choose another avatar. */ onSwap: () => void; /** Whether someone is in the air: hovering, flying or high up. */ onAir: (up: boolean) => void; places: Listed[]; /** The map someone is in now. */ area: string; /** What the maps are stacked in, and the one on the screen. */ box: RefObject<HTMLDivElement | null>; layer: RefObject<{ node: HTMLElement; remove: () => void } | null>; listen: (node: HTMLElement) => Partial<Options>; dress: (view: CityView) => void; onCross: (to: Region, shown: Shown) => void; city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; /** A building's details are open beside the city. */ reading: boolean; onClose: () => void; onStep: (to: "walk" | null) => void }) {
   const { t } = useText(), [person, setPerson] = useState("a"), [outfit, setOutfit] = useState<Outfit>("hoodie"), [state, setState] = useState<"idle" | "loading" | "failed">("idle"), [help, setHelp] = useState(true), [known, setKnown] = useState(false);
   const [way, setWay] = useState<Way>("walk"), [coat, setCoat] = useState<PaintName>("red"), latest = useRef(0), wish = useRef({ way, coat });
   wish.current = { way, coat };
   const [driving, setDriving] = useState(false), [hovering, setHovering] = useState(false), [high, setHigh] = useState(false), [diving, setDiving] = useState(false), [car, setCar] = useState<"idle" | "loading" | "failed">("idle");
   const [vr, setVr] = useState<"none" | "ready" | "loading" | "on" | "failed">("none"), vrNow = useRef(vr);
   vrNow.current = vr;
+  /** The pretend headset has keys instead of controllers, so it brings its own list. */
+  const [vrKeys, setVrKeys] = useState<string | null>(null), vrHelp = vrKeys ?? t("walk.vr.help"), hoverNow = useRef(hovering);
+  hoverNow.current = hovering;
+  const wornNow = useRef(onWorn), worn = vr === "on";
+  wornNow.current = onWorn;
+  useEffect(() => { wornNow.current(worn); return () => wornNow.current(false); }, [worn]);
   const [big, setBig] = useState(false), bigNow = useRef(big);
   /** The list of ways to get around is open. */
   const [tray, setTray] = useState(false), trayNow = useRef(tray);
@@ -156,7 +162,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
     let over = false;
     const look = () => void headsetReady().then((can) => { if (!over) setVr((now) => (now === "none" || now === "ready" || now === "failed" ? (can ? "ready" : "none") : now)); });
     // On the development server, ?vr=emulator tries VR without a headset.
-    if (process.env.NODE_ENV === "development" && new URLSearchParams(location.search).get("vr") === "emulator") void import("@/lib/vr-emulator").then(({ emulate }) => { if (!over) { emulate(); look(); } });
+    if (process.env.NODE_ENV === "development" && new URLSearchParams(location.search).get("vr") === "emulator") void import("@/lib/vr-emulator").then(({ emulate, KEYS_HELP }) => { if (!over) { emulate(() => hoverNow.current); setVrKeys(KEYS_HELP); look(); } });
     look();
     navigator.xr?.addEventListener("devicechange", look);
     return () => { over = true; navigator.xr?.removeEventListener("devicechange", look); };
@@ -165,7 +171,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
     if (vr === "on") return city.current?.unwear();
     setVr("loading");
     try {
-      const on = await city.current?.wear(t("walk.vr.help"), () => setVr((now) => (now === "on" ? "ready" : now)));
+      const on = await city.current?.wear(vrHelp, () => setVr((now) => (now === "on" ? "ready" : now)));
       setVr(on ? "on" : "failed");
       // People wear a headset on foot.
       if (on) { latest.current++; setWay("walk"); setCar("idle"); setTray(false); setBig(false); setShop(null); }
@@ -243,7 +249,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
   if (vr === "on") return (
     <>
       <button onClick={wear} className="absolute top-3 left-3 z-10 min-h-11 rounded-lg bg-[#f3c56b] px-4 text-lg font-semibold text-black hover:brightness-105">{t("walk.vr.leave")}</button>
-      <p role="status" className="pointer-events-none absolute bottom-12 left-3 glass rounded-lg px-4 py-3 text-[15px] whitespace-pre-line">{t("walk.vr.help")}</p>
+      <p role="status" className="pointer-events-none absolute bottom-12 left-3 glass rounded-lg px-4 py-3 text-[15px] whitespace-pre-line">{vrHelp}</p>
     </>
   );
   return (
