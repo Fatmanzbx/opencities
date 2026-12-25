@@ -2,7 +2,7 @@
 
 # איך תורמים
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | עברית
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | עברית | [Suomi](fi.md) | [العربية](ar.md)
 
 הדרך הקלה ביותר היא לתת ל־AI שלכם לעשות את ההכנות. העתיקו הנחיה מ־[opencities.dev](https://opencities.dev/he), או בקשו מסוכן התכנות שלכם לקרוא את [AGENTS.md](../../AGENTS.md).
 

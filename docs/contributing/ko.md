@@ -1,6 +1,6 @@
 # 기여하기
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | 한국어 | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | 한국어 | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md)
 
 가장 쉬운 방법은 AI에게 준비를 맡기는 것입니다. [opencities.dev](https://opencities.dev)에서 프롬프트를 복사하거나, 코딩 에이전트에게 [AGENTS.md](../../AGENTS.md)를 읽으라고 하세요. 이 파일은 영어로 되어 있지만 에이전트와는 한국어로 대화할 수 있습니다.
 

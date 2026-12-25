@@ -15,7 +15,9 @@
     "hi": {"name": "हैनोवर", "region": "न्यू हैम्पशायर"},
     "pl": {"name": "Hanover", "region": "New Hampshire"},
     "ru": {"name": "Hanover", "region": "Нью-Гэмпшир"},
-    "he": {"name": "Hanover", "region": "ניו המפשייר"}
+    "he": {"name": "Hanover", "region": "ניו המפשייר"},
+    "fi": {"name": "Hanover", "region": "New Hampshire"},
+    "ar": {"name": "Hanover", "region": "نيوهامشير"}
   },
   "kind": "city",
   "center": [
@@ -50,7 +52,7 @@
   "relief": 125,
   "built": "2026-12-24",
   "landmarks": [
-    {"id":"w295888783","name":"Baker Memorial Library","wikidata":"Q4849183","names":{"ru":"Библиотека Бейкера-Берри"}},
+    {"id":"w295888783","name":"Baker Memorial Library","wikidata":"Q4849183","names":{"ru":"Библиотека Бейкера-Берри","ar":"مكتبة بيكر بيري"}},
     {"id":"w48784540","name":"Dartmouth Hall","wikidata":"Q105669850","names":{}},
     {"id":"w262924499","name":"Hopkins Center for the Arts","names":{"fr":"Hopkins Center for the Arts","hi":"हॉपकिन्स सेंटर फ़ॉर द आर्ट्स"}},
     {"id":"w837183231","name":"Hood Museum of Art","names":{"es":"Museo de arte Hood","fr":"Hood Museum of Art","ja":"フッド美術館","pt":"Museu de Arte Hood","he":"מוזיאון האמנות הוד"}},

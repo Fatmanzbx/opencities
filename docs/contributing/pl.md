@@ -1,6 +1,6 @@
 # Jak współtworzyć projekt
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | Polski | [Русский](ru.md) | [עברית](he.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | Polski | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md)
 
 Najłatwiej pozwolić, aby Twoja AI zajęła się przygotowaniem. Skopiuj polecenie z [opencities.dev](https://opencities.dev/pl) albo powiedz swojemu agentowi, aby przeczytał [AGENTS.md](../../AGENTS.md).
 

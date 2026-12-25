@@ -15,12 +15,12 @@ test("every language has its own picture for shared links", () => {
 for (const l of Object.keys(LANGUAGES)) test(`${l} says everything English does, with the same gaps and links`, () => {
   const words = read(l);
   // Some languages count in more ways than one and many, such as "2 mosty" and "5 mostów" in Polish.
-  const more = new Intl.PluralRules(l).resolvedOptions().pluralCategories.filter((c) => ["pl", "ru", "he"].includes(l) && !["one", "other"].includes(c));
+  const more = new Intl.PluralRules(l).resolvedOptions().pluralCategories.filter((c) => ["pl", "ru", "he", "ar"].includes(l) && !["one", "other"].includes(c));
   assert.deepEqual(Object.keys(words).sort(), [...Object.keys(en), ...Object.keys(en).filter((k) => k.endsWith("_one")).flatMap((k) => more.map((c) => k.replace(/one$/, c)))].sort());
   for (const k in words) {
     assert.ok(words[k].trim(), k);
     // "One place" and "two places" can be words, without the number.
-    if (/_(one|two)$/.test(k) && l === "he") continue;
+    if (/_(zero|one|two)$/.test(k) && ["he", "ar"].includes(l)) continue;
     assert.deepEqual(marks(words[k]), marks(en[k] ?? en[k.replace(/_\w+$/, "_other")]), k);
   }
 });
@@ -49,6 +49,8 @@ test("counting and filling gaps", () => {
   assert.deepEqual(says("pl", 1, 3, 5, 22), ["1 most", "3 mosty", "5 mostów", "22 mosty"]);
   assert.deepEqual(says("ru", 1, 3, 5, 21), ["1 мост", "3 моста", "5 мостов", "21 мост"]);
   assert.deepEqual(says("he", 1, 2, 5), ["גשר אחד", "שני גשרים", "5 גשרים"]);
+  assert.deepEqual(says("ar", 1, 2, 5, 11).map((s) => s.replace(/^\S*\d\S* |^[٠-٩]+ /, "")), ["جسر واحد", "جسران", "جسور", "جسرًا"]);
+  assert.deepEqual(says("fi", 1, 5), ["1 silta", "5 siltaa"]);
   assert.equal(english.t("back", { place: "Boston" }), "Back to Boston");
 });
 test("the address decides the language first", () => {

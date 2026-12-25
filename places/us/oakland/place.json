@@ -51,6 +51,14 @@
     "he": {
       "name": "אוקלנד",
       "region": "קליפורניה"
+    },
+    "fi": {
+      "name": "Oakland",
+      "region": "Kalifornia"
+    },
+    "ar": {
+      "name": "أوكلاند",
+      "region": "كاليفورنيا"
     }
   },
   "kind": "city",
