@@ -49,14 +49,13 @@ function Stops({ place, stops, aim, onAim, dark }: Omit<Shared, "onBadge"> & { d
   );
 }
 
-/** The tour in the panel of a city or a park. On a phone the list opens with a tap, so the panel stays short. */
+/** The tour in the panel of a city or a park. The list opens with a click, so the panel stays short. */
 export function TourCard(props: Shared) {
   const { t, language } = useText(), seen = seenOf(useProgress(), props.place, props.stops).length, [open, setOpen] = useState(false);
   return (
     <section aria-label={t("tour")} className="rounded-lg border border-line bg-surface p-3">
-      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-11 w-full items-center gap-3 px-2 text-left lg:hidden"><Title seen={seen} /><svg className={`shrink-0 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg></button>
-      <div className="flex px-2 pt-1 max-lg:hidden"><Title seen={seen} /></div>
-      <div className={open ? "" : "max-lg:hidden"}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-black/6 dark:hover:bg-white/10"><Title seen={seen} /><svg className={`shrink-0 transition-transform motion-reduce:transition-none ${open ? "rotate-180" : ""}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg></button>
+      <div hidden={!open}>
         <p className="px-2 pt-1 pb-1.5 text-[15px] leading-snug text-muted">{t("tour.intro")}</p>
         <Stops {...props} />
       </div>
