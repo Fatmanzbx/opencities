@@ -25,26 +25,34 @@ const photo = /* glsl */ `
   #ifdef PHOTO
   uniform sampler2D uPhotoNear; uniform sampler2D uPhotoMid; uniform sampler2D uPhotoFar; uniform float uPhoto; uniform float uTown; uniform vec3 uWidth;
   #ifdef STREAMED_SCENERY
-    uniform sampler2D uPhotoAtlas; uniform sampler2D uPhotoLookup; uniform vec3 uPhotoGrid; uniform float uPhotoLookupSize;
-    vec3 photoAt(sampler2D base, vec2 uv, float grid, float band) {
+    uniform sampler2D uPhotoAtlas; uniform sampler2D uPhotoLookup; uniform vec3 uPhotoGrid; uniform float uPhotoLookupSize; uniform float uDetailGrid;
+    vec4 tileAt(vec2 uv, float grid, float band) {
       vec2 point = vec2(uv.x, 1.0 - uv.y) * grid;
       vec2 cell = floor(point);
       if (min(cell.x, cell.y) >= 0.0 && max(cell.x, cell.y) < grid) {
-        vec2 address = (cell + vec2(0.5, band * uPhotoLookupSize + 0.5)) / vec2(uPhotoLookupSize, 3.0 * uPhotoLookupSize);
+        vec2 address = (cell + vec2(0.5, band * uPhotoLookupSize + 0.5)) / vec2(uPhotoLookupSize, (uDetailGrid > 0.0 ? 4.0 : 3.0) * uPhotoLookupSize);
         float slot = floor(texture2D(uPhotoLookup, address).r * 255.0 + 0.5) - 1.0;
         if (slot >= 0.0) {
           const float columns = ${PHOTO_ATLAS_GRID}.0, stride = ${PHOTO_SIZE + PHOTO_PAD * 2}.0;
           vec2 start = vec2(mod(slot, columns), floor(slot / columns)) * stride + ${PHOTO_PAD}.0;
-          return texture2D(uPhotoAtlas, (start + fract(point) * ${PHOTO_SIZE}.0) / (columns * stride)).rgb;
+          return texture2D(uPhotoAtlas, (start + fract(point) * ${PHOTO_SIZE}.0) / (columns * stride));
         }
       }
-      return texture2D(base, uv).rgb;
+      return vec4(0.0);
+    }
+    vec3 photoAt(sampler2D base, vec2 uv, float grid, float band) {
+      vec4 tile = tileAt(uv, grid, band);
+      return tile.a > 0.0 ? tile.rgb : texture2D(base, uv).rgb;
     }
   #endif
   vec3 fromAbove(vec2 at) {
     vec2 to = vec2(at.x, -at.y);
     float out1 = max(abs(at.x), abs(at.y));
     #ifdef STREAMED_SCENERY
+    if (uDetailGrid > 0.0) {
+      vec4 detail = tileAt(to / (uDetailGrid * ${PHOTO_SIZE}.0) + 0.5, uDetailGrid, 3.0);
+      if (detail.a > 0.0) return detail.rgb;
+    }
     vec3 c = photoAt(uPhotoFar, to / (2.0 * uWidth.z) + 0.5, uPhotoGrid.z, 2.0);
     c = mix(c, photoAt(uPhotoMid, to / (2.0 * uWidth.y) + 0.5, uPhotoGrid.y, 1.0), 1.0 - smoothstep(0.86 * uWidth.y, 0.993 * uWidth.y, out1));
     return mix(c, photoAt(uPhotoNear, to / (2.0 * uWidth.x) + 0.5, uPhotoGrid.x, 0.0), 1.0 - smoothstep(0.833 * uWidth.x, 0.992 * uWidth.x, out1));

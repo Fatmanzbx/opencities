@@ -1,3 +1,4 @@
+import { deckColor } from "./scenery-format.mjs";
 import { type Tunnel, openings, APPROACH, CLEARANCE } from "./travel.ts";
 import * as THREE from "three";
 import { cornersOf } from "./corners.ts";
@@ -177,8 +178,8 @@ export function decksOf(decks: Deck[], road: string, colors?: string[], { ground
   for (const index of which) {
     const line = lines[index];
     const width = decks[index][0];
-    // The Golden Gate Bridge is orange. Everything else here is concrete or steel.
-    const side = colors ? (colors[index] ? new THREE.Color(colors[index]).toArray() : concrete) : line.some((p) => p.x < -4400 && p.z < -1300 && p.z > -2700) ? new THREE.Color("#b5452f").toArray() : concrete;
+    const color = deckColor(decks[index], colors, index);
+    const side = color ? new THREE.Color(color).toArray() : concrete;
     const cable = width < 2;
     const across = line.map((_, i) => {
       const d = line[Math.min(line.length - 1, i + 1)].clone().sub(line[Math.max(0, i - 1)]);

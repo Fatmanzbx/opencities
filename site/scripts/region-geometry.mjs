@@ -1,3 +1,4 @@
+import { deckColor } from "../../packages/opencities/src/engine/scenery-format.mjs";
 import { ShapeUtils, Vector2 } from "three";
 import { area, boxOf, inside, METERS } from "../../packages/opencities/src/builder/geo.mjs";
 
@@ -303,10 +304,11 @@ export function mergeGeometry(sources, frame) {
       for (const kept of clipLine(rings(line), index, boxes, owner)) roads.push({ line: kept, width, index });
     }
     for (const [i, [width, ...line]] of (scene.decks ?? []).entries()) {
+      const color = deckColor(scene.decks[i], scene.deckColors, i);
       for (const kept of clipLine(xyu(line), index, boxes, owner)) {
         if (bank.has(i)) merged.banks.push(decks.length);
         decks.push({ line: kept, width, index });
-        merged.deckColors.push(scene.deckColors?.[i] ?? "");
+        merged.deckColors.push(color);
       }
     }
     for (const [x, y, height, turn, width] of scene.posts ?? []) {

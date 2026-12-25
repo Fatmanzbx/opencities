@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
-import { PHOTO_PAD, PHOTO_SIZE, TREE_CELL } from "../../packages/opencities/src/engine/scenery-format.mjs";
+import { DETAIL_GRID, PHOTO_PAD, PHOTO_SIZE, TREE_CELL } from "../../packages/opencities/src/engine/scenery-format.mjs";
 
 /** Makes the assets the viewer needs for the next part of the map. Tree rows are signed little-endian x, -z and height. */
-export async function prepareScenery(to, forest, photoSources) {
+export async function prepareScenery(to, forest, photoSources, detail) {
   if (forest && forest.length % 6 !== 0) throw new Error("Incomplete tree row");
   const cells = new Map(), files = new Map(), trees = {};
   for (let i = 0; forest && i < forest.length; i += 6) {
@@ -35,10 +35,13 @@ export async function prepareScenery(to, forest, photoSources) {
     }
   }
 
+  for (const [index, bytes] of detail ?? []) {
+    files.set(`photo_3_${index % DETAIL_GRID}_${Math.floor(index / DETAIL_GRID)}.webp`, bytes);
+  }
   const hash = createHash("sha256").update(JSON.stringify({ trees, photos }));
   for (const [name, data] of files) hash.update(name).update(data);
   const made = hash.digest("hex").slice(0, 16), folder = join(to, "squares", `scenery-${made}`);
   await mkdir(folder, { recursive: true });
   await Promise.all([...files].map(([name, data]) => writeFile(join(folder, name), data)));
-  return { made, trees, photos };
+  return { made, trees, photos, ...(detail?.size && { detail: [...detail.keys()] }) };
 }

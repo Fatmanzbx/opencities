@@ -153,3 +153,12 @@ test("contributed sections keep the stable number that determines their footing"
   const scene = source([-100,-100,100,100], { parts:[[40,4,0,0,0,0,"","",group,"w123",...rectangle(1,1,8,8)]] });
   assert.equal(mergeGeometry([scene],frame).parts[0][8],group);
 });
+
+test("a legacy deck keeps its original local color when moved into a regional frame", () => {
+  const deck = [1, -9500, 3500, 110, -9400, 3600, 110];
+  const survey = source([-11000,-11000,11000,11000], { decks:[deck] });
+  const shifted = { ...frame, center: [0,-0.04], reach:12000 };
+  assert.deepEqual(mergeGeometry([survey], shifted).deckColors, ["#b5452f"]);
+  survey.scene.deckColors = [""];
+  assert.deepEqual(mergeGeometry([survey], shifted).deckColors, [""]);
+});

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { type CityView, mountCity, type Picked, type Time } from "opencities/engine";
-import { cityAt } from "@/lib/roaming";
+import { buildingCity, cityAt } from "@/lib/roaming";
 import { Music } from "./music";
 import { NearButton, type OnNear, remember } from "./near";
 import { type Listed } from "@/lib/brand";
@@ -51,21 +51,30 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   said.current = t("map.label", { place: place.name });
   const region = useMemo(() => place.roam ? places.filter(p => p.roam === place.roam) : undefined, [places, place.roam]);
   const mapId = walk && place.roam ? place.roam : id;
+  const pickedPlace = region && walk && picked?.type === "building" ? buildingCity(region, picked.at) : undefined;
   const state = load.id === mapId ? load.state : "loading", tileError = state === "ready" && load.tileError;
-  const anchor = useRef<{ map: string; at: [number, number]; facing: number } | null>(null);
+  type Anchor = { map: string; pose: ReturnType<CityView["cameraPose"]> };
+  const anchor = useRef<Anchor | null>(null), entry = useRef<Anchor | null>(null);
   const pickWalker = () => {
-    if (place.roam && city.current) anchor.current = { map: place.roam, ...city.current.location() };
+    if (place.roam && city.current) {
+      city.current.select(null);
+      entry.current = { map: id, pose: city.current.cameraPose() };
+      anchor.current = { map: place.roam, pose: { ...city.current.location(), distance: 450, rise: 0.55 } };
+    }
     setWalk("pick");
   };
   const stroll = (to: "walk" | null) => {
     if (to) { wasFull.current = full; setFull(true); }
+    else if (walk === "pick" && place.roam) anchor.current = entry.current;
     else if (walk === "walk") {
       setFull(wasFull.current);
+      if (place.roam) city.current?.select(null);
       const point = city.current?.location();
       const here = place.roam && point && cityAt(places, place.roam, point.at);
       if (here && point) {
-        anchor.current = { map: here.id, ...point };
-        if (here.id !== id) onGo(here.id);
+        anchor.current = { map: here.id, pose: { ...point, distance: 450, rise: 0.55 } };
+        // Keep the current map until navigation commits. The id effect ends the walk.
+        if (here.id !== id) return onGo(here.id);
       }
     }
     setWalk(to);
@@ -106,21 +115,23 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   if (!away && !seen) setSeen(true);
 
   useEffect(() => {
-    if (!seen) return;
+    // On arrival the walk ends one render after the new address takes effect.
+    if (!seen || (mapId !== id && anchor.current?.map === id)) return;
     let active = true;
     setLoad({ id: mapId, state: "loading", tileError: false });
     const position = anchor.current?.map === mapId ? anchor.current : undefined;
     const remove = mountCity(box.current!, {
       place: mapId, base: "/places", label: said.current, requireSquares: mapId !== id,
-      camera: position && { at: position.at, facing: position.facing, distance: 450, rise: 0.55 },
-      onReady: (c) => { if (!active) return; city.current = c; anchor.current = null; setLoad((l) => ({ ...l, state: "ready" })); if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
+      camera: position?.pose,
+      onReady: (c) => { if (!active) return; city.current = c; if (anchor.current === position) anchor.current = null; setLoad((l) => ({ ...l, state: "ready" })); if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
       onError: (e) => { if (active) setLoad({ id: mapId, state: /3D/.test(e.message) ? "no3d" : "failed", tileError: false }); },
       onTileError: (failed) => { if (active) setLoad((l) => ({ ...l, tileError: failed })); },
       onPick: (p) => {
         if (!active) return;
         setPicked(p);
         // Clicking empty ground changes the page only if it closes a building.
-        if (p || had.current) changed.current(id, { building: p && p.type !== "business" ? p.id : undefined });
+        // Navigating to another city would end the walk. Its panel supplies the share link.
+        if (mapId === id && (p || had.current)) changed.current(id, { building: p && p.type !== "business" ? p.id : undefined });
         had.current = Boolean(p);
         if (p) reveal();
       },
@@ -187,7 +198,7 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
             )}
             {panel === "add" && <ContributePanel subject={subject} places={places} />}
             {panel === "use" && <UsePanel place={place} />}
-            {panel === "picked" && picked && <PickedPanel picked={picked} place={place} />}
+            {panel === "picked" && picked && <PickedPanel picked={picked} place={pickedPlace ?? place} />}
             {panel === "home" && <Footer />}
           </div>
         </main>

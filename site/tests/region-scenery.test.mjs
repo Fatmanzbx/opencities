@@ -102,3 +102,29 @@ test("regional aerials line up and use the sharpest photo of the first source co
   const offset = (left + far.info.width * (far.info.height / 2)) * far.info.channels;
   assert.ok(far.data[offset + 2] > 180, "the far band covers the city's edge");
 });
+
+test("one-meter aerial tiles follow both downtowns without filling the gap", async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "opencities-detail-"));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const sources = [];
+  for (const x of [-6000, 6000]) {
+    const own = join(folder, String(x));
+    mkdirSync(own);
+    for (const name of PHOTO_BANDS) {
+      await sharp({ create: { width: 512, height: 512, channels: 3, background: x < 0 ? "#ff0000" : "#0000ff" } })
+        .webp({ lossless: true }).toFile(join(own, name + ".webp"));
+    }
+    sources.push({folder:own,place:{center:place(x,0),photos:[256,520,1100]},bounds:bounds(x-1000,-1000,x+1000,1000)});
+  }
+  const tiles = new Map();
+  await regionPhotos(sources,{...frame,reach:7100},join(folder,"out"),tiles);
+  assert.ok(tiles.size > 0 && tiles.size < 40);
+  assert(!tiles.has(64 * 128 + 64));
+  for (const x of [-6000,6000]) {
+    const bytes = tiles.get(64 * 128 + 64 + Math.floor(x / PHOTO_SIZE));
+    assert.ok(bytes);
+    const {data,info} = await sharp(bytes).raw().toBuffer({resolveWithObject:true});
+    assert.equal(info.width, PHOTO_SIZE + 4);
+    assert.ok(data[(12 * info.width + 128) * 3 + (x < 0 ? 0 : 2)] > 220);
+  }
+});

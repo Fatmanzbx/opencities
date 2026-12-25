@@ -30,3 +30,23 @@ for (const file of readdirSync(new URL("../../regions/",import.meta.url)).filter
   }
   console.log(ids[0], cities, buildings.length, "buildings in", squares.spots.length, "squares");
 }
+
+// A building picked after crossing must retain its contributor details.
+for (const city of list.filter(p => p.roam)) {
+  const edits = read("../public/places/" + city.id + "/edits.json");
+  const combined = read("../public/places/" + city.roam + "/edits.json");
+  for (const [id, edit] of Object.entries(edits.buildings)) {
+    assert.equal(combined.buildings[id]?.name, edit.name, city.id + " " + id);
+  }
+}
+
+// An overlap should never revert a contributed tower to a solid block on the other map.
+for (const member of list.filter(p => p.roam)) {
+  const folder = "../public/places/" + member.id + "/";
+  const edits = read(folder + "edits.json"), scene = read(folder + "scene.json");
+  const shared = read("../public/places/" + member.roam + "/edits.json");
+  const ids = new Set([...scene.buildings.map(row => row[0]), ...(scene.parts ?? []).map(row => row[9])]);
+  for (const id of Object.keys(shared.buildings)) {
+    if (ids.has(id)) assert.ok(edits.buildings[id], member.id + " lacks shared edit " + id);
+  }
+}

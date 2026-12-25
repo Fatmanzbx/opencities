@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { PHOTO_ATLAS_GRID, PHOTO_BANDS, PHOTO_PAD, PHOTO_SIZE, TREE_CELL } from "./scenery-format.mjs";
+import { DETAIL_GRID, PHOTO_ATLAS_GRID, PHOTO_BANDS, PHOTO_PAD, PHOTO_SIZE, TREE_CELL } from "./scenery-format.mjs";
 import { stream, type Demand } from "./tiles.ts";
 
-export type Scenery = { made: string; trees: Record<string, number>; photos: [number, number, number] | null };
+export type Scenery = { made: string; trees: Record<string, number>; photos: [number, number, number] | null; detail?: number[] };
 const ATLAS_GRID = PHOTO_ATLAS_GRID, STRIDE = PHOTO_SIZE + 2 * PHOTO_PAD, SLOT_BYTES = STRIDE * STRIDE * 4;
 const APPROACH = 80;
 type Point = { x: number; z: number };
@@ -42,9 +42,10 @@ function canvas(size: number) {
 export function sceneryStream(base: string, data: Scenery, widths: [number, number, number] | null, small: boolean, plant: (rows: Int16Array) => () => void,
   photo: (band: number, texture: THREE.Texture | null) => void) {
   const folder = `${base}/squares/scenery-${data.made}`;
-  const grids = widths ? data.photos : null, grid = grids ? Math.max(...grids) : 1;
-  const atlas = grids ? canvas(STRIDE * ATLAS_GRID) : null, locations = new Uint8Array(grid * grid * 3 * 4);
-  const lookup = new THREE.DataTexture(locations, grid, grid * 3);
+  const grids = widths ? data.photos : null, detail = grids && data.detail?.length ? new Set(data.detail) : null;
+  const grid = detail ? DETAIL_GRID : grids ? Math.max(...grids) : 1, rows = grid * (detail ? 4 : 3);
+  const atlas = grids ? canvas(STRIDE * ATLAS_GRID) : null, locations = new Uint8Array(grid * rows * 4);
+  const lookup = new THREE.DataTexture(locations, grid, rows);
   lookup.needsUpdate = true;
   if (atlas) {
     atlas.texture.flipY = false;
@@ -53,7 +54,7 @@ export function sceneryStream(base: string, data: Scenery, widths: [number, numb
   }
   const uniforms = {
     uPhotoAtlas: { value: atlas?.texture }, uPhotoLookup: { value: lookup },
-    uPhotoGrid: { value: new THREE.Vector3(...(grids ?? [1, 1, 1])) }, uPhotoLookupSize: { value: grid },
+    uPhotoGrid: { value: new THREE.Vector3(...(grids ?? [1, 1, 1])) }, uPhotoLookupSize: { value: grid }, uDetailGrid: { value: detail ? DETAIL_GRID : 0 },
   };
   const resident = new Map<string, Int16Array>(), wide = new Set<THREE.Texture>(), slots = Array.from({ length: ATLAS_GRID * ATLAS_GRID }, (_, i) => i);
   let treeList: Int16Array | null = null, notify: (() => void) | null = null, prep: string[] = [];
@@ -154,6 +155,14 @@ export function sceneryStream(base: string, data: Scenery, widths: [number, numb
       }
       treeDemand = treeNear.sort((a, b) => a.away - b.away);
       const aerialNear: (Demand & { away: number })[] = [];
+      // A few one-meter tiles share the same fixed atlas and eviction budget as the wide layers.
+      if (detail && range <= 1024) {
+        const x = Math.floor(focus.x / PHOTO_SIZE) + DETAIL_GRID / 2, y = Math.floor(focus.z / PHOTO_SIZE) + DETAIL_GRID / 2;
+        for (let j = y - 1; j <= y + 1; j++) for (let i = x - 1; i <= x + 1; i++) {
+          if (i < 0 || i >= DETAIL_GRID || !detail.has(j * DETAIL_GRID + i)) continue;
+          aerialNear.push({ key: `photo_3_${i}_${j}`, bytes: SLOT_BYTES, away: -3 + Math.abs(i - x) + Math.abs(j - y) });
+        }
+      }
       if (widths && grids) for (let band = 0; band < grids.length; band++) {
         const count = grids[band], size = 2 * widths[band] / count, half = size / 2;
         for (let y = 0; y < count; y++) for (let x = 0; x < count; x++) {

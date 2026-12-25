@@ -1,4 +1,4 @@
-import { tunnelLevel, CLEARANCE, type Tunnel } from "../travel.ts";
+import { tunnelLevel, CLEARANCE, type coverageOf, type Tunnel } from "../travel.ts";
 import * as THREE from "three";
 import type { buildCity } from "../build.ts";
 import type { Deck } from "../hills.ts";
@@ -26,7 +26,7 @@ export type StreetLoading = {
   solids(x: number, z: number): Solid[];
   placed(): void;
 };
-type Setting = { tunnels?: Tunnel[]; covers?: (x: number, z: number) => boolean; street?: StreetLoading; cancelled?: () => boolean; city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** The highest ground on the map, in meters. */ highest: number; /** People drive on the left here. */ left: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
+type Setting = { tunnels?: Tunnel[]; coverage?: ReturnType<typeof coverageOf>; street?: StreetLoading; cancelled?: () => boolean; city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** The highest ground on the map, in meters. */ highest: number; /** People drive on the left here. */ left: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
 /** Where someone starts, in the scene's meters. */
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean; /** How far they look down at first. */ rise?: number };
 const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
@@ -34,7 +34,7 @@ const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
 export type Doing = { driving: boolean; hovering: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean };
 
 /** Someone in the city, on foot or on something to ride, seen from behind. */
-export async function explorer({ tunnels = [], covers, city, renderer, solids, decks, green, roads, reach, highest, shops: file, spot, left, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
+export async function explorer({ tunnels = [], coverage, city, renderer, solids, decks, green, roads, reach, highest, shops: file, spot, left, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name, renderer, city.light);
   if (cancelled()) { avatar.dispose(); return null; }
   const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
@@ -71,13 +71,14 @@ export async function explorer({ tunnels = [], covers, city, renderer, solids, d
     pitch = 0.12; turn = yaw + Math.PI; away = driving ? 8 : 4.6; rising = 0; above = 0; air = false;
     drive.set(0, turn);
     if (driving) drive.settle(at, turn);
+    coverage?.confine(at);
     if (pack) { pack = false; say(); }
   };
   const go = async (px: number, pz: number, exact = false) => {
     if (closed()) return false;
     const move = ++moving;
     const side = exact ? null : streetNear(roads, decks, px, pz, driving ? { left, facing: yaw } : undefined);
-    if (covers && !covers(side?.x ?? px, side?.z ?? pz)) return false;
+    if (coverage && !coverage.contains(side?.x ?? px, side?.z ?? pz)) return false;
     if (street && !await street.prepare(side?.x ?? px, side?.z ?? pz)) return false;
     if (closed() || move !== moving) return false;
     placeAt(px, pz, side);
@@ -119,9 +120,10 @@ export async function explorer({ tunnels = [], covers, city, renderer, solids, d
       // From the sidewalk, it starts on the road beside it.
       const lane = side && side.far < 14 && Math.abs((side.y ?? world.ground(side.x, side.z)) - at.y) < 3
         ? streetNear(roads, decks, at.x, at.z, { left, facing: yaw }) : null;
-      if (lane && (!street || street.ready(lane.x, lane.z))) placeAt(at.x, at.z, lane);
+      if (lane && (!coverage || coverage.contains(lane.x, lane.z)) && (!street || street.ready(lane.x, lane.z))) placeAt(at.x, at.z, lane);
       else { drive.set(air ? WALK : 0, turn); if (safe) drive.settle(at, turn); }
     } else if (safe) world.push(at, RADIUS, TALL);
+    coverage?.confine(at);
     if (on) car!.group.position.copy(at);
     say();
   };
@@ -191,7 +193,7 @@ export async function explorer({ tunnels = [], covers, city, renderer, solids, d
     look(dx: number, dy: number) { alone = HAND; yaw -= dx * 0.005; pitch = Math.max(-0.5, Math.min(1.2, pitch + dy * 0.004)); },
     /** Moves the person one step, and puts the camera behind them. */
     step(dt: number, camera: THREE.PerspectiveCamera) {
-      const safe = ready(), previousX = at.x, previousY = at.y, previousZ = at.z;
+      const safe = ready(), previousY = at.y;
       if (safe) refresh(at.x, at.z);
       // Only traffic that could be reached in this step.
       things.drive(city.cars.filter((c) => Math.abs(c.x - at.x) < 14 && Math.abs(c.z - at.z) < 14));
@@ -228,11 +230,8 @@ export async function explorer({ tunnels = [], covers, city, renderer, solids, d
         }
         // A car can leave the edge of the map only as far as people can.
         if (driving) { at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z)); }
+        if (coverage?.confine(at) && driving) drive.set(0, turn);
         // Rising takes the most power, and coming down fast almost none.
-        if (covers && !covers(at.x, at.z)) {
-          at.x = previousX; at.z = previousZ;
-          if (driving) drive.set(0, turn);
-        }
         avatar.hover(hovering && !driving, (carry || (pack && air)) && !driving, side, Math.min(1, pace / 85), !pack ? 0 : diving ? 0.2 : rising > 3 ? 1.2 : 0.7 + 0.3 * Math.min(1, Math.abs(pace) / 85));
         floor = driving ? drive.floor(at, turn) : world.floor(at.x, at.y, at.z);
         // Small drops, such as a slope, are walked down instead of fallen.
@@ -259,6 +258,7 @@ export async function explorer({ tunnels = [], covers, city, renderer, solids, d
         // A car that comes too close pushes, and nobody stands inside one.
         if (!going && !driving) world.push(at, RADIUS, TALL);
         else if (driving && Math.abs(drive.along(turn)) < 0.5) drive.settle(at, turn);
+        coverage?.confine(at);
       } else poseAvatar(0);
       streets.follow(at.x, at.z);
       posts.follow(at.x, at.z, dt);

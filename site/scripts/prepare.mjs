@@ -1,3 +1,4 @@
+import { readRegions, sharedBuildings, prepareRegions } from "./prepare-regions.mjs";
 // Copies the places into the site, gathers contributors' files, and bundles the viewer other sites can load.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -47,6 +48,7 @@ function squares(target, place, data, facts, edits, stream, canonical) {
   return { made, spots, ...(stream && { stream, baseIntegrity: integrity(baseText), sceneIntegrity: canonical && integrity(canonical) }) };
 }
 
+const regions = preview ? [] : readRegions(root), shared = sharedBuildings(root, regions);
 const list = [], credits = {}, works = {};
 // GitHub usernames ignore capitals, so the same person always lands on one line.
 const credit = (user, place, kind) => { const u = (credits[user.toLowerCase()] ??= { user, places: {} }), p = (u.places[place] ??= {}); p[kind] = (p[kind] ?? 0) + 1; return p; };
@@ -60,11 +62,17 @@ for (const [id, folder] of source) {
   // What each contributed file is called, so a pull request's certificate can name what it changed.
   for (const kind of ["buildings", "bridges", "businesses", "models"]) if (existsSync(join(folder, kind))) for (const f of readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json"))) { const x = json(join(folder, kind, f)); works[`${place.id}/${kind}/${f.slice(0, -5)}`] = { name: x.name, id: kind === "models" ? x.building : x.id ?? f, size: x.faces?.reduce((n, q) => n + q.length, 0) ?? x.sections?.length ?? 0 }; }
   const edits = { buildings: Object.fromEntries(read("buildings").map((b) => [b.id, b])), businesses: read("businesses") };
+  const scene = readFileSync(join(folder, "scene.json")), data = JSON.parse(scene.toString("utf8"));
+  if (shared.has(place.id)) {
+    const present = new Set(data.buildings.map(row => row[0]));
+    for (const part of data.parts ?? []) present.add(part[9]);
+    for (const [id, edit] of shared.get(place.id)) if (present.has(id)) edits.buildings[id] ??= edit;
+  }
   writeFileSync(join(target, "edits.json"), JSON.stringify(edits));
   // The map in squares, so the first view opens before the rest arrives.
   const facts = existsSync(join(folder, "facts.json")) ? json(join(folder, "facts.json")) : {};
-  const stream = preview || STREAMED.has(place.id), scene = readFileSync(join(folder, "scene.json"));
-  const plan = squares(target, place, applyEdits(JSON.parse(scene.toString("utf8")), edits, place.center), facts, edits, stream, scene);
+  const stream = preview || STREAMED.has(place.id);
+  const plan = squares(target, place, applyEdits(data, edits, place.center), facts, edits, stream, scene);
   // Tiny photos to look at while the real ones load.
   if (place.photos) await Promise.all(["near", "mid", "far"].map((n) => sharp(join(folder, `${n}-small.webp`)).resize(512).webp({ quality: 60 }).toFile(join(target, `${n}-first.webp`))));
   // The map needs only the names and heights of a park's sights.
@@ -88,8 +96,7 @@ for (const [id, folder] of source) {
 }
 const first = ["us/new-york", "us/chicago", "us/san-francisco", "us/washington", "us/scottsdale"], rank = (p) => { const i = first.indexOf(p.id); return i < 0 ? 99 : i; };
 if (!preview) {
-  const { prepareRegions } = await import("./prepare-regions.mjs");
-  await prepareRegions(root, to, list, { applyEdits, squares });
+  await prepareRegions(root, to, list, { applyEdits, squares, regions });
   list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   writeFileSync(join(to, "index.json"), JSON.stringify(list));
   writeFileSync(join(to, "credits.json"), JSON.stringify(Object.values(credits)));

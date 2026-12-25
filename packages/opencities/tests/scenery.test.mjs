@@ -80,7 +80,7 @@ test("aerial scenery requests tiny coverage and local tiles, reuses its atlas, a
   };
   t.after(() => { delete globalThis.document; delete globalThis.createImageBitmap; });
   t.mock.method(globalThis, "fetch", async (url) => { requests.push(url); return new Response(url); });
-  const scenery = sceneryStream("/place", { made: "test", trees: {}, photos: [8, 4, 8] }, [600, 1380, 3150], true,
+  const scenery = sceneryStream("/place", { made: "test", trees: {}, photos: [8, 4, 8], detail: [64 * 128 + 64] }, [600, 1380, 3150], true,
     () => () => {}, (band, texture) => { if (texture) wide.set(band, texture); else wide.delete(band); });
   const untilLocal = () => new Promise((resolve, reject) => {
     const deadline = setTimeout(() => reject(new Error("Aerial tiles did not settle")), 3000);
@@ -103,6 +103,8 @@ test("aerial scenery requests tiny coverage and local tiles, reuses its atlas, a
     await untilLocal();
     const first = [...scenery.status().active];
     assert.equal(wide.size, 3);
+    assert.ok(first.includes("photo_3_64_64"));
+    assert.equal(first.filter(k => k.startsWith("photo_3_")).length, 1);
     assert.ok(first.length < 20);
     assert.ok(requests.every((url) => /-first\.webp$|\/scenery-test\/photo_\d+_\d+_\d+\.webp$/.test(url)));
     scenery.follow({ x: 2200, z: 2200 }, { x: 2200, z: 2200 }, 60);

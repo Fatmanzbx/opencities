@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import { METERS } from "../../packages/opencities/src/builder/geo.mjs";
-import { PHOTO_BANDS } from "../../packages/opencities/src/engine/scenery-format.mjs";
+import { DETAIL_GRID, PHOTO_BANDS, PHOTO_PAD, PHOTO_SIZE } from "../../packages/opencities/src/engine/scenery-format.mjs";
 
 const wideOf = (latitude) => METERS * Math.cos(latitude * Math.PI / 180);
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -133,23 +133,23 @@ async function photosOf(source) {
     const { data, info: { width, height, channels } } = await photo.raw().toBuffer({ resolveWithObject: true });
     const extent = [x - half * scale, z - half, x + half * scale, z + half];
     const clipped = extent.map((value, edge) => edge < 2 ? Math.max(value, box[edge]) : Math.min(value, box[edge]));
-    layers.push({ extent, clipped, data, width, height, channels, detail: width / half });
+    layers.push({ near: i === 0, extent, clipped, data, width, height, channels, detail: width / half });
   }
   return layers.sort((a, b) => a.detail - b.detail);
 }
 
-function paintPhoto(out, size, half, hidden, layer, clip) {
+function paintPhoto(out, size, half, hidden, layer, clip, dx = 0, dz = 0) {
   const { extent: [west, north, east, south], data, width, height, channels } = layer;
   const [left, top, right, bottom] = clip ? layer.clipped : layer.extent;
   const step = 2 * half / size;
   const first = (edge) => clamp(Math.ceil((edge + half) / step - 0.5), 0, size);
-  const col = first(left), endCol = first(right), row = first(top), endRow = first(bottom);
+  const col = first(left - dx), endCol = first(right - dx), row = first(top - dz), endRow = first(bottom - dz);
   if (endCol <= col || endRow <= row) return;
   const skipFrom = first(-hidden), skipTo = first(hidden);
-  const xOf = (column) => clamp(((column + 0.5) * step - half - west) * width / (east - west) - 0.5, 0, width - 1);
+  const xOf = (column) => clamp(((column + 0.5) * step + dx - half - west) * width / (east - west) - 0.5, 0, width - 1);
   const x = Float64Array.from({ length: endCol - col }, (_, i) => xOf(col + i));
   for (let y = row; y < endRow; y++) {
-    const v = clamp(((y + 0.5) * step - half - north) * height / (south - north) - 0.5, 0, height - 1), j = Math.floor(v);
+    const v = clamp(((y + 0.5) * step + dz - half - north) * height / (south - north) - 0.5, 0, height - 1), j = Math.floor(v);
     const upper = j * width, lower = Math.min(j + 1, height - 1) * width, blendY = v - j;
     for (let n = col; n < endCol; n++) {
       if (n >= skipFrom && n < skipTo && y >= skipFrom && y < skipTo) continue;
@@ -168,11 +168,12 @@ function paintPhoto(out, size, half, hidden, layer, clip) {
 }
 
 /** Aligned square photos for the scenery streamer, with the bound of each band in meters. */
-export async function regionPhotos(sources, frame, target) {
+export async function regionPhotos(sources, frame, target, detail) {
   const inputs = inFrame(sources, frame).filter(({ place }) => place.photos).reverse();
   if (!inputs.length) return null;
   const layers = [];
   for (const input of inputs) layers.push(...await photosOf(input));
+  if (detail) await downtownTiles(layers, detail);
   const radii = [0.24, 0.7, 1.05].map((ratio) => Math.max(1, Math.round(frame.reach * ratio)));
   const sizes = [2048, 4096, 3072];
   await mkdir(target, { recursive: true });
@@ -192,4 +193,21 @@ export async function regionPhotos(sources, frame, target) {
     ]);
   }
   return radii;
+}
+
+// Preserve the local near photos without building a multi-gigabyte raster of the whole region.
+async function downtownTiles(layers, detail) {
+  const stride = PHOTO_SIZE + 2 * PHOTO_PAD, half = DETAIL_GRID / 2;
+  const cell = n => clamp(Math.floor(n / PHOTO_SIZE) + half, 0, DETAIL_GRID - 1);
+  for (const { near, clipped: [w,n,e,s] } of layers) {
+    if (!near || e <= w || s <= n) continue;
+    for (let y = cell(n); y <= cell(s); y++) for (let x = cell(w); x <= cell(e); x++) {
+      const index = y * DETAIL_GRID + x;
+      if (detail.has(index)) continue;
+      const out = Buffer.alloc(stride * stride * 3, Buffer.from([58, 82, 88]));
+      const dx = (x - half + 0.5) * PHOTO_SIZE, dz = (y - half + 0.5) * PHOTO_SIZE;
+      for (const clip of [false, true]) for (const layer of layers) paintPhoto(out, stride, stride / 2, 0, layer, clip, dx, dz);
+      detail.set(index, await sharp(out, { raw: { width: stride, height: stride, channels: 3 } }).webp({ quality: 82 }).toBuffer());
+    }
+  }
 }

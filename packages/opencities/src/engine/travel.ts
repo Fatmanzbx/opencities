@@ -7,7 +7,21 @@ export function geographic([lat, lon]: Point, x: number, z: number): Point {
 
 /** Avoid the empty corners of the square enclosing a chain of cities. */
 export function coverageOf(boxes: Coverage) {
-  return (x: number, z: number) => boxes.some(([west, north, east, south]) => x >= west && x <= east && z >= north && z <= south);
+  const contains = (x: number, z: number) => boxes.some(([west, north, east, south]) => x >= west && x <= east && z >= north && z <= south);
+  // A street snap or a collision can put the player over an edge even while stopped.
+  function confine(at: { x: number; z: number }) {
+    if (contains(at.x, at.z)) return false;
+    let best = Infinity, x = at.x, z = at.z;
+    for (const [west, north, east, south] of boxes) {
+      const px = Math.max(west, Math.min(east, at.x)), pz = Math.max(north, Math.min(south, at.z));
+      const distance = (px - at.x) ** 2 + (pz - at.z) ** 2;
+      if (distance < best) { best = distance; x = px; z = pz; }
+    }
+    at.x = x;
+    at.z = z;
+    return true;
+  }
+  return { contains, confine };
 }
 
 /** Tunnel endpoints are [east, south, elevation] in local meters. Each level offsets the same grade. */

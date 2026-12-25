@@ -261,9 +261,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   let vehicle: { frame: VehicleFrame | null; remove: () => void } | null = null, loadingVehicle = false;
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
   const up = place.view?.lookUp ?? 40, park = place.kind === "park", clear = city.clear ?? CLEAR;
-  const covers = data.coverage && coverageOf(data.coverage);
+  const coverage = data.coverage && coverageOf(data.coverage);
   const home = homeOf(place);
   const startAt = initialPose ? viewOf(place, initialPose) : home;
+  coverage?.confine(startAt);
   const goal = { ...startAt }, cam = { ...startAt };
   let focusHeight = initialPose?.height;
 
@@ -900,6 +901,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
 
   return {
     place, facts, edits, sights: parkSights,
+    /** Save the map view independently of the nearest street or default walk. */
+    cameraPose(): CameraPose {
+      return { at: geographic(place.center, goal.x, goal.z), facing: -goal.angle * 180 / Math.PI, distance: goal.distance, rise: goal.rise, height: focusHeight };
+    },
     /** A geographic anchor for changing between a standalone map and a regional walk. */
     location() {
       const { x, z } = person?.at ?? goal;
@@ -1042,7 +1047,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         if (cancelled()) return null;
         const own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
         select(null);
-        const next = await explorer({ covers, tunnels: data.hills?.tunnels, city, renderer, solids: streaming ? [] : walls(), street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
+        const next = await explorer({ coverage, tunnels: data.hills?.tunnels, city, renderer, solids: streaming ? [] : walls(), street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
         if (cancelled()) { next?.leave(); return null; }
         if (!next) return null;
         person = next;

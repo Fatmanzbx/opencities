@@ -63,8 +63,8 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
     frame = requestAnimationFrame(draw);
     const w = canvas.clientWidth, h = canvas.clientHeight, ratio = Math.min(devicePixelRatio, 2);
     if (!w || !h) return;
-    // Walking on brings the map back to the person.
-    if (Math.hypot(person.at.x - px, person.at.z - pz) > 0.5) { px = person.at.x; pz = person.at.z; follow = true; }
+    // Keep both cities in view on an expanded regional map, even while moving.
+    if (Math.hypot(person.at.x - px, person.at.z - pz) > 0.5) { px = person.at.x; pz = person.at.z; follow = !labels || !cities.length; }
     if (follow && !fingers.size) { cx = person.at.x; cy = person.at.z; }
     const facing = person.facing(), state = [cx, cy, per, person.at.x, person.at.z, facing, w, h, labels].map((v) => (typeof v === "number" ? v.toFixed(2) : v)).join();
     const off = Math.max(Math.abs(cx - drawn.x) / per / w, Math.abs(cy - drawn.y) / per / h), resized = drawn.w !== w || drawn.h !== h;

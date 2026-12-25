@@ -185,6 +185,8 @@ Go to either city and choose **Roam around**. Expand the little map to see the o
 
 Each city keeps its own catalog page, edits, opening view and load policy. Opening the avatar picker loads the region. The build puts the sources in one coordinate system, including a shared elevation reference. Roads, collision decks and the height grid load up front for that trip. Building squares, nearby terrain meshes, trees and aerial imagery follow the same player. Changing cities during a trip never replaces the camera or the vehicle. Leaving Roam releases the regional view.
 
+Keep a landmark edit in its original city. If a neighboring survey contains the same OpenStreetMap building ID, the build reuses that edit unless the neighbor has its own. Credit stays with the original file. Check that tapping the building in Roam shows the right city's details and share link. Each downtown also gets tiles sampled at one meter per pixel from its own aerial photos. These use the same 16 texture slots as the wider bands.
+
 To connect two more places, add a file such as `regions/coast.json` with `{"cities":["xx/west","xx/east"]}`. Use real place IDs. No changes to the viewer or the standalone streaming list are needed.
 
 - Use neighboring cities on the same side of the road and in one time zone. Each city can belong to one region. The first supplies the style, driving side and time zone. Each source needs a usable map across the join. Keep the combined half-width and half-height within 16 km to fit the tree coordinates. This design is for compact regions.

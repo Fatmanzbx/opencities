@@ -4,7 +4,7 @@ import { coverageOf, geographic } from "../src/engine/travel.ts";
 import { flatten } from "../src/engine/data.ts";
 
 test("the player crosses overlapping maps in both directions and stays inside the surveyed area", () => {
-  const permits = coverageOf([[-500,-250,100,200],[-100,-20,400,100]]);
+  const { contains: permits } = coverageOf([[-500,-250,100,200],[-100,-20,400,100]]);
   for (let x=-490;x<=390;x+=5) assert.ok(permits(x,0));
   assert.ok(permits(0,-180));
   assert.ok(!permits(130,-180));
@@ -45,4 +45,17 @@ test("expanding the map fits both cities and the player on a phone", async () =>
     assert(Math.abs(p.x-x)/per<145);
     assert(Math.abs(p.z-z)/per<340);
   }
+});
+
+test("a spawn or collision beyond an irregular edge can move back into the survey", () => {
+  const coverage = coverageOf([[-500,-250,100,200],[-100,-20,400,100]]);
+  const player = {x:370,y:21,z:-180};
+  assert.ok(coverage.confine(player));
+  assert.deepEqual(player,{x:370,y:21,z:-20});
+  player.z += 1;
+  assert.equal(coverage.confine(player), false);
+  assert.equal(player.z, -19);
+  player.x = 401;
+  assert.ok(coverage.confine(player));
+  assert.equal(player.x, 400);
 });

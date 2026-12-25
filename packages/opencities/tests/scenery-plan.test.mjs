@@ -13,6 +13,6 @@ test("only a usable scenery plan replaces whole-place trees and photos", () => {
   for (const bad of [
     { made: "../old" }, { trees: [] }, { trees: null }, { trees: { "../other": 6 } },
     { trees: { tree_2_0: 7 } }, { trees: { tree_2_0: -6 } }, { trees: { tree_2_0: 6e6 } },
-    { photos: [8] }, { photos: [0, 4, 4] }, { photos: [2.5, 4, 4] }, { photos: [8, 8, 1000000] },
+    { detail: [-1] }, { detail: [16384] }, { detail: "bad" }, { photos: [8] }, { photos: [0, 4, 4] }, { photos: [2.5, 4, 4] }, { photos: [8, 8, 1000000] },
   ]) assert.equal(sceneryPlan({ ...plan, ...bad }, true), undefined);
 });

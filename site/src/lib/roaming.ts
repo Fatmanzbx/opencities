@@ -11,3 +11,15 @@ export function cityAt(places: Listed[], region: string, [lat, lon]: [number, nu
   }
   return best;
 }
+
+/** The first survey owns overlapping buildings, regardless of catalog sort or where a walk started. */
+export function buildingCity(members: Listed[], [lat, lon]: [number, number]) {
+  let owner: Listed | undefined;
+  for (const member of members) {
+    if (!member.survey) continue;
+    const [west, south, east, north] = member.survey.bounds;
+    if (lon >= west && lon <= east && lat >= south && lat <= north &&
+        member.survey.order < (owner?.survey?.order ?? Infinity)) owner = member;
+  }
+  return owner;
+}
