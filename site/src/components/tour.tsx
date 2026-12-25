@@ -27,7 +27,7 @@ function Onward({ place, stops, onAim, onBadge }: Omit<Shared, "aim">) {
   );
 }
 
-/** The five stops. Choosing one shows the way there, and only a click on the map checks it off. */
+/** The five stops. Choosing one shows the way there, and only getting there checks it off. */
 function Stops({ place, stops, aim, onAim }: Omit<Shared, "onBadge">) {
   const { t, language } = useText(), all = useProgress(), seen = seenOf(all, place, stops);
   return (
@@ -36,7 +36,7 @@ function Stops({ place, stops, aim, onAim }: Omit<Shared, "onBadge">) {
         const name = landmarkIn(s, language), been = seen.includes(s.id), flew = all[place]?.seen[s.id]?.flew;
         return (
           <li key={s.id}>
-            <button onClick={() => onAim(s)} onMouseDown={(e) => e.preventDefault()} aria-pressed={aim === s.id} title={t("tour.go", { name })} className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left leading-tight hover:bg-white/12 ${aim === s.id ? "bg-white/12" : ""}`}>
+            <button onClick={() => onAim(s)} onMouseDown={(e) => e.preventDefault()} aria-pressed={aim === s.id} title={t("tour.fly", { name })} className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left leading-tight hover:bg-white/12 ${aim === s.id ? "bg-white/12" : ""}`}>
               <Check n={i + 1} seen={been} />
               <span className="min-w-0 flex-1 font-medium wrap-anywhere">{name}{been && <span className="sr-only"> ({t("tour.checked", { name })})</span>}</span>
               {flew && <span className="flex shrink-0 -rotate-3 items-center gap-1 rounded border-2 border-current px-1.5 py-0.5 text-[12px] font-bold text-[#9cc9ee] uppercase">{t("tour.flew")}</span>}
@@ -48,35 +48,36 @@ function Stops({ place, stops, aim, onAim }: Omit<Shared, "onBadge">) {
   );
 }
 
-/** On the page of a landmark: how far the tour is, and where to go next. */
+/** On the page of a landmark: how far the tour is, and the way to fly there, or to the next one. */
 export function TourNext({ place, stops, id, onAim, onBadge }: Omit<Shared, "aim"> & { id: string }) {
-  const { t, language } = useText(), all = useProgress(), stop = stopOf(stops, id), seen = seenOf(all, place, stops).length, next = nextOf(all, place, stops, stop?.id);
+  const { t, language } = useText(), all = useProgress(), stop = stopOf(stops, id), seen = seenOf(all, place, stops).length, been = Boolean(stop && all[place]?.seen[stop.id]), next = nextOf(all, place, stops, stop?.id);
   if (!stop || !stops) return null;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line bg-surface p-3">
-      <Check n={stops.indexOf(stop) + 1} seen={Boolean(all[place]?.seen[stop.id])} />
+      <Check n={stops.indexOf(stop) + 1} seen={been} />
       <span className="flex-1 font-medium whitespace-nowrap">{t("tour.count", { seen, all: stops.length })}</span>
-      <button onClick={() => (next ? onAim(next) : onBadge())} className="min-h-11 rounded-lg bg-[#f3c56b] px-4 text-left leading-tight font-semibold text-black hover:brightness-105">{next ? t("tour.next", { name: landmarkIn(next, language) }) : t("tour.badge")}</button>
+      <button onClick={() => (!been ? onAim(stop) : next ? onAim(next) : onBadge())} className="min-h-11 rounded-lg bg-[#f3c56b] px-4 text-left leading-tight font-semibold text-black hover:brightness-105">{!been ? t("tour.there") : next ? t("tour.next", { name: landmarkIn(next, language) }) : t("tour.badge")}</button>
     </div>
   );
 }
 
-/** The tour over the map, while looking at it and while roaming. Roaming, it points the way to the stop someone chose. */
-export function TourButton({ city, roaming, opened, ...props }: Shared & { city: RefObject<CityView | null>; roaming: boolean; /** Someone followed a friend's badge, so the list is open when they arrive. */ opened?: boolean }) {
-  const { t, language } = useText(), { place, stops, aim } = props, all = useProgress(), seen = seenOf(all, place, stops).length, [open, setOpen] = useState(Boolean(opened)), box = useRef<HTMLDivElement>(null), arrow = useRef<SVGSVGElement>(null);
-  const [far, setFar] = useState<string | null>(null), goal = stops?.find((s) => s.id === aim), at = goal?.at?.join();
+/** The tour over the map. It starts someone roaming, and while they roam it lists the stops, points the way to the one they chose and can take them there. */
+export function TourButton({ city, roaming, onJump, from, ...props }: Shared & { city: RefObject<CityView | null>; roaming: boolean; onJump: (stop: Landmark) => void; /** Where someone started, which is already near. */ from?: string }) {
+  const { t, language } = useText(), { place, stops, aim } = props, all = useProgress(), seen = seenOf(all, place, stops).length, [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), arrow = useRef<SVGSVGElement>(null);
+  const [far, setFar] = useState<string | null>(null), [close, setClose] = useState(false), taken = useRef<string | null>(null), goal = stops?.find((s) => s.id === aim), at = goal?.at?.join();
   useEffect(() => {
     if (!roaming || !at) return setFar(null);
     const to = at.split(",").map(Number) as [number, number], look = () => {
       const way = city.current?.toward(to);
       if (!way) return setFar(null);
+      setClose(way.meters < (taken.current === at || from === at ? 2500 : 500));
       if (arrow.current) arrow.current.style.transform = `rotate(${way.turn}deg)`;
       setFar(way.meters < 1000 ? `${Math.max(10, Math.round(way.meters / 10) * 10)} m` : `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(way.meters / 1000)} km`);
     };
     look();
     const every = setInterval(look, 150);
     return () => clearInterval(every);
-  }, [roaming, at, city, language]);
+  }, [roaming, at, from, city, language]);
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
@@ -88,9 +89,13 @@ export function TourButton({ city, roaming, opened, ...props }: Shared & { city:
   if (!stops) return null;
   const says = seen ? t("tour.short", { seen, all: stops.length }) : t("tour.see");
   const said = goal && !all[place]?.seen[goal.id] ? landmarkIn(goal, language) : null;
+  // On the map itself the button is the way in, until there is nothing left to visit.
+  const next = nextOf(all, place, stops), press = () => (!roaming && next ? props.onAim(next) : setOpen(!open));
   return (
+    <>
+    {roaming && goal && said && far && !close && !open && <button onClick={() => { taken.current = at ?? null; setClose(true); onJump(goal); }} onMouseDown={(e) => e.preventDefault()} className="absolute top-47 left-42 z-10 min-h-11 rounded-lg bg-[#f3c56b] px-4 text-[15px] font-semibold text-black shadow-lg hover:brightness-105 landscape:max-lg:top-47 lg:top-30 lg:left-3">{t("tour.jump")}</button>}
     <div ref={box} className={`absolute z-20 ${roaming ? "top-17 left-42 landscape:max-lg:top-34 lg:left-3" : "top-14 left-3 lg:top-22"} ${open ? "z-40" : ""}`}>
-      <button onClick={() => setOpen(!open)} onMouseDown={(e) => e.preventDefault()} aria-expanded={open} aria-label={`${says}. ${t("tour.open", { seen, all: stops.length })}`} title={t("tour")} className="flex min-h-11 max-w-[calc(100vw-14rem)] items-center gap-2 glass rounded-lg px-3 text-left text-[15px] font-semibold lg:max-w-80">
+      <button onClick={press} onMouseDown={(e) => e.preventDefault()} aria-expanded={roaming || !next ? open : undefined} aria-label={`${says}. ${t("tour.open", { seen, all: stops.length })}`} title={t("tour")} className="flex min-h-11 max-w-[calc(100vw-14rem)] items-center gap-2 glass rounded-lg px-3 text-left text-[15px] font-semibold lg:max-w-80">
         {far && said
           ? <svg ref={arrow} className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="#f3c56b" aria-hidden><path d="M12 2 20 21 12 16.500 4 21Z" /></svg>
           : <svg className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="#f3c56b" aria-hidden><path d="M12 2.200 15 8.700 22 9.500 16.800 14.300 18.200 21.300 12 17.800 5.800 21.300 7.200 14.300 2 9.500 9 8.700Z" /></svg>}
@@ -105,17 +110,18 @@ export function TourButton({ city, roaming, opened, ...props }: Shared & { city:
         {seen === stops.length && <Link href={addressIn(language, "/passport")} className="mt-1 flex min-h-11 items-center justify-center rounded-lg px-4 font-medium hover:bg-white/12">{t("passport.see")}</Link>}
       </section>}
     </div>
+    </>
   );
 }
 
 /** Says that a landmark counted, and offers the next one right there. */
-export function Cheer({ text, half, next, roaming, onNext }: { roaming: boolean; text: string; /** Three of the five are done. */ half: boolean; next?: Landmark; onNext: (stop: Landmark) => void }) {
+export function Cheer({ text, half, next, onNext }: { text: string; /** Three of the five are done. */ half: boolean; next?: Landmark; onNext: (stop: Landmark) => void }) {
   const { t, language } = useText(), since = useRef(Infinity);
   useEffect(() => { since.current = performance.now(); }, [text]);
   return (
-    <div className={`${roaming ? "top-[18%] max-lg:top-[34%]" : "bottom-10 short:bottom-2"} pointer-events-none absolute inset-x-3 z-30 mx-auto flex w-fit max-w-[min(26rem,calc(100%-1.5rem))] flex-col items-center gap-2 rounded-2xl bg-[#1d6b4c] p-2 text-center font-semibold text-white shadow-lg`}>
+    <div className={`top-[18%] max-lg:top-[37%] pointer-events-none absolute inset-x-3 z-30 mx-auto flex w-fit max-w-[min(26rem,calc(100%-1.5rem))] flex-col items-center gap-2 rounded-2xl bg-[#1d6b4c] p-2 text-center font-semibold text-white shadow-lg`}>
       <p role="status" className="px-3 pt-0.5 leading-snug"><span aria-hidden>✓ </span>{text}{half && <span className="block">{t("tour.three")}</span>}</p>
-      {/* The button can appear right under the finger that visited the landmark, and that tap isn't meant for it. */}
+      {/* The button can appear right under a finger that is steering, and that tap isn't meant for it. */}
       {next && <button onClick={() => { if (performance.now() - since.current > 400) onNext(next); }} onMouseDown={(e) => e.preventDefault()} className="pointer-events-auto min-h-11 w-full rounded-xl bg-[#f3c56b] px-4 py-1.5 leading-tight text-black hover:brightness-105">{t("tour.next", { name: landmarkIn(next, language) })}</button>}
     </div>
   );

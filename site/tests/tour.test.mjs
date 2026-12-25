@@ -6,7 +6,7 @@ const STOPS = ["a", "b", "c", "d", "e"].map((id) => ({ id, name: id.toUpperCase(
 const go = (p, id, flew = false) => visit(p, "x/y", STOPS, id, flew);
 const box = (text = null) => ({ text, getItem() { return this.text; }, setItem(_, t) { this.text = t; } });
 
-test("A click checks off a landmark once", () => {
+test("A visit checks off a landmark once", () => {
   const one = go({}, "a");
   assert.equal(one.fresh, true);
   assert.equal(go(one.progress, "a").fresh, false);

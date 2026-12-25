@@ -232,7 +232,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 
 ## List its five landmarks
 
-Every city and park has a tour of its top five landmarks. People click each one on the map to check it off, and get a badge to share after the fifth. The list is in the place's own `place.json`, so **a pull request that adds a place must list exactly five**:
+Every city and park has a tour of its top five landmarks. People fly to each one with their avatar to check it off, and get a badge to share after the fifth. The list is in the place's own `place.json`, so **a pull request that adds a place must list exactly five**:
 
 ```json
 "landmarks": [
@@ -258,7 +258,7 @@ This shows two of Tokyo's five.
 
   Use one block for the deck and one for each tower, so the empty air between them isn't part of it. The pin stands over the middle of the first block. Use the bridge's own OpenStreetMap id, give it a `name` in `facts.json`, and put facts with sources in `buildings/<id>.json`, like a building's.
 - `npm run new` keeps the list, and the facts of a landmark with a `shape`, when you build the place again.
-- On the running site, take the whole tour: click all five and see the badge. Then name the five in the pull request.
+- On the running site, take the whole tour: press "Tour the top 5", fly to all five and see the badge. Getting near a landmark checks it off, and a click on the map only opens its page. Then name the five in the pull request.
 
 ## Improve the look
 
@@ -278,6 +278,15 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 - `node site/scripts/share.mjs ja` makes the picture that a shared link shows in that language. Run it for a new language, or after changing its name or tagline.
 - Each language gets its own addresses, such as `/zh` and `/zh/us/boston`, from its code in `LANGUAGES`.
 - Keep `{gaps}` and `<a>links</a>` as they are. Names of buildings are never translated, except a tour's five landmarks, in `landmarks` in `place.json`. Names of places are translated, in `names` in `place.json`, and `npm run new` fills them in from OpenStreetMap. Check them.
+
+## Test in the browser
+
+**Always test the site in Claude in Chrome, never in a hidden browser,** so the person you are helping can watch and step in.
+
+- Open the running site in a Chrome tab, then click, fly and take screenshots there. Test one page at a time, because several 3D maps at once overheat the computer.
+- Don't write scripts that start a headless browser, with Playwright or anything else, to try out a change.
+- If Claude in Chrome isn't connected, say so and ask your person to connect it. With another coding agent, use a browser window that your person can see.
+- The project's own commands, such as `npm run speed` and `site/scripts/shots.mjs`, may still start their own browser, because they measure and take pictures the same way every time.
 
 ## Before you open a pull request
 

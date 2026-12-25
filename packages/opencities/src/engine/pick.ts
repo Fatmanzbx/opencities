@@ -46,6 +46,9 @@ export const blocksOf = (landmarks: Pick<Landmark, "id" | "shape">[] = [], flat:
 /** Whether a spot on the ground, as x and y, is inside an outline. */
 export const holds = (ring: THREE.Vector2[], x: number, y: number) => ring.reduce((inside, a, i) => { const b = ring[(i + 1) % ring.length]; return a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x ? !inside : inside; }, false);
 
+/** How far a spot on the ground is from an outline, in meters, and 0 inside it. */
+export const apart = (ring: { x: number; y: number }[], x: number, y: number) => holds(ring as THREE.Vector2[], x, y) ? 0 : Math.min(...ring.map((a, i) => { const b = ring[(i + 1) % ring.length], dx = b.x - a.x, dy = b.y - a.y, k = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a.x + dx * k - x, a.y + dy * k - y); }));
+
 /** The first building a ray meets. With the ground, a building behind a hill doesn't count. */
 export function pick(ray: THREE.Ray, solids: Solid[], ground?: Ground): Solid | null {
   let best: Solid | null = null, near = Infinity;

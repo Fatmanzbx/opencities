@@ -29,7 +29,7 @@ export type StreetLoading = {
 };
 type Setting = { tunnels?: Tunnel[]; street?: StreetLoading; cancelled?: () => boolean; city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** The highest ground on the map, in meters. */ highest: number; /** People drive on the left here. */ left: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
 /** Where someone starts, in the scene's meters. */
-export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean; /** How far they look down at first. */ rise?: number };
+export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean; /** How far they look down at first. */ rise?: number; /** Starts hovering in the air at this height, instead of on the ground. */ high?: number };
 const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
 /** What someone is doing, for the buttons on the screen. */
 export type Doing = { driving: boolean; hovering: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean };
@@ -87,6 +87,15 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     street?.placed();
     return true;
   };
+  /** Keeps whoever just arrived in the air, facing one way. */
+  const aloft = (y: number, facing: number) => {
+    from = at.y;
+    at.y = Math.max(y, world.floor(at.x, 1e5, at.z) + 25);
+    yaw = facing; turn = yaw + Math.PI; pitch = -0.02; pace = onward = rising = 0; jumps = speed = 1;
+    drive.set(0, turn);
+    air = pack = soaring = high = true; diving = false;
+    say();
+  };
   const jump = () => {
     if (!ready()) return;
     if (!air) { from = at.y; jumps = 0; }
@@ -130,6 +139,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
   };
   if (!await go(start.x, start.z, start.exact)) { avatar.dispose(); return null; }
   pitch = start.rise ?? pitch;
+  if (start.high !== undefined) aloft(start.high, start.facing);
   avatar.group.position.copy(at);
   addTraveler(city.scene, avatar.group, avatar.jets);
   const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand, city.country);
@@ -155,6 +165,10 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     at, held, go,
     /** Walls and roofs changed, as when a building shows its detail. */
     resurface(next: Solid[]) { contact = next; walls.setSolids(next, roofsNear(city.pieces())); },
+    /** Turns to look one way. */
+    face(to: number) { yaw = to; if (!drive.along(turn)) turn = to + Math.PI; },
+    /** Goes to a spot in the air and hovers there. */
+    async soar(to: { x: number; z: number; high: number; facing: number }) { if (!await go(to.x, to.z, true)) return false; aloft(to.high, to.facing); return true; },
     /** Where the person looks: 0 is north, and it grows toward the west. */
     facing: () => yaw,
     /** A thumb stick, from -1 to 1 each way. */
@@ -217,7 +231,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
       say();
     },
     /** Tells someone each time driving or hovering starts or stops. */
-    watch(f: (d: Doing) => void) { tell = f; },
+    watch(f: (d: Doing) => void) { tell = f; say(); },
     /** The shop whose sign is at a spot on the screen, from -1 to 1 each way. */
     shop(x: number, y: number) {
       if (!shops || !lens) return null;

@@ -11,7 +11,7 @@ import { bringIn, cut, listed, turnOf, type Rows, type Spot, type Squares } from
 import type { Part } from "./parts.ts";
 import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Landmark, type Place, type Sight } from "./data.ts";
 import type { Time } from "./light.ts";
-import { blocksOf, holds, pick, shell, type Solid, solidsOf } from "./pick.ts";
+import { apart, blocksOf, holds, pick, shell, type Solid, solidsOf } from "./pick.ts";
 import { type Car, drivesLeft } from "./traffic.ts";
 import { STYLES } from "./styles.ts";
 import { streetDemand, streetKeys, streetReady, STREET_MARGIN } from "./explore/street-stream.ts";
@@ -20,6 +20,9 @@ import type { ShopFile } from "./explore/shops.ts";
 import type { SmallMap } from "./explore/map.ts";
 import { highestOf } from "./hills.ts";
 import { besides, type Neighbor } from "./beside.ts";
+
+/** How near someone roaming must come for a stop of the tour to count, in meters: from a building's walls, or from the spot itself in a park. */
+const THERE = { building: 150, peak: 900, fall: 400, camp: 400, icefall: 700 };
 
 export type Picked = { type: "building"; id: string; known: number; facts: Facts; edit?: Edits["buildings"][string]; at: [lat: number, lon: number] } | { type: "business"; business: Business } | { type: "sight"; id: string; sight: Sight };
 export type CameraPose = {
@@ -355,13 +358,13 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     return best;
   };
   /** The nearest direction that shows a landmark, turning and climbing only as far as the buildings around it ask for. */
-  const clearView = (id: string, mine: Solid[], c: THREE.Vector3, distance: number) => {
+  const clearView = (id: string, mine: Solid[], c: THREE.Vector3, distance: number, /** Looks from about level with it, starting from this direction. */ from?: number) => {
     // Only what stands between the landmark and the farthest place to look from can hide it.
     const nearby = new THREE.Box3().setFromCenterAndSize(c, new THREE.Vector3(distance * 2, 4000, distance * 2)), all = [...solids(), ...(streaming ? mapWalls() : walls())].filter((o) => o.box.intersectsBox(nearby)), spots = [...mine].sort((a, b) => b.high - a.high).slice(0, 5).flatMap((o) => { const m = o.box.getCenter(new THREE.Vector3()); return [0.3, 0.6, 0.95].map((k) => new THREE.Vector3(m.x, o.low + (o.high - o.low) * k, m.z)); });
-    const first = Math.min(1, Math.max(0.25, goal.rise)), ray = new THREE.Ray();
-    let best = { angle: goal.angle, rise: first }, score = -Infinity;
-    for (const rise of [first, 0.6, 0.95].filter((r, i) => !i || r > first)) for (const turn of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]) {
-      const angle = goal.angle + (turn * Math.PI) / 6, across = Math.cos(rise) * distance, eye = new THREE.Vector3(c.x + Math.sin(angle) * across, c.y + Math.sin(rise) * distance, c.z + Math.cos(angle) * across);
+    const start = from ?? goal.angle, first = from === undefined ? Math.min(1, Math.max(0.25, goal.rise)) : 0.25, ray = new THREE.Ray();
+    let best = { angle: start, rise: first }, score = -Infinity;
+    for (const rise of [first, 0.6, 0.95].filter((r, i) => !i || (r > first && from === undefined))) for (const turn of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]) {
+      const angle = start + (turn * Math.PI) / 6, across = Math.cos(rise) * distance, eye = new THREE.Vector3(c.x + Math.sin(angle) * across, c.y + Math.sin(rise) * distance, c.z + Math.cos(angle) * across);
       eye.y = Math.max(eye.y, city.ground(eye.x, eye.z) + 25);
       const seen = spots.filter((to) => { ray.origin.copy(eye); ray.direction.copy(to).sub(eye).normalize(); return pick(ray, all, city.ground)?.id === id; }).length / spots.length, s = seen - Math.abs(turn) * 0.04 - (rise - first) * 0.3;
       if (s > score) [best, score] = [{ angle, rise }, s];
@@ -370,6 +373,27 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     }
     return best;
   };
+  /** The buildings of a stop. They are looked for again until the map has them. */
+  const parts = new Map<string, Solid[]>(), partsOf = (stop: Landmark) => { let mine = parts.get(stop.id); if (!mine?.length) parts.set(stop.id, (mine = parkSights[stop.id] ? [] : solids().filter((o) => o.id === stop.id || stop.also?.includes(o.id)))); return mine; };
+  /** Where to be let down for a stop: in the air, a short flight away, with a clear view of it. */
+  const approach = (stop: Landmark) => {
+    const s = parkSights[stop.id], spot = s?.at ?? stop.at;
+    if (!spot) return null;
+    const [x, y] = flat(spot), mine = partsOf(stop), box = mine.reduce((o, m) => o.union(m.box), new THREE.Box3()), c = mine.length ? box.getCenter(new THREE.Vector3()) : new THREE.Vector3(x / 2, city.ground(x / 2, -y / 2), -y / 2);
+    const size = mine.length ? box.getSize(new THREE.Vector3()) : new THREE.Vector3(), far = s ? THERE[s.kind] * 2.2 : THERE.building + Math.hypot(size.x, size.z) / 2 + Math.max(230, size.y * 0.9);
+    const came = person && Math.hypot(person.at.x - c.x, person.at.z - c.z) > 1 ? Math.atan2(person.at.x - c.x, person.at.z - c.z) : goal.angle;
+    let angle = s ? facing(c.x, c.z, far) : clearView(stop.id, mine, c, far, came).angle;
+    const past = (a: number) => Math.max(Math.abs(c.x + Math.sin(a) * far), Math.abs(c.z + Math.cos(a) * far)) - place.reach;
+    if (past(angle) > 0) angle = [1, -1, 2, -2, 3].map((k) => angle + (k * Math.PI) / 3).reduce((a, b) => (past(b) < past(a) ? b : a), angle);
+    const px = c.x + Math.sin(angle) * far, pz = c.z + Math.cos(angle) * far, top = mine.length ? box.max.y - size.y * 0.35 : c.y + (s?.kind === "peak" ? 60 : 40);
+    // High enough to fly straight there, over whatever stands in between.
+    const way = new THREE.Box3(new THREE.Vector3(Math.min(px, c.x) - 15, -1e4, Math.min(pz, c.z) - 15), new THREE.Vector3(Math.max(px, c.x) + 15, 1e4, Math.max(pz, c.z) + 15)), between = [...solids(), ...(streaming ? mapWalls() : walls())].filter((o) => !mine.some((m) => m.id === o.id) && o.box.intersectsBox(way));
+    let clear = city.ground(px, pz) + 60;
+    for (let k = 0; k < 1 && between.length; k += 15 / far) { const wx = px + (c.x - px) * k, wz = pz + (c.z - pz) * k; for (const o of between) if (o.high + 15 > clear && apart(o.ring, wx, -wz) < 12) clear = o.high + 15; }
+    return { x: px, z: pz, facing: angle, high: Math.max(top, clear) };
+  };
+  /** Where someone was last looked for, and where they were before they set off. */
+  let steps: { who: unknown; at: THREE.Vector3; from: THREE.Vector3; off: boolean } | null = null;
   let lit: Tag | null = null;
   /** Shows a sight's name as chosen, or none. */
   const light = (t: Tag | null) => {
@@ -1137,6 +1161,39 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       framed = { aloft: (c.y - level(c.x, c.z, near)) / near, distance: far };
       nudge();
     },
+    /** Takes the person roaming to a stop of the tour. They land in the air a short flight away, so they still arrive by themselves. */
+    async fly(stop: Landmark) {
+      const who = person, to = who && !gone() ? approach(stop) : null;
+      if (!who || !to || !await who.soar(to) || person !== who || gone()) return false;
+      if (!still) view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
+      wake();
+      return true;
+    },
+    /** Turns the person roaming toward a stop, so flying straight on gets there. */
+    face(stop: Landmark) {
+      const spot = parkSights[stop.id]?.at ?? stop.at;
+      if (!person || !spot || gone()) return;
+      const [x, y] = flat(spot);
+      person.face(Math.atan2(person.at.x - x / 2, person.at.z + y / 2));
+      wake();
+    },
+    /** The stops that the person roaming has reached, which can be two next to each other. Only moving there counts, not appearing beside them. */
+    reached(stops: Landmark[]) {
+      if (!person || gone()) { steps = null; return []; }
+      const p = person.at;
+      // Nobody moves this far between two looks, so the map took them there.
+      if (steps?.who !== person || steps.at.distanceTo(p) > 120) steps = { who: person, at: p.clone(), from: p.clone(), off: false };
+      steps.at.copy(p);
+      steps.off ||= steps.from.distanceTo(p) > 40;
+      if (!steps.off) return [];
+      return stops.filter((stop) => {
+        const s = parkSights[stop.id], spot = s?.at ?? stop.at, mine = partsOf(stop);
+        if (mine.length) return p.y < Math.max(...mine.map((o) => o.high)) + 300 && mine.some((o) => apart(o.ring, p.x, -p.z) < THERE.building);
+        if (!spot) return false;
+        const [x, y] = flat(spot);
+        return Math.hypot(x / 2 - p.x, -y / 2 - p.z, city.ground(x / 2, -y / 2) - p.y) < (s ? THERE[s.kind] : THERE.building * 2);
+      });
+    },
     /** How far a spot is from the person roaming, in meters, and how far to turn for it, in degrees clockwise. */
     toward(at: [lat: number, lon: number]) {
       if (!person || gone()) return null;
@@ -1224,8 +1281,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         if (rendererClosing) disposeRenderer();
       }
     },
-    /** Puts a person in the city, on the street nearest to a spot, to the place's own starting spot, or to the middle of the view if someone has moved it. Facing is a compass direction in degrees. */
-    async explore(folder: string, avatar: string, at?: [lat: number, lon: number], facing = 0) {
+    /** Puts a person in the city, on the street nearest to a spot, to the place's own starting spot, or to the middle of the view if someone has moved it. Facing is a compass direction in degrees. With a stop of the tour, they start in the air a short flight from it. */
+    async explore(folder: string, avatar: string, at?: [lat: number, lon: number], facing = 0, stop?: Landmark) {
       if (person || enteringStreet || vehicle || loadingVehicle || gone()) return null;
       const request = ++entering, cancelled = () => gone() || entering !== request;
       enteringStreet = true;
@@ -1234,7 +1291,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         if (cancelled()) return null;
         const own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
         select(null);
-        const next = await explorer({ tunnels: data.hills?.tunnels, city, renderer, solids: streaming ? [] : walls(), street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
+        const high = stop && approach(stop);
+        const next = await explorer({ tunnels: data.hills?.tunnels, city, renderer, solids: streaming ? [] : walls(), street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, high ? { ...high, exact: true } : spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
         if (cancelled()) { next?.leave(); return null; }
         if (!next) return null;
         person = next;
