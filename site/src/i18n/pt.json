@@ -59,6 +59,7 @@
   "tour.five": "Os cinco principais pontos turísticos",
   "tour.take": "Fazer o tour",
   "tour.see": "Tour pelos 5 principais",
+  "tour.see.long": "Tour pelos 5 principais pontos turísticos",
   "tour.short": "Tour {seen}/{all}",
   "tour.start": "Começar por {name}",
   "tour.three": "Três já foram, faltam dois",

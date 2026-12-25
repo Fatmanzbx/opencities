@@ -59,6 +59,7 @@
   "tour.five": "五大地标",
   "tour.take": "开始游览",
   "tour.see": "游览五大地标",
+  "tour.see.long": "游览五大著名地标",
   "tour.short": "游览 {seen}/{all}",
   "tour.start": "从{name}开始",
   "tour.three": "已完成三个，还剩两个",

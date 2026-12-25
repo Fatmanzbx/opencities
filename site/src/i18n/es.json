@@ -59,6 +59,7 @@
   "tour.five": "Los cinco lugares emblemáticos",
   "tour.take": "Hacer la ruta",
   "tour.see": "Recorre los 5 imprescindibles",
+  "tour.see.long": "Recorre los 5 lugares imprescindibles",
   "tour.short": "Ruta {seen}/{all}",
   "tour.start": "Empezar por {name}",
   "tour.three": "Van tres, faltan dos",

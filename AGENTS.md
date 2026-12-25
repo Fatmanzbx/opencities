@@ -260,7 +260,7 @@ This shows two of Tokyo's five.
 
   Use one block for the deck and one for each tower, so the empty air between them isn't part of it. The pin stands over the middle of the first block. Use the bridge's own OpenStreetMap id, give it a `name` in `facts.json`, and put facts with sources in `buildings/<id>.json`, like a building's.
 - `npm run new` keeps the list, and the facts of a landmark with a `shape`, when you build the place again.
-- On the running site, take the whole tour: press "Tour the top 5", fly to all five and see the badge. Your avatar flies there by itself when you choose a landmark, and getting near checks it off. On the ordinary map, a click only opens its page. Then name the five in the pull request.
+- On the running site, take the whole tour: press "Tour the top 5 landmarks", fly to all five and see the badge. Your avatar flies there by itself when you choose a landmark, and getting near checks it off. On the ordinary map, a click only opens its page. Then name the five in the pull request.
 
 ## Improve the look
 

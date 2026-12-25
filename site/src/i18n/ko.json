@@ -59,6 +59,7 @@
   "tour.five": "5대 명소",
   "tour.take": "투어 시작하기",
   "tour.see": "5대 명소 투어",
+  "tour.see.long": "5대 명소 둘러보기 투어",
   "tour.short": "투어 {seen}/{all}",
   "tour.start": "첫 번째: {name}",
   "tour.three": "세 곳 완료, 두 곳 남음",

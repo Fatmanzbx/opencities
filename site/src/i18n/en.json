@@ -59,6 +59,7 @@
   "tour.five": "The top five landmarks",
   "tour.take": "Take the tour",
   "tour.see": "Tour the top 5",
+  "tour.see.long": "Tour the top 5 landmarks",
   "tour.short": "Tour {seen}/{all}",
   "tour.start": "Start with {name}",
   "tour.three": "Three down, two to go",

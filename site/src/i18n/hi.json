@@ -59,6 +59,7 @@
   "tour.five": "पाँच सबसे प्रसिद्ध स्थल",
   "tour.take": "सैर शुरू करें",
   "tour.see": "टॉप 5 की सैर",
+  "tour.see.long": "टॉप 5 प्रसिद्ध स्थलों की सैर",
   "tour.short": "सैर {seen}/{all}",
   "tour.start": "{name} से शुरू करें",
   "tour.three": "तीन हो गए, दो बाकी",
