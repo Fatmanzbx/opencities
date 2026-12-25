@@ -37,8 +37,20 @@
       "region": "리오네그로주"
     },
     "hi": {
-      "name": "San Carlos de Bariloche",
+      "name": "बारिलोचे",
       "region": "रियो नेग्रो प्रान्त, अर्जेन्टीना"
+    },
+    "pl": {
+      "name": "Bariloche",
+      "region": "Río Negro"
+    },
+    "ru": {
+      "name": "Сан-Карлос-де-Барилоче",
+      "region": "Рио-Негро"
+    },
+    "he": {
+      "name": "ברילוצ'ה",
+      "region": "ריו נגרו"
     }
   },
   "kind": "city",
@@ -138,7 +150,10 @@
         "pt": "Centro Cívico",
         "it": "Centro Cívico",
         "ko": "센트로 시비코",
-        "hi": "सेंट्रो सिविको"
+        "hi": "सेंट्रो सिविको",
+        "pl": "Centro Cívico",
+        "ru": "Сентро-Сивико",
+        "he": "סנטרו סיוויקו"
       }
     },
     {
@@ -154,7 +169,10 @@
         "pt": "Catedral de Bariloche",
         "it": "Cattedrale di Bariloche",
         "ko": "바릴로체 대성당",
-        "hi": "बारिलोचे कैथेड्रल"
+        "hi": "बारिलोचे कैथेड्रल",
+        "pl": "Katedra w Bariloche",
+        "ru": "Собор Барилоче",
+        "he": "קתדרלת ברילוצ'ה"
       }
     },
     {
@@ -170,7 +188,10 @@
         "pt": "Cerro Otto",
         "it": "Cerro Otto",
         "ko": "세로 오토",
-        "hi": "सेरो ओटो"
+        "hi": "सेरो ओटो",
+        "pl": "Cerro Otto",
+        "ru": "Серро-Отто",
+        "he": "סרו אוטו"
       },
       "also": [
         "w304391117"
@@ -188,7 +209,10 @@
         "pt": "Museu do Chocolate",
         "it": "Museo del cioccolato",
         "ko": "초콜릿 박물관",
-        "hi": "चॉकलेट संग्रहालय"
+        "hi": "चॉकलेट संग्रहालय",
+        "pl": "Muzeum Czekolady",
+        "ru": "Музей шоколада",
+        "he": "מוזיאון השוקולד"
       }
     },
     {
@@ -203,7 +227,10 @@
         "pt": "Estação ferroviária de Bariloche",
         "it": "Stazione di Bariloche",
         "ko": "바릴로체역",
-        "hi": "बारिलोचे रेलवे स्टेशन"
+        "hi": "बारिलोचे रेलवे स्टेशन",
+        "pl": "Dworzec kolejowy w Bariloche",
+        "ru": "Вокзал Барилоче",
+        "he": "תחנת הרכבת ברילוצ'ה"
       }
     }
   ]

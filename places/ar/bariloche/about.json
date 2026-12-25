@@ -1,8 +1,4 @@
 {"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"2026-12-25",
-"names":{
-"Q186363":{"en":"Gothic Revival","zh":"哥德复兴式建筑","es":"arquitectura neogótica","fr":"style néogothique","ja":"ゴシック・リヴァイヴァル建築","de":"Neogotik","pt":"neogótico","it":"architettura neogotica","ko":"고딕 리바이벌 건축"},
-"Q4714498":{"en":"Alejandro Bustillo","zh":"亞歷杭德羅·布斯蒂洛"}
-},
 "buildings":{
 "r15518671":{"address":"420 Ada María Elflein"},
 "r15518672":{"address":"554 Ada María Elflein"},
@@ -199,7 +195,7 @@
 "w825488464":{"address":"234 Doctor John O'Connor"},
 "w825488465":{"address":"280 Doctor John O'Connor"},
 "w825488469":{"address":"730/750 Avenida Perito Moreno"},
-"w826334638":{"address":"500 Vicealmirante O'Connor","architect":["Q4714498"],"style":["Q186363"]},
+"w826334638":{"address":"500 Vicealmirante O'Connor"},
 "w826352079":{"address":"85 Clemente Onelli"},
 "w826352085":{"address":"824 Vice Almirante O'Connor"},
 "w826352086":{"address":"820 Vicealmirante O'Connor"},
