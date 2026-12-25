@@ -9,6 +9,7 @@ import { area, project } from "../../packages/opencities/src/builder/geo.mjs";
 import { piecesOf } from "../../packages/opencities/src/builder/about.mjs";
 import { STREAMED } from "../../packages/opencities/src/streamed.mjs";
 import { PHOTO_BANDS } from "../../packages/opencities/src/engine/scenery-format.mjs";
+import { shareDecks } from "./shared-decks.mjs";
 import { prepareScenery } from "./scenery.mjs";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), ".."), root = join(site, ".."), from = join(root, "places");
@@ -50,8 +51,8 @@ if (preview) for (const file of [join(example, "index.html"), join(example, "tri
 rmSync(preview ? output : to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
 // The viewer's own code divides a map into squares, so the site and the viewer always agree.
-const { outputFiles: [engine] } = await build({ stdin: { contents: 'export { cut } from "./squares.ts"; export { applyEdits, howKnown } from "./data.ts"; export { STYLES } from "./styles.ts";', resolveDir: join(site, "../packages/opencities/src/engine"), loader: "ts" }, bundle: true, format: "esm", platform: "node", write: false });
-const { cut, applyEdits, howKnown, STYLES } = await import(`data:text/javascript;base64,${Buffer.from(engine.contents).toString("base64")}`);
+const { outputFiles: [engine] } = await build({ stdin: { contents: 'export { cut } from "./squares.ts"; export { applyEdits, howKnown, flatten } from "./data.ts"; export { STYLES } from "./styles.ts";', resolveDir: join(site, "../packages/opencities/src/engine"), loader: "ts" }, bundle: true, format: "esm", platform: "node", write: false });
+const { cut, applyEdits, howKnown, flatten, STYLES } = await import(`data:text/javascript;base64,${Buffer.from(engine.contents).toString("base64")}`);
 const integrity = (data) => `sha256-${createHash("sha256").update(data).digest("base64")}`;
 const list = [], credits = {}, works = {};
 // GitHub usernames ignore capitals, so the same person always lands on one line.
@@ -61,6 +62,10 @@ const shaped = source.filter(([, folder]) => existsSync(join(folder, "place.json
   const { center, reach } = json(join(folder, "place.json")), dir = join(folder, "buildings");
   return { id, center, reach, buildings: existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => json(join(dir, f))) : [] };
 });
+const spans = json(join(root, "examples/shared-decks.json"));
+for (const { places } of spans) {
+  if (!Array.isArray(places) || places.length !== 2 || places[0] === places[1] || (!preview && places.some((id) => !shaped.some((s) => s.id === id)))) throw new Error(`Invalid shared deck pair: ${places}`);
+}
 const touch = (a, b) => { const both = (a.reach + b.reach) / 111320; return Math.abs(a.center[0] - b.center[0]) < both && Math.abs(a.center[1] - b.center[1]) * Math.cos(a.center[0] * Math.PI / 180) < both; };
 for (const [id, folder] of source) {
   // A place that is still being built has no place.json yet.
@@ -73,7 +78,10 @@ for (const [id, folder] of source) {
   // What each contributed file is called, so a pull request's certificate can name what it changed.
   for (const kind of ["buildings", "bridges", "businesses", "models"]) if (existsSync(join(folder, kind))) for (const f of readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json"))) { const x = json(join(folder, kind, f)); works[`${place.id}/${kind}/${f.slice(0, -5)}`] = { name: x.name, id: kind === "models" ? x.building : x.id ?? f, size: x.faces?.reduce((n, q) => n + q.length, 0) ?? x.sections?.length ?? 0 }; }
   const edits = { buildings: Object.fromEntries(read("buildings").map((b) => [b.id, b])), businesses: read("businesses") };
-  const own = Object.keys(edits.buildings).length, scene = readFileSync(join(folder, "scene.json")), data = JSON.parse(scene.toString("utf8"));
+  const own = Object.keys(edits.buildings).length, raw = readFileSync(join(folder, "scene.json")), data = JSON.parse(raw.toString("utf8"));
+  // Draw and drive on the same road in both the squares and the whole-map fallback.
+  const scene = shareDecks(id, data, flatten(place.center), spans) ? JSON.stringify(data) : raw;
+  if (scene !== raw) writeFileSync(join(target, "scene.json"), scene);
   const near = shaped.filter((s) => s.id !== id && s.buildings.length && touch(s, place)).flatMap((s) => s.buildings);
   if (near.length) {
     const here = new Set([...data.buildings.map((b) => b[0]), ...(data.parts ?? []).map((p) => p[9])]);

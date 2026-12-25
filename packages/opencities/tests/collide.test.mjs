@@ -69,3 +69,12 @@ test("roofs are only worked out around a person, and give the same height", () =
   // Between the pieces nothing is drawn, so the recorded height counts.
   assert.equal(roof(solid, 45, 10), 60);
 });
+
+test("a joint on a slope follows the road instead of holding the car up until the end of its radius", () => {
+  const road = [20, -80, 0, 16, 0, 0, 20, 80, 0, 24];
+  const world = worldOf([], () => 0, [road]);
+  for (let x = -15; x <= 15; x++) assert.ok(Math.abs(world.floor(x, 11, 2) - (10 + x / 20)) < 1e-9, `at ${x} m`);
+  assert.equal(world.floor(-42, 8, 0), 8); // still joins the next road
+  const corner = worldOf([], () => 0, [[10, -40, 0, 18, 0, 0, 20, 0, 40, 22]]);
+  assert.equal(corner.floor(2, 10, 2), 10); // outside of a bend
+});

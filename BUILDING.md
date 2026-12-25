@@ -213,6 +213,16 @@ In December 2026, nobody could drag the map from Philadelphia to Camden, though 
 5. When someone says it doesn't work, first do exactly what they did, in their browser if you can. Ask whether they were on the ordinary map or roaming.
 6. Never let browsers keep a file for long if it lists other files or places. Only files named after their content, such as those in `squares/`, can be kept for good.
 
+### One bridge on two maps
+
+On the Bay Bridge, the car dropped about a meter and a half when the map changed. The route and the deck number were right. The two maps had estimated different heights for the same road. Moving the border helped at one spot but left different slopes on either side.
+
+For a straight stretch that crosses a map edge, add a row to `examples/shared-decks.json`. Give `places` the two map IDs (two cities, or a city and a joining road). Give `from` and `to` as [latitude, longitude, meters above sea level]. Use the existing surveys to choose a common grade. Put both ends inside one continuous road on each map, with room for the car to cross at speed in either direction. Give stacked decks and separate carriageways their own rows. Leave the generated scenes alone.
+
+The build looks for a single road within 2 m sideways and 4 m vertically on each map. It refuses bends outside that range, ambiguous matches and grades over 10% on the new stretch or either join. Check the road again if either survey changes. The same points go into the map squares and the whole map, so the drawn surface and the wheels agree.
+
+Add a route in `site/scripts/check-travel.mjs` and drive both ways. Check the height, speed and deck at each change and the slope in the frames on both sides. A return trip along the same line can miss a different road overhead.
+
 **Still open:** the water changes shade a little at a border, because the cities use different aerial photos. While someone crosses, both maps are open twice for a moment, which hasn't been tried on a real phone.
 
 #### What loads

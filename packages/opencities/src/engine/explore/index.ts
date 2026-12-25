@@ -199,7 +199,12 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
       drive.set(p.ahead, turn);
       // The same bridge can be a few meters higher or lower on the next map, so they stay on the same deck.
       const decks = p.deck ? world.levels(p.x, p.z) : [];
-      if (p.deck && decks.length) at.y = decks.length === p.deck.of ? decks[p.deck.level] : decks.reduce((a, b) => (Math.abs(b - p.y) < Math.abs(a - p.y) ? b : a));
+      if (p.deck && decks.length) {
+        const road = decks.length === p.deck.of ? decks[p.deck.level] : decks.reduce((a, b) => (Math.abs(b - p.y) < Math.abs(a - p.y) ? b : a));
+        // Maps project longitude at different latitudes. Keep the exact height
+        // when they agree to a tenth of a millimeter on the same slope.
+        at.y = Math.abs(road - p.y) < 0.0001 ? p.y : road;
+      }
       // The two maps can differ a little, and nobody may arrive inside a wall.
       if (driving) drive.settle(at, turn); else world.push(at, RADIUS, TALL);
       say();
