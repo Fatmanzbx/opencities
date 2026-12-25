@@ -223,7 +223,9 @@ The build looks for a single road within 2 m sideways and 4 m vertically on each
 
 Add a route in `site/scripts/check-travel.mjs` and drive both ways. Check the height, speed and deck at each change and the slope in the frames on both sides. A return trip along the same line can miss a different road overhead.
 
-**Still open:** the water changes shade a little at a border, because the cities use different aerial photos. While someone crosses, both maps are open twice for a moment, which hasn't been tried on a real phone.
+Watch the drive from behind the car as well. The scenery can change hands before the player does. Clipping the car along with the road once hid it for three seconds on the way into Philadelphia. The viewer now keeps the player in view, lines up the scenery by latitude and longitude, and draws the next frame before showing it at full opacity. Try looking back and turning around. Check that traffic on the same road keeps moving.
+
+**Still open:** the water changes shade a little at a border, because the cities use different aerial photos. Each view can keep the other side of the crossing in memory for a return trip. This hasn't been tried on a real phone.
 
 #### What loads
 

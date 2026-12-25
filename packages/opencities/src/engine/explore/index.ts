@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CLEARANCE, type Tunnel, tunnelAt, tunnelLevel, WALL_HALF } from "../tunnel.ts";
+import { addTraveler } from "../beside.ts";
 import type { buildCity } from "../build.ts";
 import type { Deck } from "../hills.ts";
 import { pick, type Solid } from "../pick.ts";
@@ -130,7 +131,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
   if (!await go(start.x, start.z, start.exact)) { avatar.dispose(); return null; }
   pitch = start.rise ?? pitch;
   avatar.group.position.copy(at);
-  city.scene.add(avatar.group, avatar.jets);
+  addTraveler(city.scene, avatar.group, avatar.jets);
   const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand, city.country);
   const who: Body[] = [];
   // Traffic follows the same lights that people see.
@@ -140,6 +141,10 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
   // Signs go up when the list arrives. Without it, the streets work as before.
   void file.then((f) => { if (f && !closed()) shops = shopsOf(city.scene, walls, net, f, spot, surface, city.closeUp.small); });
   const caster = new THREE.Raycaster();
+  const poseCar = (dt: number, floor: number, hovering: boolean, boost: boolean, wheel: number) => {
+    const ground = (o: number) => world.floor(at.x + Math.sin(turn) * o, at.y, at.z + Math.cos(turn) * o), rise = ground(1.4) - ground(-1.4);
+    car!.pose(dt, { x: at.x, y: at.y, z: at.z, heading: turn, speed: drive.along(turn), wheel: wheel, slope: Math.abs(rise) > 1.6 ? 0 : Math.atan(rise / 2.8), high: at.y - floor, air, hovering, boost, rising });
+  };
   const poseAvatar = (dt: number) => {
     if (driving && car!.seat) { car!.seat.getWorldPosition(avatar.group.position); car!.seat.getWorldQuaternion(avatar.group.quaternion); }
     else { avatar.group.position.copy(at); avatar.group.rotation.set(0, turn, 0); }
@@ -170,7 +175,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
           if (turn !== asked || closed()) return made.dispose();
           car?.dispose();
           car = made; ride = way; coat = paint;
-          city.scene.add(car.group, car.jets);
+          addTraveler(city.scene, car.group, car.jets);
         }
         carry = false;
         now = way;
@@ -227,7 +232,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
       things.drive(city.cars.filter((c) => Math.abs(c.x - at.x) < 14 && Math.abs(c.z - at.z) < 14));
       const ahead = Number(held.has("up")) - Number(held.has("down")) + forward, side = Number(held.has("right")) - Number(held.has("left")) + sideways, hovering = air && pack && rising < 3 && (soaring || at.y - world.floor(at.x, at.y, at.z) > 4), going = !hovering && !driving && Math.hypot(ahead, side) > 0.15, fast = (held.has("fast") && !diving) || Math.hypot(sideways, forward) > 0.92 ? RUN : WALK;
       let floor = at.y;
-      if (safe) {
+      if (safe && dt > 0) {
         // A ride that a wall has stopped builds up its speed again.
         onward = heldFor(driving && !hovering && drive.along(turn) < 5 ? Math.min(onward, 0.5) : onward, ahead > 0.5, dt);
         const rush = rushOf(onward), run = fast * (1 + (ON_FOOT - 1) * rush);
@@ -271,8 +276,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
         const up = air && (high || at.y - floor > 8);
         if (up !== high || (diving && !air)) { high = up; diving &&= air; say(); }
         if (driving) {
-          const ground = (o: number) => world.floor(at.x + Math.sin(turn) * o, at.y, at.z + Math.cos(turn) * o), rise = ground(1.4) - ground(-1.4);
-          car!.pose(dt, { x: at.x, y: at.y, z: at.z, heading: turn, speed: drive.along(turn), wheel: hovering ? -side * 0.4 : drive.wheel, slope: Math.abs(rise) > 1.6 ? 0 : Math.atan(rise / 2.8), high: at.y - floor, air, hovering, boost, rising });
+          poseCar(dt, floor, hovering, boost, hovering ? -side * 0.4 : drive.wheel);
           // The view swings behind the car, unless someone has just looked around.
           alone = Math.max(0, alone - dt);
           if (!hovering && !alone && drive.along(turn) > 3) { const off = turn - Math.PI - yaw; yaw += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 3.5); }
@@ -286,7 +290,12 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
         // A car that comes too close pushes, and nobody stands inside one.
         if (!going && !driving) world.push(at, RADIUS, TALL);
         else if (driving && Math.abs(drive.along(turn)) < 0.5) drive.settle(at, turn);
-      } else poseAvatar(0);
+      } else {
+        // A newly transferred frame must place the ride without simulating
+        // another collision or a step down onto the receiving deck.
+        if (driving) poseCar(0, drive.floor(at, turn), hovering, false, drive.wheel);
+        poseAvatar(0);
+      }
       streets.follow(at.x, at.z);
       posts.follow(at.x, at.z, dt);
       shops?.follow(renderer, at.x, at.z, street ? contact : undefined);

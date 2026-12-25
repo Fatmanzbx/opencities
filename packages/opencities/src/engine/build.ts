@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { type Car, clearAhead, joined, lanesOf, moveCars, type Road, type Rules } from "./traffic.ts";
+import { type Car, clearAhead, copyTraffic, joined, lanesOf, moveCars, type Road, type Rules } from "./traffic.ts";
 import { buildLight, type Time } from "./light.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { compact, cornersOf, letGo } from "./corners.ts";
@@ -572,6 +572,13 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     streets: () => [...streets, ...data.roads.filter((r) => !busy(r))],
     /** Where each car is while someone roams, and which way it goes. */
     cars: solid,
+    trafficState: cars,
+    /** Match the last picture of this map, including which cars can be bumped into. */
+    resumeTraffic(previous: Car[]) {
+      if (!copyTraffic(cars, previous)) return;
+      if (rules) lanes = lanesOf(cars);
+      drive(0);
+    },
     /** The trees, once they have loaded. */
     trees: detail.trees,
     streamTrees: Boolean(extras.scenery),

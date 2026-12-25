@@ -53,11 +53,16 @@ async function cross({ name, areas: expected, path, span, mode, border, upper })
       walker.hover();
       for (let i = 0; i < 6; i++) walker.jump();
     }
-    const trip = window.trip = { crossed: [from], progress: 0, low: Infinity, jump: 0, rise: 0, shift: 0, transfers: [], keptMode: true, off: 0, gaps: [], frames: 0 };
-    let now = { view, walker };
+    const trip = window.trip = { crossed: [from], progress: 0, low: Infinity, jump: 0, rise: 0, shift: 0, blended: false, transfers: [], keptMode: true, off: 0, gaps: [], frames: 0 };
+    let now = { view, walker, node };
     const roam = regions({ areas, first: { id: from, node, view, walker, remove }, holder: document.querySelector("main"), base: "/places", folder: "/avatars", avatar: "a", car: "/drive/car.bin",
       onCross: (r, shown) => {
         const before = now.view.pass(), after = shown.view.pass();
+        // A hidden canvas can still be fading in when the outer layer is already opaque.
+        const canvas = shown.node.querySelector("canvas");
+        trip.blended ||= !canvas || [shown.node, canvas].some((el) => getComputedStyle(el).opacity !== "1"
+          || el.getAnimations().some((a) => a.effect.getKeyframes().some((frame) => "opacity" in frame)))
+          || (now.node.isConnected && getComputedStyle(now.node).opacity !== "0");
         trip.shift = Math.max(trip.shift, Math.abs(after.y - before.y));
         trip.transfers.push({ at: trip.progress, deck: before.deck, next: after.deck, speed: before.ahead, change: after.ahead - before.ahead });
         trip.keptMode &&= mode === "fly" ? after.way === "jetpack" && after.pack : after.way === (mode === "drive" ? "coupe" : "walk");
@@ -115,6 +120,7 @@ async function cross({ name, areas: expected, path, span, mode, border, upper })
       await page.close();
       assert.ok(s.progress > s.total - 9, `stopped at ${s.at}: ${told}`);
       assert.deepEqual(s.crossed, expected, told);
+      assert.ok(!s.blended, `maps blended at a crossing: ${told}`);
       assert.ok(s.keptMode && !s.maps.failed, told);
       assert.ok(s.jump < 15 && s.rise < (mode === "fly" ? 10 : 3) && s.shift < 2 && s.off < 20, told);
       if (mode === "drive" && name.startsWith("bay ")) {

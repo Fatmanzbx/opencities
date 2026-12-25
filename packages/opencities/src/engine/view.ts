@@ -10,7 +10,7 @@ import { bringIn, cut, listed, turnOf, type Rows, type Spot, type Squares } from
 import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Place, type Sight } from "./data.ts";
 import type { Time } from "./light.ts";
 import { pick, shell, type Solid, solidsOf } from "./pick.ts";
-import { drivesLeft } from "./traffic.ts";
+import { type Car, drivesLeft } from "./traffic.ts";
 import { STYLES } from "./styles.ts";
 import { streetDemand, streetKeys, streetReady, STREET_MARGIN } from "./explore/street-stream.ts";
 import type { explorer, Passing, StreetLoading } from "./explore/index.ts";
@@ -563,7 +563,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (edits.businesses.length) nameBusinesses();
     }
     if (shadeAfter && performance.now() >= shadeAfter) shade();
-    city.settle(still ? 1 : Math.min(1, dt * 2.6));
+    // A parked view may have missed a change in daylight or weather.
+    const settle = still || (person && dt === 0) ? 1 : Math.min(1, dt * 2.6);
+    city.settle(settle);
     city.update(still ? 0 : dt);
     if (vehicle?.frame) clearVehicle(vehicle.frame);
     // The highlight fades to an outline, so the building's own colors show.
@@ -573,7 +575,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (next) {
       const riding = Boolean(person || vehicle?.frame);
       next.look(camera, look, riding ? 2200 : 900 + cam.distance * 2);
-      next.step(still ? 1 : Math.min(1, dt * 2.6), still ? 0 : dt);
+      next.step(settle, still ? 0 : dt, !!person);
       next.render(city.scene, camera, look, riding ? 60 : cam.distance, city.far.value, city.scale.value);
     } else renderer.render(city.scene, camera);
     placeTags();
@@ -1140,12 +1142,20 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         },
       }, next.map(({ id, name, center }) => { const [x, y] = flat(center); return { id, name, x: x / 2, y: -y / 2 }; }));
     },
-    /** Stops drawing while another map is shown on top, and starts again. The last picture stays. */
-    rest(on: boolean) {
+    /** Pause hidden maps. Keep the other side of this crossing for a return trip. */
+    rest(on: boolean, keep?: string) {
       if (resting === on) return;
       resting = on;
-      if (on) next?.drop();
-      if (on) { cancelAnimationFrame(frame); frame = 0; } else wake();
+      if (on) {
+        next?.park(keep);
+        cancelAnimationFrame(frame); frame = 0;
+      } else if (person && !gone()) {
+        // Paint the transferred camera before the layer is revealed. No time
+        // elapsed in this map while it was parked at its starting position.
+        view.style.transition = "none";
+        before = performance.now();
+        draw(before);
+      } else wake();
     },
     /** The person as another map needs them: where they are on Earth, and everything they are doing. */
     pass(): (Omit<Passing, "x" | "z"> & { at: [lat: number, lon: number] }) | null {
@@ -1159,8 +1169,15 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       wake();
       return Boolean(done);
     },
+    /** The same traffic appears in the neighbor's picture and in its own map. */
+    traffic(id: string) { return id === place.id ? city.trafficState : next?.traffic(id); },
     /** Puts the person already waiting in this map exactly where they were in another one. */
-    take({ at, ...rest }: Omit<Passing, "x" | "z"> & { at: [lat: number, lon: number] }) {
+    take({ at, ...rest }: Omit<Passing, "x" | "z"> & { at: [lat: number, lon: number] }, from?: { place: Place; traffic(id: string): Car[] | undefined }) {
+      if (from) {
+        const ahead = from.traffic(place.id), behind = from.traffic(from.place.id);
+        if (ahead) city.resumeTraffic(ahead);
+        if (behind) next?.resumeTraffic(from.place.id, behind);
+      }
       const [x, y] = flat(at), low = data.hills?.low ?? 0;
       person?.take({ ...rest, x: x / 2, z: -y / 2, y: rest.y - low, from: rest.from - low });
       wake();

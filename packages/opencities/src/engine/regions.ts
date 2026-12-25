@@ -9,7 +9,7 @@ export type Shown = { node: HTMLElement; view: CityView; walker: Walker; remove:
 
 /** The next map starts loading this far ahead, about ten seconds at the car's top speed. */
 const AHEAD = 1500;
-const EVERY = 100, FADE = 350, DEADLINE = 45_000, AGAIN = 8000;
+const EVERY = 100, DEADLINE = 45_000, AGAIN = 8000;
 
 /** Someone who roams out of one map goes on in the next, like a new region in a game. At most two maps are open at once. */
 export function regions({ areas, first, holder, base, folder, avatar, car, options, prepare, onCross }: {
@@ -30,7 +30,7 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
   const byId = new Map(areas.map((a) => [a.id, a]));
   /** A map that is no longer needed, but is still on the screen until the next one takes over. */
   let left: Shown | null = null;
-  let shown: Shown = first, over = false, swapping = false, fading: ReturnType<typeof setTimeout> | undefined, tried = 0;
+  let shown: Shown = first, over = false, swapping = false, tried = 0;
   let last: { at: [number, number]; time: number } | null = null, going: [north: number, east: number] = [0, 0];
   /** A spot on another map that someone picked, until they are there. */
   let bound: { at: [number, number]; done: (arrived: boolean) => void } | null = null;
@@ -58,7 +58,7 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
         if (now && now.way !== "walk") await walker.use(now.way, now.coat, car);
         // A few pictures nobody sees, so the graphics card is ready before the crossing.
         await new Promise((r) => setTimeout(r, 400));
-        end(() => { view.rest(true); resolve({ node, view, walker, remove }); });
+        end(() => { view.rest(true, shown.view.place.id); resolve({ node, view, walker, remove }); });
       })().catch(fail),
     });
   });
@@ -101,13 +101,13 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
       }
       const from = shown;
       shown = next.value;
-      clearTimeout(fading);
-      if (!to) shown.view.take(now);
+      prepare?.(shown.view);
+      if (!to) shown.view.take(now, from.view);
       shown.view.rest(false);
       from.walker.held.clear();
       from.walker.push(0, 0);
-      // The old map stays as a still picture under the new one while it fades in.
-      from.view.rest(true);
+      from.view.rest(true, next.id);
+      from.node.style.opacity = "0";
       from.node.inert = true;
       from.node.style.pointerEvents = "none";
       for (const { value } of window.loaded()) value.node.style.zIndex = value === shown ? "1" : "0";
@@ -115,9 +115,7 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
       shown.node.inert = false;
       style.pointerEvents = "";
       style.opacity = "1";
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) shown.node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE });
-      fading = setTimeout(() => { if (from !== shown) from.node.style.opacity = "0"; }, FADE);
-      if (left === from) { left = null; setTimeout(() => drop(from), FADE); }
+      if (left === from) { left = null; drop(from); }
       onCross(byId.get(next.id)!, shown);
       last = null; going = [0, 0];
       if (to) arrive(true);
@@ -164,7 +162,6 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
       over = true;
       arrive(false);
       clearInterval(timer);
-      clearTimeout(fading);
       window.dispose();
       for (const child of [...holder.children]) if (child !== shown.node && child instanceof HTMLElement && child.inert) child.remove();
     },
