@@ -47,7 +47,7 @@ const diff = (how) => must("git", ["diff", "--no-renames", how, "-z", main, "HEA
 const sharedList = shared.map((c) => `${cell(c.file)} (+${c.added} -${c.removed})`);
 if (links) stop("This pull request adds a symbolic link, which no place needs. Look at it by hand.");
 if (code.length && !(read?.length >= 7 && sha.startsWith(read))) {
-  console.log(`\nCode lane: it changes ${code.length} files that can run on your computer. Nothing has run yet. Read them first:\n${code.map((f) => `  ${JSON.stringify(f).slice(1, -1)}`).join("\n")}${sharedList.length ? `\n\nThese can change every city, so read them with the most care:\n${sharedList.map((f) => `  ${f}`).join("\n")}` : ""}\n\n  git -C ${tree} diff origin/main HEAD -- . ':!places'\n\nThen run: npm run review -- ${number} --read ${sha.slice(0, 8)}`);
+  console.log(`\nCode lane: it changes ${code.length} files that can run on your computer. Nothing has run yet. Read them first:\n${code.map((f) => `  ${JSON.stringify(f).slice(1, -1)}`).join("\n")}${sharedList.length ? `\n\nThese can change every city, so the owner decides about them:\n${sharedList.map((f) => `  ${f}`).join("\n")}` : ""}\n\n  git -C ${tree} diff origin/main HEAD -- . ':!places'\n\nThen run: npm run review -- ${number} --read ${sha.slice(0, 8)}`);
   process.exit(2);
 }
 console.log(code.length ? "Code lane: you have read its code." : "Data lane: it changes no code.");
@@ -86,7 +86,7 @@ ${pr.url}, by ${pr.author.login}, opened ${pr.createdAt}. Main ${main.slice(0, 8
 
 ## Shared by every city
 
-${sharedList.length ? `Read these with the most care, and name them in your report:\n\n${sharedList.map((f) => `- ${f}`).join("\n")}` : "Nothing. It changes only its own place."}
+${sharedList.length ? `The owner decides about these before any of it is merged:\n\n${sharedList.map((f) => `- ${f}`).join("\n")}` : "Nothing. It changes only its own place."}
 
 ## Phone numbers and email addresses
 
