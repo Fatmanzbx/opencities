@@ -59,6 +59,18 @@
     "ar": {
       "name": "باريلوتشي",
       "region": "ريو نيغرو"
+    },
+    "id": {
+      "name": "San Carlos de Bariloche",
+      "region": "Provinsi Río Negro"
+    },
+    "tr": {
+      "name": "San Carlos de Bariloche",
+      "region": "Río Negro"
+    },
+    "vi": {
+      "name": "San Carlos de Bariloche",
+      "region": "Río Negro"
     }
   },
   "kind": "city",
@@ -141,7 +153,7 @@
   ],
   "landmarks": [
     {"id":"w709093754","name":"Centro Cívico","wikidata":"Q5761205","also":["w734638909","w94567026","r3441941"],"names":{"zh":"市政中心广场","es":"Centro Cívico","fr":"Centro Cívico","ja":"セントロ・シビコ","de":"Centro Cívico","pt":"Centro Cívico","it":"Centro Cívico","ko":"센트로 시비코","hi":"सेंट्रो सिविको","pl":"Centro Cívico","ru":"Сентро-Сивико","he":"סנטרו סיוויקו"}},
-    {"id":"w826334638","name":"Bariloche Cathedral","wikidata":"Q2942784","names":{"zh":"巴里洛切主教座堂","es":"Catedral de Bariloche","fr":"Cathédrale de Bariloche","ja":"バリローチェ大聖堂","de":"Kathedrale von Bariloche","pt":"Catedral de Bariloche","it":"Cattedrale di Bariloche","ko":"바릴로체 대성당","hi":"बारिलोचे कैथेड्रल","pl":"Katedra w Bariloche","ru":"Собор Барилоче","he":"קתדרלת ברילוצ'ה"}},
+    {"id":"w826334638","name":"Bariloche Cathedral","wikidata":"Q2942784","names":{"zh":"巴里洛切主教座堂","es":"Catedral de Bariloche","fr":"Cathédrale de Bariloche","ja":"バリローチェ大聖堂","de":"Kathedrale von Bariloche","pt":"Catedral de Bariloche","it":"Cattedrale di Bariloche","ko":"바릴로체 대성당","hi":"बारिलोचे कैथेड्रल","pl":"Katedra w Bariloche","ru":"Собор Барилоче","he":"קתדרלת ברילוצ'ה","id":"Katedral San Carlos de Bariloche"}},
     {"id":"w304391116","name":"Cerro Otto","wikidata":"Q5763158","names":{"zh":"奥托山","es":"Cerro Otto","fr":"Cerro Otto","ja":"セロ・オットー","de":"Cerro Otto","pt":"Cerro Otto","it":"Cerro Otto","ko":"세로 오토","hi":"सेरो ओटो","pl":"Cerro Otto","ru":"Серро-Отто","he":"סרו אוטו"},"also":["w304391117"]},
     {"id":"w315230591","name":"Museo del Chocolate","names":{"zh":"巧克力博物馆","es":"Museo del Chocolate","fr":"Musée du chocolat","ja":"チョコレート博物館","de":"Schokoladenmuseum","pt":"Museu do Chocolate","it":"Museo del cioccolato","ko":"초콜릿 박물관","hi":"चॉकलेट संग्रहालय","pl":"Muzeum Czekolady","ru":"Музей шоколада","he":"מוזיאון השוקולד"}},
     {"id":"w115883804","name":"Bariloche Railway Station","wikidata":"Q5844711","names":{"zh":"巴里洛切火车站","es":"Estación de tren de Bariloche","fr":"Gare de Bariloche","ja":"バリローチェ駅","de":"Bahnhof Bariloche","pt":"Estação ferroviária de Bariloche","it":"Stazione di Bariloche","ko":"바릴로체역","hi":"बारिलोचे रेलवे स्टेशन","pl":"Dworzec kolejowy w Bariloche","ru":"Вокзал Барилоче","he":"תחנת הרכבת ברילוצ'ה"}}

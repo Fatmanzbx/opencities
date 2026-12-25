@@ -59,6 +59,18 @@
     "ar": {
       "name": "وارسو",
       "region": "محافظة مازوفيا"
+    },
+    "id": {
+      "name": "Warsawa",
+      "region": "Provinsi Mazovia"
+    },
+    "tr": {
+      "name": "Varşova",
+      "region": "Mazovya Voyvodalığı"
+    },
+    "vi": {
+      "name": "Warszawa",
+      "region": "Mazowieckie"
     }
   },
   "kind": "city",
@@ -108,11 +120,11 @@
     "facing": 58
   },
   "landmarks": [
-    {"id":"r1319250","name":"Palace of Culture and Science","names":{"zh":"华沙科学文化宫","es":"Palacio de la Cultura y la Ciencia","fr":"Palais de la culture et de la science","ja":"文化科学宮殿","de":"Kulturpalast","pt":"Palácio da Cultura e Ciência","it":"Palazzo della Cultura e della Scienza","ko":"문화과학궁전","pl":"Pałac Kultury i Nauki","ru":"Дворец культуры и науки","he":"ארמון התרבות והמדע","fi":"Kulttuurin ja tieteen palatsi","ar":"قصر الثقافة والعلوم في وارسو"}},
-    {"id":"r64436","name":"Royal Castle","names":{"zh":"皇家城堡","es":"Castillo Real de Varsovia","fr":"Palais royal de Varsovie","ja":"ワルシャワ王宮","de":"Königliches Schloss Warschau","pt":"Castelo Real de Varsóvia","it":"Castello Reale di Varsavia","ko":"바르샤바 왕궁","hi":"शाही क़िला","pl":"Zamek Królewski w Warszawie","ru":"Королевский дворец в Варшаве","he":"הטירה המלכותית בוורשה","fi":"Varsovan linna","ar":"القلعة الملكية"}},
-    {"id":"w1325609735","name":"Palace on the Isle","names":{"zh":"瓦津基宫","es":"Palacio Łazienki","fr":"Palais Łazienki","ja":"ラズィエンキ宮殿","de":"Łazienki-Palast","pt":"Palácio Łazienki","it":"Palazzo sull'acqua","ko":"섬 위의 궁전","pl":"Pałac Na Wyspie w Warszawie","ru":"Лазенковский дворец","fi":"Łazienki-palatsi"}},
-    {"id":"w186141946","name":"POLIN Museum","names":{"zh":"波兰犹太人历史博物馆","es":"Museo POLIN de Historia de los Judíos Polacos","fr":"Musée de l'Histoire des Juifs polonais","ja":"ポーランド系ユダヤ人歴史博物館","de":"Museum der Geschichte der polnischen Juden","it":"Museo della storia degli ebrei polacchi","ko":"폴린 폴란드 유대인 역사 박물관","pl":"Muzeum Historii Żydów Polskich w Warszawie","ru":"Музей истории польских евреев","he":"המוזיאון לתולדות יהודי פולין","fi":"Puolan juutalaisten historiallinen museo"}},
-    {"id":"w504034835","name":"Copernicus Science Centre","names":{"zh":"哥白尼科学中心","fr":"Centre scientifique Copernic","ja":"コペルニクス科学センター","de":"Wissenschaftszentrum Kopernikus","ko":"코페르니쿠스 과학관","pl":"Centrum Nauki Kopernik w Warszawie","ru":"Центр науки «Коперник»"}}
+    {"id":"r1319250","name":"Palace of Culture and Science","names":{"zh":"华沙科学文化宫","es":"Palacio de la Cultura y la Ciencia","fr":"Palais de la culture et de la science","ja":"文化科学宮殿","de":"Kulturpalast","pt":"Palácio da Cultura e Ciência","it":"Palazzo della Cultura e della Scienza","ko":"문화과학궁전","pl":"Pałac Kultury i Nauki","ru":"Дворец культуры и науки","he":"ארמון התרבות והמדע","fi":"Kulttuurin ja tieteen palatsi","ar":"قصر الثقافة والعلوم في وارسو","id":"Istana Kebudayaan dan Sains","tr":"Kültür ve Bilim Sarayı","vi":"Tháp Văn hóa và Khoa học"}},
+    {"id":"r64436","name":"Royal Castle","names":{"zh":"皇家城堡","es":"Castillo Real de Varsovia","fr":"Palais royal de Varsovie","ja":"ワルシャワ王宮","de":"Königliches Schloss Warschau","pt":"Castelo Real de Varsóvia","it":"Castello Reale di Varsavia","ko":"바르샤바 왕궁","hi":"शाही क़िला","pl":"Zamek Królewski w Warszawie","ru":"Королевский дворец в Варшаве","he":"הטירה המלכותית בוורשה","fi":"Varsovan linna","ar":"القلعة الملكية","id":"Puri Kerajaan, Warsawa","vi":"Lâu đài hoàng gia, Warsaw"}},
+    {"id":"w1325609735","name":"Palace on the Isle","names":{"zh":"瓦津基宫","es":"Palacio Łazienki","fr":"Palais Łazienki","ja":"ラズィエンキ宮殿","de":"Łazienki-Palast","pt":"Palácio Łazienki","it":"Palazzo sull'acqua","ko":"섬 위의 궁전","pl":"Pałac Na Wyspie w Warszawie","ru":"Лазенковский дворец","fi":"Łazienki-palatsi","id":"Istana Łazienki","tr":"Łazienki Yazlık Sarayı","vi":"Cung điện Łazienki"}},
+    {"id":"w186141946","name":"POLIN Museum","names":{"zh":"波兰犹太人历史博物馆","es":"Museo POLIN de Historia de los Judíos Polacos","fr":"Musée de l'Histoire des Juifs polonais","ja":"ポーランド系ユダヤ人歴史博物館","de":"Museum der Geschichte der polnischen Juden","it":"Museo della storia degli ebrei polacchi","ko":"폴린 폴란드 유대인 역사 박물관","pl":"Muzeum Historii Żydów Polskich w Warszawie","ru":"Музей истории польских евреев","he":"המוזיאון לתולדות יהודי פולין","fi":"Puolan juutalaisten historiallinen museo","vi":"POLIN - Bảo tàng lịch sử về người Do Thái Ba Lan"}},
+    {"id":"w504034835","name":"Copernicus Science Centre","names":{"zh":"哥白尼科学中心","fr":"Centre scientifique Copernic","ja":"コペルニクス科学センター","de":"Wissenschaftszentrum Kopernikus","ko":"코페르니쿠스 과학관","pl":"Centrum Nauki Kopernik w Warszawie","ru":"Центр науки «Коперник»","vi":"Trung tâm khoa học Copernicus"}}
   ],
   "sources": [
     {

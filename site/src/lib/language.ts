@@ -1,7 +1,7 @@
 import en from "../i18n/en.json" with { type: "json" };
 
 /** Every language, in its own name. To add one, add its file to `src/i18n` and a line here and in `FILES`. */
-export const LANGUAGES = { en: "English", zh: "简体中文", es: "Español", fr: "Français", ja: "日本語", de: "Deutsch", pt: "Português (Brasil)", it: "Italiano", ko: "한국어", hi: "हिन्दी", pl: "Polski", ru: "Русский", he: "עברית", fi: "Suomi", ar: "العربية" } as const;
+export const LANGUAGES = { en: "English", zh: "简体中文", es: "Español", fr: "Français", ja: "日本語", de: "Deutsch", pt: "Português (Brasil)", it: "Italiano", ko: "한국어", hi: "हिन्दी", pl: "Polski", ru: "Русский", he: "עברית", fi: "Suomi", ar: "العربية", id: "Bahasa Indonesia", tr: "Türkçe", vi: "Tiếng Việt" } as const;
 export type Language = keyof typeof LANGUAGES;
 /** Languages that read from right to left. */
 const RTL: readonly Language[] = ["he", "ar"];

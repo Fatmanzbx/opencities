@@ -59,6 +59,18 @@
     "ar": {
       "name": "هونغ كونغ",
       "region": null
+    },
+    "id": {
+      "name": "Hong Kong",
+      "region": null
+    },
+    "tr": {
+      "name": "Hong Kong",
+      "region": null
+    },
+    "vi": {
+      "name": "Hồng Kông",
+      "region": null
     }
   },
   "kind": "city",
@@ -109,11 +121,11 @@
     "facing": 225
   },
   "landmarks": [
-    {"id":"w25604760","name":"Bank of China Tower","names":{"zh":"中银大厦","es":"Bank of China Tower","fr":"Tour de la Bank de Chine","ja":"中国銀行タワー","de":"Bank of China Tower","pt":"Bank of China Tower","it":"Bank of China Tower","ko":"중국은행 타워","pl":"Bank of China Tower","ru":"Башня Банка Китая","he":"מגדל הבנק של סין","fi":"Bank of China Tower","ar":"برج شاينا تاور"}},
-    {"id":"w25590249","name":"International Commerce Centre","names":{"zh":"环球贸易广场","es":"International Commerce Centre","fr":"International Commerce Center","ja":"環球貿易広場","de":"International Commerce Centre","pt":"International Commerce Centre","it":"International Commerce Centre","ko":"국제상업센터","hi":"अन्तर्राष्ट्रीय वाणिज्य केन्द्र","pl":"International Commerce Centre","ru":"Международный коммерческий центр","he":"מגדל ICC","fi":"International Commerce Centre","ar":"مركز التجارة الدولي"}},
-    {"id":"w25589595","name":"Two International Finance Centre","wikidata":"Q14226100","names":{"zh":"国际金融中心二期","fr":"Two International Finance Centre","de":"Two International Finance Centre","pt":"Two International Finance Centre","pl":"Two International Finance Centre","fi":"Two International Finance Centre"}},
+    {"id":"w25604760","name":"Bank of China Tower","names":{"zh":"中银大厦","es":"Bank of China Tower","fr":"Tour de la Bank de Chine","ja":"中国銀行タワー","de":"Bank of China Tower","pt":"Bank of China Tower","it":"Bank of China Tower","ko":"중국은행 타워","pl":"Bank of China Tower","ru":"Башня Банка Китая","he":"מגדל הבנק של סין","fi":"Bank of China Tower","ar":"برج شاينا تاور","id":"Menara Bank of China","tr":"Çin Bankası Kulesi","vi":"Bank of China Tower"}},
+    {"id":"w25590249","name":"International Commerce Centre","names":{"zh":"环球贸易广场","es":"International Commerce Centre","fr":"International Commerce Center","ja":"環球貿易広場","de":"International Commerce Centre","pt":"International Commerce Centre","it":"International Commerce Centre","ko":"국제상업센터","hi":"अन्तर्राष्ट्रीय वाणिज्य केन्द्र","pl":"International Commerce Centre","ru":"Международный коммерческий центр","he":"מגדל ICC","fi":"International Commerce Centre","ar":"مركز التجارة الدولي","id":"International Commerce Centre","tr":"Uluslararası Ticaret Merkezi","vi":"Trung tâm Thương mại Quốc tế, Hồng Kông"}},
+    {"id":"w25589595","name":"Two International Finance Centre","wikidata":"Q14226100","names":{"zh":"国际金融中心二期","fr":"Two International Finance Centre","de":"Two International Finance Centre","pt":"Two International Finance Centre","pl":"Two International Finance Centre","fi":"Two International Finance Centre","tr":"2 Uluslararası Finans Merkezi","vi":"Two International Finance Centre"}},
     {"id":"w143716612","name":"Peak Tower","names":{"zh":"凌霄阁","fr":"Peak Tower"}},
-    {"id":"w37664321","name":"Tsim Sha Tsui Clock Tower","names":{"zh":"尖沙咀钟楼","es":"Torre del Reloj","fr":"Tour de l'horloge","ja":"尖沙咀鐘楼","de":"Clock Tower","pt":"Torre do Relógio","ko":"젠사쥐 종루","he":"מגדל השעון צים שא צוי","ar":"برج الساعة"}}
+    {"id":"w37664321","name":"Tsim Sha Tsui Clock Tower","names":{"zh":"尖沙咀钟楼","es":"Torre del Reloj","fr":"Tour de l'horloge","ja":"尖沙咀鐘楼","de":"Clock Tower","pt":"Torre do Relógio","ko":"젠사쥐 종루","he":"מגדל השעון צים שא צוי","ar":"برج الساعة","vi":"Tháp đồng hồ Tiêm Sa Chủy"}}
   ],
   "sources": [
     {

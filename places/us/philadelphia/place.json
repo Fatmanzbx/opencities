@@ -59,6 +59,18 @@
     "ar": {
       "name": "فيلادلفيا",
       "region": "بنسيلفانيا"
+    },
+    "id": {
+      "name": "Philadelphia",
+      "region": "Pennsylvania"
+    },
+    "tr": {
+      "name": "Philadelphia",
+      "region": "Pensilvanya"
+    },
+    "vi": {
+      "name": "Philadelphia",
+      "region": "Pennsylvania"
     }
   },
   "kind": "city",
@@ -99,11 +111,11 @@
   "built": "2026-12-24",
   "added": "2026-12-24",
   "landmarks": [
-    {"id":"w25271595","name":"Independence Hall","names":{"zh":"美国独立纪念馆","es":"Independence Hall","fr":"Independence Hall","ja":"独立記念館","de":"Independence Hall","pt":"Independence Hall","it":"Independence Hall","ko":"독립기념관","hi":"इंडिपेंडेंस हॉल","pl":"Independence Hall","ru":"Индепенденс-холл","he":"היכל העצמאות האמריקני","fi":"Independence Hall","ar":"قاعة الاستقلال"}},
+    {"id":"w25271595","name":"Independence Hall","names":{"zh":"美国独立纪念馆","es":"Independence Hall","fr":"Independence Hall","ja":"独立記念館","de":"Independence Hall","pt":"Independence Hall","it":"Independence Hall","ko":"독립기념관","hi":"इंडिपेंडेंस हॉल","pl":"Independence Hall","ru":"Индепенденс-холл","he":"היכל העצמאות האמריקני","fi":"Independence Hall","ar":"قاعة الاستقلال","id":"Gedung Kemerdekaan Amerika","tr":"Independence Hall","vi":"Independence Hall"}},
     {"id":"w40086417","name":"Liberty Bell Center"},
-    {"id":"r4720912","name":"Philadelphia City Hall","names":{"zh":"费城市政厅","es":"Ayuntamiento de Filadelfia","fr":"Hôtel de ville de Philadelphie","ja":"フィラデルフィア市庁舎","de":"Philadelphia City Hall","pt":"Philadelphia City Hall","it":"Municipio di Filadelfia","ko":"필라델피아 시청","pl":"City Hall","ru":"Филадельфийская ратуша","he":"בניין עיריית פילדלפיה","fi":"Philadelphian kaupungintalo","ar":"فيلادلفيا سيتي هول"}},
-    {"id":"w28533972","name":"Philadelphia Museum of Art","names":{"zh":"费城艺术博物馆","es":"Museo de Arte de Filadelfia","fr":"Philadelphia Museum of Art","ja":"フィラデルフィア美術館","de":"Philadelphia Museum of Art","pt":"Museu de Arte de Filadélfia","it":"Philadelphia Museum of Art","ko":"필라델피아 미술관","hi":"फिलाडेल्फिया कला संग्रहालय","pl":"Philadelphia Museum of Art","ru":"Художественный музей Филадельфии","he":"מוזיאון פילדלפיה לאמנות","fi":"Philadelphian taidemuseo","ar":"متحف فيلادلفيا للفنون"}},
-    {"id":"r19277077","name":"Eastern State Penitentiary","wikidata":"Q489417","names":{"zh":"东州教养所","fr":"Eastern State Penitentiary","ja":"イースタン州立刑務所","de":"Eastern State Penitentiary"}}
+    {"id":"r4720912","name":"Philadelphia City Hall","names":{"zh":"费城市政厅","es":"Ayuntamiento de Filadelfia","fr":"Hôtel de ville de Philadelphie","ja":"フィラデルフィア市庁舎","de":"Philadelphia City Hall","pt":"Philadelphia City Hall","it":"Municipio di Filadelfia","ko":"필라델피아 시청","pl":"City Hall","ru":"Филадельфийская ратуша","he":"בניין עיריית פילדלפיה","fi":"Philadelphian kaupungintalo","ar":"فيلادلفيا سيتي هول","tr":"Philadelphia City Hall"}},
+    {"id":"w28533972","name":"Philadelphia Museum of Art","names":{"zh":"费城艺术博物馆","es":"Museo de Arte de Filadelfia","fr":"Philadelphia Museum of Art","ja":"フィラデルフィア美術館","de":"Philadelphia Museum of Art","pt":"Museu de Arte de Filadélfia","it":"Philadelphia Museum of Art","ko":"필라델피아 미술관","hi":"फिलाडेल्फिया कला संग्रहालय","pl":"Philadelphia Museum of Art","ru":"Художественный музей Филадельфии","he":"מוזיאון פילדלפיה לאמנות","fi":"Philadelphian taidemuseo","ar":"متحف فيلادلفيا للفنون","id":"Museum Seni Rupa Philadelphia","tr":"Philadelphia Museum of Art","vi":"Bảo tàng Nghệ thuật Philadelphia"}},
+    {"id":"r19277077","name":"Eastern State Penitentiary","wikidata":"Q489417","names":{"zh":"东州教养所","fr":"Eastern State Penitentiary","ja":"イースタン州立刑務所","de":"Eastern State Penitentiary","id":"Lembaga Pemasyarakatan Negara Bagian Timur"}}
   ],
   "sources": [
     {

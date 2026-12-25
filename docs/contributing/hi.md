@@ -1,6 +1,6 @@
 # योगदान कैसे दें
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | हिन्दी | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | हिन्दी | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md)
 
 सबसे आसान तरीका है कि सारी तैयारी अपने AI को करने दें। [opencities.dev](https://opencities.dev) से प्रॉम्प्ट कॉपी करें, या अपने कोडिंग एजेंट से [AGENTS.md](../../AGENTS.md) पढ़ने को कहें। यह फ़ाइल अंग्रेज़ी में है, लेकिन आपका एजेंट आपसे हिंदी में बात कर सकता है।
 

@@ -17,7 +17,10 @@
     "ru": {"name": "Бостон", "region": "Массачусетс"},
     "he": {"name": "בוסטון", "region": "מסצ'וסטס"},
     "fi": {"name": "Boston", "region": "Massachusetts"},
-    "ar": {"name": "بوسطن", "region": "ماساتشوستس"}
+    "ar": {"name": "بوسطن", "region": "ماساتشوستس"},
+    "id": { "name": "Boston", "region": "Massachusetts" },
+    "tr": { "name": "Boston", "region": "Massachusetts" },
+    "vi": { "name": "Boston", "region": "Massachusetts" }
   },
   "kind": "city",
   "center": [
@@ -76,8 +79,8 @@
     {"id":"w29551702","name":"Faneuil Hall","names":{"zh":"法尼尔厅","es":"Faneuil Hall","fr":"Faneuil Hall","ja":"ファニエル・ホール","de":"Faneuil Hall","it":"Faneuil Hall","ko":"패늘 홀","ru":"Фанейл-холл","he":"פניאל הול","ar":"فانيل هول"}},
     {"id":"w29650592","name":"Old North Church","names":{"zh":"老北教堂","es":"Old North Church","fr":"Old North Church","ja":"オールドノースチャーチ","de":"Old North Church","it":"Old North Church","ko":"올드 노스 교회","hi":"ओल्ड नॉर्थ चर्च","ru":"Старая Северная церковь"}},
     {"id":"w29718019","name":"Massachusetts State House","names":{"zh":"马萨诸塞州议会大厦","es":"Casa del Estado de Massachusetts","fr":"Capitole de l'État du Massachusetts","ja":"マサチューセッツ州会議事堂","de":"Massachusetts State House","pt":"Capitólio Estadual de Massachusetts","it":"Massachusetts State House","ko":"매사추세츠주 의사당","ru":"Капитолий штата Массачусетс","he":"בית המדינה של מסצ'וסטס","fi":"Massachusetts State House"}},
-    {"id":"w166151194","name":"USS Constitution","names":{"zh":"宪法号","es":"USS Constitution","fr":"USS Constitution","ja":"USSコンスティチューション","de":"USS Constitution","pt":"USS Constitution","it":"USS Constitution","ko":"USS 컨스티튜션","pl":"USS Constitution","ru":"USS Constitution","he":"קונסטיטושן","fi":"USS Constitution","ar":"يو إس إس كونستيتيوشن"}},
-    {"id":"r64066","name":"Trinity Church","names":{"zh":"三一堂","es":"Iglesia de la Trinidad","fr":"Église de la Trinité de Boston","ja":"トリニティ教会","de":"Trinity Church","it":"Chiesa della Trinità","ko":"트리니티 교회","hi":"ट्रिनिटी चर्च","ru":"Церковь Троицы"}}
+    {"id":"w166151194","name":"USS Constitution","names":{"zh":"宪法号","es":"USS Constitution","fr":"USS Constitution","ja":"USSコンスティチューション","de":"USS Constitution","pt":"USS Constitution","it":"USS Constitution","ko":"USS 컨스티튜션","pl":"USS Constitution","ru":"USS Constitution","he":"קונסטיטושן","fi":"USS Constitution","ar":"يو إس إس كونستيتيوشن","id":"USS Constitution","vi":"USS Constitution"}},
+    {"id":"r64066","name":"Trinity Church","names":{"zh":"三一堂","es":"Iglesia de la Trinidad","fr":"Église de la Trinité de Boston","ja":"トリニティ教会","de":"Trinity Church","it":"Chiesa della Trinità","ko":"트리니티 교회","hi":"ट्रिनिटी चर्च","ru":"Церковь Троицы","id":"Trinity Church"}}
   ],
   "sources": [
     {
