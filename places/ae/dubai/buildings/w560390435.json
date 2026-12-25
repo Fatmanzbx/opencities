@@ -1,0 +1,171 @@
+{
+  "id": "w560390435",
+  "name": "Daily Gourmet — Murjan Walk",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/560390435",
+    "https://en.wikipedia.org/wiki/The_Walk,_Dubai",
+    "https://commons.wikimedia.org/wiki/File:The_Walk_at_JBR,_Dubai_Marina,_Dubai_(9710295471).jpg",
+    "https://commons.wikimedia.org/wiki/File:The_Walk_at_JBR,_Dubai_Marina,_Dubai_(9710295611).jpg"
+  ],
+  "notes": "Golden-ochre sandstone retail arcade and plaza pavilion on The Walk at JBR with glazed storefronts, cafe awnings, and landscaped roof garden.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.082207,
+          55.13891
+        ],
+        [
+          25.082322,
+          55.138918
+        ],
+        [
+          25.082325,
+          55.138882
+        ],
+        [
+          25.082257,
+          55.138806
+        ],
+        [
+          25.082307,
+          55.138765
+        ],
+        [
+          25.082232,
+          55.138689
+        ]
+      ],
+      "base": 0,
+      "top": 5.2,
+      "wall": "#4c5f6e",
+      "roofColor": "#e4d5b7",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.082198,
+          55.138918
+        ],
+        [
+          25.082329,
+          55.138927
+        ],
+        [
+          25.082333,
+          55.138879
+        ],
+        [
+          25.082269,
+          55.138807
+        ],
+        [
+          25.082319,
+          55.138765
+        ],
+        [
+          25.082227,
+          55.138672
+        ]
+      ],
+      "base": 3,
+      "top": 3.6,
+      "wall": "#3a4d60",
+      "roofColor": "#3a4d60",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.082197,
+          55.138919
+        ],
+        [
+          25.08233,
+          55.138928
+        ],
+        [
+          25.082334,
+          55.138878
+        ],
+        [
+          25.08227,
+          55.138807
+        ],
+        [
+          25.08232,
+          55.138765
+        ],
+        [
+          25.082226,
+          55.13867
+        ]
+      ],
+      "base": 5.2,
+      "top": 6.2,
+      "wall": "#e2ca98",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.08221,
+          55.13879
+        ],
+        [
+          25.082209,
+          55.138803
+        ],
+        [
+          25.082215,
+          55.138803
+        ],
+        [
+          25.082216,
+          55.138791
+        ]
+      ],
+      "base": 0,
+      "top": 5.4,
+      "wall": "#dfc590",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.082231,
+          55.138882
+        ],
+        [
+          25.082308,
+          55.138887
+        ],
+        [
+          25.08231,
+          55.13886
+        ],
+        [
+          25.082269,
+          55.138815
+        ],
+        [
+          25.0823,
+          55.138789
+        ],
+        [
+          25.082247,
+          55.138736
+        ]
+      ],
+      "base": 6.2,
+      "top": 6.6,
+      "wall": "#5b8045",
+      "roofColor": "#658a4d",
+      "windows": "none"
+    }
+  ]
+}

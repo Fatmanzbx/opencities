@@ -1,0 +1,135 @@
+{
+  "id": "w1349484070",
+  "name": "Hilton & Bahar Pedestrian Skybridge",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1349484070",
+    "https://en.wikipedia.org/wiki/The_Walk,_Dubai"
+  ],
+  "notes": "Elevated glazed pedestrian overpass linking JBR Plaza Level across The Walk to the beachfront promenade with clear roadway height underneath.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.077144,
+          55.133482
+        ],
+        [
+          25.077381,
+          55.13319
+        ],
+        [
+          25.077439,
+          55.133248
+        ],
+        [
+          25.077491,
+          55.133184
+        ],
+        [
+          25.077434,
+          55.133127
+        ],
+        [
+          25.077488,
+          55.133061
+        ],
+        [
+          25.077378,
+          55.132952
+        ],
+        [
+          25.077034,
+          55.133373
+        ]
+      ],
+      "base": 6,
+      "top": 7,
+      "wall": "#e2d4bc",
+      "roofColor": "#dcd0b8",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077144,
+          55.133476
+        ],
+        [
+          25.077381,
+          55.133184
+        ],
+        [
+          25.077439,
+          55.133242
+        ],
+        [
+          25.077485,
+          55.133184
+        ],
+        [
+          25.077428,
+          55.133127
+        ],
+        [
+          25.077482,
+          55.133061
+        ],
+        [
+          25.077378,
+          55.132958
+        ],
+        [
+          25.07704,
+          55.133373
+        ]
+      ],
+      "base": 7,
+      "top": 9.8,
+      "wall": "#567285",
+      "roofColor": "#e5dcd0",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.077144,
+          55.133487
+        ],
+        [
+          25.077381,
+          55.133195
+        ],
+        [
+          25.077439,
+          55.133253
+        ],
+        [
+          25.077495,
+          55.133184
+        ],
+        [
+          25.077438,
+          55.133127
+        ],
+        [
+          25.077492,
+          55.133061
+        ],
+        [
+          25.077378,
+          55.132947
+        ],
+        [
+          25.07703,
+          55.133373
+        ]
+      ],
+      "base": 9.8,
+      "top": 10.5,
+      "wall": "#eae1d1",
+      "roofColor": "#e3d9c8",
+      "windows": "none"
+    }
+  ]
+}

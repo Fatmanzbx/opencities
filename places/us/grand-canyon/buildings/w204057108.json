@@ -1,0 +1,49 @@
+{
+ "id": "w204057108",
+ "name": "Grand Canyon Recreation Center",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/204057108"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 13.5 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 6.7 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0508489,
+     -112.1369804
+    ],
+    [
+     36.0508399,
+     -112.136847
+    ],
+    [
+     36.050813,
+     -112.136847
+    ],
+    [
+     36.050813,
+     -112.1368081
+    ],
+    [
+     36.0508085,
+     -112.1368081
+    ],
+    [
+     36.050786,
+     -112.1364189
+    ],
+    [
+     36.0510151,
+     -112.1363967
+    ],
+    [
+     36.0510555,
+     -112.1369582
+    ]
+   ],
+   "top": 6.7
+  }
+ ]
+}

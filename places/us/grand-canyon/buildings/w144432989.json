@@ -1,0 +1,57 @@
+{
+ "id": "w144432989",
+ "name": "Grand Canyon Visitor Center (South Rim)",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/144432989"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 12.5 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 6.5 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.059046,
+     -112.1094748
+    ],
+    [
+     36.059055,
+     -112.1093303
+    ],
+    [
+     36.0590235,
+     -112.1090579
+    ],
+    [
+     36.0591718,
+     -112.1090134
+    ],
+    [
+     36.0591942,
+     -112.109158
+    ],
+    [
+     36.0592032,
+     -112.1092969
+    ],
+    [
+     36.0592167,
+     -112.1093136
+    ],
+    [
+     36.0592122,
+     -112.1094915
+    ],
+    [
+     36.0591852,
+     -112.1096527
+    ],
+    [
+     36.059028,
+     -112.1096194
+    ]
+   ],
+   "top": 6.5
+  }
+ ]
+}

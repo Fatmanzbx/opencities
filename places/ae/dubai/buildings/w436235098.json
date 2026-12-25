@@ -1,0 +1,101 @@
+{
+  "id": "w436235098",
+  "name": "Al Reem Tower",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 103.0,
+      "source": "https://www.skyscrapercenter.com/building/al-reem-tower/33526",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/436235098",
+    "https://www.skyscrapercenter.com/building/al-reem-tower/33526"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 75.5 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.2632438,
+          55.3152127
+        ],
+        [
+          25.2631899,
+          55.3152722
+        ],
+        [
+          25.2631405,
+          55.3153764
+        ],
+        [
+          25.263145,
+          55.3155104
+        ],
+        [
+          25.2632124,
+          55.3156295
+        ],
+        [
+          25.2632483,
+          55.315704
+        ],
+        [
+          25.2632438,
+          55.3157834
+        ],
+        [
+          25.2632124,
+          55.315838
+        ],
+        [
+          25.2631719,
+          55.3158578
+        ],
+        [
+          25.2631899,
+          55.3159174
+        ],
+        [
+          25.2632303,
+          55.315967
+        ],
+        [
+          25.2632708,
+          55.3159323
+        ],
+        [
+          25.2633291,
+          55.3158529
+        ],
+        [
+          25.2633471,
+          55.3157387
+        ],
+        [
+          25.2633381,
+          55.3156345
+        ],
+        [
+          25.2632528,
+          55.315431
+        ],
+        [
+          25.2632528,
+          55.3153516
+        ],
+        [
+          25.2633022,
+          55.3152822
+        ],
+        [
+          25.2632797,
+          55.3152375
+        ]
+      ],
+      "top": 103.0,
+      "windows": "auto"
+    }
+  ]
+}

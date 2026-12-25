@@ -20,12 +20,57 @@ Every pull request is merged under the newest rules. Main moves quickly, so if t
 
 `npm run review -- 31` does steps 1 and 2 below: it makes a worktree in `../opencities-pr-31`, merges the newest main, runs every check, measures the speed, takes a picture of each landmark, and writes one report in `.cache/review/31/`. It never pushes, merges or comments.
 
-- **Data lane:** the pull request changes only places and documents. Read the report, take the tour, and merge.
+- **Data lane:** the pull request changes only places and documents. Read the report, look at its pictures, and merge.
 - **Code lane:** it changes something that can run. The command stops before running anything and lists the files. Read them, then run it again with the `--read` it prints. If the code would be useful without the place, suggest a pull request of its own next time.
 
 **Keep what the contributor chose.** If the checks pass and nothing is wrong on the map, merge it as it is. Don't add optional extras, such as a missing Wikidata number, and don't hold a merge for them.
 
 **Simple shapes are fine.** Don't model a landmark yourself or hold a merge because one is still a plain block. Fix a shape only when the map shows something wrong, such as a tower floating in the air. Suggest the rest as the contributor's next pull request.
+
+## The fast lane for buildings
+
+A pull request that only adds or changes files in `buildings/` can't break the site, so it skips most of the checklist. Do all the waiting ones together, in a minute or two:
+
+```sh
+npm run review -- buildings      # every open one
+npm run review -- 56 59 63       # only these
+```
+
+It puts them on top of the newest main in one folder that is kept, `../opencities-review`, and checks each one. One that fails is taken out, so the others can go on. Then it takes three pictures of every changed building, and writes one report in `.cache/review/buildings/`. The rest of the list is named as needing a full review.
+
+| Skipped | Why |
+| --- | --- |
+| Speed test | `npm run check` already limits a building's triangles and the place's download and graphics memory |
+| Tests, typecheck and neighbors | No code, ground, road or bridge changes. The check on `main` runs them after the merge |
+| The tour, and opening the site in Chrome | The report has pictures of what changed. Open the site only when they leave a doubt |
+
+What is left for you:
+
+- [ ] Read each description, and the names, notes and sources in the report. "Always stop for" above still counts
+- [ ] Look at the pictures. In a dense city a neighbor can hide the building in two of them, so look at the one from above
+- [ ] Merge the good ones, one `--no-ff` merge for each pull request, and push them together, so the site deploys once:
+
+```sh
+cd ../opencities-review && git fetch origin main && git checkout --detach origin/main
+git merge --no-ff COMMIT -m "Merge pull request #56 from USERNAME/BRANCH" -m "TITLE"
+git push origin HEAD:main
+```
+
+Use the commit that the report names, and run the review again if the pull request has a newer one. If `main` moved, check again only when the command that the review printed lists a file. Start the next review while the site deploys, then check the live pages and thank everyone at once. Keep the folder for next time.
+
+## Do each thing once
+
+Don't repeat what the command already did:
+
+| Step | How much |
+| --- | --- |
+| The pictures in the report | Look at each one once. Fly the tour in Chrome only if a picture looks wrong, or the change touches the tour or the viewer |
+| Speed | The one run in the report. If it is over a limit, run it again when the computer is less busy, three runs at most, and without London |
+| Checks before the push | Skip them if they passed on a `main` from the last hour and the newest `main` merges without conflicts. GitHub runs them again on `main` |
+| Names of private people | Act on one you notice. Don't search the files for them |
+| Tunes | Make them for several places at once |
+
+Never skip these: reading code before it runs, the automatic checks, and one look at the pictures.
 
 ## Checklist
 
@@ -42,7 +87,7 @@ Copy this into your notes for each review.
 - [ ] Fix conflicts by keeping both sides' intent
 - [ ] Run `npm ci` in the worktree. A link to another folder's `node_modules` tests that folder's code instead
 - [ ] Run `npm run check`, `npm run neighbors`, `npm test` and `npm run typecheck -w site`. They don't depend on each other
-- [ ] A change to shared code leaves the other places as they were
+- [ ] A change to shared code leaves the other places as they were. The contributor's before and after pictures show this, so open another city yourself only when they are missing or look wrong
 
 **3. Bring it up to today's rules**
 
@@ -54,20 +99,20 @@ Copy this into your notes for each review.
 A few minutes at most. The report lists them all.
 
 - [ ] Each height sounds plausible, and has a source. Open a source only when a number looks plainly wrong, such as a church as tall as a skyscraper
-- [ ] No private people's names or addresses
 - [ ] No facts are filled in ahead of time. `npm run check` finds them. See "What a building's page says" in [AGENTS.md](../AGENTS.md)
 
-**5. Look at it in Chrome**
+**5. Look at the pictures**
 
 - [ ] The opening view shows the best-known landmark, and the skyline looks right
-- [ ] Take the tour once, quickly: press "Tour the top 5 landmarks", then "Next" four times, with one look at each stop. Each stop also opens the landmark's page, so there is no need to click them again. If the pull request improves a place that is already live, look at the pictures in the report and visit only the landmarks it changed
-- [ ] Close the map, then run `npm run speed -- <place> gb/london` with nothing else running. Skip this if `npm run review` already measured it
+- [ ] Each landmark's picture shows the right building, with nothing plainly broken. If the pull request improves a place that is already live, look only at what it changed
+- [ ] Don't write extra tests for something the pull request's own tests cover. If something odd happens, try it once more first
+- [ ] The speed in the report is within every limit
 
 **6. Merge and finish**
 
 - [ ] Push the fixes to the contributor's branch, so the pull request stays theirs
 - [ ] Merge once the checks on GitHub pass. For someone's first pull request they wait for an approval, so the same checks passing in your worktree are enough, and `main` runs them again. The Vercel check on a fork fails until someone authorizes it, and that says nothing about the code. Only the owner may update `main`, so `gh pr merge` is refused: merge locally with `--no-ff` and push from the owner's account
-- [ ] Follow "After a merge" in [AGENTS.md](../AGENTS.md): check the live site, thank the contributor and clean up
+- [ ] Follow "After a merge" in [AGENTS.md](../AGENTS.md): check the live site, thank the contributor and clean up. Thank them as soon as the live page and their certificate work. The check on `main` takes about 3 minutes and repeats what already passed, so look at it last, before you clean up
 
 **7. Give it a tune**
 
@@ -112,3 +157,4 @@ Add to this list when a review teaches you something.
 - **Tel Aviv and Kfar Saba (#24, #25):** the Azrieli Center, the first stop of the tour, stood on a false hill of 112 m that no check caught. Look at the ground around the tallest towers, and set `bare` in `builder/records.mjs` if it swells. A rebuild with `npm run new` resets names and heights in `facts.json`, and `npm run languages` replaces landmark names, so compare both with the version before. When one person opens two places, put the second on top of the first and check them once.
 - **Itahari (#38):** the Chowk monument stood 17 m from its roundabout, with cars driving through it, because OpenStreetMap's point for a junction isn't its middle. Compare a monument's spot with the roundabout around it. OpenStreetMap had also named private homes after the people who live there. Look through the names in `facts.json`, and leave those out, with their addresses in `about.json`.
 - **Honolulu (#41):** the laser scan was from 2020, and two towers kept heights guessed from their floors, about 20 m too tall. After a scan, look up the tallest buildings it didn't measure. A height alone changes only the page, so add one section with the map's outline too. Many homes carried people's names, and nearly all were on the state's register of historic places, which makes the name public. Compare the names with that register, and leave out the others with their addresses.
+- **Warsaw again (#52):** the links to two rebuilt landmarks opened with the camera right against a neighboring building, which looked like a fault in the new shapes. The live site did the same before the merge. Compare with the live site before you blame the pull request, and turn the map with Shift and the arrow keys to see the landmark.

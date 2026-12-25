@@ -1,0 +1,262 @@
+{
+  "id": "w1585427630",
+  "name": "Sensoria at FIVE LUXE",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1585427630",
+    "https://luxejbr.fivehotelsandresorts.com/"
+  ],
+  "notes": "Companion 42-story luxury residential sky-villa tower at FIVE LUXE JBR with matching white cantilevered slab bands and glazed penthouse crown. The map gives 194 m as an estimate, and no published height was found.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.081892,
+          55.136011
+        ],
+        [
+          25.08172,
+          55.135825
+        ],
+        [
+          25.081602,
+          55.135977
+        ],
+        [
+          25.081764,
+          55.13617
+        ]
+      ],
+      "base": 28,
+      "top": 66.7,
+      "wall": "#58778c",
+      "roofColor": "#e6e2da",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.081907,
+          55.136011
+        ],
+        [
+          25.08172,
+          55.135807
+        ],
+        [
+          25.081587,
+          55.135977
+        ],
+        [
+          25.081764,
+          55.136189
+        ]
+      ],
+      "base": 66.7,
+      "top": 68,
+      "wall": "#eeeae3",
+      "roofColor": "#e8e4dc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081892,
+          55.136011
+        ],
+        [
+          25.08172,
+          55.135825
+        ],
+        [
+          25.081602,
+          55.135977
+        ],
+        [
+          25.081764,
+          55.13617
+        ]
+      ],
+      "base": 68,
+      "top": 106.7,
+      "wall": "#58778c",
+      "roofColor": "#e6e2da",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.081907,
+          55.136011
+        ],
+        [
+          25.08172,
+          55.135807
+        ],
+        [
+          25.081587,
+          55.135977
+        ],
+        [
+          25.081764,
+          55.136189
+        ]
+      ],
+      "base": 106.7,
+      "top": 108,
+      "wall": "#eeeae3",
+      "roofColor": "#e8e4dc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081892,
+          55.136011
+        ],
+        [
+          25.08172,
+          55.135825
+        ],
+        [
+          25.081602,
+          55.135977
+        ],
+        [
+          25.081764,
+          55.13617
+        ]
+      ],
+      "base": 108,
+      "top": 146.7,
+      "wall": "#58778c",
+      "roofColor": "#e6e2da",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.081907,
+          55.136011
+        ],
+        [
+          25.08172,
+          55.135807
+        ],
+        [
+          25.081587,
+          55.135977
+        ],
+        [
+          25.081764,
+          55.136189
+        ]
+      ],
+      "base": 146.7,
+      "top": 148,
+      "wall": "#eeeae3",
+      "roofColor": "#e8e4dc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081892,
+          55.136011
+        ],
+        [
+          25.08172,
+          55.135825
+        ],
+        [
+          25.081602,
+          55.135977
+        ],
+        [
+          25.081764,
+          55.13617
+        ]
+      ],
+      "base": 148,
+      "top": 184.7,
+      "wall": "#58778c",
+      "roofColor": "#e6e2da",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.081907,
+          55.136011
+        ],
+        [
+          25.08172,
+          55.135807
+        ],
+        [
+          25.081587,
+          55.135977
+        ],
+        [
+          25.081764,
+          55.136189
+        ]
+      ],
+      "base": 184.7,
+      "top": 186,
+      "wall": "#eeeae3",
+      "roofColor": "#e8e4dc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081862,
+          55.136007
+        ],
+        [
+          25.081726,
+          55.135859
+        ],
+        [
+          25.081631,
+          55.135981
+        ],
+        [
+          25.081759,
+          55.136135
+        ]
+      ],
+      "base": 186,
+      "top": 192,
+      "wall": "#64849a",
+      "roofColor": "#40464e",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.08191,
+          55.136011
+        ],
+        [
+          25.08172,
+          55.135804
+        ],
+        [
+          25.081585,
+          55.135977
+        ],
+        [
+          25.081764,
+          55.136192
+        ]
+      ],
+      "base": 192,
+      "top": 194,
+      "wall": "#f0ede6",
+      "roofColor": "#e9e5de",
+      "windows": "none"
+    }
+  ]
+}

@@ -92,10 +92,11 @@ for (const [id, folder] of source) {
   writeFileSync(join(target, "edits.json"), JSON.stringify(edits));
   // The map already has their shapes in its squares, so it loads the facts alone.
   writeFileSync(join(target, "edits-light.json"), JSON.stringify({ ...edits, buildings: Object.fromEntries(Object.entries(edits.buildings).map(([k, { sections, ...b }]) => [k, b])) }));
-  // A road through a hill: latitude, longitude and meters above the sea at each end.
-  if (place.tunnels && !preview) {
-    const [lat, lon] = place.center, low = zeroOf(data.hills, place), spot = ([a, b, up]) => [(b - lon) * 111320 * Math.cos(lat * Math.PI / 180), (lat - a) * 111320, up - low];
-    data.hills.tunnels = place.tunnels.map(({ from, to, ...rest }) => ({ from: spot(from), to: spot(to), ...rest }));
+  // A road through a hill, or a square below the street: latitude, longitude and meters above the sea at each corner.
+  if ((place.tunnels || place.pits) && !preview) {
+    const [lat, lon] = place.center, low = zeroOf(data.hills, place), spot = ([a, b, up]) => [(b - lon) * 111320 * Math.cos(lat * Math.PI / 180), (lat - a) * 111320, ...(up === undefined ? [] : [up - low])];
+    if (place.pits) data.hills.pits = place.pits.map(({ edge, floor }) => ({ edge: edge.map(spot), floor: floor.map((f) => f.map(spot)) }));
+    if (place.tunnels) data.hills.tunnels = place.tunnels.map(({ from, to, ...rest }) => ({ from: spot(from), to: spot(to), ...rest }));
   }
   // The map in squares, so the first view opens before the rest arrives.
   const facts = existsSync(join(folder, "facts.json")) ? json(join(folder, "facts.json")) : {};

@@ -1,0 +1,150 @@
+{
+  "id": "w386649647",
+  "name": "Dubai Frame",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 150,
+      "source": "https://en.wikipedia.org/wiki/Dubai_Frame",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/386649647",
+    "https://en.wikipedia.org/wiki/Dubai_Frame"
+  ],
+  "notes": "Podium, twin 150 m legs and upper viewing bridge (140–150 m) follow OpenStreetMap parts with calm brushed-gold daylight cladding.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.235241,
+          55.300767
+        ],
+        [
+          25.235366,
+          55.300822
+        ],
+        [
+          25.235426,
+          55.300655
+        ],
+        [
+          25.235501,
+          55.300444
+        ],
+        [
+          25.235537,
+          55.300345
+        ],
+        [
+          25.235612,
+          55.300134
+        ],
+        [
+          25.235671,
+          55.299968
+        ],
+        [
+          25.235545,
+          55.299913
+        ],
+        [
+          25.235486,
+          55.300079
+        ],
+        [
+          25.2353,
+          55.3006
+        ]
+      ],
+      "top": 10,
+      "wall": "#d4ccb9",
+      "roofColor": "#c6beac",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.235486,
+          55.300079
+        ],
+        [
+          25.235545,
+          55.299913
+        ],
+        [
+          25.235671,
+          55.299968
+        ],
+        [
+          25.235612,
+          55.300134
+        ]
+      ],
+      "base": 10,
+      "top": 140,
+      "wall": "#c7ab64",
+      "roofColor": "#c7ab64",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.235241,
+          55.300767
+        ],
+        [
+          25.2353,
+          55.3006
+        ],
+        [
+          25.235426,
+          55.300655
+        ],
+        [
+          25.235366,
+          55.300822
+        ]
+      ],
+      "base": 10,
+      "top": 140,
+      "wall": "#c7ab64",
+      "roofColor": "#c7ab64",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.235486,
+          55.300079
+        ],
+        [
+          25.235612,
+          55.300134
+        ],
+        [
+          25.235537,
+          55.300345
+        ],
+        [
+          25.235501,
+          55.300444
+        ],
+        [
+          25.235426,
+          55.300655
+        ],
+        [
+          25.2353,
+          55.3006
+        ]
+      ],
+      "base": 140,
+      "top": 150,
+      "wall": "#cbb16c",
+      "roofColor": "#d0b878",
+      "windows": "glass"
+    }
+  ]
+}

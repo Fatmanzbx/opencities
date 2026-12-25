@@ -1,0 +1,73 @@
+{
+ "id": "w144432992",
+ "name": "Visitor Center Park Store",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/144432992"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 10.5 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 5.6 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0582465,
+     -112.1091469
+    ],
+    [
+     36.05826,
+     -112.1090913
+    ],
+    [
+     36.0583184,
+     -112.1091079
+    ],
+    [
+     36.0583094,
+     -112.109158
+    ],
+    [
+     36.0583498,
+     -112.1091746
+    ],
+    [
+     36.0583273,
+     -112.1094081
+    ],
+    [
+     36.0583318,
+     -112.1094915
+    ],
+    [
+     36.0583408,
+     -112.109536
+    ],
+    [
+     36.0582151,
+     -112.1095638
+    ],
+    [
+     36.0582106,
+     -112.1095026
+    ],
+    [
+     36.0581746,
+     -112.1095026
+    ],
+    [
+     36.0581791,
+     -112.1093025
+    ],
+    [
+     36.0581881,
+     -112.1091969
+    ],
+    [
+     36.0582016,
+     -112.1091357
+    ]
+   ],
+   "top": 5.6
+  }
+ ]
+}

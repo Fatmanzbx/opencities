@@ -1,0 +1,81 @@
+{
+ "id": "w164580572",
+ "name": "Bright Angel Lodge",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/164580572"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 12.5 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 5.3 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0567912,
+     -112.1407271
+    ],
+    [
+     36.0567508,
+     -112.1407549
+    ],
+    [
+     36.0566879,
+     -112.1406382
+    ],
+    [
+     36.056652,
+     -112.1406548
+    ],
+    [
+     36.0565217,
+     -112.1403547
+    ],
+    [
+     36.0565352,
+     -112.1403435
+    ],
+    [
+     36.0564858,
+     -112.1402379
+    ],
+    [
+     36.0565846,
+     -112.140149
+    ],
+    [
+     36.0566475,
+     -112.1402824
+    ],
+    [
+     36.0566924,
+     -112.1402546
+    ],
+    [
+     36.0568092,
+     -112.1405048
+    ],
+    [
+     36.0567778,
+     -112.1402713
+    ],
+    [
+     36.0567778,
+     -112.1402324
+    ],
+    [
+     36.0568856,
+     -112.1402046
+    ],
+    [
+     36.0569215,
+     -112.1404714
+    ],
+    [
+     36.0569844,
+     -112.1405993
+    ]
+   ],
+   "top": 5.3
+  }
+ ]
+}

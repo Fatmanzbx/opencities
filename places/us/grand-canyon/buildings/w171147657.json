@@ -1,0 +1,65 @@
+{
+ "id": "w171147657",
+ "name": "Backcountry Information Center",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/171147657"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 10 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 5.1 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0528207,
+     -112.1437234
+    ],
+    [
+     36.0522413,
+     -112.1439068
+    ],
+    [
+     36.0522323,
+     -112.1438512
+    ],
+    [
+     36.0522952,
+     -112.1438346
+    ],
+    [
+     36.0522862,
+     -112.1437845
+    ],
+    [
+     36.0523536,
+     -112.1437623
+    ],
+    [
+     36.0523401,
+     -112.1437067
+    ],
+    [
+     36.0526365,
+     -112.1436122
+    ],
+    [
+     36.0526455,
+     -112.1436455
+    ],
+    [
+     36.0527174,
+     -112.1436233
+    ],
+    [
+     36.0527264,
+     -112.1436789
+    ],
+    [
+     36.0528072,
+     -112.1436511
+    ]
+   ],
+   "top": 5.1
+  }
+ ]
+}

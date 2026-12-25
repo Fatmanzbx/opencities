@@ -1,0 +1,270 @@
+{
+  "id": "w196657163",
+  "name": "Hilton Dubai The Walk",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 161.0,
+      "source": "https://www.skyscrapercenter.com/building/bahar-3/3250",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/196657163",
+    "https://en.wikipedia.org/wiki/The_Walk,_Dubai",
+    "https://commons.wikimedia.org/wiki/File:Jumeirah_Beach_Residence_on_22_June_2007_Pict_1.jpg",
+    "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_7_May_2007.jpg"
+  ],
+  "notes": "48-story Hilton Dubai The Walk (Bahar 3) tower overlooking The Walk and connected via pedestrian bridge to Hilton Dubai Jumeirah.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.07791,
+          55.134845
+        ],
+        [
+          25.07791,
+          55.135112
+        ],
+        [
+          25.078309,
+          55.135148
+        ],
+        [
+          25.07832,
+          55.134866
+        ]
+      ],
+      "top": 13.5,
+      "wall": "#dfd1b7",
+      "roofColor": "#e8dec8",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.077908,
+          55.134843
+        ],
+        [
+          25.077908,
+          55.135114
+        ],
+        [
+          25.078311,
+          55.13515
+        ],
+        [
+          25.078322,
+          55.134864
+        ]
+      ],
+      "base": 13.5,
+      "top": 14.6,
+      "wall": "#e8dec8",
+      "roofColor": "#e8dec8",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077917,
+          55.134854
+        ],
+        [
+          25.077917,
+          55.135104
+        ],
+        [
+          25.078302,
+          55.135139
+        ],
+        [
+          25.078312,
+          55.134874
+        ]
+      ],
+      "base": 14.6,
+      "top": 74.18,
+      "wall": "#dfd1b7",
+      "roofColor": "#e8dec8",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.07791,
+          55.134846
+        ],
+        [
+          25.07791,
+          55.135112
+        ],
+        [
+          25.078309,
+          55.135147
+        ],
+        [
+          25.07832,
+          55.134866
+        ]
+      ],
+      "base": 74.18,
+      "top": 77.31,
+      "wall": "#91775d",
+      "roofColor": "#e8dec8",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          25.077917,
+          55.134854
+        ],
+        [
+          25.077917,
+          55.135104
+        ],
+        [
+          25.078302,
+          55.135139
+        ],
+        [
+          25.078312,
+          55.134874
+        ]
+      ],
+      "base": 77.31,
+      "top": 125.62,
+      "wall": "#dfd1b7",
+      "roofColor": "#e8dec8",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.077908,
+          55.134843
+        ],
+        [
+          25.077908,
+          55.135114
+        ],
+        [
+          25.078311,
+          55.13515
+        ],
+        [
+          25.078322,
+          55.134864
+        ]
+      ],
+      "base": 125.62,
+      "top": 127.0,
+      "wall": "#e8dec8",
+      "roofColor": "#e8dec8",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077945,
+          55.134872
+        ],
+        [
+          25.077945,
+          55.13509
+        ],
+        [
+          25.078275,
+          55.13512
+        ],
+        [
+          25.078284,
+          55.134889
+        ]
+      ],
+      "base": 127.0,
+      "top": 143.36,
+      "wall": "#dfd1b7",
+      "roofColor": "#e8dec8",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.077939,
+          55.134868
+        ],
+        [
+          25.077939,
+          55.135094
+        ],
+        [
+          25.078281,
+          55.135124
+        ],
+        [
+          25.07829,
+          55.134885
+        ]
+      ],
+      "base": 143.36,
+      "top": 144.44,
+      "wall": "#e8dec8",
+      "roofColor": "#e8dec8",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077977,
+          55.134895
+        ],
+        [
+          25.077977,
+          55.135072
+        ],
+        [
+          25.078244,
+          55.135096
+        ],
+        [
+          25.078251,
+          55.134909
+        ]
+      ],
+      "base": 144.44,
+      "top": 154.53,
+      "wall": "#dfd1b7",
+      "roofColor": "#91775d",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.078017,
+          55.134924
+        ],
+        [
+          25.078017,
+          55.135049
+        ],
+        [
+          25.078205,
+          55.135065
+        ],
+        [
+          25.078211,
+          55.134933
+        ]
+      ],
+      "base": 154.53,
+      "top": 161.0,
+      "wall": "#e8dec8",
+      "roofColor": "#91775d",
+      "windows": "none"
+    }
+  ]
+}
