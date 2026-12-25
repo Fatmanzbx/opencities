@@ -16,7 +16,7 @@ function inside({ center: [lat, lon], reach }: Area, at: Position) {
   return reach - Math.max(east, north);
 }
 
-/** Keep the visible map within a meter of its outline so position rounding cannot reverse a crossing. */
+/** Allow a little rounding at the edge so the player does not immediately cross back. */
 function prefers(outline: Position[], point: Position, current: boolean) {
   if (inOutline(point, outline)) return true;
   if (!current) return false;

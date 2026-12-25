@@ -1,9 +1,9 @@
 import type { PaintName, Way } from "./explore/kit.ts";
-import { createAreaWindow } from "./area-window.ts";
+import { createAreaWindow, type Area } from "./area-window.ts";
 import { type CityView, mountCity, type Options } from "./view.ts";
 
 /** Where a map is and how far it reaches from its center, in meters. */
-export type Region = { id: string; name: string; center: [lat: number, lon: number]; reach: number; /** Joins two places, and isn't one itself. */ link?: boolean };
+export type Region = Area & { name: string; /** Joins two places, and isn't one itself. */ link?: boolean };
 type Walker = NonNullable<Awaited<ReturnType<CityView["explore"]>>>;
 export type Shown = { node: HTMLElement; view: CityView; walker: Walker; remove: () => void };
 
