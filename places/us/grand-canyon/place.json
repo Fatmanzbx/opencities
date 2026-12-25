@@ -1,0 +1,176 @@
+{
+  "id": "us/grand-canyon",
+  "name": "Grand Canyon",
+  "region": "Arizona",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "科罗拉多大峡谷",
+      "region": "亚利桑那州"
+    },
+    "es": {
+      "name": "Gran Cañón",
+      "region": "Arizona"
+    },
+    "fr": {
+      "name": "Grand Canyon",
+      "region": "Arizona"
+    },
+    "ja": {
+      "name": "グランド・キャニオン",
+      "region": "アリゾナ州"
+    },
+    "de": {
+      "name": "Grand Canyon",
+      "region": "Arizona"
+    },
+    "pt": {
+      "name": "Grand Canyon",
+      "region": "Arizona"
+    },
+    "it": {
+      "name": "Grand Canyon",
+      "region": "Arizona"
+    },
+    "ko": {
+      "name": "그랜드 캐니언",
+      "region": "애리조나"
+    },
+    "hi": {
+      "name": "ग्रैन्ड कैन्यन",
+      "region": "एरिज़ौना"
+    },
+    "pl": {
+      "name": "Wielki Kanion Kolorado",
+      "region": "Arizona"
+    },
+    "ru": {
+      "name": "Большой каньон",
+      "region": "Аризона"
+    },
+    "he": {
+      "name": "גרנד קניון",
+      "region": "אריזונה"
+    },
+    "fi": {
+      "name": "Grand Canyon",
+      "region": "Arizona"
+    },
+    "ar": {
+      "name": "الخانق العظيم",
+      "region": "أريزونا"
+    },
+    "id": {
+      "name": "Grand Canyon",
+      "region": "Arizona"
+    },
+    "tr": {
+      "name": "Büyük kanyon",
+      "region": "Arizona"
+    },
+    "vi": {
+      "name": "Hẻm núi Lớn",
+      "region": "Arizona"
+    },
+    "ne": {
+      "name": "Grand Canyon",
+      "region": "Arizona"
+    }
+  },
+  "kind": "park",
+  "center": [
+    36.1,
+    -112.1235
+  ],
+  "reach": 8000,
+  "population": null,
+  "populationSource": null,
+  "qualifies": "Grand Canyon is a protected national or major park.",
+  "osm": "relation/183377",
+  "wikidata": "Q220289",
+  "style": "grand-canyon",
+  "maintainers": [
+    "trxphxle"
+  ],
+  "photos": [
+    1600,
+    3680,
+    8400
+  ],
+  "photoSpots": {
+    "near": [
+      36.0585,
+      -112.1385
+    ],
+    "mid": [
+      36.085,
+      -112.125
+    ]
+  },
+  "counts": {
+    "mapped": 763,
+    "drawn": 763,
+    "recorded": 1,
+    "floors": 22,
+    "guessed": 740,
+    "sections": 4,
+    "bridges": 0,
+    "trees": 90016,
+    "mappedTrees": 16,
+    "canopy": 438600
+  },
+  "relief": 1394,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      36.07,
+      -112.1375
+    ],
+    "facing": 355,
+    "distance": 2600,
+    "rise": 0.25,
+    "lookUp": 450
+  },
+  "walk": {
+    "at": [
+      36.05815,
+      -112.1367
+    ],
+    "facing": 350,
+    "rise": -0.05
+  },
+  "landmarks": [
+    {"id":"w144432994","name":"El Tovar","names":{"es":"Hotel El Tovar","fr":"Hôtel El Tovar","he":"מלון אל טובר"}},
+    {"id":"r15975689","name":"Phantom Ranch","wikidata":"Q7180583","names":{"es":"Phantom Ranch","fr":"Phantom Ranch","ja":"ファントム・ランチ","de":"Phantom Ranch","pt":"Phantom Ranch","it":"Phantom Ranch","pl":"Phantom Ranch","fi":"Phantom Ranch","id":"Phantom Ranch","vi":"Phantom Ranch"}},
+    {"id":"n359253795","name":"Zoroaster Temple","names":{}},
+    {"id":"n359246906","name":"Isis Temple","names":{}},
+    {"id":"w126467052","name":"Yavapai Geology Museum","names":{"es":"Yavapai Museum of Geology","fr":"Yavapai Museum of Geology","de":"Yavapai Museum of Geology","pt":"Yavapai Museum of Geology","it":"Yavapai Museum of Geology","pl":"Yavapai Museum of Geology","fi":"Yavapai Museum of Geology","id":"Yavapai Museum of Geology","vi":"Yavapai Museum of Geology"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "The mountains beyond the map"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2026, and USDA NAIP photos through USGS, edited by OpenCities",
+      "license": "Copernicus Sentinel data terms (free, full and open), and public domain",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Aerial photos, and where trees stand in parks"
+    }
+  ]
+}

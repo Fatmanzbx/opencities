@@ -1,0 +1,33 @@
+{
+ "id": "w199053255",
+ "name": "Unnamed building",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/199053255"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 10 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 6.1 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0555022,
+     -112.1415721
+    ],
+    [
+     36.0552911,
+     -112.1416054
+    ],
+    [
+     36.0552731,
+     -112.141422
+    ],
+    [
+     36.0554797,
+     -112.1413886
+    ]
+   ],
+   "top": 6.1
+  }
+ ]
+}
