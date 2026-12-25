@@ -204,7 +204,7 @@ In December 2026, nobody could drag the map from Philadelphia to Camden, though 
 
 **When you add a neighbor, or change how maps join:**
 
-1. Let the two maps overlap by at least a kilometer around the border, and run `npm run neighbors`.
+1. Let the two maps overlap by at least a kilometer around the border, and run `npm run neighbors`. It also says when a place has more than three neighbors close to one spot. A place can have any number, and the three closest in view are drawn, so the farthest may be missing there until someone comes closer.
 2. With the site running, run `node site/scripts/check-regions.mjs`. Add a "drag the map" line for the new pair. Each trip must start where a visitor does and use real clicks and drags.
 3. Try it by hand both ways: drag the ordinary map across, then roam across.
 4. Try the live site in a browser that visited before the change, not only in a new one.
@@ -260,6 +260,8 @@ In December 2026, nobody could drag the map from Philadelphia to Camden, though 
 - **Bridges:** sample the road along its center line and remove returns from towers and overhead signs. Check both ends against the viewer's ground grid. At Lions Gate, the north approach needed about 7 m of adjustment to meet the coarser ground. Leave the raised road out of the ground streets so cars only cross on the deck.
 
 ## Limits today, and ideas to try
+
+**The next big step** is one shared map in small tiles, from Philadelphia to New York and in time the whole Earth. The plan is in [docs/shared-map.md](docs/shared-map.md). Read it before you change how places are stored, cut or joined.
 
 | Limit | Ideas |
 | --- | --- |
