@@ -235,12 +235,14 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
 
   const blocks = houses.length ? mergeHouses(houses, map.ground.filter((e) => e.type === "way" && ROADS[e.tags?.highway] && e.tags.tunnel !== "yes").map((e) => line(e.geometry)), h, most, hills ? groundFrom(hills) : null) : [];
 
+  // Some mappers say in a note that they drew a section from Google's pictures. Nothing here may come from those.
+  const closed = (t) => Object.entries(t).some(([k, v]) => /^(note|source|description|comment)/.test(k) && /google/i.test(v));
   // Real sections: setbacks, towers, domes and spires.
   const pieces = map.parts.flatMap((e) => {
     const t = e.tags ?? {}, whole = tidy(outers(e)[0] ?? []), yards = whole ? holes(e) : [], ring = whole && cut(whole, yards);
     if (!ring || area(ring) < 1.5 || t["building:part"] === "no" || isSupport(e)) return [];
     const [top, how] = heightOf(t, 0, home), base = number(t.min_height) ?? (number(t["building:min_level"]) ?? 0) * 3.4;
-    return how && top - base >= 0.4 ? [{ ring, box: boxOf(ring), size: area(ring), top, base, row: ring.length > whole.length ? yardRow(t, ring, top, base) : rowOf(t, ring, top, base), used: false }] : [];
+    return how && top - base >= 0.4 ? [{ ring, box: boxOf(ring), size: area(ring), top, base, row: ring.length > whole.length ? yardRow(t, ring, top, base) : rowOf(t, ring, top, base), closed: closed(t), used: false }] : [];
   });
   // A section around a courtyard slopes on every side, which a plain hip roof can't show.
   const CELL = 400, grid = new Map();
@@ -264,6 +266,8 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
       const c = middle(q.ring), pts = q.ring.map(([x, y]) => [x + (c[0] - x) * 0.06, y + (c[1] - y) * 0.06]);
       return pts.filter((v) => inside(v, ring)).length >= pts.length * 0.6;
     }) : [];
+    // The other sections of such a building are usually the same mapper's work, so its plain outline is used.
+    if (mine.some((m) => m.closed)) { for (const m of mine) m.used = true; mine = []; }
     let whole = false;
     // Sections where a contributed model of one wing stands are left out.
     const wing = wings.get(id);
