@@ -1,15 +1,33 @@
 // Prepares a review of a pull request: a worktree with the newest main merged in, every check, pictures of the landmarks and one report.
 //   npm run review -- 31
+//   npm run review -- 56 59 63               several that only change buildings, checked together in a minute or two
+//   npm run review -- buildings              every open pull request that only changes buildings
 //   npm run review -- 31 --read 1a2b3c4d     after reading its code, because running it is running someone else's program
 // It never pushes, merges or comments.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { readPull, reviewBuildings } from "./buildings-lane.mjs";
 import { cell, checks, contributed, must, pictures, placeAt, REPO, run, withSite } from "./pull-request.mjs";
 
-const number = process.argv[2], read = process.argv[3] === "--read" ? process.argv[4] : null, stop = (m) => { console.error(m); process.exit(1); };
-if (!/^\d+$/.test(number ?? "")) stop("Name a pull request, such as: npm run review -- 31");
+const asked = process.argv.slice(2), flag = asked.indexOf("--read"), read = flag < 0 ? null : asked[flag + 1], numbers = [...new Set(flag < 0 ? asked : asked.slice(0, flag))], number = numbers[0], all = asked.join() === "buildings", stop = (m) => { console.error(m); process.exit(1); };
+if (!all && (!numbers.length || !numbers.every((n) => /^\d+$/.test(n)) || (read && numbers.length > 1))) stop("Name a pull request, such as: npm run review -- 31");
 // The project's main folder, also when this runs in a worktree.
-const root = dirname(await must("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: import.meta.dirname })), tree = resolve(root, `../opencities-pr-${number}`), out = join(root, ".cache/review", number), at = { cwd: tree };
+const root = dirname(await must("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: import.meta.dirname }));
+
+if (!read) {
+  await must("git", ["fetch", "-q", "origin", "main"], { cwd: root });
+  const wanted = all ? JSON.parse(await must("gh", ["pr", "list", "-R", REPO, "--state", "open", "--limit", "200", "--json", "number,isDraft"], { cwd: root })).filter((p) => !p.isDraft).map((p) => String(p.number)).sort((a, b) => a - b) : numbers, pulls = [];
+  for (const n of wanted) pulls.push(await readPull(root, n));
+  const fast = pulls.filter((p) => p.files), full = pulls.filter((p) => !p.files);
+  if (all && !fast.length) stop("No open pull request changes only buildings.");
+  if (fast.length) {
+    if (full.length) console.log(`These need a full review, one at a time: ${full.map((p) => `#${p.number}`).join(", ")}`);
+    try { process.exit((await reviewBuildings(root, fast)) ? 0 : 1); } catch (e) { stop(e.message); }
+  }
+  if (numbers.length > 1) stop("None of these changes only buildings. Review them one at a time.");
+}
+
+const tree = resolve(root, `../opencities-pr-${number}`), out = join(root, ".cache/review", number), at = { cwd: tree };
 
 const pr = JSON.parse(await must("gh", ["pr", "view", number, "-R", REPO, "--json", "title,author,state,createdAt,headRefOid,headRefName,url"], { cwd: root })), sha = pr.headRefOid;
 console.log(`#${number} ${pr.title}, by ${pr.author.login} (${pr.state.toLowerCase()})`);

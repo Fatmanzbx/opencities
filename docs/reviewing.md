@@ -23,6 +23,37 @@ Every pull request is merged under the newest rules. Main moves quickly, so if t
 - **Data lane:** the pull request changes only places and documents. Read the report, take the tour, and merge.
 - **Code lane:** it changes something that can run. The command stops before running anything and lists the files. Read them, then run it again with the `--read` it prints. If the code would be useful without the place, suggest a pull request of its own next time.
 
+## The fast lane for buildings
+
+A pull request that only adds or changes files in `buildings/` can't break the site, so it skips most of the checklist. Do all the waiting ones together, in a minute or two:
+
+```sh
+npm run review -- buildings      # every open one
+npm run review -- 56 59 63       # only these
+```
+
+It puts them on top of the newest main in one folder that is kept, `../opencities-review`, and checks each one. One that fails is taken out, so the others can go on. Then it takes three pictures of every changed building, and writes one report in `.cache/review/buildings/`. The rest of the list is named as needing a full review.
+
+| Skipped | Why |
+| --- | --- |
+| Speed test | `npm run check` already limits a building's triangles and the place's download and graphics memory |
+| Tests, typecheck and neighbors | No code, ground, road or bridge changes. The check on `main` runs them after the merge |
+| The tour, and opening the site in Chrome | The report has pictures of what changed. Open the site only when they leave a doubt |
+
+What is left for you:
+
+- [ ] Read each description, and the names, notes and sources in the report. "Always stop for" above still counts
+- [ ] Look at the pictures. In a dense city a neighbor can hide the building in two of them, so look at the one from above
+- [ ] Merge the good ones, one `--no-ff` merge for each pull request, and push them together, so the site deploys once:
+
+```sh
+cd ../opencities-review && git fetch origin main && git checkout --detach origin/main
+git merge --no-ff COMMIT -m "Merge pull request #56 from USERNAME/BRANCH" -m "TITLE"
+git push origin HEAD:main
+```
+
+Use the commit that the report names, and run the review again if the pull request has a newer one. If `main` moved, check again only when the command that the review printed lists a file. Start the next review while the site deploys, then check the live pages and thank everyone at once. Keep the folder for next time.
+
 **Keep what the contributor chose.** If the checks pass and nothing is wrong on the map, merge it as it is. Don't add optional extras, such as a missing Wikidata number, and don't hold a merge for them.
 
 **Simple shapes are fine.** Don't model a landmark yourself or hold a merge because one is still a plain block. Fix a shape only when the map shows something wrong, such as a tower floating in the air. Suggest the rest as the contributor's next pull request.
