@@ -26,13 +26,13 @@ export function Claims({ claims }: { claims: Claim[] }) {
   const { t } = useText();
   if (!claims.length) return null;
   return (
-    <div className="mb-4 rounded-lg border border-line bg-surface p-4">
+    <div className="rounded-lg border border-line bg-surface p-4">
       <p className="font-semibold">{t("claims.title")}</p>
-      <ul>
+      <ul className="max-h-44 overflow-y-auto [scrollbar-width:thin]">
         {claims.map((c) => (
           <li key={c.url + c.name}>
-            <a href={c.url} target="_blank" rel="noreferrer" className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 text-base">
-              <span className="min-w-0 truncate" dir="auto">{c.name}</span><span className="text-link underline">{t("claims.by", { user: c.user })}</span>
+            <a href={c.url} target="_blank" rel="noreferrer" aria-label={`${c.name}. ${t("claims.by", { user: c.user })}`} className="flex min-h-11 items-center justify-between gap-3 text-base">
+              <span className="min-w-0 truncate" dir="auto">{c.name}</span><span className="max-w-[50%] shrink-0 truncate text-link underline">{c.user}</span>
             </a>
           </li>
         ))}

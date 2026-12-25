@@ -76,7 +76,7 @@ export function Explore({ places, current, onPick, onNear, onAdd, onClose }: { p
           </div>
         </div>
         <div ref={list} onScroll={(e) => { if (height === "open" && e.currentTarget.scrollTop > 8) setHeight("tall"); }} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin] sm:p-5 ${hidden}`}>
-          {page === 0 && kind === "all" && !country && <Claims claims={typed.trim() ? claimed(claims, typed) : claims} />}
+          {page === 0 && kind === "all" && !country && <div className="mb-4 empty:hidden"><Claims claims={typed.trim() ? claimed(claims, typed) : claims} /></div>}
           {missing && <Missing name={typed.trim()} onAdd={onAdd} />}
           <p className={shown.length === places.length || !shown.length ? "sr-only" : "label mb-3 text-muted"} role="status">{count("places", shown.length)}</p>
           <div className="grid grid-cols-2 gap-3 sm:max-lg:grid-cols-3">{shown.slice(page * PAGE, (page + 1) * PAGE).map((p) => <PlaceCard key={p.id} place={p} current={p.id === current.id} lit={p.id === hover} onPick={pick} onHover={setHover} />)}</div>
