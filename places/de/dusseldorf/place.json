@@ -83,6 +83,12 @@
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Ground heights"
+    },
+    {
+      "name": "mbo69",
+      "license": "MIT",
+      "url": "https://www.wikidata.org/wiki/Q876885",
+      "used": "Shape of St. Lambertus"
     }
   ]
 }
