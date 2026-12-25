@@ -1,11 +1,10 @@
 // Buildings measured from the air by Bavaria's survey office (LDBV), shared under CC BY 4.0.
 // One file covers a square of 2 by 2 km. Each building has the shape of its roof, and its height up to the highest point of it.
-import { boxOf, inside, METERS, middle } from "./geo.mjs";
+import { boxOf, fromMercator, inside, METERS, middle } from "./geo.mjs";
 import { getBytes } from "./net.mjs";
-import { fromGrid } from "./poland.mjs";
 
-/** The survey office's grid is UTM zone 32 (EPSG:25832). */
-const ZONE = { lon: 9, scale: 0.9996, south: 0 };
+/** The survey office's grid is UTM zone 32 (EPSG:25832), in meters east and north, as [longitude, latitude]. */
+const fromGrid = (east, north) => fromMercator(east - 500000, north, 9, 0.9996);
 const SIDE = 2;
 
 /** The names of the files that cover a box of [south, west, north, east]: the southwest corner of each, in even kilometers east and north. */
@@ -13,7 +12,7 @@ export function filesFor([s, w, n, e]) {
   const out = [];
   // Zone 32 covers Bavaria from about 500 to 860 km east and 5234 to 5604 km north.
   for (let x = 500; x < 860; x += SIDE) for (let y = 5234; y < 5604; y += SIDE) {
-    const b = boxOf([[x, y], [x + SIDE, y], [x + SIDE, y + SIDE], [x, y + SIDE]].map(([a, c]) => fromGrid(a * 1000, c * 1000, ZONE)));
+    const b = boxOf([[x, y], [x + SIDE, y], [x + SIDE, y + SIDE], [x, y + SIDE]].map(([a, c]) => fromGrid(a * 1000, c * 1000)));
     if (b[0] <= e && b[2] >= w && b[1] <= n && b[3] >= s) out.push(`${x}_${y}`);
   }
   return out;
@@ -112,7 +111,7 @@ export function readHouses(text) {
     const list = b.match(/<bldg:GroundSurface [\s\S]*?<gml:exterior>\s*<gml:LinearRing>\s*<gml:posList[^>]*>([^<]+)</)?.[1];
     if (!(m >= 2 && m <= 350) || !list) continue;
     // East, north and height, over and over. The last corner repeats the first.
-    const floor = corners(list), ring = floor.map(([x, y]) => fromGrid(x, y, ZONE));
+    const floor = corners(list), ring = floor.map(([x, y]) => fromGrid(x, y));
     if (ring.length < 3) continue;
     const planes = [...b.matchAll(/<bldg:RoofSurface [\s\S]*?<gml:posList[^>]*>([^<]+)</g)].map(([, l]) => corners(l));
     out.push({ m, ring, roof: roofOf(b.match(/<bldg:roofType>(\d+)/)?.[1], floor, planes) });
