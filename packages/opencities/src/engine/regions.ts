@@ -3,7 +3,7 @@ import { createAreaWindow, type Area } from "./area-window.ts";
 import { type CityView, mountCity, type Options } from "./view.ts";
 
 /** Where a map is and how far it reaches from its center, in meters. */
-export type Region = Area & { name: string };
+export type Region = Area & { name: string; /** Where someone starts who picks this city on the map. */ start?: [lat: number, lon: number] };
 type Walker = NonNullable<Awaited<ReturnType<CityView["explore"]>>>;
 export type Shown = { node: HTMLElement; view: CityView; walker: Walker; remove: () => void };
 
@@ -32,6 +32,9 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
   let left: Shown | null = null;
   let shown: Shown = first, over = false, swapping = false, fading: ReturnType<typeof setTimeout> | undefined, tried = 0;
   let last: { at: [number, number]; time: number } | null = null, going: [north: number, east: number] = [0, 0];
+  /** A spot on another map that someone picked, until they are there. */
+  let bound: { at: [number, number]; done: (arrived: boolean) => void } | null = null;
+  const arrive = (ok: boolean) => { const b = bound; bound = null; b?.done(ok); };
   const drop = (s: Shown) => { s.remove(); s.node.remove(); };
 
   const load = (id: string, signal: AbortSignal) => new Promise<Shown>((resolve, reject) => {
@@ -50,7 +53,7 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
       ...options?.(region, node), place: id, base, onError: fail,
       onReady: (view) => void (async () => {
         prepare?.(view);
-        const now = shown.view.pass(), walker = await view.explore(folder, avatar, now ? within(region, now.at) : undefined);
+        const now = shown.view.pass(), walker = await view.explore(folder, avatar, bound || now ? within(region, bound?.at ?? now!.at) : undefined);
         if (!walker) throw new Error(`Nobody could enter ${region.name}.`);
         if (now && now.way !== "walk") await walker.use(now.way, now.coat, car);
         // A few pictures nobody sees, so the graphics card is ready before the crossing.
@@ -91,10 +94,15 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
       if (over || window.current()?.value !== next.value) return;
       const now = shown.view.pass();
       if (!now || now.way !== way || now.coat !== coat) return;
+      const to = bound;
+      if (to) {
+        next.value.view.rest(false);
+        if (!await next.value.view.visit(to.at) || over || window.current()?.value !== next.value) { next.value.view.rest(true); return arrive(false); }
+      }
       const from = shown;
       shown = next.value;
       clearTimeout(fading);
-      shown.view.take(now);
+      if (!to) shown.view.take(now);
       shown.view.rest(false);
       from.walker.held.clear();
       from.walker.push(0, 0);
@@ -111,12 +119,23 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
       fading = setTimeout(() => { if (from !== shown) from.node.style.opacity = "0"; }, FADE);
       if (left === from) { left = null; setTimeout(() => drop(from), FADE); }
       onCross(byId.get(next.id)!, shown);
+      last = null; going = [0, 0];
+      if (to) arrive(true);
     } finally { swapping = false; }
   }
 
   const timer = setInterval(() => {
     const now = shown.view.pass(), time = performance.now();
     if (!now) return;
+    if (bound) {
+      window.update(bound.at);
+      void swap();
+      const { pending, failed } = window.status();
+      if (failed) { window.retry(); arrive(false); }
+      // The map someone is in already holds the spot.
+      else if (!pending && !swapping && window.current()?.value === shown) { const { at } = bound; void shown.view.visit(at).then(arrive); }
+      return;
+    }
     const [lat, lon] = now.at, wide = 111320 * Math.cos((lat * Math.PI) / 180);
     if (last && time > last.time) {
       const dt = (time - last.time) / 1000, k = Math.min(1, dt * 4);
@@ -132,10 +151,18 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
 
   return {
     status: () => ({ ...window.status(), shown: [...byId.keys()].find((id) => window.loaded().some((l) => l.id === id && l.value === shown)) ?? null }),
+    /** Goes to a city, or to a spot on another map. Says whether they got there. */
+    go(at: [lat: number, lon: number], city?: string) {
+      const to = (city && byId.get(city)?.start) || at;
+      if (over || !areas.some((a) => reaches(a, to))) return Promise.resolve(false);
+      arrive(false);
+      return new Promise<boolean>((done) => { bound = { at: to, done }; });
+    },
     /** Stops looking for new maps. The one on the screen stays. */
     dispose() {
       if (over) return;
       over = true;
+      arrive(false);
       clearInterval(timer);
       clearTimeout(fading);
       window.dispose();
@@ -150,6 +177,7 @@ function within({ center: [lat, lon], reach }: Region, [a, b]: [number, number])
   return [Math.max(lat - up, Math.min(lat + up, a)), Math.max(lon - side, Math.min(lon + side, b))];
 }
 
+const reaches = ({ center: [lat, lon], reach }: Region, [a, b]: [number, number]) => Math.max(Math.abs(a - lat), Math.abs(b - lon) * Math.cos((lat * Math.PI) / 180)) * 111320 < reach;
 const touch = (a: Region, b: Region) => {
   const wide = 111320 * Math.cos((a.center[0] * Math.PI) / 180), both = a.reach + b.reach;
   return Math.abs(a.center[0] - b.center[0]) * 111320 < both && Math.abs(a.center[1] - b.center[1]) * wide < both;

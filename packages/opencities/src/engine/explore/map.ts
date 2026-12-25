@@ -1,7 +1,9 @@
 import type { SceneData } from "../build.ts";
 import type { Solid } from "../pick.ts";
 
-type Person = { at: { x: number; z: number }; facing: () => number; go: (x: number, z: number) => void };
+type Person = { at: { x: number; z: number }; facing: () => number; go: (x: number, z: number) => void; /** Goes to a spot on another map. */ leave?: (x: number, z: number, city?: string) => void };
+/** A city someone can go on to, and where its middle is on this map. */
+type Next = { id: string; name: string; x: number; y: number };
 type Shape = { path: number[]; width: number; x0: number; y0: number; x1: number; y1: number };
 export type SmallMap = ReturnType<typeof smallMap>;
 const INK = { sea: "#a9cde4", land: "#efece5", green: "#c9e0b8", road: "#ffffff", edge: "#d3cec3", wall: "#d9d3c8", you: "#0b5cad", text: "#1d2a35" };
@@ -16,7 +18,7 @@ const shape = (flat: number[], width = 0, step = 2): Shape => {
 };
 
 /** A flat map of the same city that follows someone around. A click on it takes them there. */
-export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Solid[] | (() => Solid[]), nameOf: (id: string) => { name?: string; known: boolean }, reach: number, person: Person, /** Cities someone can go on to. */ next: { name: string; x: number; y: number }[] = []) {
+export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Solid[] | (() => Solid[]), nameOf: (id: string) => { name?: string; known: boolean }, reach: number, person: Person, /** Cities someone can go on to. */ next: Next[] = []) {
   const all = (list?: number[][]) => (list ?? []).map((l) => shape(l));
   const land = data.land.length && !data.inland ? all(data.land) : null, areas: [Shape[], string][] = [[all(data.green), INK.green], [all(data.water), INK.sea], [all(data.islands), INK.green], [all(data.piers), INK.land]];
   const roads = [...data.roads.map(([w, ...l]) => shape(l, w)), ...(data.decks ?? []).filter(([w]) => w >= 4).map(([w, ...l]) => shape(l, w, 3))].sort((a, b) => a.width - b.width);
@@ -79,6 +81,7 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
     out.fillStyle = land ? INK.sea : INK.land;
     out.fillRect(0, 0, w, h);
     out.drawImage(picture, w / 2 + (drawn.x - cx) / per - wide / 2, h / 2 + (drawn.y - cy) / per - high / 2, wide, high);
+    point(w, h);
     if (labels) label(w, h);
     // An arrow for the person, with a light cone where they look.
     out.save();
@@ -91,21 +94,32 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
     out.beginPath(); out.moveTo(0, -11); out.lineTo(8, 9); out.lineTo(0, 5); out.lineTo(-8, 9); out.closePath(); out.stroke(); out.fill();
     out.restore();
   };
-  const label = (w: number, h: number) => {
-    // Nothing is written over the arrow.
-    const used: [number, number, number][] = [[w / 2 + (person.at.x - cx) / per, h / 2 + (person.at.z - cy) / per, 12]];
-    out.font = "600 13px system-ui, sans-serif"; out.textAlign = "center"; out.lineWidth = 3.5; out.lineJoin = "round"; out.strokeStyle = "rgba(255,255,255,.92)"; out.fillStyle = INK.text;
-    // The way to the next city, at the edge of the map until its middle is in view.
+  /** The way to the next city, at the edge of the map until its middle is in view. A click on it goes there. */
+  let chips: { x: number; y: number; half: number; to: Next }[] = [];
+  const point = (w: number, h: number) => {
+    chips = [];
+    // On a phone the corner map is too small for a name.
+    if (!labels && w < 200) return;
+    out.font = "600 13px system-ui, sans-serif"; out.textAlign = "center"; out.lineJoin = "round";
     for (const n of next) {
       const dx = (n.x - cx) / per, dy = (n.y - cy) / per, half = out.measureText(n.name).width / 2 + 14;
-      const k = Math.min(1, (w / 2 - half - 24) / Math.abs(dx), (h / 2 - 60) / Math.abs(dy)), x = w / 2 + dx * k, y = h / 2 + dy * k;
-      used.push([x, y, half]);
+      const k = Math.min(1, (w / 2 - half - 24) / Math.abs(dx), (h / 2 - 60) / Math.abs(dy)), x = w / 2 + dx * k;
+      let y = h / 2 + dy * k;
+      // Never over the arrow of the person.
+      if (!labels && Math.abs(x - w / 2) < half + 16 && Math.abs(y - h / 2) < 28) y = h - 22;
+      chips.push({ x, y, half, to: n });
       out.save();
       out.fillStyle = INK.you; out.beginPath(); out.roundRect(x - half, y - 13, half * 2, 26, 13); out.fill();
       out.fillStyle = "#fff"; out.fillText(n.name, x, y + 4.5);
       if (k < 1) { out.translate(x, y); const way = Math.atan2(dy, dx), far = Math.min(half / Math.max(0.01, Math.abs(Math.cos(way))), 13 / Math.max(0.01, Math.abs(Math.sin(way)))) + 5; out.rotate(way); out.fillStyle = INK.you; out.beginPath(); out.moveTo(far + 9, 0); out.lineTo(far, -7); out.lineTo(far, 7); out.fill(); }
       out.restore();
     }
+  };
+  const label = (w: number, h: number) => {
+    // Nothing is written over the arrow.
+    const used: [number, number, number][] = [[w / 2 + (person.at.x - cx) / per, h / 2 + (person.at.z - cy) / per, 12]];
+    out.font = "600 13px system-ui, sans-serif"; out.textAlign = "center"; out.lineWidth = 3.5; out.lineJoin = "round"; out.strokeStyle = "rgba(255,255,255,.92)"; out.fillStyle = INK.text;
+    for (const c of chips) used.push([c.x, c.y, c.half]);
     for (const n of names) {
       if (used.length >= Math.min(26, (w * h) / 16000)) break;
       const x = w / 2 + (n.x - cx) / per, y = h / 2 + (n.y - cy) / per;
@@ -141,7 +155,10 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
     pointerup: (e: PointerEvent) => {
       if (!fingers.delete(e.pointerId) || moved > 6 || e.button) return;
       const r = canvas.getBoundingClientRect(), x = cx + (e.clientX - r.left - r.width / 2) * per, y = cy + (e.clientY - r.top - r.height / 2) * per;
-      if (Math.max(Math.abs(x), Math.abs(y)) <= reach) person.go(x, y);
+      const px = e.clientX - r.left, py = e.clientY - r.top, chip = chips.find((c) => Math.abs(px - c.x) < c.half + 14 && Math.abs(py - c.y) < 22);
+      if (chip) person.leave?.(chip.to.x, chip.to.y, chip.to.id);
+      else if (Math.max(Math.abs(x), Math.abs(y)) <= reach) person.go(x, y);
+      else person.leave?.(x, y);
     },
     pointercancel: (e: PointerEvent) => { fingers.delete(e.pointerId); },
     wheel: (e: WheelEvent) => { e.preventDefault(); const r = canvas.getBoundingClientRect(); zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.0035)), e.clientX - r.left, e.clientY - r.top); },

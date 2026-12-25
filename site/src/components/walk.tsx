@@ -132,6 +132,18 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
     } catch { if (!request.signal.aborted) setState("failed"); }
   };
 
+  /** Someone picked another city on the map, or a spot past the edge of this one. */
+  const [going, setGoing] = useState(false), trip = useRef(0);
+  const leave = async (at: [number, number], to?: string) => {
+    const travel = next.current?.go(at, to), turn = ++trip.current;
+    if (!travel) return;
+    setGoing(true);
+    const arrived = await travel;
+    if (turn !== trip.current) return;
+    setGoing(false);
+    if (arrived) { setBig(false); area.current?.focus({ preventScroll: true }); } else if (to) setCar("failed");
+  };
+
   /** Whatever someone picks, they are on it or flying with it right away. */
   const use = async (next: Way, paint = coat) => {
     const before = [way, coat] as const, turn = ++latest.current;
@@ -206,7 +218,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
       <button onClick={() => onStep(null)} className="absolute top-3 left-3 min-h-11 glass rounded-lg px-4 text-[15px] font-medium">← {t("walk.leave")}</button>
       {help && !shop && <p role="note" className="pointer-events-none absolute inset-x-3 top-3 mx-auto w-fit max-w-[calc(100%-30rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t(driving ? (way === "coupe" ? "walk.keys.drive" : "walk.keys.ride") : "walk.keys")}</p>}
       {help && !big && !shop && <p role="note" className="pointer-events-none absolute inset-x-6 top-52 mx-auto hidden w-fit landscape:top-3 landscape:max-w-[calc(100%-25rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t(driving ? (way === "coupe" ? "walk.touch.drive" : "walk.touch.ride") : "walk.touch")}</p>}
-      <SmallMap key={`${areaId} ${areas.length}`} next={neighborsOf(areas, areaId).map((a) => ({ name: places.find((p) => p.id === a.id)?.name ?? a.name, center: a.center }))} city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
+      <SmallMap key={`${areaId} ${areas.length}`} next={neighborsOf(areas, areaId).map((a) => ({ id: a.id, name: places.find((p) => p.id === a.id)?.name ?? a.name, center: a.center }))} onLeave={leave} city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
       {shop && !big && <Shop key={shop.id} shop={shop} onClose={() => { setShop(null); area.current?.focus({ preventScroll: true }); }} />}
       {!big && <Stick onMove={(x, y) => me.current?.push(x, y)} />}
       {!big && <div role="group" aria-label={t("walk.moves")} className="absolute right-3 bottom-12 flex gap-2 pointer-coarse:right-4 pointer-coarse:bottom-14 pointer-coarse:grid pointer-coarse:grid-cols-2">
@@ -230,6 +242,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
           {(Object.keys(PAINTS) as PaintName[]).map((c) => <button key={c} onMouseDown={(e) => e.preventDefault()} onClick={() => void use("coupe", c)} aria-pressed={c === coat} aria-label={t(`walk.paint.${c}`)} title={t(`walk.paint.${c}`)} className={`h-11 flex-1 rounded-lg border border-black/25 ${c === coat ? "outline-3 outline-offset-2 outline-black" : "hover:outline-2 hover:outline-offset-2 hover:outline-black/40"}`} style={{ background: PAINTS[c] }} />)}
         </div>}
       </section>}
+      {going && <p role="status" className="pointer-events-none absolute inset-x-6 top-1/3 z-30 mx-auto w-fit glass rounded-lg px-4 py-2 text-[15px]">{t("walk.loading")}</p>}
       {car === "failed" && <p role="alert" className="absolute inset-x-6 top-1/3 mx-auto w-fit glass rounded-lg px-4 py-2 text-[15px]">{t("walk.failed")}</p>}
     </>
   );
@@ -279,12 +292,12 @@ function Shop({ shop, onClose }: { shop: ShopCard; onClose: () => void }) {
 }
 
 /** Where you are, in the corner. Choosing a street goes there, and a larger map reaches the whole city. */
-function SmallMap({ next, city, big, onBig }: { /** Cities someone can go on to. */ next: { name: string; center: [number, number] }[]; city: RefObject<CityView | null>; big: boolean; onBig: (to: boolean) => void }) {
-  const { t } = useText(), canvas = useRef<HTMLCanvasElement>(null), map = useRef<Awaited<ReturnType<CityView["map"]>>>(null), change = useRef(onBig), cities = useRef(next), size = useRef(big);
-  change.current = onBig;
+function SmallMap({ next, onLeave, city, big, onBig }: { /** Cities someone can go on to. */ next: { id: string; name: string; center: [number, number] }[]; /** Goes to a spot on another map. */ onLeave: (at: [number, number], city?: string) => void; city: RefObject<CityView | null>; big: boolean; onBig: (to: boolean) => void }) {
+  const { t } = useText(), canvas = useRef<HTMLCanvasElement>(null), map = useRef<Awaited<ReturnType<CityView["map"]>>>(null), change = useRef(onBig), cities = useRef(next), leave = useRef(onLeave), size = useRef(big);
+  change.current = onBig; leave.current = onLeave;
   useEffect(() => {
     let gone = false;
-    city.current?.map(canvas.current!, () => { if (size.current) change.current(false); }, cities.current).then((m) => { if (gone) return m?.remove(); map.current = m; if (size.current) m?.big(true); });
+    city.current?.map(canvas.current!, () => { if (size.current) change.current(false); }, cities.current, (at, to) => leave.current(at, to)).then((m) => { if (gone) return m?.remove(); map.current = m; if (size.current) m?.big(true); });
     return () => { gone = true; map.current?.remove(); map.current = null; };
   }, [city]);
   useEffect(() => { if (size.current === big) return; size.current = big; map.current?.big(big); }, [big]);

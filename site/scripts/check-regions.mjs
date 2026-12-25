@@ -62,10 +62,82 @@ async function begin(place, at, facing, { phone, car, block, ground, regionList 
   };
   return { page, look, until, picture, end, gate };
 }
+/** Opens a city exactly as a visitor finds it, on the usual starting street. */
+async function arrive(place, phone) {
+  const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1200, height: 750 } });
+  const page = await context.newPage(), errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(`${site}/${place}`);
+  await page.getByRole("button", { name: /Roam/ }).first().click();
+  await page.getByRole("button", { name: /Start/ }).last().click();
+  await page.getByRole("application").last().waitFor();
+  await page.waitForTimeout(1500);
+  const map = page.locator("section canvas").last();
+  const larger = async () => { await page.getByRole("button", { name: /larger|bigger/i }).first().click(); await page.waitForTimeout(900); };
+  /** The middle of the blue label that names the next city: the longest blue line on the map. */
+  const label = async () => {
+    const at = await map.evaluate((c) => {
+      const { width: w, height: h } = c, d = c.getContext("2d").getImageData(0, 0, w, h).data, blue = (x, y) => { const i = (y * w + x) * 4; return Math.abs(d[i] - 11) < 6 && Math.abs(d[i + 1] - 92) < 6 && Math.abs(d[i + 2] - 173) < 6; };
+      let best = { long: 0 };
+      for (let y = 0; y < h; y++) for (let x = 0, run = 0; x <= w; x++) { if (x < w && blue(x, y)) run++; else { if (run > best.long) best = { long: run, x: x - run / 2, y }; run = 0; } }
+      return best.long > 30 ? [best.x / w, best.y / h] : null;
+    });
+    assert.ok(at, "the map doesn't point to the next city");
+    return at;
+  };
+  const click = async ([x, y]) => { const b = await map.boundingBox(); await page.mouse.click(b.x + b.width * x, b.y + b.height * y); };
+  const there = async (to, seconds = 20) => {
+    const from = Date.now();
+    await page.waitForFunction((to) => location.pathname === `/${to}`, to, { timeout: seconds * 1000, polling: 50 });
+    const took = Date.now() - from;
+    await page.waitForTimeout(1500);
+    assert.equal(await page.locator("section canvas").count(), 1);
+    assert.ok(!/Getting|Loading/i.test((await page.locator("p[role=status]").allInnerTexts()).join()), "a loading message stayed");
+    return `${took} ms to get there`;
+  };
+  const end = async (name) => { if (out) await page.screenshot({ path: `${out}/${name}.png` }); assert.deepEqual(errors, []); await context.close(); };
+  return { page, larger, label, click, there, end };
+}
+/** Picks the label of the next city on the large map, and then the label of the first one to come back. */
+const pick = (a, b, phone) => async () => {
+  const t = await arrive(a, phone);
+  await t.larger();
+  await t.click(await t.label());
+  const first = await t.there(b);
+  await t.larger();
+  await t.click(await t.label());
+  const back = await t.there(a);
+  await t.end(`pick-${b.split("/")[1]}`);
+  return `${first}, and back: ${back}`;
+};
 const PHILADELPHIA = [39.954976, -75.1464078], EAST = 102.994616;
 // On foot the trip to the river border can take almost 40 seconds.
 const WALK_TO_CAMDEN = 60;
 const BRIDGE = /Bay Bridge/, trips = {
+  "pick Camden on Philadelphia's map, and come back": pick("us/philadelphia", "us/camden"),
+  "pick Oakland on San Francisco's map on a phone, and come back": pick("us/san-francisco", "us/oakland", true),
+  async "pick a spot past the edge of Philadelphia's map"() {
+    const t = await arrive("us/philadelphia");
+    await t.larger();
+    // Just under the label of Camden, where Philadelphia's own map is empty.
+    const [x, y] = await t.label();
+    await t.click([x, y + 0.1]);
+    const took = await t.there("us/camden");
+    await t.end("past-the-edge");
+    return took;
+  },
+  async "fly from Philadelphia's usual start to Camden"() {
+    const t = await arrive("us/philadelphia"), { walk } = await (await fetch(`${site}/places/us/philadelphia/place.json`)).json();
+    await t.page.keyboard.press("KeyH");
+    for (let i = 0; i < 4; i++) { await t.page.waitForTimeout(300); await t.page.keyboard.press("Space"); }
+    // Turns to face the river.
+    const dx = ((walk.facing - 93) * Math.PI) / 180 / 0.005;
+    await t.page.mouse.move(700, 300); await t.page.mouse.down(); await t.page.mouse.move(700 - dx, 300, { steps: 10 }); await t.page.mouse.up();
+    await t.page.keyboard.down("KeyW");
+    const took = await t.there("us/camden", 40);
+    await t.end("flown");
+    return took;
+  },
   async "fly from San Francisco to Oakland"() {
     const t = await begin("us/san-francisco", [37.7985, -122.3975], 82), { history } = await t.look();
     await t.page.keyboard.down("KeyW");
@@ -167,6 +239,9 @@ const BRIDGE = /Bay Bridge/, trips = {
   },
 };
 try {
-  const only = process.env.ONLY, results = await Promise.allSettled(Object.entries(trips).filter(([name]) => !only || name.includes(only)).map(async ([name, run]) => { try { console.log(`✓ ${name}: ${await run()}`); } catch (e) { console.log(`✗ ${name}: ${e.message.slice(0, 400)}`); throw e; } }));
-  if (results.some((r) => r.status === "rejected")) process.exitCode = 1;
+  const only = process.env.ONLY, left = Object.entries(trips).filter(([name]) => !only || name.includes(only));
+  // Four at a time, because a busy computer misses keys and drops frames.
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let next; (next = left.shift());) try { console.log(`✓ ${next[0]}: ${await next[1]()}`); } catch (e) { console.log(`✗ ${next[0]}: ${e.message}`); process.exitCode = 1; }
+  }));
 } finally { await browser.close(); }
