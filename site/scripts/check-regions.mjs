@@ -100,12 +100,12 @@ const BRIDGE = /Bay Bridge/, trips = {
   async "walk to Camden after the region list fails once"() {
     let requests = 0;
     const t = await begin("us/philadelphia", PHILADELPHIA, EAST, { ground: true, regionList: (route) => (++requests === 1 ? route.fulfill({ status: 503 }) : route.continue()) });
-    assert.equal(requests, 2, "the failed region list got one successful retry");
     const { page } = t, { history } = await t.look();
     await page.keyboard.down("KeyW");
     const arrived = await t.until("arrived in Camden after retrying the list", (n) => /^Camden$/.test(n.said), 35);
     await page.keyboard.up("KeyW");
     assert.equal(arrived.history, history, "crossing added a page to go back to");
+    assert.equal(requests, 2, "the failed region list got one successful retry");
     await page.evaluate(() => window.dispatchEvent(new Event("online")));
     await page.waitForTimeout(500);
     assert.equal(requests, 2, "the region list fetched again after it had already loaded");
@@ -121,6 +121,7 @@ const BRIDGE = /Bay Bridge/, trips = {
     await page.getByRole("button", { name: "Roam around Camden" }).click();
     await page.getByRole("button", { name: /Start/ }).last().click();
     await page.getByRole("button", { name: /Back to the map/ }).waitFor();
+    await page.waitForTimeout(500);
     const arrival = page.locator("p[role=status]").filter({ hasText: /^Camden$/ });
     assert.equal(await arrival.count(), 0, "re-entering Roam repeated the last arrival");
     return t.end();
@@ -128,7 +129,11 @@ const BRIDGE = /Bay Bridge/, trips = {
   async "change to a car after the next map loads, then lose the car download once"() {
     const t = await begin("us/philadelphia", PHILADELPHIA, EAST);
     const { page } = t, cars = [];
-    await page.route("**/drive/car.bin", (r) => cars.push(Date.now()) === 2 ? r.fulfill({ status: 503 }) : r.continue());
+    await page.evaluate(() => {
+      window.rejections = [];
+      window.addEventListener("unhandledrejection", (e) => window.rejections.push(String(e.reason)));
+    });
+    await page.route("**/drive/car.bin", (r) => cars.push(performance.now()) === 2 ? r.fulfill({ status: 503 }) : r.continue());
     await page.keyboard.down("KeyW");
     await t.until("warming Camden", (n) => n.maps === 2, 10);
     // Keep moving toward the neighbor until the prefetch has time to finish.
@@ -140,6 +145,7 @@ const BRIDGE = /Bay Bridge/, trips = {
     await page.keyboard.press("KeyF");
     await page.keyboard.down("KeyW");
     await t.until("car recovered in Camden", (n) => n.path.endsWith("/us/camden"), 35);
+    assert.deepEqual(await page.evaluate(() => window.rejections), [], "the handoff rejected without a handler");
     assert.equal(cars.length, 3, "expected the original car, one failure and a single retry");
     assert.ok(cars[2] - cars[1] >= 1000, "the car download retried immediately");
     assert.ok(await page.getByRole("button", { name: /Car/ }).first().isVisible());
