@@ -74,7 +74,7 @@ test("a name alone doesn't tell one small block from another", () => {
 });
 test("an answer in the wrong language is dropped", () => {
   const says = (about, language) => checked(reply({ about }, "London: Big Ben."), { ...asked, language }).about;
-  for (const language of ["ja", "ko", "hi", "zh", "de", "pl", "ru", "he", "fi", "ar"]) assert.equal(says("This is the clock tower of the palace and its bell.", language), undefined);
+  for (const language of ["ja", "ko", "hi", "zh", "de", "pl", "ru", "he", "fi", "ar", "id", "tr", "vi"]) assert.equal(says("This is the clock tower of the palace and its bell.", language), undefined);
   assert.ok(says("Das ist der Uhrturm des Palastes.", "de"));
 });
 

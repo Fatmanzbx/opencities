@@ -6,7 +6,7 @@
 
 OpenCities is a **100% open-source** 3D map of real cities and national parks. All of the code and city data is here. You can add to it with the AI you already use, and use any city in your own project for free.
 
-**See it live: [opencities.dev](https://opencities.dev)**. Pick an avatar and roam around any city, on foot or in a car that can jump.
+**See it live: [opencities.dev](https://opencities.dev)**. Pick an avatar and roam around any city, on foot, in a car that can jump, or on a magic carpet. Fly to a city's top five landmarks to earn its badge and a stamp in your passport. The site speaks 18 languages.
 
 ![The OpenCities home page, with Midtown Manhattan in 3D](docs/home.jpg)
 

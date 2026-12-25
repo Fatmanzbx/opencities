@@ -51,6 +51,26 @@
     "he": {
       "name": "דיסלדורף",
       "region": "נורדריין-וסטפאליה"
+    },
+    "fi": {
+      "name": "Düsseldorf",
+      "region": "Nordrhein-Westfalen"
+    },
+    "ar": {
+      "name": "دوسلدورف",
+      "region": "شمال الراين-وستفاليا"
+    },
+    "id": {
+      "name": "Düsseldorf",
+      "region": "Nordrhein-Westfalen"
+    },
+    "tr": {
+      "name": "Düsseldorf",
+      "region": "Kuzey Ren-Vestfalya"
+    },
+    "vi": {
+      "name": "Düsseldorf",
+      "region": "Nordrhein-Westfalen"
     }
   },
   "kind": "city",
@@ -104,78 +124,11 @@
     }
   ],
   "landmarks": [
-    {
-      "id": "w161648930",
-      "name": "Rhine Tower",
-      "names": {
-        "zh": "莱茵塔",
-        "es": "Torre del Rin",
-        "fr": "Rheinturm",
-        "ja": "ライン塔",
-        "de": "Rheinturm",
-        "pt": "Rheinturm",
-        "it": "Rheinturm",
-        "ko": "라인 타워",
-        "hi": "राइन टावर",
-        "pl": "Rheinturm",
-        "ru": "Рейнская башня",
-        "he": "מגדל הריין"
-      }
-    },
-    {
-      "id": "w23442540",
-      "name": "Neuer Zollhof",
-      "also": [
-        "w23442531",
-        "w25548488"
-      ],
-      "names": {
-        "zh": "新海关大院",
-        "fr": "Neuer Zollhof",
-        "ja": "ノイアー・ツォルホーフ",
-        "de": "Neuer Zollhof",
-        "ko": "노이어 촐호프",
-        "pl": "Neuer Zollhof",
-        "ru": "Новая таможня"
-      }
-    },
-    {
-      "id": "w23445439",
-      "name": "St. Lambertus",
-      "names": {
-        "zh": "圣兰伯特圣殿",
-        "es": "Basílica de San Lamberto",
-        "fr": "Basilique Saint-Lambert",
-        "ja": "聖ランベルトゥス教会",
-        "de": "St. Lambertus",
-        "pt": "Basílica de São Lamberto",
-        "it": "Basilica di San Lamberto",
-        "ko": "성 람베르투스 성당",
-        "hi": "सेंट लैम्बर्टस",
-        "pl": "Bazylika św. Lamberta",
-        "ru": "Базилика Святого Ламберта"
-      }
-    },
-    {
-      "id": "r6817636",
-      "name": "Kö-Bogen",
-      "wikidata": "Q1795612",
-      "names": {
-        "de": "Kö-Bogen",
-        "it": "Kö-Bogen"
-      }
-    },
-    {
-      "id": "w300707026",
-      "name": "Tonhalle",
-      "names": {
-        "zh": "杜塞尔多夫音乐厅",
-        "fr": "Tonhalle de Düsseldorf",
-        "ja": "トーンハレ",
-        "de": "Tonhalle Düsseldorf",
-        "ko": "톤할레"
-      }
-    }
+    {"id":"w161648930","name":"Rhine Tower","names":{"zh":"莱茵塔","es":"Torre del Rin","fr":"Rheinturm","ja":"ライン塔","de":"Rheinturm","pt":"Rheinturm","it":"Rheinturm","ko":"라인 타워","hi":"राइन टावर","pl":"Rheinturm","ru":"Рейнская башня","he":"מגדל הריין","fi":"Rheinturm"}},
+    {"id":"w23442540","name":"Neuer Zollhof","also":["w23442531","w25548488"],"names":{"zh":"新海关大院","fr":"Neuer Zollhof","ja":"ノイアー・ツォルホーフ","de":"Neuer Zollhof","ko":"노이어 촐호프","pl":"Neuer Zollhof","ru":"Новая таможня","ar":"نوير زولهوويرف أو دير نويه زولهوف"}},
+    {"id":"w23445439","name":"St. Lambertus","names":{"zh":"圣兰伯特圣殿","es":"Basílica de San Lamberto","fr":"Basilique Saint-Lambert","ja":"聖ランベルトゥス教会","de":"St. Lambertus","pt":"Basílica de São Lamberto","it":"Basilica di San Lamberto","ko":"성 람베르투스 성당","hi":"सेंट लैम्बर्टस","pl":"Bazylika św. Lamberta","ru":"Базилика Святого Ламберта","id":"Basilika Santo Lambertus, Düsseldorf"}},
+    {"id":"r6817636","name":"Kö-Bogen","wikidata":"Q1795612","names":{"de":"Kö-Bogen","it":"Kö-Bogen"}},
+    {"id":"w300707026","name":"Tonhalle","names":{"zh":"杜塞尔多夫音乐厅","fr":"Tonhalle de Düsseldorf","ja":"トーンハレ","de":"Tonhalle Düsseldorf","ko":"톤할레"}}
   ],
   "view": {
     "at": [
