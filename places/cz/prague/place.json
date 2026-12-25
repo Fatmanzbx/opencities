@@ -123,98 +123,11 @@
     "rise": 0.22
   },
   "landmarks": [
-    {
-      "id": "w1568419039",
-      "name": "St. Vitus Cathedral",
-      "names": {
-        "zh": "圣维特主教座堂",
-        "es": "Catedral de San Vito",
-        "fr": "Cathédrale Saint-Guy de Prague",
-        "ja": "聖ヴィート大聖堂",
-        "de": "Veitsdom",
-        "pt": "Catedral de São Vito",
-        "it": "Cattedrale di San Vito",
-        "ko": "성 비투스 대성당",
-        "pl": "Katedra świętego Wita",
-        "ru": "Собор Святого Вита",
-        "he": "קתדרלת ויטוס הקדוש",
-        "fi": "Pyhän Vituksen katedraali",
-        "ar": "كاتدرائية القديس فيتوس",
-        "id": "Katedral Santo Vitus",
-        "tr": "Aziz Vitus Katedrali",
-        "vi": "Nhà thờ chính tòa Thánh Vitus"
-      }
-    },
-    {
-      "id": "w119016167",
-      "name": "Charles Bridge",
-      "wikidata": "Q204871",
-      "names": {
-        "zh": "查理大桥",
-        "es": "Puente Carlos",
-        "fr": "Pont Charles",
-        "ja": "カレル橋",
-        "de": "Karlsbrücke",
-        "pt": "Ponte Carlos",
-        "it": "Ponte Carlo",
-        "ko": "카를교",
-        "hi": "Charles bridge",
-        "pl": "Most Karola w Pradze",
-        "ru": "Карлов мост",
-        "he": "גשר קארל",
-        "fi": "Kaarlensilta",
-        "ar": "جسر كارل",
-        "id": "Jembatan Charles",
-        "tr": "Karl Köprüsü",
-        "vi": "Cầu Karl"
-      }
-    },
-    {
-      "id": "w255771323",
-      "name": "Old Town Hall",
-      "names": {
-        "zh": "布拉格老市政厅",
-        "es": "Ayuntamiento de la ciudad vieja de Praga",
-        "fr": "Ancien hôtel de ville de Prague",
-        "de": "Altstädter Rathaus",
-        "it": "Municipio della Città Vecchia di Praga",
-        "ko": "구 시청사",
-        "pl": "Ratusz staromiejski w Pradze",
-        "ru": "Староместская ратуша",
-        "he": "בית העירייה הישן",
-        "fi": "Prahan Vanhankaupungin raatihuone"
-      }
-    },
-    {
-      "id": "r3366506",
-      "name": "National Museum",
-      "wikidata": "Q43755714",
-      "names": {
-        "de": "Hauptgebäude des Prager Nationalmuseums"
-      }
-    },
-    {
-      "id": "w457404360",
-      "name": "Žižkov Television Tower",
-      "wikidata": "Q1413217",
-      "names": {
-        "zh": "茲科夫電視塔",
-        "es": "Torre de Televisión de Žižkov",
-        "fr": "Tour de télévision de Žižkov",
-        "ja": "ジシュコフ・テレビ塔",
-        "de": "Prager Fernsehturm",
-        "pt": "Torre de Televisão Žižkov",
-        "it": "Žižkov Television Tower",
-        "ko": "지슈코프 텔레비전 타워",
-        "pl": "Wieża telewizyjna Žižkov",
-        "ru": "Телевизионная башня",
-        "he": "מגדל הטלוויזיה ז'יז'קוב",
-        "fi": "Žižkovin TV-torni",
-        "ar": "شيشكوف برج",
-        "id": "Menara Televisi Žižkov",
-        "tr": "Žižkov Televizyon Kulesi"
-      }
-    }
+    {"id":"w1568419039","name":"St. Vitus Cathedral","names":{"zh":"圣维特主教座堂","es":"Catedral de San Vito","fr":"Cathédrale Saint-Guy de Prague","ja":"聖ヴィート大聖堂","de":"Veitsdom","pt":"Catedral de São Vito","it":"Cattedrale di San Vito","ko":"성 비투스 대성당","pl":"Katedra świętego Wita","ru":"Собор Святого Вита","he":"קתדרלת ויטוס הקדוש","fi":"Pyhän Vituksen katedraali","ar":"كاتدرائية القديس فيتوس","id":"Katedral Santo Vitus","tr":"Aziz Vitus Katedrali","vi":"Nhà thờ chính tòa Thánh Vitus"}},
+    {"id":"w119016167","name":"Charles Bridge","wikidata":"Q204871","names":{"zh":"查理大桥","es":"Puente Carlos","fr":"Pont Charles","ja":"カレル橋","de":"Karlsbrücke","pt":"Ponte Carlos","it":"Ponte Carlo","ko":"카를교","hi":"Charles bridge","pl":"Most Karola w Pradze","ru":"Карлов мост","he":"גשר קארל","fi":"Kaarlensilta","ar":"جسر كارل","id":"Jembatan Charles","tr":"Karl Köprüsü","vi":"Cầu Karl"}},
+    {"id":"w255771323","name":"Old Town Hall","names":{"zh":"布拉格老市政厅","es":"Ayuntamiento de la ciudad vieja de Praga","fr":"Ancien hôtel de ville de Prague","de":"Altstädter Rathaus","it":"Municipio della Città Vecchia di Praga","ko":"구 시청사","pl":"Ratusz staromiejski w Pradze","ru":"Староместская ратуша","he":"בית העירייה הישן","fi":"Prahan Vanhankaupungin raatihuone"}},
+    {"id":"r3366506","name":"National Museum","wikidata":"Q43755714","names":{"de":"Hauptgebäude des Prager Nationalmuseums"}},
+    {"id":"w457404360","name":"Žižkov Television Tower","wikidata":"Q1413217","names":{"zh":"茲科夫電視塔","es":"Torre de Televisión de Žižkov","fr":"Tour de télévision de Žižkov","ja":"ジシュコフ・テレビ塔","de":"Prager Fernsehturm","pt":"Torre de Televisão Žižkov","it":"Žižkov Television Tower","ko":"지슈코프 텔레비전 타워","pl":"Wieża telewizyjna Žižkov","ru":"Телевизионная башня","he":"מגדל הטלוויזיה ז'יז'קוב","fi":"Žižkovin TV-torni","ar":"شيشكوف برج","id":"Menara Televisi Žižkov","tr":"Žižkov Televizyon Kulesi"}}
   ],
   "sources": [
     {
