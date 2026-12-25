@@ -1,0 +1,64 @@
+{
+ "id": "w353802422",
+ "name": "Worli Police Quarters",
+ "by": "nmscars",
+ "facts": {
+  "floors": {
+   "value": 6,
+   "source": "https://www.openstreetmap.org/way/353802422",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/353802422"
+ ],
+ "notes": "OpenStreetMap's height of 100 m doesn't fit its 6 floors. The height is estimated from the floors.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.998906,
+     72.8169194
+    ],
+    [
+     18.9987262,
+     72.8170125
+    ],
+    [
+     18.9987689,
+     72.8170967
+    ],
+    [
+     18.99881,
+     72.8170884
+    ],
+    [
+     18.9988247,
+     72.8171202
+    ],
+    [
+     18.9988562,
+     72.8171039
+    ],
+    [
+     18.9988654,
+     72.8171237
+    ],
+    [
+     18.9989422,
+     72.8170839
+    ],
+    [
+     18.9989325,
+     72.8170631
+    ],
+    [
+     18.9989648,
+     72.8170464
+    ]
+   ],
+   "top": 20,
+   "windows": "auto"
+  }
+ ]
+}

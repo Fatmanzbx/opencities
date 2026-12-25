@@ -1,0 +1,57 @@
+{
+ "id": "w1349899600",
+ "name": "Haji Ali Dargah, sanatorium",
+ "by": "william-wei-zhu",
+ "facts": {
+  "use": {
+   "value": "Sanatorium for visitors",
+   "source": "https://hajialidargah.in/hajiali_complex3.html",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 3,
+   "source": "https://hajialidargah.in/hajiali_complex3.html",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/1349899600",
+  "https://commons.wikimedia.org/wiki/File:Haji_Ali_Dargah,_Mumbai.JPG"
+ ],
+ "notes": "The outline is OpenStreetMap's, and is taken as the three-floor sanatorium the trust describes. The height is estimated from the floors.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9825913,
+     72.8087287
+    ],
+    [
+     18.9829453,
+     72.8087594
+    ],
+    [
+     18.9829439,
+     72.8087776
+    ],
+    [
+     18.982975,
+     72.8087803
+    ],
+    [
+     18.9829677,
+     72.8088735
+    ],
+    [
+     18.9825827,
+     72.8088401
+    ]
+   ],
+   "base": 3.5,
+   "top": 13,
+   "wall": "#ece9e1",
+   "windows": "separate",
+   "roofColor": "#ece9e1"
+  }
+ ]
+}

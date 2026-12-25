@@ -1,0 +1,58 @@
+{
+ "id": "w944078278",
+ "name": "Lodha Altamount",
+ "by": "nmscars",
+ "facts": {
+  "height": {
+   "value": 195,
+   "source": "https://www.skyscrapercenter.com/build/lodha-altamount/16493",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2018",
+   "source": "https://www.skyscrapercenter.com/build/lodha-altamount/16493",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 43,
+   "source": "https://www.skyscrapercenter.com/build/lodha-altamount/16493",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/944078278"
+ ],
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9681355,
+     72.8101883
+    ],
+    [
+     18.9679772,
+     72.8105316
+    ],
+    [
+     18.9682792,
+     72.8106677
+    ],
+    [
+     18.9683691,
+     72.8104445
+    ],
+    [
+     18.968206,
+     72.810371
+    ],
+    [
+     18.9682435,
+     72.8102509
+    ]
+   ],
+   "top": 195,
+   "windows": "glass"
+  }
+ ]
+}

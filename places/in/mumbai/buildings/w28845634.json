@@ -1,0 +1,27 @@
+{
+ "id": "w28845634",
+ "name": "Gateway of India",
+ "by": "nmscars",
+ "facts": {
+  "height": {
+   "value": 26,
+   "source": "https://mumbaicity.gov.in/en/tourist-place/gateway-of-india/",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "1924",
+   "source": "https://mumbaicity.gov.in/en/tourist-place/gateway-of-india/",
+   "checked": "2026-12-25"
+  },
+  "architect": {
+   "value": "George Wittet",
+   "source": "https://mumbaicity.gov.in/en/tourist-place/gateway-of-india/",
+   "checked": "2026-12-25"
+  },
+  "material": {
+   "value": "Yellow basalt and reinforced concrete",
+   "source": "https://theory.tifr.res.in/bombay/architecture/building/gateway.html",
+   "checked": "2026-12-25"
+  }
+ }
+}
