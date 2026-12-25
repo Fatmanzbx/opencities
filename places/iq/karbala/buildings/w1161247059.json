@@ -1,0 +1,133 @@
+{
+  "id": "w1161247059",
+  "name": "Al-Mukhayyam Tent Pavilion",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 11.5,
+      "source": "https://www.openstreetmap.org/way/1161247059",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1161247059",
+    "https://commons.wikimedia.org/wiki/File:Imam_Hussein_Camp_7.jpg"
+  ],
+  "notes": "Symbolic cream-white tent cone pavilion rising to 11.5 m on the roof of Al-Mukhayyam al-Husayni, simplified from a 72-corner pure-white OpenStreetMap way.",
+  "sections": [
+    {
+      "outline": [
+        [
+          32.614612,
+          44.0308
+        ],
+        [
+          32.614625,
+          44.030791
+        ],
+        [
+          32.614633,
+          44.030776
+        ],
+        [
+          32.614633,
+          44.030757
+        ],
+        [
+          32.614625,
+          44.030742
+        ],
+        [
+          32.614612,
+          44.030732
+        ],
+        [
+          32.614596,
+          44.030732
+        ],
+        [
+          32.614583,
+          44.030742
+        ],
+        [
+          32.614575,
+          44.030757
+        ],
+        [
+          32.614575,
+          44.030776
+        ],
+        [
+          32.614583,
+          44.030791
+        ],
+        [
+          32.614596,
+          44.0308
+        ]
+      ],
+      "top": 8,
+      "wall": "#c8ab83",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          32.614612,
+          44.0308
+        ],
+        [
+          32.614625,
+          44.030791
+        ],
+        [
+          32.614633,
+          44.030776
+        ],
+        [
+          32.614633,
+          44.030757
+        ],
+        [
+          32.614625,
+          44.030742
+        ],
+        [
+          32.614612,
+          44.030732
+        ],
+        [
+          32.614596,
+          44.030732
+        ],
+        [
+          32.614583,
+          44.030742
+        ],
+        [
+          32.614575,
+          44.030757
+        ],
+        [
+          32.614575,
+          44.030776
+        ],
+        [
+          32.614583,
+          44.030791
+        ],
+        [
+          32.614596,
+          44.0308
+        ]
+      ],
+      "base": 8,
+      "top": 11.5,
+      "roof": "pointed",
+      "roofHeight": 3.5,
+      "wall": "#eae5da",
+      "roofColor": "#e3ddd0",
+      "windows": "none"
+    }
+  ]
+}

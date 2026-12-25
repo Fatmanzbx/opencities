@@ -1,0 +1,43 @@
+{
+  "id": "w1161247065",
+  "name": "Al-Mukhayyam Entrance Iwan",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 10.5,
+      "source": "https://www.openstreetmap.org/way/1161247065",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1161247065",
+    "https://commons.wikimedia.org/wiki/File:Imam_Hussein_Camp_7.jpg"
+  ],
+  "notes": "Northern kashi-tiled entrance portal block of Al-Mukhayyam al-Husayni rising to 10.5 m.",
+  "sections": [
+    {
+      "outline": [
+        [
+          32.614832,
+          44.030726
+        ],
+        [
+          32.614855,
+          44.030602
+        ],
+        [
+          32.614806,
+          44.030589
+        ],
+        [
+          32.614782,
+          44.030712
+        ]
+      ],
+      "top": 10.5,
+      "wall": "#2c638e",
+      "roofColor": "#2d7e96",
+      "windows": "none"
+    }
+  ]
+}
