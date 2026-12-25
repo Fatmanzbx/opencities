@@ -191,7 +191,7 @@ const BRIDGES = {
     b.pier("ashlar #a29684", b.long - 1.5, 4, -10.7, 10.7, FOOT, b.road(b.long) - 0.9);
     for (const k of [-1, 1]) b.rail("metal #a9b3b0", 0, b.long, k * (H - 0.12), 1.15, 2.4);
     for (let s = 16; s < b.long; s += 34) for (const k of [-1, 1]) b.lamp("metal #b9bdb8", s, k * 9.2, 9, -k * 2);
-  }, notes: "The road's line, height and width are measured from GUGiK's surface model. The piers' spots follow from the published span of 79.25 m and the changes the model shows under the deck. The curved girders, the piers' shape and all colors are estimated from openly licensed photos." },
+  }, notes: "The road's line, height and width are measured from GUGiK's surface model. The piers' spots are estimated from its six spans and the changes the model shows under the deck. The curved girders, the piers' shape and all colors are estimated from openly licensed photos." },
 
   "swietokrzyski-bridge": { name: "Most Świętokrzyski", building: "w334128128", line: "swieto", width: 31, draw(b) {
     const WHITE = "metal #d9dbd6", CONC = "concrete #b9b5a9", CABLE = "metal #eceae2", H = 15.5, tower = 305, low = up(b, -2.9);
@@ -268,16 +268,18 @@ const BRIDGES = {
   }, notes: "The road's line, height and width, both pylons and the outermost cables are measured from GUGiK's surface model. The main span of 250 m is published, and the seven cables in each fan are counted in openly licensed photos. The spots of the piers on land, the space between cables and all colors are estimated." },
 
   "magdalena-abakanowicz-footbridge": { name: "Most pieszo-rowerowy im. Magdaleny Abakanowicz", building: "w1248295177", line: "kladka", width: 12, draw(b) {
-    const PALE = "metal #dcdcd6", CONC = "concrete #c5c1b7", list = [[0, 9], [15, 7.6], [55, 8.2], [85, 9], [105, 8], [165, 6.6], [205, 8], [265, 9.6], [290, 9], [309, 8], [330, 7], [390, 7]], half = (s) => { for (let i = 1; i < list.length; i++) if (s <= list[i][0]) return mix(list[i - 1][1], list[i][1], (s - list[i - 1][0]) / (list[i][0] - list[i - 1][0])) / 2; return 3.5; }, deep = (s) => (s > 270 ? mix(1.9, 0.9, min(1, (s - 270) / 68)) : 1.9);
+    const PALE = "metal #dcdcd6", CONC = "concrete #c5c1b7", list = [[0, 9], [15, 7.6], [55, 8.2], [85, 9], [105, 8], [165, 6.6], [205, 8], [265, 9.6], [290, 9], [309, 8], [330, 7], [390, 7]], half = (s) => { for (let i = 1; i < list.length; i++) if (s <= list[i][0]) return mix(list[i - 1][1], list[i][1], (s - list[i - 1][0]) / (list[i][0] - list[i - 1][0])) / 2; return 3.5; }, feet = [[3.7, 2.1], [77.8, 1.9], [158.5, 2.9], [269.6, 1.9], [337.7, 1.9]];
+    // The girder is deepest over the piers and 1.3 m in the middle of a span. In the last span it thins evenly to 0.9 m.
+    const deep = (s) => { if (s <= 3.7) return 2.1; if (s >= 337.7) return mix(1.9, 0.9, min(1, (s - 337.7) / (b.long - 337.7))); const i = feet.findIndex(([q], j) => s <= feet[j + 1][0]), [a, da] = feet[i], [c, dc] = feet[i + 1], t = (s - a) / (c - a); return 1.3 + ((t < 0.5 ? da : dc) - 1.3) * (1 - 2 * t) ** 2; };
     // A thin, bending ribbon of pale steel, on slender piers that open upward like a letter V.
     b.run("concrete #bdb8ac", 0, b.long, (s) => half(s) - 0.1, (s) => 0.1 - half(s), up(b, -0.2), up(b, -0.5), 6);
     for (const k of [-1, 1]) { b.run(PALE, 0, b.long, (s) => k * half(s), (s) => k * (half(s) - 0.35), up(b, 0.12), up(b, -0.6), 6); b.rail("metal #a8adab", 0, b.long, (s) => k * (half(s) - 0.15), 1.3, 2.4); }
     const w = (s) => half(s) - 0.05; let last = null;
     for (const s of b.stops(0, b.long, 6)) { const row = [b.p(s, w(s), b.road(s) - 0.5), b.p(s, 1.4, b.road(s) - 0.5 - deep(s)), b.p(s, -1.4, b.road(s) - 0.5 - deep(s)), b.p(s, -w(s), b.road(s) - 0.5)]; if (last) for (let i = 0; i < 3; i++) b.g.quad(PALE, last[i], last[i + 1], row[i + 1], row[i]); last = row; }
-    for (const [s, m] of [[3.7, 0.2], [77.8, -2.8], [158.5, -1], [269.6, -4]]) { const h = b.road(s) - 0.5 - deep(s), c = m * 0.2; b.pier(CONC, s, 2.6, c - 2.2, c + 2.2, FOOT, 7, { nose: 1 }); for (const e of [-1, 1]) b.g.bar(CONC, b.p(s + e * 0.4, c, 6.6), b.p(s + e * 5, 0, h + 0.1), 2.2, 1); b.pier("concrete #a9a599", s, 9, c - 5.5, c + 5.5, FOOT, 1, { nose: 3 }); }
-    b.pier(CONC, 337.7, 1.4, -1.6, 1.6, FOOT, b.road(337.7) - 1.3); b.pier(CONC, b.long - 1, 2, -3.2, 3.2, FOOT, b.road(b.long) - 0.6);
+    for (const [s, m] of [[3.7, 0.2], [77.8, -2.8], [158.5, -1], [269.6, -4]]) { const h = b.road(s) - 0.5 - deep(s), c = m * 0.2; b.pier(CONC, s, 2.6, c - 2.2, c + 2.2, FOOT, 7, { nose: 1 }); for (const e of [-1, 1]) b.g.bar(CONC, b.p(s + e * 0.4, c, 6.6), b.p(s + e * 5, 0, b.road(s + e * 5) - 0.4 - deep(s + e * 5)), 2.2, 1); b.pier("concrete #a9a599", s, 9, c - 5.5, c + 5.5, FOOT, 1, { nose: 3 }); }
+    b.pier(CONC, 337.7, 1.4, -1.6, 1.6, FOOT, b.road(337.7) - 2.3); b.pier(CONC, b.long - 1, 2, -3.2, 3.2, FOOT, b.road(b.long) - 0.6);
     for (let s = 12; s < b.long; s += 24) b.lamp("metal #c9ccc9", s, half(s) - 0.5, 4.2, -0.7);
-  }, notes: "The deck's line, height and width are measured from GUGiK's surface model, and the piers' spots from OpenStreetMap. The girder's depth of 1.9 m, thinning to 0.9 m, is published. The piers' shape, the railings, the lamps and all colors are estimated." },
+  }, notes: "The deck's line, height and width are measured from GUGiK's surface model, and the piers' spots from OpenStreetMap. The girder's depth, from 1.3 m in the spans to 2.9 m over a pier, is published. The piers' shape, the railings, the lamps and all colors are estimated." },
 };
 
 export function drawn(id) {
