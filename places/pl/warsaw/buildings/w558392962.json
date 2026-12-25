@@ -1,0 +1,21 @@
+{
+  "id": "w558392962",
+  "name": "Kamienica Smockich",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 16.5,
+      "source": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMPT/GRID1/WCS/DigitalSurfaceModel?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=DSM_PL-EVRF2007-NH&CRS=EPSG:2180&BBOX=637050,488650,637600,489300&WIDTH=1100&HEIGHT=1300&FORMAT=image/x-aaigrid",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/558392962",
+    "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMPT/GRID1/WCS/DigitalSurfaceModel?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=DSM_PL-EVRF2007-NH&CRS=EPSG:2180&BBOX=637050,488650,637600,489300&WIDTH=1100&HEIGHT=1300&FORMAT=image/x-aaigrid"
+  ],
+  "notes": "Roof, chimneys and height follow the survey office's laser scan, 0.5 m grid. The height is the highest point above the street. Wall colors are typical of the street, not checked. Windows and doors are spaced evenly, not copied one by one.",
+  "sections": [
+    {"outline":[[52.2502062,21.011064],[52.2501749,21.0111074],[52.2502011,21.0111552],[52.2502324,21.0111116]],"top":16.54,"roof":"slope","roofHeight":3.08,"slopeToward":50,"windows":"none","wall":"#e8d8c0","roofColor":"#a8553a"},
+    {"outline":[[52.2501749,21.0111074],[52.2502062,21.011064],[52.2501863,21.0110279],[52.2501544,21.0110698]],"top":16.54,"roof":"slope","roofHeight":2.89,"slopeToward":230,"windows":"none","wall":"#e8d8c0","roofColor":"#a8553a"}
+  ]
+}

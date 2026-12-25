@@ -965,7 +965,7 @@
 "w128671874":{"height":19.2,"use":"apartments","wikidata":"Q113950734"},
 "w128808346":{"name":"Dom Zakonny Sióstr Franciszkanek Służebnic Krzyża","height":15.2,"use":"monastery"},
 "w128808347":{"name":"Reformed Church","use":"church","website":"https://reformowani.org.pl","wikidata":"Q17333870"},
-"w128808348":{"name":"Kościół pw. Świętego Marcina","use":"church","wikidata":"Q4570021"},
+"w128808348":{"name":"St. Martin's Church","use":"church","wikidata":"Q4570021"},
 "w128808652":{"height":14.6,"wikidata":"Q136654695"},
 "w128808661":{"height":16.7,"use":"office","wikidata":"Q136654663"},
 "w128813308":{"name":"Stacja Dializ","height":8.9,"use":"hospital"},
@@ -1557,7 +1557,7 @@
 "w196702427":{"height":13.3,"wikidata":"Q33542391"},
 "w196702434":{"height":9.6,"wikidata":"Q33542411"},
 "w196756140":{"name":"Klasztor Ojców Dominikanów","height":12.3,"use":"monastery"},
-"w196756143":{"name":"Church of the Gracious Mother of God","use":"church","website":"http://www.laskawa.pl","wikidata":"Q1798918"},
+"w196756143":{"name":"Our Lady of Grace Church","use":"church","website":"http://www.laskawa.pl","wikidata":"Q1798918"},
 "w196756149":{"height":16.9,"use":"apartments","wikidata":"Q33533501"},
 "w196756156":{"height":11.1,"use":"apartments","wikidata":"Q33551286"},
 "w196756160":{"height":15.2,"use":"apartments","wikidata":"Q33533477"},
@@ -1916,7 +1916,7 @@
 "w247385347":{"name":"Warszawa Praga Tranzytowa WPT","height":10.7,"use":"service"},
 "w249083881":{"name":"Pałac Ślubów","height":18.2,"use":"palace"},
 "w249210400":{"name":"Royal Library","height":10.8,"year":"1981","architect":"Dominik Merlini","use":"public","website":"https://www.zamek-krolewski.pl/strona/wizyta/823-biblioteka","wikidata":"Q7373926"},
-"w249395313":{"name":"Warsaw Barbican","height":13,"year":"1548..1550","architect":"Jan Baptysta Wenecjanin","use":"attraction","wikidata":"Q1108269"},
+"w249395313":{"name":"Warsaw Barbican","year":"1548..1550","architect":"Jan Baptysta Wenecjanin","use":"attraction","wikidata":"Q1108269"},
 "w250177780":{"name":"Kościół pw. św. Kazimierza","height":20.3,"use":"church","wikidata":"Q7589429"},
 "w250302017":{"name":"Kamienica Kazubowska","height":11.1,"use":"apartments","wikidata":"Q33595913"},
 "w250302020":{"name":"Kamienica Falkiewiczowska","height":9.4,"use":"apartments","wikidata":"Q11734049"},
@@ -3516,5 +3516,8 @@
 "w368097098":{"name":"Most Łazienkowski"},
 "w368093110":{"name":"Most gen. Stefana Grota-Roweckiego"},
 "w362216407":{"name":"Most Siekierkowski"},
-"w1248295177":{"name":"Most pieszo-rowerowy im. Magdaleny Abakanowicz"}
+"w1248295177":{"name":"Most pieszo-rowerowy im. Magdaleny Abakanowicz"},
+"w404150162":{"name":"Syrenka Warszawska"},
+"w238615551":{"name":"Sigismund's Column"},
+"w30064670":{"name":"Old Town City Walls"}
 }
