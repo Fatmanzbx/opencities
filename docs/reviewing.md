@@ -24,15 +24,17 @@ Copy this into your notes for each review.
 **3. Bring it up to today's rules**
 
 - [ ] Five landmarks, the most famous first, spread over the map
-- [ ] Read every translated landmark name. Look for Traditional Chinese characters, a lowercase first letter, and names left in the local language
+- [ ] The place and its landmarks have names in every language that has one. Run `npm run languages` if not. You don't have to read them all
 - [ ] Anything else `npm run check` names
 
-**4. Check the facts**
+**4. Check the shapes and heights**
 
+- [ ] No facts are filled in ahead of time. Years, architects, styles and stories come from Exa, as "What a building's page says" in [AGENTS.md](../AGENTS.md) explains. Remove them from the pull request, and say why. A fact that corrects a mistake Exa made can stay
 - [ ] Search with Exa, and prefer the best source over Wikipedia. See "Sources" below
 - [ ] Open each source and find the number on the page
 - [ ] A height says what it includes: the roof, the spire or the antenna
-- [ ] Recent towers are finished, and the year is the year they were completed
+- [ ] Recent towers are finished
+- [ ] Open two or three buildings on the live site after the merge, and see that Exa describes the right ones
 - [ ] Where sources disagree, `notes` says so
 - [ ] If a script in `site/scripts/art/` writes the building files, change the script and run it again. Then compare `sections` before and after
 

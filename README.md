@@ -34,7 +34,7 @@ You can add:
 
 - **A city, town or national park** in any country, built from open map data with one command
 - **An area**, such as a campus, park or downtown
-- **A building**, with its real shape and sourced facts
+- **A building**, with its real shape and height. Its history and facts come live from Exa, so you don't have to write them
 - **A business**, with its website, address and hours
 - **The look** of every city, such as water, trees, light and windows
 
@@ -82,7 +82,7 @@ npm run speed -- us/hanover               # print how fast a place loads, with t
 - Outlines, streets and water come from OpenStreetMap.
 - Many heights in Boston, Chicago, Washington, San Francisco, Scottsdale and Seattle were measured by public laser scans. Most in New York are recorded on the map or by the city. The rest come from the map or are estimated.
 - Window patterns and most wall colors are typical of each place, not a record of each building.
-- A fact counts as checked only when a contributor added its source and date.
+- What you read about a building is found live on the web by Exa, with links to its sources, so it may contain mistakes. A fact counts as checked only when a contributor added its source and date.
 
 ## Keep every place fast
 

@@ -7,7 +7,7 @@ The easiest way is to let your AI do the setup. Copy a prompt from [opencities.d
 ## What happens to your pull request
 
 1. **Automatic checks** look at the format, position, size and sources.
-2. **A person** compares the facts with their sources and looks at the result in 3D.
+2. **A person** compares the shape and height with their sources, and looks at the result in 3D.
 3. Once it is merged, it goes live on opencities.dev, and your GitHub username goes on the contributors page.
 
 ## Good first contributions
@@ -17,6 +17,8 @@ The easiest way is to let your AI do the setup. Copy a prompt from [opencities.d
 - Build a landmark in [as much detail as you like](AGENTS.md#add-a-building-or-improve-one). People see it up close, and a simple version from far away.
 - Fix a height or a roof that looks wrong.
 - Fix a translation, or add a language, in [`site/src/i18n`](site/src/i18n).
+
+You don't have to write facts or history. [Exa finds them live](AGENTS.md#what-a-buildings-page-says) when someone opens a building, in their language.
 
 ## Maintaining a city
 
