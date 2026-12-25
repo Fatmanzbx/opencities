@@ -89,6 +89,12 @@
       "license": "MIT",
       "url": "https://www.wikidata.org/wiki/Q876885",
       "used": "Shape of St. Lambertus"
+    },
+    {
+      "name": "mbo69",
+      "license": "MIT",
+      "url": "https://www.wikidata.org/",
+      "used": "Shape of Josephskapelle"
     }
   ]
 }
