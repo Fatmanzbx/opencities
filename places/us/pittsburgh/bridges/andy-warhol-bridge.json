@@ -1,0 +1,49 @@
+{
+  "id": "andy-warhol-bridge",
+  "name": "Andy Warhol Bridge",
+  "by": "trxphxle",
+  "type": "suspension",
+  "deck": 16,
+  "width": 12.9,
+  "color": "#d9a92f",
+  "legThickness": 0.9,
+  "towerWidth": 12.9,
+  "crossbars": [
+    33.9,
+    31.4,
+    29.4
+  ],
+  "lowest": 1.9,
+  "towers": [
+    {
+      "at": [
+        40.44559,
+        -80.001221
+      ],
+      "top": 34.8
+    },
+    {
+      "at": [
+        40.446759,
+        -80.001641
+      ],
+      "top": 34.8
+    }
+  ],
+  "ends": [
+    [
+      40.445061,
+      -80.001031
+    ],
+    [
+      40.447288,
+      -80.00183
+    ]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/28388921",
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://pghbridges.com/pittsburghW/0584-4477/seventh_st_br.htm"
+  ],
+  "notes": "The chains' line, the towers' spots and tops, and the road are measured from the 2019 USGS laser scan. Heights count from the map's lowest ground, 1.6 m under the river. The real towers are joined by an arch, which is drawn here as three crossbars. The steel's thickness and the color are estimated from openly licensed photos."
+}
