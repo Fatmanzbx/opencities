@@ -3,7 +3,7 @@ import { createAreaWindow } from "./area-window.ts";
 import { type CityView, mountCity, type Options } from "./view.ts";
 
 /** Where a map is and how far it reaches from its center, in meters. */
-export type Region = { id: string; name: string; center: [lat: number, lon: number]; reach: number; /** Joins two places, and isn't one itself. */ link?: boolean };
+export type Region = { id: string; name: string; center: [lat: number, lon: number]; reach: number; /** The city's real border. */ border?: [lat: number, lon: number][][]; /** Joins two places, and isn't one itself. */ link?: boolean };
 type Walker = NonNullable<Awaited<ReturnType<CityView["explore"]>>>;
 export type Shown = { node: HTMLElement; view: CityView; walker: Walker; remove: () => void };
 

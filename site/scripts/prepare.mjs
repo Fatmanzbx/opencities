@@ -21,7 +21,7 @@ const bay = [
 ];
 const dirs = (path) => readdirSync(path, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 /** Areas that join two places, so people can roam from one to the other. They load like a place, but nobody can open or search for them. */
-const LINKS = [["connector/bay-bridge", join(example, "bridge")]], isLink = (id) => LINKS.some(([link]) => link === id);
+const LINKS = Object.entries(json(join(root, "examples/links.json"))).map(([id, folder]) => [id, join(root, folder)]), isLink = (id) => LINKS.some(([link]) => link === id);
 const source = preview ? bay : [...dirs(from).flatMap((country) => dirs(join(from, country)).map((name) => [`${country}/${name}`, join(from, country, name)])), ...LINKS];
 const route = preview ? json(join(example, "route.json")) : null, areas = [];
 if (preview) for (const file of [join(example, "index.html"), join(example, "trip.mjs"), join(example, "drive.html"), join(example, "drive.mjs"), ...bay.map(([, folder]) => join(folder, "place.json"))]) {
@@ -47,7 +47,7 @@ for (const [id, folder] of source) {
   if (!existsSync(join(folder, "place.json"))) continue;
   const place = json(join(folder, "place.json")), target = join(to, id);
   if (preview && place.id !== id) throw new Error(`Expected Bay preview place ${id}, found ${place.id}`);
-  cpSync(folder, target, { recursive: true, filter: (f) => !/\/(buildings|businesses|bridges|models|about\.json)$/.test(f) });
+  cpSync(folder, target, { recursive: true, filter: (f) => !/\/(buildings|businesses|bridges|models|about\.json|border\.json)$/.test(f) });
   const read = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))) : []);
   // What each contributed file is called, so a pull request's certificate can name what it changed.
   for (const kind of ["buildings", "bridges", "businesses", "models"]) if (existsSync(join(folder, kind))) for (const f of readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json"))) { const x = json(join(folder, kind, f)); works[`${place.id}/${kind}/${f.slice(0, -5)}`] = { name: x.name, id: kind === "models" ? x.building : x.id ?? f, size: x.faces?.reduce((n, q) => n + q.length, 0) ?? x.sections?.length ?? 0 }; }
@@ -92,7 +92,9 @@ for (const [id, folder] of source) {
   mkdirSync(join(target, "about"), { recursive: true });
   piecesOf(folder).forEach((p, i) => writeFileSync(join(target, "about", `${i}.json`), JSON.stringify(p)));
   if (preview) { areas.push({ id, center: place.center, reach: place.reach, name: place.name, spots: spots.length }); continue; }
-  areas.push({ id, name: place.name, names: place.names, center: place.center, reach: place.reach, ...(isLink(id) && { link: true }) });
+  // A border is sent only where another map is close enough to matter.
+  const border = join(folder, "border.json"), met = shaped.some((s) => s.id !== id && !isLink(s.id) && touch(s, place));
+  areas.push({ id, ...(met && existsSync(border) && { border: json(border).rings }), name: place.name, names: place.names, center: place.center, reach: place.reach, ...(isLink(id) && { link: true }) });
   if (isLink(id)) continue;
   for (const who of place.maintainers ?? []) credit(who, place.id, "added");
   for (const kind of ["buildings", "bridges", "businesses"]) for (const x of read(kind)) {

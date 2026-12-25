@@ -13,12 +13,12 @@ const trips = [
   // It ends on an Oakland street, a little before that map takes over.
   { name: "bay drive", from: "us/san-francisco", to: "connector/bay-bridge", path: bay, mode: "drive" },
   { name: "bay drive back", from: "us/oakland", to: "us/san-francisco", path: bay.toReversed(), mode: "drive" },
-  { name: "delaware drive", from: "us/philadelphia", to: "us/camden", path: delaware, mode: "drive" },
-  { name: "delaware walk back", from: "us/camden", to: "us/philadelphia", path: delaware.toReversed(), mode: "walk" },
+  { name: "delaware drive", from: "us/philadelphia", to: "us/camden", path: delaware, mode: "drive", border: -75.1347 },
+  { name: "delaware walk back", from: "us/camden", to: "us/philadelphia", path: delaware.toReversed(), mode: "walk", border: -75.1347 },
 ].filter((t) => t.name.includes(process.env.ONLY ?? ""));
 const browser = await chromium.launch({ channel: process.env.CHANNEL, args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=metal", "--mute-audio"] });
 
-async function cross({ name, from, to, path, mode }) {
+async function cross({ name, from, to, path, mode, border }) {
   const page = await browser.newPage({ viewport: { width: 900, height: 560 } }), errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (/THREE.WebGLProgram|WebGL: INVALID/.test(m.text())) errors.push(m.text()); });
@@ -36,7 +36,7 @@ async function cross({ name, from, to, path, mode }) {
     const trip = window.trip = { crossed: [from], progress: 0, low: Infinity, jump: 0, rise: 0, /** Two maps can hold the same road at slightly different heights. */ shift: 0, off: 0, gaps: [], frames: 0 };
     let now = { view, walker }, switched = false;
     const roam = regions({ areas, first: { id: from, node, view, walker, remove }, holder: document.querySelector("main"), base: "/places", folder: "/avatars", avatar: "a", car: "/drive/car.bin",
-      onCross: (r, shown) => { now = shown; switched = true; trip.crossed.push(r.id); } });
+      onCross: (r, shown) => { now = shown; switched = true; trip.crossed.push(r.id); trip.where = now.view.pass()?.at; } });
     // The route in meters from where it starts, so both maps are measured the same way.
     const flat = ([y, x]) => [(x - a[1]) * wide, (a[0] - y) * METERS], line = path.map(flat), far = [0];
     for (let i = 1; i < line.length; i++) far.push(far[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
@@ -79,6 +79,8 @@ async function cross({ name, from, to, path, mode }) {
       assert.ok(s.progress > s.total - 9, `stopped at ${s.at}: ${told}`);
       assert.equal(s.crossed.at(-1), to, told);
       assert.ok(s.jump < 15 && s.rise < 3 && s.shift < 8 && s.off < 20, told);
+      // The city changes at the real border, in the middle of the river.
+      if (border) assert.ok(Math.abs(s.where[1] - border) * 85_000 < 250, `the city changed at ${s.where}: ${told}`);
       assert.ok(s.low > 10, `they left the bridge: ${told}`);
       return told;
     }

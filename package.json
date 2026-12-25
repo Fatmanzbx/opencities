@@ -13,6 +13,8 @@
     "languages": "node packages/opencities/bin/opencities.mjs languages",
     "street": "node packages/opencities/bin/opencities.mjs street",
     "landmark": "node packages/opencities/bin/opencities.mjs landmark",
+    "border": "node packages/opencities/bin/opencities.mjs border",
+    "neighbors": "node site/scripts/check-neighbors.mjs",
     "check": "node packages/opencities/bin/opencities.mjs check",
     "speed": "node site/scripts/speed.mjs",
     "dev": "npm run dev -w site",

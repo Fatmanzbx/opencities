@@ -1,10 +1,12 @@
 type Position = [lat: number, lon: number];
-export type Area = { id: string; center: Position; reach: number };
+export type Area = { id: string; center: Position; reach: number; /** The city's real border. A hole is a ring inside another. */ border?: Position[][]; /** Joins two places, and isn't one itself. */ link?: boolean };
 type Resident<T> = { id: string; value: T };
 type Pending = { id: string; controller: AbortController };
 
 const METERS = 111_320;
 const HYSTERESIS = 250;
+/** How far past a border someone goes before the city changes, and how close to the end of a map a border stops counting, in meters. */
+const PAST = 100, END = 300;
 
 /** Distance from the nearest edge, negative outside the square. */
 function inside({ center: [lat, lon], reach }: Area, at: Position) {
@@ -12,6 +14,19 @@ function inside({ center: [lat, lon], reach }: Area, at: Position) {
   const turn = ((at[1] - lon + 180) % 360 + 360) % 360 - 180;
   const east = Math.abs(turn) * Math.cos(lat * Math.PI / 180) * METERS;
   return reach - Math.max(east, north);
+}
+
+/** Meters inside a city's border, negative outside it. */
+function within(border: Position[][], [lat, lon]: Position) {
+  const wide = Math.cos(lat * Math.PI / 180) * METERS;
+  let is = false, near = Infinity;
+  for (const ring of border) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const ax = (ring[j][1] - lon) * wide, ay = (ring[j][0] - lat) * METERS, bx = (ring[i][1] - lon) * wide, by = (ring[i][0] - lat) * METERS, dx = bx - ax, dy = by - ay;
+    if (ay > 0 !== by > 0 && 0 < ax - (ay * dx) / dy) is = !is;
+    const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+    near = Math.min(near, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return is ? near : -near;
 }
 
 /** Retain the last usable area and one warm or loading neighbor. */
@@ -40,13 +55,24 @@ export function createAreaWindow<T>({ areas, first = null, load, release, change
 
   function prefer(point?: Position) {
     if (!point) return null;
+    // Between cities, the real border decides. Without one, or near the end of a map, it is the map someone is deepest in.
+    let home: Area | null = null, deep = -Infinity;
+    for (const area of byId.values()) {
+      if (area.link || !area.border || inside(area, point) < END) continue;
+      const far = within(area.border, point);
+      if (far >= 0 && far > deep) { home = area; deep = far; }
+    }
+    const now = active && byId.get(active.id);
+    if (home && now && home !== now && !now.link && deep < PAST && inside(now, point) >= END) home = now;
     let best: Area | null = null, margin = -Infinity;
     for (const area of byId.values()) {
+      if (home && area !== home && !area.link) continue;
       const here = inside(area, point);
       if (here >= 0 && here > margin) { best = area; margin = here; }
     }
     if (!best) return null;
     if (!active || best.id === active.id) return best.id;
+    if (best === home && !now?.link) return best.id;
     const incumbent = inside(byId.get(active.id)!, point);
     return incumbent >= 0 && margin - incumbent <= HYSTERESIS ? active.id : best.id;
   }

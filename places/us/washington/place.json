@@ -22,6 +22,7 @@
   "reach": 6000,
   "population": 689545,
   "populationSource": "2020 US Census",
+  "osm": "relation/5396194",
   "style": "washington",
   "maintainers": [
     "william-wei-zhu"

@@ -22,6 +22,7 @@
   "reach": 12000,
   "population": 241361,
   "populationSource": "2020 US Census",
+  "osm": "relation/110826",
   "style": "desert",
   "maintainers": [
     "william-wei-zhu"

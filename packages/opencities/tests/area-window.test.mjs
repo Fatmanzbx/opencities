@@ -174,3 +174,29 @@ test("a thousand synthetic neighbors reuse two slots and release every area", as
   window.dispose();
   assert.equal(live.size, 0);
 });
+
+test("the real border decides which city someone is in, wherever the maps end", async () => {
+  // The maps overlap from 400 to 3000 m. The river between the cities is at 2400 m, far from the middle of the overlap.
+  const box = (x0, x1) => [[at(x0, -4000), at(x1, -4000), at(x1, 4000), at(x0, 4000)]];
+  const { window, finish } = fixture([{ ...map("west", 0, 3000), border: box(-5000, 2400) }, { ...map("east", 3400, 3000), border: box(2400, 9000) }]);
+  const go = (x, y = 0) => { window.update(at(x, y)); return window.current()?.id; };
+  go(0); await finish("west");
+  window.update(at(2000), at(2700)); await finish("east");
+  assert.equal(go(2300), "west");
+  assert.equal(go(2450), "west", "a few steps over the border change nothing");
+  assert.equal(go(2520), "east");
+  assert.equal(go(2350), "east");
+  assert.equal(go(2280), "west");
+});
+
+test("without a border around someone, or near the end of a map, the deepest map is used", async () => {
+  const box = (x0, x1) => [[at(x0, -400), at(x1, -400), at(x1, 400), at(x0, 400)]];
+  const { window, finish } = fixture([{ ...map("a", 0, 3000), border: box(-3000, 2900) }, { ...map("b", 3400, 3000), border: box(3300, 6000) }]);
+  const go = (x, y = 0) => { window.update(at(x, y)); return window.current()?.id; };
+  go(0); await finish("a");
+  window.update(at(1700), at(2800)); await finish("b");
+  assert.equal(go(2500), "a", "inside its border");
+  assert.equal(go(2750), "b", "its map is about to end");
+  assert.equal(go(1500, 1000), "a", "outside both borders");
+  assert.equal(go(2200, 1000), "b");
+});

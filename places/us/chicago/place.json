@@ -22,6 +22,7 @@
   "reach": 6000,
   "population": 2746388,
   "populationSource": "2020 US Census",
+  "osm": "relation/122604",
   "style": "chicago",
   "maintainers": [
     "william-wei-zhu"
