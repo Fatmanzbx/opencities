@@ -5,7 +5,7 @@
   "facts": {
     "height": {
       "value": 30,
-      "source": "https://www.cultura.pe.gov.br/mostra-a-torre-e-o-tempo-conta-historia-da-malakoff/",
+      "source": "https://www.cultura.pe.gov.br/canal/mergulhe/mostra-a-torre-e-o-tempo-conta-historia-da-malakoff/",
       "checked": "2026-12-25"
     }
   },
@@ -13,7 +13,7 @@
     "https://www.openstreetmap.org/way/371961535",
     "https://commons.wikimedia.org/wiki/File:Torre_Malakoff_com_o_museu_Cais_do_Sert%C3%A3o10x.jpg"
   ],
-  "notes": "Tower height of 30 m is from Portal Cultura PE (2023). The wings (about 15 m) and the four corner turrets (about 18.6 m) are estimated from the photo and the OpenStreetMap outline. Yellow walls, white domes and roof colors are from the photo; the clock face is not drawn.",
+  "notes": "Tower height of 30 m is from Portal Cultura PE (2023). Jornal Digital (2024) says 28 m. The wings (about 15 m) and the four corner turrets (about 18.6 m) are estimated from the photo and the OpenStreetMap outline. Yellow walls, white domes and roof colors are from the photo; the clock face is not drawn.",
   "sections": [
     {
       "outline": [

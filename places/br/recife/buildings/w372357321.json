@@ -65,7 +65,7 @@
       "roofHeight": 8,
       "wall": "#ece8df",
       "roofColor": "#5d7280",
-      "windows": "separate"
+      "windows": "none"
     },
     {
       "outline": [
