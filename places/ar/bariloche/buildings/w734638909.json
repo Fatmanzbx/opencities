@@ -1,6 +1,6 @@
 {
   "id": "w734638909",
-  "name": "Centro Cívico, east wing",
+  "name": "Museo de la Patagonia",
   "by": "psytechvr",
   "facts": {
     "year": {
@@ -17,6 +17,11 @@
       "value": "Green volcanic stone and cypress over reinforced concrete, slate roof",
       "source": "https://www.bariloche.gov.ar/?p=21160",
       "checked": "2026-12-25"
+    },
+    "use": {
+      "value": "Museum",
+      "source": "https://nahuelhuapi.gov.ar/museo-de-la-patagonia/",
+      "checked": "2026-12-25"
     }
   },
   "shapeSources": [
@@ -24,7 +29,7 @@
     "https://commons.wikimedia.org/wiki/File:Bariloche_Centro_Civico.jpg",
     "https://commons.wikimedia.org/wiki/File:Centro_C%C3%ADvico_y_Puerto_San_Carlos_en_Bariloche.jpg"
   ],
-  "notes": "The museum and library side of the square. Heights and the split into wings are estimated from two photos, inside the map's outline. No published height was found. Drawn as simple pieces on purpose.",
+  "notes": "The Centro Cívico's east wing, which the museum shares with the library. Heights and the split into wings are estimated from two photos, inside the map's outline. No published height was found. Drawn as simple pieces on purpose.",
   "sections": [
     {
       "outline": [
