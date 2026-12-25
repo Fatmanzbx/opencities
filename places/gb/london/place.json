@@ -54,6 +54,13 @@
     "distance": 560,
     "rise": 0.2
   },
+  "landmarks": [
+    {"id":"w123557148","name":"Big Ben","also":["r1567699"],"names":{"zh":"大本钟","es":"Big Ben","fr":"Big Ben","ja":"ビッグ・ベン","de":"Big Ben","pt":"Big Ben","it":"Big Ben","ko":"빅 벤","hi":"बिग बेन"}},
+    {"id":"w367652787","name":"Tower Bridge","wikidata":"Q83125","names":{"zh":"伦敦塔桥","es":"Puente de la Torre","fr":"Tower Bridge","ja":"タワーブリッジ","de":"Tower Bridge","pt":"Tower Bridge","it":"Tower Bridge","ko":"타워 브리지","hi":"टावर ब्रिज"}},
+    {"id":"w369135772","name":"Tower of London","names":{"zh":"伦敦塔","es":"Torre de Londres","fr":"Tour de Londres","ja":"ロンドン塔","de":"Tower of London","pt":"Torre de Londres","it":"Torre di Londra","ko":"런던 탑","hi":"लंदन टावर"}},
+    {"id":"w204068874","name":"London Eye","names":{"zh":"伦敦眼","es":"London Eye","fr":"London Eye","ja":"ロンドン・アイ","de":"London Eye","pt":"London Eye","it":"London Eye","ko":"런던 아이"}},
+    {"id":"r5208404","name":"Buckingham Palace","names":{"zh":"白金汉宫","es":"Palacio de Buckingham","fr":"Palais de Buckingham","ja":"バッキンガム宮殿","de":"Buckingham Palace","pt":"Palácio de Buckingham","it":"Buckingham Palace","ko":"버킹엄 궁전","hi":"बकिंघम पैलेस"}}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

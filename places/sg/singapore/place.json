@@ -97,6 +97,13 @@
       "checked": "2026-12-24"
     }
   ],
+  "landmarks": [
+    {"id":"w172307472","name":"Marina Bay Sands","also":["w116801004","w172307471"],"wikidata":"Q548679","names":{"zh":"滨海湾金沙酒店","es":"Marina Bay Sands","fr":"Marina Bay Sands","ja":"マリーナベイ・サンズ","de":"Marina Bay Sands","pt":"Marina Bay Sands","it":"Marina Bay Sands","ko":"마리나 베이 샌즈"}},
+    {"id":"r14314416","name":"ArtScience Museum","names":{"zh":"艺术科学博物馆","es":"ArtScience Museum","fr":"ArtScience Museum","ja":"アートサイエンス・ミュージアム","de":"ArtScience Museum","pt":"ArtScience Museum"}},
+    {"id":"w230082125","name":"Singapore Flyer","also":["w51761904"],"names":{"zh":"新加坡摩天观景轮","es":"Singapore Flyer","fr":"Singapore Flyer","ja":"シンガポール・フライヤー","de":"Singapore Flyer","pt":"Singapore Flyer","it":"Singapore Flyer","ko":"싱가포르 플라이어"}},
+    {"id":"w171142597","name":"Cloud Forest","names":{"zh":"云雾林","ja":"クラウド・フォレスト","ko":"클라우드 포레스트"}},
+    {"id":"w47298635","name":"Buddha Tooth Relic Temple","names":{"zh":"新加坡佛牙寺龙华院","ja":"シンガポール仏牙寺龍華院","de":"Buddha Tooth Relic Tempel und Museum"}}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

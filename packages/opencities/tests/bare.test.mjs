@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { bareGround, levelWater, tallSpots, wideWater } from "../src/builder/bare.mjs";
-import { leaveOut } from "../src/builder/scene.mjs";
+import { needsBare } from "../src/builder/records.mjs";
+import { fewLawns, leaveOut } from "../src/builder/scene.mjs";
 import { roofColor, rowOf, underside } from "../src/builder/sections.mjs";
 
 const across = 61, half = 960, cell = 32, center = [1.3, 103.8], kx = 111320 * Math.cos((1.3 * Math.PI) / 180);
@@ -22,6 +23,17 @@ test("a tower counts by its sections too, and low houses never do", () => {
   const geometry = [{ lat: 1, lon: 2 }, { lat: 1, lon: 2.002 }];
   assert.equal(tallSpots([{ tags: { height: "4" }, geometry }, { tags: { "building:levels": "2" }, geometry }]).length, 0);
   assert.deepEqual(tallSpots([{ tags: { height: "0", "building:levels": "50" }, geometry }])[0], [2.001, 1, 170]);
+});
+
+test("in Warsaw only towers are taken out of the ground, so the Old Town keeps its slope", () => {
+  const geometry = [{ lat: 1, lon: 2 }, { lat: 1, lon: 2.002 }], house = { tags: { height: "18" }, geometry }, tower = { tags: { height: "60" }, geometry };
+  const least = needsBare([52.24, 21.011]);
+  assert.equal(least, 40);
+  assert.ok(tallSpots([house]).length > 0);
+  assert.equal(tallSpots([house], least).length, 0);
+  assert.ok(tallSpots([tower], least).length > 0);
+  assert.equal(needsBare([1.3, 103.8]), true);
+  assert.equal(needsBare([48.8566, 2.3522]), false);
 });
 
 test("a deck across tower tops starts where the map says it does", () => {
@@ -70,4 +82,12 @@ test("a river and the bay it runs into share one level", () => {
   const flat = levelWater(grid((x) => (x < 0 ? 9 : 1)), across, half, center, [box(-600, 0), box(0, 600)]);
   assert.equal(flat[at(-300, 0)], 1);
   assert.equal(flat[at(300, 0)], 1);
+});
+
+test("small lawns far from the center go only when a city has too many", () => {
+  // Corners are in half meters, so this is a square lawn of `side` meters, `far` meters east of the center.
+  const lawn = (far, side) => [[0, 0], [2, 0], [2, 2], [0, 2]].map(([x, y]) => [far * 2 + x * side, y * side]);
+  const near = lawn(500, 12), small = lawn(5000, 12), large = lawn(5000, 40);
+  assert.equal(fewLawns([near, small, large]).length, 3);
+  assert.deepEqual(fewLawns([near, small, large], 12000), [near, large]);
 });

@@ -1,3 +1,4 @@
+import { zeroOf } from "../../packages/opencities/src/engine/sea.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { simplify } from "../../packages/opencities/src/builder/geo.mjs";
@@ -20,7 +21,7 @@ const read = async (folder, file) => JSON.parse(await readFile(new URL(folder + 
 function survey(place, scene) {
   // The Oakland DEM and decks are stored relative to its minimum elevation.
   // Convert every input to the same elevation reference before blending.
-  const datum = scene.hills?.low ?? 0;
+  const datum = zeroOf(scene.hills, place);
   const ground = groundOf(scene.hills), flat = flatten(place.center);
   const local = at => { const [x, y] = flat(at); return [x / 2, -y / 2]; };
   const decks = [];

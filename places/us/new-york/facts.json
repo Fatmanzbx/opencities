@@ -7280,5 +7280,6 @@
 "r21124310":{"name":"Chapel of Saint Philomena","height":4.7,"use":"church"},
 "r21151099":{"name":"550 Madison Avenue","year":"1984","wikidata":"Q1477826","height":197},
 "r21400014":{"name":"East River Plaza Garage","height":35.9,"floors":6,"use":"parking","website":"https://parking.com/nyc/lot/manhattan-east-river-plaza-garage-520-east-117th-street"},
-"r21950119":{"name":"Hearthstone","height":42.7,"floors":15}
+"r21950119":{"name":"Hearthstone","height":42.7,"floors":15},
+"w375157262":{"name":"Brooklyn Bridge","wikidata":"Q125006"}
 }

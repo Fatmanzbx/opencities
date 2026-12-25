@@ -90,6 +90,13 @@
     ],
     "facing": 320
   },
+  "landmarks": [
+    {"id":"r4247312","name":"Tokyo Tower","names":{"zh":"东京铁塔","es":"Torre de Tokio","fr":"Tour de Tokyo","ja":"東京タワー","de":"Tokio-Turm","pt":"Torre de Tóquio","it":"Torre di Tokyo","ko":"도쿄 타워","hi":"टोक्यो टावर"}},
+    {"id":"w288269147","name":"Tokyo Skytree","wikidata":"Q57965","names":{"zh":"东京晴空塔","es":"Tokyo Skytree","fr":"Tokyo Skytree","ja":"東京スカイツリー","de":"Tokyo Skytree","pt":"Tokyo Sky Tree","it":"Tokyo Skytree","ko":"도쿄 스카이트리","hi":"टोक्यो स्काईट्री"}},
+    {"id":"w91008673","name":"Sensō-ji","also":["w573271561","w173154849","w173154770","w675582837"],"wikidata":"Q615183","names":{"zh":"浅草寺","es":"Sensō-ji","fr":"Temple Sensō","ja":"浅草寺","de":"Sensō-ji","pt":"Sensō-ji","it":"Sensō-ji","ko":"센소지","hi":"सेन्सो-जी"}},
+    {"id":"r4856156","name":"Tokyo Station","wikidata":"Q283196","names":{"zh":"东京站","es":"Estación de Tokio","fr":"Gare de Tokyo","ja":"東京駅","de":"Bahnhof Tokio","pt":"Estação de Tóquio","it":"Stazione di Tokyo","ko":"도쿄역","hi":"टोक्यो स्टेशन"}},
+    {"id":"w617560918","name":"Shibuya Scramble Square","names":{"zh":"涩谷Scramble Square","fr":"Shibuya Scramble Square","ja":"渋谷スクランブルスクエア","de":"Shibuya Scramble Square","ko":"시부야 스크램블 스퀘어"}}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

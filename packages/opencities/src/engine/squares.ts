@@ -4,16 +4,18 @@ import type { Scenery } from "./scenery.ts";
 import type { Model } from "./models.ts";
 import type { Part } from "./parts.ts";
 import { pitched } from "./parts.ts";
+import { tileOf } from "./grid.ts";
+import { type Heavy, lighten } from "./heavy.ts";
 
 /** What one square of the map holds. A building's number decides its colors and windows, so it stays the same whichever square it is in. */
-export type Rows = { b: [number: number, id: string | 0, height: number, ...ring: number[]][]; p: Part[]; /** Buildings that were given a pitched roof. */ t: Part[]; /** Light landmarks, each with its place in the whole list. */ m?: [number: number, model: Model][]; /** How much is known about each building, where that is more than nothing. */ k?: Record<string, number> };
-/** Where a square is: its name, then west, south, east and north in half meters, then how high it reaches in meters. `d` and `o` list its raised roads and their posts. */
+export type Rows = { b: [number: number, id: string | 0, height: number, ...ring: number[]][]; p: Part[]; /** Buildings that were given a pitched roof. */ t: Part[]; /** Light landmarks, each with its place in the whole list. */ m?: [number: number, model: Model][]; /** Contributed buildings that are here in their simple version. All of their detail is in a file of its own. */ x?: Heavy[]; /** How much is known about each building, where that is more than nothing. */ k?: Record<string, number> };
+/** Where a square is: its name, which is its tile on the web map grid as `zoom_x_y`, then west, south, east and north in half meters, then how high it reaches in meters. `d` and `o` list its raised roads and their posts. */
 export type Spot = { key: string; box: [number, number, number, number]; high: number; d?: number[]; o?: number[]; integrity?: string; bytes?: number };
 export type Squares = { /** Changes whenever the map does, so an old and a new file are never mixed. */ made: string; spots: Spot[]; stream?: boolean; scenery?: Scenery; baseIntegrity?: string; sceneIntegrity?: string };
 
-/** The widest and the narrowest square, in half meters, and how many numbers one may hold before it is divided. */
-const WIDEST = 8000, NARROWEST = 1000, MOST = 60_000;
-const STREAM_NARROWEST = 500, STREAM_MOST = 30_000;
+/** The zoom of the widest and the narrowest square, and how many numbers one may hold before it is divided. At 40 degrees north these are about 3.7 km and 470 m wide. */
+const WIDEST = 13, NARROWEST = 16, MOST = 60_000;
+const STREAM_NARROWEST = 17, STREAM_MOST = 30_000;
 
 /** The number of every building in the list. `gone` holds the ones that were taken out. */
 export function numbersOf(count: number, gone: number[] = []) {
@@ -25,22 +27,24 @@ export function numbersOf(count: number, gone: number[] = []) {
   return out;
 }
 
-/** Divides a map into squares, so the ones in view can load first. Busy areas get smaller squares. What is left over, such as streets and water, stays in `base`. */
-export function cut(data: SceneData, tiles?: string[], known: (id: string | 0) => number = () => 0, stream = false): { base: SceneData; spots: Spot[]; rows: Map<string, Rows> } {
+/** Divides a map into squares, so the ones in view can load first. They are tiles of the standard web map grid, so a spot has the same square on every map it is on. Busy areas get smaller squares. What is left over, such as streets and water, stays in `base`. */
+export function cut(data: SceneData, center: [lat: number, lon: number], tiles?: string[], known: (id: string | 0) => number = () => 0, stream = false): { base: SceneData; spots: Spot[]; rows: Map<string, Rows>; /** The detailed buildings, by map id. */ details: Map<string, Part[]> } {
+  const light = lighten(data.parts ?? []);
   const { flat, tiled } = tiles ? pitched(data.buildings, tiles) : { flat: data.buildings, tiled: [] as Part[] }, numbers = numbersOf(flat.length, data.gone);
-  type Thing = { x: number; y: number; size: number; box: [number, number, number, number]; high: number; put: (rows: Rows, spot: Spot) => void };
-  const things: Thing[] = [];
+  type Thing = { /** Its tile at the narrowest zoom. */ x: number; y: number; size: number; box: [number, number, number, number]; high: number; put: (rows: Rows, spot: Spot) => void };
+  const things: Thing[] = [], finest = stream ? STREAM_NARROWEST : NARROWEST, wide = 111320 * 2 * Math.cos((center[0] * Math.PI) / 180);
   const add = (list: number[], step: number, high: number, size: number, put: Thing["put"]) => {
     const box: Thing["box"] = [Infinity, Infinity, -Infinity, -Infinity];
     for (let i = 0; i + 1 < list.length; i += step) { box[0] = Math.min(box[0], list[i]); box[1] = Math.min(box[1], list[i + 1]); box[2] = Math.max(box[2], list[i]); box[3] = Math.max(box[3], list[i + 1]); }
-    things.push({ x: (box[0] + box[2]) / 2, y: (box[1] + box[3]) / 2, size, box, high, put });
+    const [x, y] = tileOf([center[0] + (box[1] + box[3]) / 2 / (111320 * 2), center[1] + (box[0] + box[2]) / 2 / wide], finest);
+    things.push({ x, y, size, box, high, put });
   };
   flat.forEach(([id, height, ...ring], i) => add(ring, 2, height / 2, ring.length + 8, (r) => r.b.push([numbers[i], id, height, ...ring])));
   // Sections of one building stay together, because they share its footing.
-  for (const [list, into] of [[data.parts ?? [], "p"], [tiled, "t"]] as const) {
+  for (const [list, into] of [[light.parts, "p"], [tiled, "t"]] as const) {
     const groups = new Map<number, Part[]>();
     for (const p of list) { const g = groups.get(p[8]); if (g) g.push(p); else groups.set(p[8], [p]); }
-    for (const g of groups.values()) add(g.flatMap((p) => p.slice(10) as number[]), 2, Math.max(...g.map((p) => p[0])) / 2, g.reduce((n, p) => n + p.length * (stream && p[2] === 2 ? 8 : 2), 0), (r) => r[into].push(...g));
+    for (const g of groups.values()) add(g.flatMap((p) => p.slice(10) as number[]), 2, Math.max(...g.map((p) => p[0])) / 2, g.reduce((n, p) => n + p.length * (stream && p[2] === 2 ? 8 : 2), 0), (r) => { r[into].push(...g); const own = into === "p" && light.details.get(g[0][8]); if (own) (r.x ??= []).push([g[0][8], own.id, own.triangles]); });
   }
   (data.decks ?? []).forEach(([width, ...line], i) => {
     let size = line.length * 2;
@@ -60,15 +64,15 @@ export function cut(data: SceneData, tiles?: string[], known: (id: string | 0) =
   });
 
   const spots: Spot[] = [], rows = new Map<string, Rows>();
-  const divide = (list: Thing[], size: number, x: number, y: number) => {
+  const divide = (list: Thing[], zoom: number, x: number, y: number) => {
     if (!list.length) return;
     const total = list.reduce((n, t) => n + t.size, 0);
-    if (size > (stream ? STREAM_NARROWEST : NARROWEST) && total > (stream ? STREAM_MOST : MOST)) {
-      const half = size / 2;
-      for (const i of [0, 1]) for (const j of [0, 1]) divide(list.filter((t) => Number(t.x >= (x * 2 + 1) * half) === i && Number(t.y >= (y * 2 + 1) * half) === j), half, x * 2 + i, y * 2 + j);
+    if (zoom < finest && total > (stream ? STREAM_MOST : MOST)) {
+      const down = 2 ** (finest - zoom - 1);
+      for (const i of [0, 1]) for (const j of [0, 1]) divide(list.filter((t) => Math.floor(t.x / down) === x * 2 + i && Math.floor(t.y / down) === y * 2 + j), zoom + 1, x * 2 + i, y * 2 + j);
       return;
     }
-    const spot: Spot = { key: `${size}_${x}_${y}`, box: [Infinity, Infinity, -Infinity, -Infinity], high: 0 }, own: Rows = { b: [], p: [], t: [] };
+    const spot: Spot = { key: `${zoom}_${x}_${y}`, box: [Infinity, Infinity, -Infinity, -Infinity], high: 0 }, own: Rows = { b: [], p: [], t: [] };
     // Budget from shape sizes with padding for generated corners. Measure compact buffers if this estimate gets too loose.
     if (stream) spot.bytes = total * 176;
     for (const t of list) {
@@ -80,11 +84,11 @@ export function cut(data: SceneData, tiles?: string[], known: (id: string | 0) =
     spots.push(spot);
     rows.set(spot.key, own);
   };
-  const wide = new Map<string, Thing[]>();
-  for (const t of things) { const k = `${Math.floor(t.x / WIDEST)},${Math.floor(t.y / WIDEST)}`, l = wide.get(k); if (l) l.push(t); else wide.set(k, [t]); }
-  for (const [k, list] of wide) { const [x, y] = k.split(",").map(Number); divide(list, WIDEST, x, y); }
+  const widest = new Map<string, Thing[]>(), down = 2 ** (finest - WIDEST);
+  for (const t of things) { const k = `${Math.floor(t.x / down)},${Math.floor(t.y / down)}`, l = widest.get(k); if (l) l.push(t); else widest.set(k, [t]); }
+  for (const [k, list] of widest) { const [x, y] = k.split(",").map(Number); divide(list, WIDEST, x, y); }
   const { gone: _, ...rest } = data;
-  return { base: { ...rest, buildings: [], parts: [], models: [] }, spots, rows };
+  return { base: { ...rest, buildings: [], parts: [], models: [] }, spots, rows, details: new Map([...light.details.values()].map((d) => [d.id, d.parts])) };
 }
 
 /** The buildings of a square as the whole map lists them, for finding what someone tapped. */

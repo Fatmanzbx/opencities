@@ -3,12 +3,16 @@ import { useRef } from "react";
 import { useText } from "./text";
 
 export type Height = "closed" | "open" | "tall";
+/** The middle height: at most this many rem, and at most this share of the screen. */
+type Middle = [rem: number, share: number];
+const MAP: Middle = [19.5, 0.54];
 /** Panel heights on a phone. The map fills whatever is left. */
-export const HEIGHTS: Record<Height, string> = { closed: "3.5rem", open: "min(19.5rem, 54%)", tall: "calc(100% - 7rem)" };
+export const heights = ([rem, share]: Middle): Record<Height, string> => ({ closed: "3.5rem", open: `min(${rem}rem, ${share * 100}%)`, tall: "calc(100% - 7rem)" });
+export const HEIGHTS = heights(MAP);
 const ORDER: Height[] = ["closed", "open", "tall"];
 
 /** The bar on top of the phone's panel. Tap it to open or close the panel, or drag it to any of three heights. */
-export function Handle({ title, height, onHeight }: { title: string; height: Height; onHeight: (h: Height) => void }) {
+export function Handle({ title, height, onHeight, middle = MAP }: { title: string; height: Height; onHeight: (h: Height) => void; middle?: Middle }) {
   const { t } = useText();
   const bar = useRef<HTMLButtonElement>(null), drag = useRef<{ y: number; from: number; last: number; at: number; speed: number } | null>(null), dragged = useRef(false);
   const panel = () => bar.current!.parentElement!, room = () => panel().parentElement!.clientHeight;
@@ -19,7 +23,7 @@ export function Handle({ title, height, onHeight }: { title: string; height: Hei
     panel().style.height = panel().style.transition = "";
     if (!dragged.current) return;
     // Settle at the nearest height, or the next one along when flicked.
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), sizes = [3.5 * rem, Math.min(19.5 * rem, room() * 0.54), room() - 7 * rem], now = d.from + d.y - d.last - d.speed * 160;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), sizes = [3.5 * rem, Math.min(middle[0] * rem, room() * middle[1]), room() - 7 * rem], now = d.from + d.y - d.last - d.speed * 160;
     onHeight(ORDER[sizes.reduce((best, s, i) => (Math.abs(s - now) < Math.abs(sizes[best] - now) ? i : best), 0)]);
   };
   return (
