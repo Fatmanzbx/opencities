@@ -210,6 +210,8 @@ How Paris got there, and what to keep doing:
 - **Keep shapes once.** After a shape is on the graphics chip, `letGo` drops the page's copy. Whoever needs its corners later, such as someone walking on a roof, makes that one square again with `pieces()`.
 - **Use small numbers.** `compact` stores a corner in 36 to 40 bytes instead of 48 to 60. Positions stay exact.
 - **Unpack photos in the background,** and show a tiny one first. `picture` in `engine/detail.ts` does the first, and `prepare.mjs` makes the tiny ones.
+- **Write corners as steps from the one before.** Lawns, water and roads were most of what Warsaw downloads before it opens. `pack` in `engine/pack.ts` writes each corner as the change from the last one, and `unpack` gives back exactly the same numbers. It saves 0.1 to 0.5 MB in the places we measured.
+- **Let the smallest pieces of detailed houses wait.** Two rebuilt streets put hundreds of windows and chimneys in Warsaw's opening view. `smallOnes` in `engine/heavy.ts` puts them in `<square>-small.json`, which loads right after the first view. A place with few such houses isn't changed.
 - **Prove that it looks the same.** Compare pictures of the opening view, from above, at street level, at sunset and at night. Across the 13 places we had then, at most 0.05% of the pixels changed.
 
 Older lessons that still hold:

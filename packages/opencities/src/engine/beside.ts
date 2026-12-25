@@ -3,6 +3,7 @@ import { buildCity, type SceneData } from "./build.ts";
 import { type Edits, flatten, type Place } from "./data.ts";
 import { type Area, inside, within } from "./area-window.ts";
 import { zeroOf } from "./sea.mjs";
+import { unpack } from "./pack.ts";
 import { bringIn, type Rows } from "./squares.ts";
 import { STYLES } from "./styles.ts";
 import { drivesLeft } from "./traffic.ts";
@@ -157,7 +158,7 @@ export function besides({ place, low, renderer, base, get, rest, gone, eye, wake
     const area = near[i], folder = `${base}/${area.id}`, { x, z } = boxes[i], quit = () => over() || open[i] !== null;
     const theirPlace = await get<Place>(`${folder}/place.json`), plan = theirPlace.squares;
     if (!plan) throw new Error(`${area.id} has no squares.`);
-    const files = `${folder}/squares/${plan.made}`, data = await get<SceneData>(`${files}/base.json`);
+    const files = `${folder}/squares/${plan.made}`, data = unpack(await get<SceneData>(`${files}/${plan.packed ? "base-packed" : "base"}.json`));
     await rest();
     if (quit()) return;
     const from = (a: [number, number]): [number, number] => { const [e, n] = flatten(theirPlace.center)(a); return [e / 2, n / 2]; }, { near: close, mid } = theirPlace.photoSpots ?? {};
