@@ -67,6 +67,13 @@
     ],
     "facing": 150
   },
+  "landmarks": [
+    {"id":"w29551702","name":"Faneuil Hall"},
+    {"id":"w29650592","name":"Old North Church"},
+    {"id":"w29718019","name":"Massachusetts State House"},
+    {"id":"w166151194","name":"USS Constitution"},
+    {"id":"r64066","name":"Trinity Church"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

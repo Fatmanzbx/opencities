@@ -54,6 +54,13 @@
     "distance": 560,
     "rise": 0.2
   },
+  "landmarks": [
+    {"id":"w123557148","name":"Big Ben","also":["r1567699"]},
+    {"id":"w367652787","name":"Tower Bridge"},
+    {"id":"w369135772","name":"Tower of London"},
+    {"id":"w204068874","name":"London Eye"},
+    {"id":"r5208404","name":"Buckingham Palace"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

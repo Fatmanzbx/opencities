@@ -66,6 +66,13 @@
     ],
     "facing": 25
   },
+  "landmarks": [
+    {"id":"w32965412","name":"Statue of Liberty"},
+    {"id":"w34633854","name":"Empire State Building"},
+    {"id":"w42500770","name":"Chrysler Building"},
+    {"id":"w713565776","name":"One World Trade Center"},
+    {"id":"w265947358","name":"Grand Central Terminal"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

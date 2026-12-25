@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import type { Picked } from "opencities/engine";
 import { nowIn, openNow, readHours } from "opencities/hours";
 import { type About, aboutBuilding } from "@/lib/about";
@@ -34,7 +34,7 @@ const ORDER = ["year", "architect", "style", "height", "floors", "heritage", "na
 const words = (s: string) => s.replaceAll("_", " ");
 const web = (u?: string) => (u && /^https?:\/\//.test(u) ? u : undefined);
 
-export function PickedPanel({ picked, place }: { picked: Picked; place: Listed }) {
+export function PickedPanel({ picked, place, children }: { picked: Picked; place: Listed; /** How the tour is going, on the page of a landmark. */ children?: React.ReactNode }) {
   const text = useText(), { t } = text;
   if (picked.type === "business") {
     const b = picked.business;
@@ -46,8 +46,8 @@ export function PickedPanel({ picked, place }: { picked: Picked; place: Listed }
       </>
     );
   }
-  if (picked.type === "sight") return <Wild key={picked.id} picked={picked} place={place} />;
-  return <Building key={picked.id} picked={picked} place={place} />;
+  if (picked.type === "sight") return <Fragment key={picked.id}>{children}<Wild picked={picked} place={place} /></Fragment>;
+  return <Fragment key={picked.id}>{children}<Building picked={picked} place={place} /></Fragment>;
 }
 
 type Row = { k: string; v: string; from?: { source: string; checked: string } };

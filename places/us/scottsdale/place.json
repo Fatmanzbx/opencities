@@ -54,6 +54,13 @@
     "drawn": 6429,
     "named": 432
   },
+  "landmarks": [
+    {"id":"w552953211","name":"Western Spirit: Scottsdale's Museum of the West"},
+    {"id":"w780722018","name":"OdySea Aquarium"},
+    {"id":"w304187717","name":"Butterfly Wonderland"},
+    {"id":"w474542991","name":"Scottsdale Stadium"},
+    {"id":"w156290533","name":"Scottsdale Center for the Performing Arts"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

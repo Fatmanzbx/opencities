@@ -78,6 +78,13 @@
   "relief": 50,
   "built": "2026-12-24",
   "added": "2026-12-24",
+  "landmarks": [
+    {"id":"w5013364","name":"Eiffel Tower"},
+    {"id":"r3262297","name":"Louvre Palace","also":["w375076234"]},
+    {"id":"w201611261","name":"Notre-Dame"},
+    {"id":"w226413508","name":"Arc de Triomphe"},
+    {"id":"w23762981","name":"Sacré-Cœur"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

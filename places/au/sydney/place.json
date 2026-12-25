@@ -88,6 +88,13 @@
     ],
     "facing": 18
   },
+  "landmarks": [
+    {"id":"r9596872","name":"Sydney Opera House"},
+    {"id":"w214485654","name":"Sydney Tower"},
+    {"id":"w40717424","name":"Queen Victoria Building"},
+    {"id":"w16749128","name":"St Mary's Cathedral"},
+    {"id":"w104948253","name":"Sydney Town Hall"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

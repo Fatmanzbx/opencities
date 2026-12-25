@@ -54,6 +54,13 @@
     "drawn": 13511,
     "named": 1550
   },
+  "landmarks": [
+    {"id":"w24222973","name":"Transamerica Pyramid"},
+    {"id":"w28824850","name":"Coit Tower"},
+    {"id":"w288371295","name":"Palace of Fine Arts"},
+    {"id":"w558731934","name":"Ferry Building"},
+    {"id":"r7261820","name":"San Francisco City Hall"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

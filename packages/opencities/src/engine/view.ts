@@ -7,7 +7,7 @@ import { sceneryPlan } from "./scenery-plan.ts";
 import { demandFor, prepareDemand } from "./demand.ts";
 import { stream, type Mounted } from "./tiles.ts";
 import { bringIn, cut, listed, turnOf, type Rows, type Spot, type Squares } from "./squares.ts";
-import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Place, type Sight } from "./data.ts";
+import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Landmark, type Place, type Sight } from "./data.ts";
 import type { Time } from "./light.ts";
 import { pick, shell, type Solid, solidsOf } from "./pick.ts";
 import { type Car, drivesLeft } from "./traffic.ts";
@@ -43,7 +43,8 @@ export type Options = {
   camera?: CameraPose;
   /** What screen readers call the map. */
   label?: string;
-  onPick?: (picked: Picked | null) => void;
+  /** `tapped` is true when someone clicked it on the map, and false when a search, a link or the page chose it. */
+  onPick?: (picked: Picked | null, how: { tapped: boolean }) => void;
   onReady?: (city: CityView) => void;
   onError?: (error: Error) => void;
   /** The middle of the view moved into the city next door, or back, which is null. */
@@ -296,7 +297,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   glow.renderOrder = 22;
   glow.visible = false;
   city.scene.add(glow);
-  type Tag = { node: HTMLElement; at: THREE.Vector3; /** A peak or a waterfall, named from this many meters away unless a hill is in front. */ from?: number; fame?: number; /** The page behind it. */ sight?: string; /** Down in a valley or on a slope, not up on a summit. */ low?: boolean };
+  type Tag = { node: HTMLElement; at: THREE.Vector3; /** A stop on the tour, by its number. */ pin?: string; /** A peak or a waterfall, named from this many meters away unless a hill is in front. */ from?: number; fame?: number; /** The page behind it. */ sight?: string; /** Down in a valley or on a slope, not up on a summit. */ low?: boolean };
   const tags: Tag[] = [], tagAt = (text: string, at: THREE.Vector3, color: string, tap?: () => void) => {
     const node = document.createElement(tap ? "button" : "span");
     node.textContent = text;
@@ -314,7 +315,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   // Other spots chosen by hand, such as a famous camp, the most important first.
   Object.values(parkSights).filter((s) => s.kind === "camp" || s.kind === "icefall").forEach((s, i) => { const [x, y] = flatten(place.center)(s.at); sight(s.kind, s.name, x / 2, -y / 2, 9000, 6 - i / 10); });
   function sight(kind: Sight["kind"], name: string, x: number, z: number, from: number, fame: number) {
-    const page = pages.get(`${kind} ${name}`), tag: Tag = tagAt(name, new THREE.Vector3(x, city.ground(x, z) + 12, z), wild, page ? () => select(page, true) : undefined);
+    const page = pages.get(`${kind} ${name}`), tag: Tag = tagAt(name, new THREE.Vector3(x, city.ground(x, z) + 12, z), wild, page ? () => select(page, true, true) : undefined);
     Object.assign(tag.node.style, { color: "#fff", fontWeight: "500", fontSize: "13px", padding: "3px 8px", pointerEvents: "none" });
     // Taps reach it through the map, so dragging or zooming over a name still moves the map. It stays a button for keyboards and screen readers.
     tag.sight = page;
@@ -332,7 +333,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     return true;
   };
   /** The named sight under a tap or the mouse, with some room around it for fingers. */
-  const nameUnder = (e: { clientX: number; clientY: number }, room: number) => tags.find((t) => { if (!t.sight || t.node.style.visibility === "hidden") return false; const r = t.node.getBoundingClientRect(); return e.clientX > r.left - room && e.clientX < r.right + room && e.clientY > r.top - room && e.clientY < r.bottom + room; })?.sight;
+  const nameUnder = (e: { clientX: number; clientY: number }, room: number) => tags.find((t) => { if (!(t.sight ?? t.pin) || t.node.style.visibility === "hidden") return false; const r = t.node.getBoundingClientRect(); return e.clientX > r.left - room && e.clientX < r.right + room && e.clientY > r.top - room && e.clientY < r.bottom + room; });
+  const idUnder = (e: { clientX: number; clientY: number }, room: number) => { const t = nameUnder(e, room); return t?.sight ?? t?.pin; };
   /** The side to look from: open country far below, and not much of a turn. A cliff shows its face there, and a fall its whole drop. */
   const facing = (x: number, z: number, distance: number) => {
     const at = new THREE.Vector3(x, city.ground(x, z) + 12, z), eye = new THREE.Vector3();
@@ -353,23 +355,30 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     lit = t;
     if (lit) Object.assign(lit.node.style, { background: "#ffffff", color: "#102638" });
   };
-  let chosen: Tag | null = null, wanted: string | null = null;
-  const select = (b: string | null, fly = false) => {
+  let chosen: Tag | null = null, wanted: string | null = null, wantedTapped = false;
+  /** `tapped` says that someone clicked it on the map. It stays true when a slow part of the map delays the answer. */
+  const select = (b: string | null, fly = false, tapped = false) => {
     if (gone()) return;
     wanted = b;
+    wantedTapped = tapped;
     const named = b ? tags.find((t) => t.sight === b) ?? null : null;
     light(named);
     if (selectionFailed) { selectionFailed = null; reportError(); }
     if (b && !named && !factsHere) {
       const request = ++selectRequest;
-      void factsLoaded().then(() => { if (!gone() && wanted === b && selectRequest === request) select(b, fly); });
+      void factsLoaded().then(() => { if (!gone() && wanted === b && selectRequest === request) select(b, fly, tapped); });
       return;
     }
     if (b && !named && buildingStream && !solids().some((s) => s.id === b)) {
-      if (person || enteringStreet || vehicle) return;
+      if (person || enteringStreet || vehicle) {
+        // Someone who roams keeps only the squares around them. A pin farther off still opens its page.
+        const at = person && tapped ? marks.find((m) => m.id === b)?.at : undefined;
+        if (at) onPick?.({ type: "building", id: b, known: howKnown(b, facts, edits), facts: facts[b] ?? {}, edit: edits.buildings[b], at }, { tapped });
+        return;
+      }
       const request = ++selectRequest;
       void complete().then(() => {
-        if (selectRequest === request && wanted === b) select(b, fly);
+        if (selectRequest === request && wanted === b) select(b, fly, tapped);
       }, () => {
         if (!gone() && selectRequest === request && wanted === b) { selectionFailed = b; reportError(); }
       });
@@ -377,7 +386,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     }
     selectRequest++;
     // Its square is still on the way.
-    if (b && !named && coming?.busy() && !solids().some((s) => s.id === b)) return void coming.whole.then(() => { if (wanted === b && !gone()) select(b, fly); });
+    if (b && !named && coming?.busy() && !solids().some((s) => s.id === b)) return void coming.whole.then(() => { if (wanted === b && !gone()) select(b, fly, tapped); });
     if (chosen) { chosen.node.remove(); tags.splice(tags.indexOf(chosen), 1); chosen = null; }
     const mine = b ? solids().filter((s) => s.id === b) : [];
     glow.visible = mine.length > 0;
@@ -392,7 +401,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (name) chosen = tagAt(name, new THREE.Vector3(c.x, all.max.y + 6, c.z), "#ffffff");
       if (fly) Object.assign(goal, { x: c.x, z: c.z, distance: Math.min(goal.distance, Math.max(150, all.getSize(new THREE.Vector3()).length() * 2)) });
       const lat = place.center[0] - c.z / 111320, lon = place.center[1] + c.x / (111320 * Math.cos((place.center[0] * Math.PI) / 180));
-      onPick?.({ type: "building", id: b, known: howKnown(b, facts, edits), facts: facts[b] ?? {}, edit: edits.buildings[b], at: [Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6] });
+      onPick?.({ type: "building", id: b, known: howKnown(b, facts, edits), facts: facts[b] ?? {}, edit: edits.buildings[b], at: [Math.round(lat * 1e6) / 1e6, Math.round(lon * 1e6) / 1e6] }, { tapped });
     } else if (b && named) {
       const s = parkSights[b], spot = s.kind === "camp" || s.kind === "icefall", distance = s.kind === "peak" ? 2500 : spot ? 3200 : Math.min(2600, Math.max(900, (s.height ?? 0) * 3.2));
       const { x, y, z } = named.at, angle = facing(x, z, distance), drop = s.height ? s.height * 0.35 : 220;
@@ -400,9 +409,34 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       let back = 0;
       if (!spot) for (let d = 40; d <= 900 && !back; d += 40) if (city.ground(x + Math.sin(angle) * d, z + Math.cos(angle) * d) < y - drop) back = d;
       if (fly) Object.assign(goal, { x: x + Math.sin(angle) * back, z: z + Math.cos(angle) * back, distance, angle, rise: s.kind === "peak" ? 0.08 : spot ? 0.4 : 0.16 });
-      onPick?.({ type: "sight", id: b, sight: s });
-    } else onPick?.(null);
+      onPick?.({ type: "sight", id: b, sight: s }, { tapped });
+    } else onPick?.(null, { tapped });
     wake();
+  };
+  let marks: Landmark[] = [], seenMarks = new Set<string>(), aimed: string | null = null;
+  const pins = new Map<string, Tag>();
+  /** Puts a pin over each stop of the tour. A peak or a waterfall already has its name on the map, so its number joins that. */
+  const pinTour = () => {
+    marks.forEach((m, i) => {
+      let tag = pins.get(m.id);
+      const s = parkSights[m.id], said = `${i + 1}. ${m.name}`;
+      if (!tag) {
+        const where = s?.at ?? m.at;
+        if (!where) return;
+        const [x, y] = flat(where);
+        tag = tagAt("", new THREE.Vector3(x / 2, city.ground(x / 2, -y / 2) + (s ? 12 : 40), -y / 2), "", () => select(m.id, true, true));
+        tag.pin = m.id;
+        // The map itself hears the tap, so a drag that starts on a pin still moves the map.
+        Object.assign(tag.node.style, { pointerEvents: "none", borderRadius: "999px", padding: "0", minWidth: "30px", height: "30px", font: "700 15px/30px system-ui,sans-serif", textAlign: "center", border: "2px solid #fff", boxSizing: "content-box" });
+        pins.set(m.id, tag);
+      }
+      const mine = s ? [] : solids().filter((o) => o.id === m.id);
+      if (mine.length) tag.at.y = Math.max(...mine.map((o) => o.high)) + 10;
+      const seen = seenMarks.has(m.id), near = Boolean(s) || aimed === m.id;
+      tag.node.textContent = near ? `${seen ? "✓" : i + 1} ${m.name}` : seen ? "✓" : String(i + 1);
+      tag.node.setAttribute("aria-label", seen ? `${said} ✓` : said);
+      Object.assign(tag.node.style, { background: seen ? "#1d6b4c" : "#f3c56b", color: seen ? "#fff" : "#102638", padding: near ? "0 10px" : "0" });
+    });
   };
   const businessTags = new Map<Business, Tag>();
   const nameBusinesses = () => {
@@ -415,7 +449,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       else businessTags.set(b, tagAt(b.name, new THREE.Vector3(x / 2, high, -y / 2), "#ffffff", () => {
         wanted = selectionFailed = null;
         reportError();
-        onPick?.({ type: "business", business: b });
+        onPick?.({ type: "business", business: b }, { tapped: true });
       }));
     }
   };
@@ -497,11 +531,13 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   };
   const placeTags = () => {
     let named = 0;
+    // A chosen building shows its name where its pin was.
+    const hidden = chosen || lit ? wanted : null;
     const v = new THREE.Vector3(), used: [number, number, number][] = [];
-    for (const t of [...tags].sort((a, b) => Number(b === chosen || b === lit) - Number(a === chosen || a === lit) || (b.fame ?? 99) - (a.fame ?? 99))) {
+    for (const t of [...tags].sort((a, b) => Number(b === chosen || b === lit) - Number(a === chosen || a === lit) || Number(b.pin === aimed && Boolean(aimed)) - Number(a.pin === aimed && Boolean(aimed)) || Number(Boolean(b.pin)) - Number(Boolean(a.pin)) || (b.fame ?? 99) - (a.fame ?? 99))) {
       v.copy(t.at).project(camera);
       const x = (v.x * 0.5 + 0.5) * width, y = (-v.y * 0.5 + 0.5) * height, w = t.node.offsetWidth;
-      const show = v.z < 1 && x > 0 && x < width && y > 30 && y < height && (t === chosen || t === lit || (t.from ? camera.position.distanceTo(t.at) < t.from : cam.distance < 1400)) && !used.some(([a, b, c]) => Math.abs(a - x) < (c + w) / 2 + 6 && Math.abs(b - y) < 34) && (!t.from || t === lit || (named < (width < 640 ? 4 : 8) && inView(t.at, t.low)));
+      const show = !(t.pin && t.pin === hidden) && !(t.sight && pins.has(t.sight) && t !== lit) && v.z < 1 && x > 0 && x < width && y > 30 && y < height && (t === chosen || t === lit || t.pin !== undefined || (t.from ? camera.position.distanceTo(t.at) < t.from : cam.distance < 1400)) && !used.some(([a, b, c]) => Math.abs(a - x) < (c + w) / 2 + 6 && Math.abs(b - y) < 34) && (!t.from || t === lit || (named < (width < 640 ? 4 : 8) && inView(t.at, t.low)));
       t.node.style.visibility = show ? "visible" : "hidden";
       if (!show) continue;
       if (t.from) named++;
@@ -561,6 +597,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (changedSquares) {
       changedSquares = false;
       if (edits.businesses.length) nameBusinesses();
+      pinTour();
     }
     if (shadeAfter && performance.now() >= shadeAfter) shade();
     // A parked view may have missed a change in daylight or weather.
@@ -831,8 +868,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       view.style.cursor = "grab";
       // A drag never counts as a tap.
       if (walked > 8 || fingers.size || e.button) return;
-      const name = nameUnder(e, e.pointerType === "mouse" ? 2 : 9);
-      if (name) return select(name, true);
+      const name = idUnder(e, e.pointerType === "mouse" ? 2 : 9);
+      if (name) return select(name, true, true);
       const r = view.getBoundingClientRect(), ray = new THREE.Raycaster();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
       const hit = pick(ray.ray, solids())?.id ?? null;
@@ -841,7 +878,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         const { origin: o, direction: d } = ray.ray, k = d.y < 0 ? (look.y - aloft - o.y) / d.y : 0, x = o.x + d.x * k, z = o.z + d.z * k;
         if (k > 0 && k < 6000 && next.owner(x, z)) { Object.assign(goal, { x, z }); return nudge(); }
       }
-      select(hit, true);
+      select(hit, true, true);
     },
     pointercancel: (e: PointerEvent) => lift(e),
     contextmenu: (e: Event) => e.preventDefault(),
@@ -904,6 +941,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       await whenSettled(buildingStream, 2500);
       life.signal.throwIfAborted();
       nameBusinesses();
+      pinTour();
     } else {
       let shown = false, shadedAt = 0;
       const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -930,7 +968,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       await coming.opening;
       shown = true;
       shadedAt = performance.now();
-      void coming.whole.then(() => { if (gone()) return; city.shade(); nameBusinesses(); wake(); });
+      void coming.whole.then(() => { if (gone()) return; city.shade(); nameBusinesses(); pinTour(); wake(); });
     }
     life.signal.throwIfAborted();
     view.addEventListener("webglcontextrestored", () => { city.restore(renderer, wake); next?.restore(); wake(); });
@@ -970,7 +1008,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       streetFailed = false;
       buildingStream?.retry();
       city.retryScenery();
-      if (selectionFailed) select(selectionFailed, true);
+      if (selectionFailed) select(selectionFailed, true, wantedTapped);
       retryStreet?.();
       reportError();
       wake();
@@ -1009,13 +1047,37 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     /** Chooses whatever is at a spot on the screen, from -1 to 1 each way, while someone walks. It leaves them where they are. */
     tap(x: number, y: number) {
       const px = ((x + 1) / 2) * width, py = ((1 - y) / 2) * height, r = box.getBoundingClientRect();
-      const name = nameUnder({ clientX: r.left + px, clientY: r.top + py }, 6);
-      if (name) return select(name);
+      const name = idUnder({ clientX: r.left + px, clientY: r.top + py }, 6);
+      if (name) return select(name, false, true);
       const caster = new THREE.Raycaster();
       caster.setFromCamera(new THREE.Vector2(x, y), camera);
       // Buildings without a map id have nothing to tell, but they still stand in front of others.
       const hit = pick(caster.ray, [...solids(), ...(streaming ? mapWalls() : walls())], city.ground);
-      select(hit?.id || null);
+      select(hit?.id || null, false, true);
+    },
+    /** Shows the stops of a tour as numbered pins. `seen` holds the ids already visited, and `aim` the one someone is on the way to, which shows its name. */
+    tour(stops: Landmark[], seen: string[] = [], aim: string | null = null) {
+      if (gone()) return;
+      for (const [id, tag] of pins) if (!stops.some((m) => m.id === id)) { tag.node.remove(); tags.splice(tags.indexOf(tag), 1); pins.delete(id); }
+      marks = stops; seenMarks = new Set(seen); aimed = aim;
+      pinTour();
+      wake();
+    },
+    /** Moves the view to a stop of the tour and leaves it for people to click. */
+    show(stop: Landmark) {
+      const s = parkSights[stop.id], at = s?.at ?? stop.at;
+      if (!at || person || gone()) return;
+      select(null);
+      const [x, y] = flat(at), distance = s ? (s.kind === "peak" ? 2500 : s.kind === "fall" ? Math.min(2600, Math.max(900, (s.height ?? 0) * 3.2)) : 3200) : 0, mine = solids().filter((o) => o.id === stop.id);
+      const size = mine.length ? mine.reduce((o, m) => o.union(m.box), new THREE.Box3()).getSize(new THREE.Vector3()).length() : 200;
+      Object.assign(goal, { x: x / 2, z: -y / 2, distance: distance || Math.min(1300, Math.max(260, size * 2.4)), ...(s && { angle: facing(x / 2, -y / 2, distance), rise: s.kind === "peak" ? 0.08 : s.kind === "fall" ? 0.16 : 0.4 }) });
+      nudge();
+    },
+    /** How far a spot is from the person roaming, in meters, and how far to turn for it, in degrees clockwise. */
+    toward(at: [lat: number, lon: number]) {
+      if (!person || gone()) return null;
+      const [x, y] = flat(at), dx = x / 2 - person.at.x, dz = -y / 2 - person.at.z, turn = Math.atan2(dx, -dz) + person.facing();
+      return { meters: Math.hypot(dx, dz), turn: (Math.atan2(Math.sin(turn), Math.cos(turn)) * 180) / Math.PI };
     },
     /** Tints every building by how much is known about it. */
     needsHelp(show: boolean) { city.setHelp(show); next?.setHelp(show); wake(); },

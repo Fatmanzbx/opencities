@@ -101,6 +101,13 @@
     { "id": "n5058632244", "kind": "camp", "name": "Camp 3" },
     { "id": "n576713400", "kind": "camp", "name": "Camp 4 (South Col)" }
   ],
+  "landmarks": [
+    {"id":"n164979149","name":"Mount Everest"},
+    {"id":"n335376854","name":"Lhotse"},
+    {"id":"n5225912921","name":"Everest Base Camp"},
+    {"id":"n4880806687","name":"Khumbu Icefall"},
+    {"id":"n564117511","name":"Kala Patthar"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

@@ -78,6 +78,13 @@
   "relief": 120,
   "built": "2026-12-24",
   "added": "2026-12-24",
+  "landmarks": [
+    {"id":"w12903132","name":"Space Needle"},
+    {"id":"w161587742","name":"Museum of Pop Culture"},
+    {"id":"w52781661","name":"Smith Tower"},
+    {"id":"w868099742","name":"Amazon Spheres"},
+    {"id":"w37056442","name":"Seattle Central Library"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

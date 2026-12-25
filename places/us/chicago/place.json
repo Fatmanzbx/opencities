@@ -49,6 +49,13 @@
     "drawn": 8094,
     "named": 2411
   },
+  "landmarks": [
+    {"id":"w380868216","name":"Willis Tower"},
+    {"id":"r1870546","name":"Art Institute of Chicago"},
+    {"id":"w150407241","name":"Tribune Tower"},
+    {"id":"w130147025","name":"Chicago Water Tower"},
+    {"id":"w24825537","name":"Field Museum"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

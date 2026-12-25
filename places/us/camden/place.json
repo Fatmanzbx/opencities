@@ -79,6 +79,13 @@
   "relief": 35,
   "built": "2026-12-24",
   "added": "2026-12-24",
+  "landmarks": [
+    {"id":"w29667862","name":"Battleship New Jersey","also":["w268536664"]},
+    {"id":"r14390914","name":"Adventure Aquarium"},
+    {"id":"w29876173","name":"Camden City Hall"},
+    {"id":"w363048993","name":"Walt Whitman House"},
+    {"id":"r4713434","name":"The Victor"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

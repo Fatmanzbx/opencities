@@ -103,6 +103,13 @@
     "facing": 186,
     "rise": -0.05
   },
+  "landmarks": [
+    {"id":"n873531353","name":"Summit of Mount Fuji"},
+    {"id":"w242668128","name":"Chureito Pagoda"},
+    {"id":"n3703211251","name":"Shiraito Falls"},
+    {"id":"w715815249","name":"Okumiya, the summit shrine"},
+    {"id":"r17259559","name":"Fujisan World Heritage Center"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

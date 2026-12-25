@@ -97,6 +97,13 @@
       "checked": "2026-12-24"
     }
   ],
+  "landmarks": [
+    {"id":"w172307472","name":"Marina Bay Sands","also":["w116801004","w172307471"]},
+    {"id":"r14314416","name":"ArtScience Museum"},
+    {"id":"w230082125","name":"Singapore Flyer","also":["w51761904"]},
+    {"id":"w171142597","name":"Cloud Forest"},
+    {"id":"w47298635","name":"Buddha Tooth Relic Temple"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

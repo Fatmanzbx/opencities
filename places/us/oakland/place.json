@@ -78,6 +78,13 @@
   "relief": 142,
   "built": "2026-12-24",
   "added": "2026-12-24",
+  "landmarks": [
+    {"id":"r10864077","name":"Cathedral of Christ the Light","also":["w26720620"]},
+    {"id":"w36977855","name":"Oakland City Hall"},
+    {"id":"w91760682","name":"Oakland Tribune Tower"},
+    {"id":"w666976181","name":"Paramount Theatre"},
+    {"id":"w31149191","name":"Fox Oakland Theatre"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

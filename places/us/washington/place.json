@@ -54,6 +54,13 @@
     "drawn": 9620,
     "named": 1425
   },
+  "landmarks": [
+    {"id":"w66418809","name":"United States Capitol"},
+    {"id":"r19761182","name":"White House"},
+    {"id":"w398769543","name":"Lincoln Memorial"},
+    {"id":"w766761337","name":"Washington Monument"},
+    {"id":"r1029374","name":"Library of Congress"}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",
