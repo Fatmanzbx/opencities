@@ -99,8 +99,8 @@ export function TourButton({ city, roaming, hidden, ...props }: Shared & { city:
         {far && said
           ? <svg ref={arrow} className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="#f3c56b" aria-hidden><path d="M12 2 20 21 12 16.500 4 21Z" /></svg>
           : <svg className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="#f3c56b" aria-hidden><path d="M12 2.200 15 8.700 22 9.500 16.800 14.300 18.200 21.300 12 17.800 5.800 21.300 7.200 14.300 2 9.500 9 8.700Z" /></svg>}
-        <span className="shrink-0">{seen}/{stops.length}</span>
-        {far && said && <span className="min-w-0 truncate font-medium">{said}, {t("tour.away", { distance: far })}</span>}
+        <span className={`shrink-0 ${far && said ? "max-lg:hidden" : ""}`}>{seen}/{stops.length}</span>
+        {far && said && <><span className="min-w-0 truncate font-medium max-lg:hidden">{said}</span><span className="font-medium opacity-85 max-lg:truncate lg:shrink-0">{t("tour.away", { distance: far })}</span></>}
       </button>
       {open && <section aria-label={t("tour")} className={`absolute top-full mt-1.5 max-h-[min(24rem,60vh)] w-76 overflow-y-auto rounded-lg glass p-2 ${roaming ? "right-0 max-sm:-right-16 lg:right-auto lg:left-0" : "left-0"}`}>
         <h2 className="px-2 pt-1 text-xl">{t("tour")}</h2>
