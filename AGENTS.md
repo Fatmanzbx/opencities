@@ -190,6 +190,8 @@ So a city can have many detailed landmarks and still open quickly. `places/gb/lo
 - Look at it on the site from far away and up close, and after dark.
 - Never use a model traced or copied from Google, Apple or another closed map. The license must be an open one. Keep the project's notice in `DATA-LICENSE.md`.
 
+**A square below the street.** `pits` in `place.json` cuts the map's ground open, so a sunken square or open stairs can be drawn at their real depth. Read "Cut the ground open" in `BUILDING.md` first.
+
 **Other options, and the fields in `models/<id>.json`**
 
 - `building` is the landmark's map id. `replaces` lists any other map ids the model stands in for. Add `"partly": true` (`--partly`) when it covers only one wing, so the rest of the building stays. Check that the wing's old block doesn't show through.

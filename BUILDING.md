@@ -147,6 +147,10 @@ What we have learned so far about building cities, towns and national parks, and
 
 - **Water is often drawn twice.** Where a river meets the sea, the map may have a coastline, a water shape and a center line for the same water. The builder keeps only one.
 - **A square or a park can be a 3D model.** `site/scripts/art/saski.mjs` lays the paving of Warsaw's Piłsudski Square, and the paths, lawns, flower beds and benches of the Saxon Garden, as detail that loads up close. A map model covers up to 500 m around its spot. Give it a tiny light shape, such as a flagpole or a fountain, or the whole park becomes one block that people bump into.
+- **Cut the ground open for a square below the street,** with `pits` in `place.json`. Each has a `name`, an `edge` of [latitude, longitude] corners where the ground is cut, and a `floor` of flat pieces with [latitude, longitude, meters above the sea] at every corner, so a ramp or a flight of stairs is one sloping piece. The first piece also fills any gap between the others. The engine draws the floor and the walls, people and cars stay on it and can't walk through its walls, and trees and lawns go down with it. `site/scripts/art/centrum.mjs` makes the ones for Warsaw's Centrum metro station, and lays a detailed model over them.
+  - **Count the depth from the drawn ground,** not from the sea. Heights 32 m apart were up to 4 m too low there, which would have left the square at street level.
+  - **Split a slope into triangles** when the ground at its top isn't level, because every piece must be flat.
+  - It needs a map with hills, holds 96 corners in all, and draws no roof, so a passage under a street still ends at a wall. `npm run tiles` refuses such a place for now.
 - **Paving must follow the drawn ground exactly.** The ground is two flat triangles in each square of its grid, so cut every shape along them. Keep the layers 1 to 8 cm above the ground: at 10 cm, people sink in to their ankles.
 - **Cut a repeating picture at the edge of each copy,** and leave a gap of under a tenth of a percent. Otherwise the simplifier joins the copies and the slabs smear into stripes.
 - **A small landmark can do without a close-up version.** Each one takes 5 MB of a phone's 45 MB for its shadow alone. Eight around one square pushed each other out, and the park's paths vanished. Leave `near` out for simple shapes, such as a cross or a tent.
@@ -164,7 +168,7 @@ What we have learned so far about building cities, towns and national parks, and
 - **Heights are the lowest that work,** so real ones are often higher: about 4 m typically, around Interstate 93 in Boston. Where there is a laser scan, a bridge stays at the height the scan saw, even when that is lower than a typical one, and only the roads around it move.
 - **A scan sees only the top road.** Where two raised roads cross, the lower one's scanned height is really the upper one's, so it is worked out from the road on either side instead.
 - **A post never stands on another road,** and a ramp's solid sides leave room for the roads beside it.
-- **A freeway in a trench stays on the ground,** and the streets over it go up, because the ground can't be cut open yet.
+- **A freeway in a trench stays on the ground,** and the streets over it go up, because the ground can only be cut open for a small square or stairs. See "Cut the ground open" below.
 
 ## Street level
 
@@ -399,7 +403,7 @@ Watch the drive from behind the car as well. The scenery can change hands before
 | Ground heights are 20 to 32 m apart, and outside US parks and Milford Sound cliffs look soft. Arches, caves and overhangs can't be drawn | Finer ground near famous spots, separate models for them, and other countries' elevation surveys |
 | Outside the US, bridge road heights are estimated from the water they cross and a typical slope | Read them from other countries' scans |
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
-| Freeways in trenches are drawn at street level | Cut the ground open along them |
+| Freeways in trenches are drawn at street level | Cut the ground open along them. `pits` does it for a small square, and a long trench needs far more corners than its limit |
 | Landmarks and contributed buildings show all their detail up close, but the ordinary buildings around them are plain at every distance | Load detailed walls, shopfronts and street furniture block by block, the same way |
 | A place is limited to a 10 MB download, and to 26,000 buildings and 6 km from the center, or about 44,000 buildings and 15 km when asked for. Trees can't be saved past 16 km, and on maps wider than about 13 km (8 km in the mountains) the ground heights are further apart, to save memory. Except in Philadelphia, the whole map loads in the end | Try loading on demand in more places and simplify distant scenery |
 | Trees share a few typical shapes and keep their leaves all year | Local species and seasons |

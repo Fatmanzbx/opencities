@@ -343,6 +343,9 @@ export const terrainFragment = /* glsl */ `
   #ifdef TUNNELS
   uniform vec4 uEntry[TUNNELS], uExit[TUNNELS];
   #endif
+  #ifdef PITS
+  uniform vec4 uPit[PITS], uPitBox;
+  #endif
   uniform sampler2D uPaint; uniform vec3 uWaterColor; uniform vec3 uRoadColor; uniform float uHalf; uniform float uStorm;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
   #ifdef ROCK
@@ -370,6 +373,16 @@ export const terrainFragment = /* glsl */ `
       float height = vPos.y - mix(a.z, b.z, t);
       if (t * len > -APPROACH && (t - 1.0) * len < APPROACH &&
           abs(dot(p, vec2(axis.y, -axis.x))) < a.w * len && height > -1.0 && height < b.w) discard;
+    }
+    #endif
+    #ifdef PITS
+    if (vPos.x > uPitBox.x && vPos.z > uPitBox.y && vPos.x < uPitBox.z && vPos.z < uPitBox.w) {
+      bool open = false;
+      for (int i = 0; i < PITS; i++) {
+        vec4 s = uPit[i];
+        if ((s.y > vPos.z) != (s.w > vPos.z) && vPos.x < (s.z - s.x) * (vPos.z - s.y) / (s.w - s.y) + s.x) open = !open;
+      }
+      if (open) discard;
     }
     #endif
     #ifdef TILED
