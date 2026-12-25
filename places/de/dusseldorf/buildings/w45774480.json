@@ -1,0 +1,37 @@
+{
+  "id": "w45774480",
+  "name": "Stiftsplatz 3",
+  "by": "kinski69",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/45774480"
+  ],
+  "notes": "The outline is from OpenStreetMap. The height, roof and colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          51.2282278,
+          6.7709679
+        ],
+        [
+          51.2281605,
+          6.771007
+        ],
+        [
+          51.2281873,
+          6.7711284
+        ],
+        [
+          51.2282645,
+          6.771127
+        ]
+      ],
+      "top": 12,
+      "wall": "#b8afa1",
+      "roof": "gable",
+      "roofHeight": 4,
+      "roofColor": "#8b3a2b",
+      "windows": "separate"
+    }
+  ]
+}
