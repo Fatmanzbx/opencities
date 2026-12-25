@@ -1,12 +1,14 @@
 import type { Landmark } from "opencities/engine";
 
 /** What someone has visited, by place and landmark. It stays in their browser and is never sent anywhere. */
-export type Progress = Record<string, { seen: Record<string, { /** They were in the air when they clicked it. */ flew?: true }>; /** The celebration already happened. */ done?: true; /** They set off on the tour, which is counted once. */ begun?: true }>;
+export type Progress = Record<string, { seen: Record<string, { /** They were in the air when they clicked it. */ flew?: true }>; /** They finished the tour once. The stamp stays when they start it again. */ done?: true; /** They set off on the tour, which is counted once. */ begun?: true }>;
 export const TOUR = "opencities-tour";
 type Stop = Pick<Landmark, "id" | "also">;
 
 /** The stop a map id belongs to. Some landmarks are several buildings, such as the towers of Marina Bay Sands. */
 export const stopOf = <S extends Stop>(stops: S[] | undefined, id: string) => stops?.find((s) => s.id === id || s.also?.includes(id));
+/** Whether a place's stamp is earned, also while someone takes its tour again. */
+export const earned = (p: Progress, place: string, stops: Stop[]) => Boolean(p[place]?.done) || (stops.length > 0 && seenOf(p, place, stops).length === stops.length);
 export const seenOf = (p: Progress, place: string, stops: Stop[] = []) => stops.filter((s) => p[place]?.seen[s.id]).map((s) => s.id);
 /** What a landmark is called in a language, or as it is on the map. */
 export const landmarkIn = (l: Landmark, language: string) => l.names?.[language] ?? l.name;
@@ -49,6 +51,13 @@ export function keeper(store: () => Store) {
       save(got.progress);
       return got;
     },
+    /** Starts a tour over. A stamp someone earned stays. */
+    again(place: string, stops: Stop[]) {
+      const p = read();
+      if (p[place]) save({ ...p, [place]: { ...p[place], seen: {}, ...(earned(p, place, stops) && { done: true as const }) } });
+    },
+    /** Forgets every visit and stamp. */
+    clear() { save({}); },
     /** Someone sets off on a tour. True only the first time in each place. */
     begin(place: string) {
       const p = read();

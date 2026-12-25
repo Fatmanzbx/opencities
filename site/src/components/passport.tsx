@@ -1,17 +1,18 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Landmark } from "opencities/engine";
 import type { Listed } from "@/lib/brand";
 import { addressIn } from "@/lib/language";
-import { badgeOf, seenOf } from "@/lib/tour";
+import { badgeOf, earned, seenOf } from "@/lib/tour";
 import { Footer, Header } from "./header";
 import { usePlaces, useText, useWhere } from "./text";
-import { useProgress } from "./tour";
+import { progress, useProgress } from "./tour";
 
 /** Every place as a page to stamp. The finished ones come first, then those someone has started. */
 export function Passport({ places: all, stops }: { places: Listed[]; stops: Record<string, Pick<Landmark, "id">[]> }) {
   const { t, language } = useText(), { where } = useWhere(), told = useProgress();
-  const pages = usePlaces(all).filter((p) => stops[p.id]?.length).map((place) => { const of = stops[place.id].length, seen = seenOf(told, place.id, stops[place.id]).length; return { place, of, seen, done: seen === of }; }).sort((a, b) => b.seen / b.of - a.seen / a.of);
+  const pages = usePlaces(all).filter((p) => stops[p.id]?.length).map((place) => { const of = stops[place.id].length, seen = seenOf(told, place.id, stops[place.id]).length; return { place, of, seen, done: earned(told, place.id, stops[place.id]) }; }).sort((a, b) => Number(b.done) - Number(a.done) || b.seen / b.of - a.seen / a.of);
   const done = pages.filter((p) => p.done).length;
   return (
     <>
@@ -40,9 +41,26 @@ export function Passport({ places: all, stops }: { places: Listed[]; stops: Reco
             </li>
           ))}
         </ul>
+        {pages.some((p) => p.seen || p.done) && <Clear />}
         <Footer />
       </main>
     </>
+  );
+}
+
+/** Erases every stamp, after asking once more, because it can't be undone. */
+function Clear() {
+  const { t } = useText(), [asking, setAsking] = useState(false), keep = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (asking) keep.current?.focus(); }, [asking]);
+  if (!asking) return <button onClick={() => setAsking(true)} className="min-h-11 justify-self-center rounded-lg px-4 text-base font-medium text-muted underline underline-offset-4 hover:text-ink">{t("passport.clear")}</button>;
+  return (
+    <div role="group" aria-labelledby="passport-clear" className="grid justify-items-center gap-3 rounded-xl border border-line bg-surface p-5 text-center">
+      <p id="passport-clear" className="max-w-xl">{t("passport.clear.ask")}</p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <button ref={keep} onClick={() => setAsking(false)} className="min-h-12 rounded-lg bg-[#1d6b4c] px-5 font-semibold text-white hover:brightness-110">{t("passport.clear.no")}</button>
+        <button onClick={() => { setAsking(false); progress.clear(); }} className="min-h-12 rounded-lg bg-[#b3261e] px-5 font-semibold text-white hover:brightness-110">{t("passport.clear.yes")}</button>
+      </div>
+    </div>
   );
 }
 

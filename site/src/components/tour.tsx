@@ -62,7 +62,7 @@ export function TourNext({ place, stops, id, onAim, onBadge }: Omit<Shared, "aim
 }
 
 /** The tour over the map. It starts someone roaming, and while they roam it lists the stops, flies to the one they choose and points the way there. */
-export function TourButton({ city, roaming, ...props }: Shared & { city: RefObject<CityView | null>; roaming: boolean; }) {
+export function TourButton({ city, roaming, onAgain, ...props }: Shared & { city: RefObject<CityView | null>; roaming: boolean; /** Makes every pin gold again. */ onAgain: () => void }) {
   const { t, language } = useText(), { place, stops, aim } = props, all = useProgress(), seen = seenOf(all, place, stops).length, [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), arrow = useRef<SVGSVGElement>(null);
   const [far, setFar] = useState<string | null>(null), goal = stops?.find((s) => s.id === aim), at = goal?.at?.join();
   useEffect(() => {
@@ -99,12 +99,13 @@ export function TourButton({ city, roaming, ...props }: Shared & { city: RefObje
         {far && said ? <span className="shrink-0 max-lg:hidden">{seen}/{stops.length}</span> : <span className="min-w-0 leading-tight">{seen ? says : <><span className="lg:hidden">{t("tour.see")}</span><span className="max-lg:hidden">{says}</span></>}</span>}
         {far && said && <><span className="min-w-0 truncate font-medium max-lg:hidden">{said}</span><span className="font-medium opacity-85 max-lg:truncate lg:shrink-0">{t("tour.away", { distance: far })}</span></>}
       </button>
-      {open && <section aria-label={t("tour")} className={`absolute top-full mt-1.5 max-h-[min(24rem,60vh)] w-76 overflow-y-auto rounded-lg glass p-2 ${roaming ? "right-0 max-sm:-right-16 lg:right-auto lg:left-0" : "left-0"}`}>
+      {open && <section aria-label={t("tour")} className={`absolute top-full mt-1.5 max-h-[min(30rem,70vh)] w-76 overflow-y-auto rounded-lg glass p-2 ${roaming ? "right-0 max-sm:-right-16 lg:right-auto lg:left-0" : "left-0"}`}>
         <h2 className="px-2 pt-1 text-xl">{t("tour")}</h2>
         {seen < stops.length && <p className="px-2 pt-1 pb-1 text-[14px] leading-snug opacity-85">{t("tour.intro")}</p>}
         <Stops {...props} onAim={(s) => { props.onAim(s); setOpen(false); }} />
         <Onward {...props} onAim={(s) => { props.onAim(s); setOpen(false); }} onBadge={() => { setOpen(false); props.onBadge(); }} />
         {seen === stops.length && <Link href={addressIn(language, "/passport")} className="mt-1 flex min-h-11 items-center justify-center rounded-lg px-4 font-medium hover:bg-white/12">{t("passport.see")}</Link>}
+        {seen > 0 && <button onClick={onAgain} onMouseDown={(e) => e.preventDefault()} className="mt-1 min-h-11 w-full rounded-lg px-4 font-medium hover:bg-white/12"><span aria-hidden>↻ </span>{t("tour.again")}</button>}
       </section>}
     </div>
   );

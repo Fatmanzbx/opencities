@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { badgeOf, keeper, landmarkIn, nextOf, parse, readBadge, seenOf, stopOf, TOUR, visit } from "../src/lib/tour.ts";
+import { badgeOf, earned, keeper, landmarkIn, nextOf, parse, readBadge, seenOf, stopOf, TOUR, visit } from "../src/lib/tour.ts";
 
 const STOPS = ["a", "b", "c", "d", "e"].map((id) => ({ id, name: id.toUpperCase(), ...(id === "b" && { also: ["b2"], names: { ja: "ビー" } }) }));
 const go = (p, id, flew = false) => visit(p, "x/y", STOPS, id, flew);
@@ -63,4 +63,14 @@ test("Setting off is counted once in each place, and a visit counts as setting o
   const empty = box(), other = keeper(() => empty);
   other.visit("x/y", STOPS, "a", false);
   assert.equal(other.begin("x/y"), false);
+});
+test("Starting a tour again keeps an earned stamp, and clearing forgets everything", () => {
+  const store = box(), k = keeper(() => store);
+  k.visit("x/z", STOPS, "a", false);
+  for (const { id } of STOPS) k.visit("x/y", STOPS, id, false);
+  k.again("x/y", STOPS); k.again("x/z", STOPS);
+  assert.deepEqual([seenOf(k.read(), "x/y", STOPS), earned(k.read(), "x/y", STOPS), earned(k.read(), "x/z", STOPS)], [[], true, false]);
+  assert.deepEqual([k.visit("x/y", STOPS, "a", false).fresh, earned(keeper(() => store).read(), "x/y", STOPS)], [true, true]);
+  k.clear();
+  assert.deepEqual([JSON.parse(store.text), earned(k.read(), "x/y", STOPS)], [{}, false]);
 });

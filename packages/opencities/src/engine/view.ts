@@ -1206,6 +1206,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (there && person === who) steps = { who, at: who.at.clone(), from: who.at.clone(), off: true };
       return there && person === who && !gone();
     },
+    /** Starts the tour over from where someone is, so what they are already next to doesn't count at once. */
+    restart() { steps = null; },
     /** Opens the page of a stop while someone roams. */
     open(stop: Landmark) { select(stop.id, false, true); },
     /** The stops that the person roaming has reached, which can be two next to each other. Only moving there counts, not appearing beside them. */
