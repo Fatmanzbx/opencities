@@ -739,7 +739,7 @@
 "w1175999851":{"name":"مصرف الرشيد","use":"bank"},
 "w1176855520":{"name":"Shrine of the righteous Mary","use":"place_of_worship"},
 "w1176855521":{"name":"مختار كرادة مريم","use":"government"},
-"w1178446955":{"name":"بيت ابو كرار","use":"house"},
+"w1178446955":{"use":"house"},
 "w1190663017":{"name":"China Spa Salon"},
 "w1193034274":{"name":"Kubba Saray","use":"fast_food"},
 "w1193841202":{"name":"Department of Physical Education and Sports","height":10.8},
