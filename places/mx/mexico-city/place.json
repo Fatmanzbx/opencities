@@ -1,0 +1,106 @@
+{
+  "id": "mx/mexico-city",
+  "name": "Mexico City",
+  "region": null,
+  "country": "Mexico",
+  "names": {
+    "zh": {
+      "name": "墨西哥城",
+      "region": null
+    },
+    "es": {
+      "name": "Ciudad de México",
+      "region": null
+    },
+    "fr": {
+      "name": "Mexico",
+      "region": null
+    },
+    "ja": {
+      "name": "メキシコシティ",
+      "region": null
+    },
+    "de": {
+      "name": "Mexiko-Stadt",
+      "region": null
+    },
+    "pt": {
+      "name": "Cidade do México",
+      "region": null
+    },
+    "it": {
+      "name": "Città del Messico",
+      "region": null
+    },
+    "ko": {
+      "name": "멕시코시티",
+      "region": null
+    },
+    "hi": {
+      "name": "मेक्सिको नगर",
+      "region": null
+    }
+  },
+  "kind": "city",
+  "center": [
+    19.4325,
+    -99.151
+  ],
+  "reach": 3200,
+  "population": 9209944,
+  "populationSource": "https://www.openstreetmap.org/relation/17483459",
+  "qualifies": "Mexico City has about 9,209,944 people.",
+  "osm": "relation/17483459",
+  "wikidata": "Q1489",
+  "style": "city",
+  "maintainers": [
+    "CoyStan"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 43229,
+    "drawn": 26000,
+    "recorded": 213,
+    "floors": 925,
+    "guessed": 24862,
+    "sections": 488,
+    "bridges": 684,
+    "trees": 15614,
+    "mappedTrees": 4624
+  },
+  "relief": 22,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "view": {
+    "at": [
+      19.43464,
+      -99.14103
+    ],
+    "facing": 239,
+    "distance": 640,
+    "rise": 0.29,
+    "lookUp": 42
+  },
+  "walk": {
+    "at": [
+      19.43447,
+      -99.14141
+    ],
+    "facing": 9,
+    "rise": -0.25
+  }
+}
