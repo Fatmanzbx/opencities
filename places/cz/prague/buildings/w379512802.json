@@ -1,0 +1,13 @@
+{
+  "id": "w379512802",
+  "name": "Church of Our Lady before Týn",
+  "by": "armandParser",
+  "facts": {
+    "height": {
+      "value": 80,
+      "source": "https://prague.eu/en/objevujte/church-of-our-lady-before-tyn-chram-matky-bozi-pred-tynem/",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "The city's 3D model stops at 72.6 m, where the spires get thin."
+}

@@ -7,6 +7,7 @@ import { METERS } from "./geo.mjs";
 import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { getBytes } from "./net.mjs";
 import { MILFORD, milfordPhoto, PHOTO } from "./newzealand.mjs";
+import { PRAGUE_PHOTO } from "./prague.mjs";
 import { TURKU_PHOTO } from "./turku.mjs";
 
 /** The US survey's elevation service. It answers with the best it has, which is a 1 meter laser scan in many parks. */
@@ -162,6 +163,8 @@ export const PHOTOS = {
   nz: { box: MILFORD, leaves: true, read: milfordPhoto, source: PHOTO },
   // Only Turku's own.
   fi: TURKU_PHOTO,
+  // Only Prague's own.
+  cz: PRAGUE_PHOTO,
   // Only around Everest. A pixel is 10 m, which is enough for mountains and far too coarse for a city. March 18, 2022 had no clouds, short shadows and little fresh snow.
   np: {
     area: [27.75, 86.6, 28.25, 87.15], snowy: true,
