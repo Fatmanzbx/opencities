@@ -53,8 +53,8 @@ if (preview) for (const file of [join(example, "index.html"), join(example, "tri
 rmSync(preview ? output : to, { recursive: true, force: true });
 mkdirSync(to, { recursive: true });
 // The viewer's own code divides a map into squares, so the site and the viewer always agree.
-const { outputFiles: [engine] } = await build({ stdin: { contents: 'export { cut } from "./squares.ts"; export { applyEdits, howKnown, flatten } from "./data.ts"; export { STYLES } from "./styles.ts";', resolveDir: join(site, "../packages/opencities/src/engine"), loader: "ts" }, bundle: true, format: "esm", platform: "node", write: false });
-const { cut, applyEdits, howKnown, flatten, STYLES } = await import(`data:text/javascript;base64,${Buffer.from(engine.contents).toString("base64")}`);
+const { outputFiles: [engine] } = await build({ stdin: { contents: 'export { cut } from "./squares.ts"; export { smallOnes } from "./heavy.ts"; export { applyEdits, howKnown, flatten } from "./data.ts"; export { STYLES } from "./styles.ts";', resolveDir: join(site, "../packages/opencities/src/engine"), loader: "ts" }, bundle: true, format: "esm", platform: "node", write: false });
+const { cut, smallOnes, applyEdits, howKnown, flatten, STYLES } = await import(`data:text/javascript;base64,${Buffer.from(engine.contents).toString("base64")}`);
 const integrity = (data) => `sha256-${createHash("sha256").update(data).digest("base64")}`;
 const list = [], credits = {}, works = {};
 // GitHub usernames ignore capitals, so the same person always lands on one line.
@@ -102,13 +102,19 @@ for (const [id, folder] of source) {
   const stream = preview || STREAMED.has(place.id);
   const drawn = applyEdits(data, edits, place.center);
   const { base, spots, rows, details } = cut(drawn, place.center, STYLES[place.style]?.tiles, (id) => howKnown(id, facts, edits), stream);
+  // The smallest pieces of detailed houses wait until the first view is up.
+  const later = [];
+  if (!stream) for (const [key, own] of rows) {
+    const { big, small } = smallOnes(own.p, new Set((own.x ?? []).map(([group]) => group)));
+    if (small.length) { Object.assign(own, { p: big, s: true }); later.push([`${key}-small`, JSON.stringify({ b: [], p: small, t: [] })]); }
+  }
   const baseText = JSON.stringify(base), hash = createHash("sha256");
   const files = [["base", baseText], ...spots.map((spot) => {
     const text = JSON.stringify(rows.get(spot.key));
     if (stream) spot.integrity = integrity(text);
     return [spot.key, text];
   // Every section of a very detailed building, for people who come close.
-  }), ...[...details].map(([id, parts]) => [id, JSON.stringify(parts)])];
+  }), ...[...details].map(([id, parts]) => [id, JSON.stringify(parts)]), ...later];
   for (const [name, text] of files) hash.update(name).update(text);
   // The folder is named after what is in it, so browsers can keep the files for good.
   const made = hash.digest("hex").slice(0, 12), into = join(target, "squares", made);

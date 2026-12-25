@@ -1086,7 +1086,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         wake();
       }];
       await breath();
-      coming = bringIn({ spots: spots!, load, steps, first: city.first(), eye: () => eyeOf(goal, width, height), gone });
+      coming = bringIn({ spots: spots!, load, steps, small: (rows, small) => [...city.small(rows, small, !still), wake], first: city.first(), eye: () => eyeOf(goal, width, height), gone });
       await coming.opening;
       shown = true;
       shadedAt = performance.now();

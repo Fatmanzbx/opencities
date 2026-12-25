@@ -169,6 +169,7 @@ export function besides({ place, low, renderer, base, get, rest, gone, eye, wake
       spots: plan.spots, first: city.first(), gone: over,
       load: async (key) => { for (let n = 0; ; n++) try { return await get<Rows>(`${files}/${key}.json`); } catch (e) { if (n > 1 || over()) throw e; await new Promise((r) => setTimeout(r, 1500)); } },
       steps: (spot, rows) => plan.stream ? [() => { city.mountSquare(spot, rows, shown); if (shown) wake(); }] : [...city.square(spot, rows, shown), () => { if (shown) wake(); }],
+      small: (rows, small) => [...city.small(rows, small, shown), () => { if (shown) wake(); }],
       eye: () => { const e = eye(); return { ...e, x: e.x - x, z: e.z - z }; },
     });
     await coming.opening;
