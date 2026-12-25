@@ -35,6 +35,8 @@
   "map.twist": "Obróć palce, aby obrócić mapę.",
   "tool.full": "Pełny ekran",
   "tool.leave": "Zamknij pełny ekran",
+  "tool.hide": "Ukryj przyciski",
+  "tool.show": "Pokaż przyciski",
   "tool.in": "Przybliż",
   "tool.out": "Oddal",
   "tour": "Trasa po najważniejszych atrakcjach",

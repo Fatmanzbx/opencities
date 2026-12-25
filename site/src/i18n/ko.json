@@ -35,6 +35,8 @@
   "map.twist": "두 손가락을 돌리면 지도가 회전합니다.",
   "tool.full": "전체 화면",
   "tool.leave": "전체 화면 끝내기",
+  "tool.hide": "버튼 숨기기",
+  "tool.show": "버튼 표시",
   "tool.in": "확대",
   "tool.out": "축소",
   "tour": "대표 명소 투어",

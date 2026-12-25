@@ -35,6 +35,8 @@
   "map.twist": "双指旋转可转动。",
   "tool.full": "全屏",
   "tool.leave": "退出全屏",
+  "tool.hide": "隐藏按钮",
+  "tool.show": "显示按钮",
   "tool.in": "放大",
   "tool.out": "缩小",
   "tour": "必看地标之旅",

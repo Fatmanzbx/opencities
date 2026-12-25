@@ -7,7 +7,7 @@ Cara termudah adalah membiarkan AI-mu menangani persiapannya. Salin prompt dari 
 ## Apa yang terjadi pada pull request-mu
 
 1. **Pemeriksaan otomatis** meninjau format, posisi, ukuran, dan sumber.
-2. **Seseorang** membandingkan bentuk dan tinggi dengan sumbernya, lalu melihat hasilnya dalam 3D.
+2. **Seseorang** melihat hasilnya dalam 3D.
 3. Setelah digabungkan, perubahanmu tayang di opencities.dev, dan nama pengguna GitHub-mu ditambahkan ke halaman kontributor.
 
 ## Kontribusi pertama yang bagus

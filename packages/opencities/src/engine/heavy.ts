@@ -61,6 +61,21 @@ export function simpler(parts: Part[], most = SIMPLE): Part[] {
   return out;
 }
 
+/** How many small pieces a square needs before they get a file of their own. */
+const MANY = 800;
+/** Takes the small pieces of contributed buildings out of a square, such as window panes and frames, so a street of detailed houses doesn't hold up the first view. They come right after it. The big shapes stay, and so does everything that touches the ground, because a building's footing is worked out from it. */
+export function smallOnes(parts: Part[], heavy: Set<number>): { big: Part[]; small: Part[] } {
+  const little = (p: Part) => {
+    if (p[8] < CONTRIBUTED || heavy.has(p[8]) || p[2] || !p[1] || (p[5] !== 1 && p[5] !== 3) || p[0] - p[1] > 7) return false;
+    const at = p.slice(10) as number[], span = (k: number) => { const v = at.filter((_, i) => i % 2 === k); return Math.max(...v) - Math.min(...v); };
+    return Math.hypot(span(0), span(1)) < 5.2;
+  };
+  const small = parts.filter(little);
+  // A building made only of small pieces stays whole.
+  const kept = new Set(parts.filter((p) => !little(p)).map((p) => p[8])), out = new Set(small.filter((p) => kept.has(p[8])));
+  return out.size < MANY ? { big: parts, small: [] } : { big: parts.filter((p) => !out.has(p)), small: [...out] };
+}
+
 /** Splits the contributed buildings that are too heavy to show whole from far away. */
 export function lighten(parts: Part[]): { parts: Part[]; details: Map<number, { id: string; parts: Part[]; triangles: number }> } {
   const groups = new Map<number, Part[]>(), details = new Map<number, { id: string; parts: Part[]; triangles: number }>();

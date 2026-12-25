@@ -7,7 +7,7 @@ The easiest way is to let your AI do the setup. Copy a prompt from [opencities.d
 ## What happens to your pull request
 
 1. **Automatic checks** look at the format, position, size and sources.
-2. **A person** compares the shape and height with their sources, and looks at the result in 3D.
+2. **A person** looks at the result in 3D. Small mistakes don't hold it up, because anyone can fix them later.
 3. Once it is merged, it goes live on opencities.dev, and your GitHub username goes on the contributors page.
 
 ## Good first contributions

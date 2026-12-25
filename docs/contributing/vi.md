@@ -7,7 +7,7 @@ Cách dễ nhất là để AI của bạn lo phần chuẩn bị. Sao chép câ
 ## Điều gì xảy ra với pull request của bạn
 
 1. **Kiểm tra tự động** xem xét định dạng, vị trí, kích thước và nguồn.
-2. **Một người** so sánh hình dạng và chiều cao với nguồn, rồi xem kết quả bằng 3D.
+2. **Một người** xem kết quả bằng 3D.
 3. Sau khi được gộp, thay đổi sẽ xuất hiện trên opencities.dev, và tên người dùng GitHub của bạn được thêm vào trang người đóng góp.
 
 ## Những đóng góp đầu tiên phù hợp

@@ -27,7 +27,7 @@ Two rules come first:
 `places/fi/turku` ([#31](https://github.com/william-wei-zhu/opencities/pull/31)) is a good one to copy. What we corrected most often:
 
 - **Facts that the site looks up by itself.** Give only the height. Leave out years, architects, floors and materials.
-- **Heights from Wikipedia that were wrong.** Wikipedia is allowed, but the building's own site, the city, the architect or the [Skyscraper Center](https://www.skyscrapercenter.com) is better. We look for a better page when we review.
+- **Heights from Wikipedia that were wrong.** Wikipedia is allowed, but the building's own site, the city, the architect or the [Skyscraper Center](https://www.skyscrapercenter.com) is better.
 - **The wrong username** in `by` or `maintainers`, so the wrong person gets the credit.
 - **A landmark without a `name` in `facts.json`.** The site can't look it up. `npm run ready` adds the name from your list.
 - **A false hill under tall towers.** `npm run check` says where to look.
@@ -234,7 +234,7 @@ Every city and park follows the same rules, so they all stay fast and can join i
 | **It is fast:** within every limit in "Speed" in `BUILDING.md` | You, with `npm run speed` |
 | **It lists its five landmarks,** and a click opens each one | `npm run check` for the list. You, for the clicks |
 | **It lines up with its neighbors:** ground, bridges and wide roads meet where two maps overlap | `npm run neighbors`. Then you, by crossing both ways |
-| **Its shapes and heights have sources,** no other building facts are filled in, and nothing is copied from Google, Apple, Bing, Yelp or Tripadvisor | `npm run check` for the source and date. A person, for whether they are right |
+| **Its shapes and heights have sources,** no other building facts are filled in, and nothing is copied from Google, Apple, Bing, Yelp or Tripadvisor | `npm run check` for the source and date. You, for whether they are right. A reviewer only looks for what is plainly wrong |
 | **It looks right:** the opening view shows the best-known landmark, and the skyline matches openly licensed photos | You and the person you are helping |
 
 **Add as much detail to a building as you like.** People see it up close, and a simple version from far away. The detail that loads up close doesn't count toward the 10 MB. See "Add a building, or improve one".
