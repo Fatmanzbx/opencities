@@ -92,11 +92,11 @@
   "counts": {
     "mapped": 57775,
     "drawn": 26000,
-    "recorded": 1012,
-    "floors": 23369,
-    "guessed": 1619,
-    "sections": 4778,
-    "bridges": 806,
+    "recorded": 23687,
+    "floors": 1725,
+    "guessed": 588,
+    "sections": 4710,
+    "bridges": 807,
     "trees": 89679,
     "mappedTrees": 127158
   },
@@ -138,6 +138,24 @@
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Ground heights"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD1 2024, edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/",
+      "used": "Heights of buildings that the map has no height for, from a 2023 laser scan"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), surface model (NMPT), edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "used": "Shapes of the Copernicus Science Centre, POLIN Museum, National Stadium, Złota 44, Palace of Culture and Science, Royal Castle, Palace on the Isle and St. John's Archcathedral"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/palace-of-culture.mjs",
+      "used": "Shape of Palace of Culture and Science"
     }
   ]
 }
