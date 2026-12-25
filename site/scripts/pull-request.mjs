@@ -7,16 +7,17 @@ import { join } from "node:path";
 export const REPO = "william-wei-zhu/opencities";
 const json = (f) => JSON.parse(readFileSync(f, "utf8")), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Runs a program without a shell, and gives back everything it printed. */
+/** Runs a program without a shell. `out` is everything it printed, and `said` only its answer, without hints and warnings. */
 export const run = (command, args, { cwd, env } = {}) => new Promise((done) => {
   const p = spawn(command, args, { cwd, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });
-  let out = "";
+  let out = "", said = "";
+  p.stdout.on("data", (d) => { said += d; });
   for (const s of [p.stdout, p.stderr]) s.on("data", (d) => { out += d; });
-  p.on("error", (e) => done({ ok: false, out: e.message }));
-  p.on("close", (code) => done({ ok: code === 0, out: out.trim() }));
+  p.on("error", (e) => done({ ok: false, out: e.message, said: "" }));
+  p.on("close", (code) => done({ ok: code === 0, out: out.trim(), said: said.trim() }));
 });
 /** The same, for a command that has to work. */
-export async function must(...a) { const r = await run(...a); if (!r.ok) throw new Error(`${a[0]} ${a[1].join(" ")}\n${r.out}`); return r.out; }
+export async function must(...a) { const r = await run(...a); if (!r.ok) throw new Error(`${a[0]} ${a[1].join(" ")}\n${r.out}`); return r.said; }
 
 /** Checks don't depend on each other, so they run at the same time. */
 export async function checks(cwd, places, env) {
