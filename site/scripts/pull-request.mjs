@@ -1,0 +1,76 @@
+// What `npm run ready` and `npm run review` share: running checks side by side, a site to look at, and pictures of the landmarks.
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { join } from "node:path";
+
+export const REPO = "william-wei-zhu/opencities";
+const json = (f) => JSON.parse(readFileSync(f, "utf8")), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Runs a program without a shell. `out` is everything it printed, and `said` only its answer, without hints and warnings. */
+export const run = (command, args, { cwd, env } = {}) => new Promise((done) => {
+  const p = spawn(command, args, { cwd, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  let out = "", said = "";
+  p.stdout.on("data", (d) => { said += d; });
+  for (const s of [p.stdout, p.stderr]) s.on("data", (d) => { out += d; });
+  p.on("error", (e) => done({ ok: false, out: e.message, said: "" }));
+  p.on("close", (code) => done({ ok: code === 0, out: out.trim(), said: said.trim() }));
+});
+/** The same, for a command that has to work. */
+export async function must(...a) { const r = await run(...a); if (!r.ok) throw new Error(`${a[0]} ${a[1].join(" ")}\n${r.out}`); return r.said; }
+
+/** Checks don't depend on each other, so they run at the same time. */
+export async function checks(cwd, places, env) {
+  const list = [...places.map((p) => [`check ${p}`, ["run", "-s", "check", "--", `places/${p}`]]), ...places.map((p) => [`neighbors ${p}`, ["run", "-s", "neighbors", "--", p]]), ["tests", ["test"]], ["typecheck", ["run", "-s", "typecheck", "-w", "site"]]];
+  return Promise.all(list.map(async ([name, args]) => { const r = await run("npm", args, { cwd, env }); console.log(`${r.ok ? "✓" : "✗"} ${name}`); return { name, ...r }; }));
+}
+
+const free = () => new Promise((done, fail) => { const s = createServer().on("error", fail).listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => done(port)); }); });
+const has = async (site, place) => { try { const r = await fetch(`${site}/places/${place}/place.json`, { signal: AbortSignal.timeout(5000) }); return r.ok ? await r.json() : null; } catch { return null; } };
+/** Starts the site for as long as `use` needs it, on a port nobody has. */
+export async function withSite(cwd, place, use, { reuse } = {}) {
+  if (reuse && (await has(reuse, place))) { console.log(`Using the site that is already running at ${reuse}. If you changed the place since, start it again first.`); return use(reuse); }
+  console.log("Starting the site...");
+  await must("npm", ["run", "prepare-data", "-w", "site"], { cwd });
+  const port = await free(), site = `http://localhost:${port}`;
+  // Its own process group, so everything it starts also stops.
+  const p = spawn("npx", ["next", "dev", "-p", String(port)], { cwd: join(cwd, "site"), stdio: "ignore", detached: true });
+  const stop = () => { try { process.kill(-p.pid); } catch { /* already stopped */ } }, quit = () => { stop(); process.exit(130); };
+  process.once("SIGINT", quit); process.once("SIGTERM", quit);
+  try {
+    for (let i = 0; !(await has(site, place)); i++) { if (i > 90 || p.exitCode !== null) throw new Error("The site didn't start. Try npm run dev to see why."); await wait(1000); }
+    return await use(site);
+  } finally { stop(); process.off("SIGINT", quit); process.off("SIGTERM", quit); }
+}
+
+/** The opening view and each landmark, one after another in one browser. */
+export async function pictures(site, place, landmarks, out) {
+  const { chromium } = await import("playwright-core"), made = [];
+  mkdirSync(out, { recursive: true });
+  const browser = await chromium.launch({ channel: process.env.CHANNEL, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 1200, height: 750 } })).newPage();
+    for (const [i, l] of [{ name: "Opening view" }, ...landmarks].entries()) {
+      const file = `${i}.jpg`;
+      try {
+        await page.goto(`${site}/${place}${l.id ? `?building=${encodeURIComponent(l.id)}` : ""}`);
+        await page.getByRole("status").first().waitFor({ state: "detached", timeout: 40_000 });
+        await wait(4500);
+        await page.screenshot({ path: join(out, file), type: "jpeg", quality: 80 });
+        made.push({ name: l.name, file });
+      } catch (e) { made.push({ name: l.name, problem: e.message.split("\n")[0] }); }
+    }
+  } finally { await browser.close(); }
+  return made;
+}
+
+/** Every contributed shape in a place, with its height and where both came from. */
+export function contributed(folder, only) {
+  return ["buildings", "bridges", "models"].flatMap((kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json") && (!only || only(`${kind}/${f}`))).map((f) => {
+    const x = json(join(folder, kind, f)), h = x.facts?.height;
+    return { file: `${kind}/${f}`, name: x.name, height: h?.value, source: h?.source, shape: x.shapeSources ?? (x.source ? [x.source] : []), notes: x.notes };
+  }) : []));
+}
+/** Text from a contributor, safe inside a Markdown table. */
+export const cell = (v) => String(v ?? "").replace(/[\r\n]+/g, " ").replace(/[|<>`\[\]]/g, (c) => `&#${c.charCodeAt(0)};`);
+export const placeAt = (cwd, id) => json(join(cwd, "places", id, "place.json"));

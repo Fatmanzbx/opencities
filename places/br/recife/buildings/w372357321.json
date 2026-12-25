@@ -1,0 +1,121 @@
+{
+  "id": "w372357321",
+  "name": "Basílica do Carmo",
+  "by": "bengalaconstrucoes",
+  "facts": {
+    "height": {
+      "value": 50,
+      "source": "https://jc.uol.com.br/canal/cidades/geral/noticia/2017/07/14/basilica-do-carmo-tesouro-da-arquitetura-religiosa-barroca-no-recife-295442.php",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/372357321",
+    "https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_do_Carmo_-_Recife_(PE).jpg"
+  ],
+  "notes": "The 50 m tower height is from Jornal do Commercio (2017), which matches other Recife sources. The nave (about 24 m), the unfinished right tower (about 31 m) and the west annex (about 10.5 m) are estimated from the photo and the OpenStreetMap outline. White walls, terracotta roof and the gray-blue dome are from the photo; the stone trim and statues are not drawn.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -8.0661,
+          -34.880073
+        ],
+        [
+          -8.0661,
+          -34.879783
+        ],
+        [
+          -8.065894,
+          -34.879783
+        ],
+        [
+          -8.065894,
+          -34.880073
+        ]
+      ],
+      "top": 24,
+      "roof": "gable",
+      "roofHeight": 6,
+      "wall": "#ece8df",
+      "roofColor": "#a8644b",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          -8.066105,
+          -34.879892
+        ],
+        [
+          -8.066105,
+          -34.879783
+        ],
+        [
+          -8.065997,
+          -34.879783
+        ],
+        [
+          -8.065997,
+          -34.879892
+        ]
+      ],
+      "top": 50,
+      "roof": "dome",
+      "roofHeight": 8,
+      "wall": "#ece8df",
+      "roofColor": "#5d7280",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -8.065975,
+          -34.879892
+        ],
+        [
+          -8.065975,
+          -34.879783
+        ],
+        [
+          -8.06588,
+          -34.879783
+        ],
+        [
+          -8.06588,
+          -34.879892
+        ]
+      ],
+      "top": 31,
+      "wall": "#ece8df",
+      "roofColor": "#b3a48d",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -8.066136,
+          -34.880327
+        ],
+        [
+          -8.066136,
+          -34.880073
+        ],
+        [
+          -8.065984,
+          -34.880073
+        ],
+        [
+          -8.065984,
+          -34.880327
+        ]
+      ],
+      "top": 10.5,
+      "roof": "gable",
+      "roofHeight": 3,
+      "wall": "#e8e3d8",
+      "roofColor": "#a8644b",
+      "windows": "separate"
+    }
+  ]
+}

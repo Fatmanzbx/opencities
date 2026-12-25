@@ -1,0 +1,203 @@
+{
+  "id": "w371961535",
+  "name": "Torre Malakoff",
+  "by": "bengalaconstrucoes",
+  "facts": {
+    "height": {
+      "value": 30,
+      "source": "https://www.cultura.pe.gov.br/canal/mergulhe/mostra-a-torre-e-o-tempo-conta-historia-da-malakoff/",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/371961535",
+    "https://commons.wikimedia.org/wiki/File:Torre_Malakoff_com_o_museu_Cais_do_Sert%C3%A3o10x.jpg"
+  ],
+  "notes": "Tower height of 30 m is from Portal Cultura PE (2023). Jornal Digital (2024) says 28 m. The wings (about 15 m) and the four corner turrets (about 18.6 m) are estimated from the photo and the OpenStreetMap outline. Yellow walls, white domes and roof colors are from the photo; the clock face is not drawn.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -8.060877,
+          -34.87086
+        ],
+        [
+          -8.060877,
+          -34.870733
+        ],
+        [
+          -8.06067,
+          -34.870733
+        ],
+        [
+          -8.06067,
+          -34.87086
+        ]
+      ],
+      "top": 15,
+      "wall": "#dcb968",
+      "roofColor": "#c7b596",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          -8.060836,
+          -34.870832
+        ],
+        [
+          -8.060836,
+          -34.87076
+        ],
+        [
+          -8.060737,
+          -34.87076
+        ],
+        [
+          -8.060737,
+          -34.870832
+        ]
+      ],
+      "base": 15,
+      "top": 24,
+      "wall": "#dcb968",
+      "roofColor": "#e9e5da",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          -8.060834,
+          -34.87083
+        ],
+        [
+          -8.060834,
+          -34.870762
+        ],
+        [
+          -8.06074,
+          -34.870762
+        ],
+        [
+          -8.06074,
+          -34.87083
+        ]
+      ],
+      "base": 24,
+      "top": 30,
+      "roof": "dome",
+      "roofHeight": 4.6,
+      "wall": "#e9e4d8",
+      "roofColor": "#eeece7",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -8.060875,
+          -34.870858
+        ],
+        [
+          -8.060875,
+          -34.870826
+        ],
+        [
+          -8.060843,
+          -34.870826
+        ],
+        [
+          -8.060843,
+          -34.870858
+        ]
+      ],
+      "base": 14,
+      "top": 18.6,
+      "roof": "dome",
+      "roofHeight": 3,
+      "wall": "#dcb968",
+      "roofColor": "#eeece7",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -8.060875,
+          -34.870766
+        ],
+        [
+          -8.060875,
+          -34.870734
+        ],
+        [
+          -8.060843,
+          -34.870734
+        ],
+        [
+          -8.060843,
+          -34.870766
+        ]
+      ],
+      "base": 14,
+      "top": 18.6,
+      "roof": "dome",
+      "roofHeight": 3,
+      "wall": "#dcb968",
+      "roofColor": "#eeece7",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -8.060703,
+          -34.870858
+        ],
+        [
+          -8.060703,
+          -34.870826
+        ],
+        [
+          -8.060672,
+          -34.870826
+        ],
+        [
+          -8.060672,
+          -34.870858
+        ]
+      ],
+      "base": 14,
+      "top": 18.6,
+      "roof": "dome",
+      "roofHeight": 3,
+      "wall": "#dcb968",
+      "roofColor": "#eeece7",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -8.060703,
+          -34.870766
+        ],
+        [
+          -8.060703,
+          -34.870734
+        ],
+        [
+          -8.060672,
+          -34.870734
+        ],
+        [
+          -8.060672,
+          -34.870766
+        ]
+      ],
+      "base": 14,
+      "top": 18.6,
+      "roof": "dome",
+      "roofHeight": 3,
+      "wall": "#dcb968",
+      "roofColor": "#eeece7",
+      "windows": "none"
+    }
+  ]
+}

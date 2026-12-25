@@ -5,13 +5,14 @@
   "facts": {
     "height": {
       "value": 93,
-      "source": "https://www.propertynews.pl/biura/ile-kosztuja-najlepsze-biurowce-w-polsce-niektore-sa-tansze-niz-apartamentowce-premium,203637.html",
+      "source": "https://www.strabag.pl/databases/internet/_public/content.nsf/web/AC3BC6AF2DD435E4C12588D7002BA958",
       "checked": "2026-12-25"
     },
     "floors": {
-      "value": 24,
-      "source": "https://www.propertynews.pl/biura/ile-kosztuja-najlepsze-biurowce-w-polsce-niektore-sa-tansze-niz-apartamentowce-premium,203637.html",
-      "checked": "2026-12-25"
+      "value": 25,
+      "source": "https://www.strabag.pl/databases/internet/_public/content.nsf/web/AC3BC6AF2DD435E4C12588D7002BA958",
+      "checked": "2026-12-25",
+      "corrects": "the site said 24, from while it was being built"
     },
     "year": {
       "value": "2021",
@@ -22,7 +23,7 @@
   "shapeSources": [
     "https://www.openstreetmap.org/way/924778878"
   ],
-  "notes": "The outline is from OpenStreetMap, whose height was worked out or lower, so the upper part was raised to the published height. Sources disagree: others give 86 m with 22 floors, and 94.65 m with 24.",
+  "notes": "The outline is from OpenStreetMap, whose height was worked out or lower, so the upper part was raised to the published height. Height and floors are from its builder, after it was finished. While it was being built, the builder gave 94.7 m with 24 floors. Others give 86 m, with 21 or 22 floors.",
   "sections": [
     {"outline":[[52.2355174,21.0072445],[52.235504,21.0071785],[52.23523,21.0073399],[52.23523,21.0073546],[52.2352434,21.0074132],[52.2352479,21.0074279],[52.2352614,21.0075086],[52.2353198,21.0077873],[52.2353333,21.00778],[52.2353737,21.007758],[52.2354051,21.0077433],[52.235459,21.0077066],[52.235504,21.0076773],[52.2356028,21.0076186]],"base":10,"top":93,"windows":"auto"},
     {"outline":[[52.2356028,21.0076186],[52.2355174,21.0072445],[52.235504,21.0071785],[52.23523,21.0073399],[52.23523,21.0073546],[52.2352434,21.0074132],[52.2352479,21.0074279],[52.2352614,21.0074939],[52.2352614,21.0075086],[52.2353198,21.0077873],[52.2353333,21.0078533],[52.2356477,21.0076626],[52.2356387,21.007626],[52.2356342,21.0076039],[52.2356162,21.0076113]],"base":3.5,"top":14,"windows":"auto"},

@@ -1,0 +1,143 @@
+{
+  "id": "il/kfar-saba",
+  "name": "Kfar Saba",
+  "region": "Center District",
+  "country": "Israel",
+  "names": {
+    "zh": {
+      "name": "凯法萨巴",
+      "region": "中央区"
+    },
+    "es": {
+      "name": "Kfar Saba",
+      "region": "Distrito Central"
+    },
+    "fr": {
+      "name": "Kfar Saba",
+      "region": "District central"
+    },
+    "ja": {
+      "name": "クファル・サバ",
+      "region": "中央地区"
+    },
+    "de": {
+      "name": "Kfar Saba",
+      "region": "Zentralbezirk"
+    },
+    "pt": {
+      "name": "Kfar Saba",
+      "region": "Distrito Central"
+    },
+    "it": {
+      "name": "Kfar Saba",
+      "region": "Distretto Centrale"
+    },
+    "ko": {
+      "name": "크파르사바",
+      "region": "중부구"
+    },
+    "hi": {
+      "name": "कफ़र सबा",
+      "region": "मध्य ज़िला"
+    },
+    "pl": {
+      "name": "Kefar Sawa",
+      "region": "Dystrykt Centralny"
+    },
+    "ru": {
+      "name": "Кфар-Сава",
+      "region": "Центральный округ"
+    },
+    "he": {
+      "name": "כפר סבא",
+      "region": "מחוז המרכז"
+    },
+    "fi": {
+      "name": "Kfar Saba",
+      "region": "Keskinen piiri"
+    },
+    "ar": {
+      "name": "كفار سابا",
+      "region": "المنطقة الوسطى"
+    },
+    "id": {
+      "name": "Kfar Saba",
+      "region": "Distrik Tengah"
+    },
+    "tr": {
+      "name": "Kfar Saba",
+      "region": "Merkez Bölgesi"
+    },
+    "vi": {
+      "name": "Kfar Saba",
+      "region": "Quận Trung tâm"
+    }
+  },
+  "kind": "city",
+  "center": [
+    32.17735,
+    34.90746
+  ],
+  "reach": 4000,
+  "population": 109091,
+  "populationSource": "https://www.openstreetmap.org/relation/1383631",
+  "qualifies": "Kfar Saba has about 109,091 people.",
+  "osm": "relation/1383631",
+  "wikidata": "Q152436",
+  "style": "kfar-saba",
+  "maintainers": [
+    "Jamesberg86"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 17359,
+    "drawn": 17359,
+    "recorded": 11,
+    "floors": 327,
+    "guessed": 17021,
+    "sections": 137,
+    "bridges": 113,
+    "trees": 13136,
+    "mappedTrees": 138
+  },
+  "relief": 52,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      32.17791,
+      34.90566
+    ],
+    "facing": 270,
+    "distance": 1500,
+    "rise": 0.25
+  },
+  "walk": {
+    "at": [
+      32.1776,
+      34.905
+    ],
+    "facing": 265
+  },
+  "landmarks": [
+    {"id":"w232410368","name":"Sapir Center","names":{"he":"מרכז ספיר","ru":"Центр Сапира","ar":"مركز سابير","es":"Centro Sapir","fr":"Centre Sapir","pt":"Centro Sapir","it":"Centro Sapir","pl":"Centrum Sapira","id":"Pusat Sapir","tr":"Sapir Merkezi","vi":"Trung tâm Sapir"}},
+    {"id":"w395163551","name":"Great Synagogue","names":{"he":"בית הכנסת הגדול","ru":"Большая синагога","ar":"الكنيس الكبير","es":"Gran Sinagoga","fr":"Grande synagogue","de":"Große Synagoge","pt":"Grande Sinagoga","it":"Grande Sinagoga","pl":"Wielka Synagoga","fi":"Suuri synagoga","zh":"大犹太会堂","ja":"大シナゴーグ","id":"Sinagoga Agung","tr":"Büyük Sinagog","vi":"Đại giáo đường Do Thái"}},
+    {"id":"w236166342","name":"Meir Medical Center","also":["w236166343","w731562218","w866645638"],"wikidata":"Q2918928","names":{"es":"Centro Médico Meir","fr":"Centre médical Meir","pt":"Centro Médico Meir","it":"Centro medico Meir","hi":"मीर अस्पताल","pl":"Centrum Medyczne Meir","ru":"Медицинский центр «Меир»","he":"מרכז רפואי מאיר","ar":"مركز مئير الطبي","id":"Pusat Medis Meir","tr":"Meir Tıp Merkezi","vi":"Trung tâm Y tế Meir"}},
+    {"id":"w395163483","name":"Amal Cinema","wikidata":"Q20502399","names":{"es":"Cine Amal","fr":"Cinéma Amal","de":"Amal-Kino","pt":"Cinema Amal","it":"Cinema Amal","pl":"Kino Amal","ru":"Кинотеатр «Амаль»","he":"קולנוע עמל","ar":"سينما عمال","id":"Bioskop Amal","tr":"Amal Sineması","vi":"Rạp chiếu phim Amal"}},
+    {"id":"r14151653","name":"G Mall","names":{"he":"G כפר סבא"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ]
+}

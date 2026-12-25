@@ -32,10 +32,14 @@ The background music on opencities.dev is not in this repository and is not cove
 - **Aerial photos elsewhere in the US:** USDA NAIP, public domain. Treetops in parks are found in the same photos, read through Microsoft's Planetary Computer.
 - **France:** building heights and materials from IGN's [BD TOPO](https://geoservices.ign.fr/bdtopo) and aerial photos from [BD ORTHO](https://geoservices.ign.fr/bdortho), under the [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/), cropped, recolored and simplified.
 - **Mount Fuji:** contains modified Copernicus Sentinel data 2023, read through Microsoft's Planetary Computer. Fine detail comes from the seamless photo in [GSI Tiles](https://maps.gsi.go.jp/development/ichiran.html), by the Geospatial Information Authority of Japan, edited by OpenCities.
+- **Bariloche:** contains modified Copernicus Sentinel data 2026 (Sentinel-2, January 9, 2026), under the [Copernicus Sentinel data terms](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice), read through Microsoft's Planetary Computer, recolored and cropped by OpenCities.
+  Houses that OpenStreetMap lacks come from the [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) buildings theme: [Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), licensed by Microsoft under the [ODbL](https://opendatacommons.org/licenses/odbl/), and [Google Open Buildings](https://sites.research.google/open-buildings/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) or the ODbL. OpenCities simplified the shapes and joined them into blocks with estimated heights.
 - **Paris:** trees from the [City of Paris](https://opendata.paris.fr/explore/dataset/les-arbres/), under the ODbL.
+- **Turku:** ground, tree, bridge and building heights from the [laser scan of April 18, 2021](https://avoindata.suomi.fi/data/en_GB/dataset/turun-kaupungin-kaupunkitietomalli), and aerial photos of [June 26, 2022](https://avoindata.suomi.fi/data/en_GB/dataset/turun-ilmakuva-2022) and August 7, 2023, by the City of Turku, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped, recolored and simplified.
+- **Warsaw:** building heights from the [3D building models](https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/) (LoD1, 2024), and the shapes of eight landmarks and ten bridges measured from the [surface model (NMPT)](https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/), both by Główny Urząd Geodezji i Kartografii (GUGiK), whose pages say they are free for any use, with the source named. OpenCities matched them to the map's buildings, and drew the shapes from them, OpenStreetMap and openly licensed photos. The Tomb of the Unknown Soldier, Piłsudski Square and the Saxon Garden are drawn from OpenStreetMap, under the ODbL, with heights from the same surface model. The Old Town and Krakowskie Przedmieście are drawn from OpenStreetMap, under the ODbL, with roofs and heights from the same surface model and, on Krakowskie Przedmieście, from GUGiK's [LoD2 building models](https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/), with the same free use. The two digs on the square are GUGiK's [aerial photo](https://www.geoportal.gov.pl/pl/dane/ortofotomapa-orto/) of April 27, 2025, cropped and recolored, also free for any use with the source named.
 - **Laser scans and US ground heights:** US Geological Survey, public domain.
 - **Ground heights in places made with `npm run new`:** [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), which combines several open sources.
-- **Landmark shapes** in San Francisco, Chicago and London come from the three MIT projects below, changed to fit this map.
+- **Landmark shapes** in San Francisco, Chicago, London and Itahari come from the four MIT projects below, changed to fit this map.
 
 ## Slop San Francisco (github.com/unable12/slop-sanfrancisco)
 
@@ -91,6 +95,30 @@ SOFTWARE.
 MIT License
 
 Copyright (c) 2026 Boris Bikes contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Streetahari (github.com/Aayush0966/Streetahari)
+
+MIT License
+
+Copyright (c) 2026 Aayush Budhathoki
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

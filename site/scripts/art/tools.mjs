@@ -32,17 +32,23 @@ export function shape() {
 export const rect = (x, z, w, d, y) => [[x - w / 2, y, z + d / 2], [x + w / 2, y, z + d / 2], [x + w / 2, y, z - d / 2], [x - w / 2, y, z - d / 2]];
 export const round = (r, y, n = 32, x = 0, z = 0) => Array.from({ length: n }, (_, i) => [x + r * cos((i / n) * 2 * PI), y, z - r * sin((i / n) * 2 * PI)]);
 
-/** Materials are written as "surface #color". */
-export function glb({ sets }) {
+/** Materials are written as "surface #color". `normals` is optional: smooth directions for a material, one for each corner. */
+export function glb({ sets, normals }) {
   const line = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), chunks = [], g = { asset: { version: "2.0" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }], meshes: [{ primitives: [] }], materials: [], accessors: [], bufferViews: [], buffers: [] };
   let at = 0;
   for (const [m, p] of sets) {
     const [name, hex] = m.split(" "), b = Buffer.from(new Float32Array(p).buffer), i = g.materials.length;
     g.materials.push({ name, pbrMetallicRoughness: { baseColorFactor: [...[1, 3, 5].map((k) => line(parseInt(hex.slice(k, k + 2), 16) / 255)), 1], metallicFactor: 0 } });
     g.bufferViews.push({ buffer: 0, byteOffset: at, byteLength: b.length });
-    g.accessors.push({ bufferView: i, componentType: 5126, count: p.length / 3, type: "VEC3" });
-    g.meshes[0].primitives.push({ attributes: { POSITION: i }, material: i });
+    g.accessors.push({ bufferView: g.bufferViews.length - 1, componentType: 5126, count: p.length / 3, type: "VEC3" });
+    const part = { attributes: { POSITION: g.accessors.length - 1 }, material: i };
+    g.meshes[0].primitives.push(part);
     chunks.push(b); at += b.length;
+    if (!normals?.has(m)) continue;
+    const n = Buffer.from(new Float32Array(normals.get(m)).buffer);
+    g.bufferViews.push({ buffer: 0, byteOffset: at, byteLength: n.length });
+    part.attributes.NORMAL = g.accessors.push({ bufferView: g.bufferViews.length - 1, componentType: 5126, count: p.length / 3, type: "VEC3" }) - 1;
+    chunks.push(n); at += n.length;
   }
   g.buffers.push({ byteLength: at });
   let head = JSON.stringify(g); head += " ".repeat((4 - (head.length % 4)) % 4);

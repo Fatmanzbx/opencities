@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type Listed, placeIn } from "@/lib/brand";
+import { localeOf } from "@/lib/language";
 import type { Leader } from "@/lib/leaders";
 import { useText } from "./text";
 
@@ -18,7 +19,7 @@ export function Leaderboard({ leaders }: { leaders: Leader<Listed>[] }) {
             <Image src={`https://github.com/${user}.png`} alt="" width={44} height={44} className="size-11 shrink-0 rounded-full" />
             <span className="grid min-w-0 flex-1">
               <span className="font-semibold break-words">{user}</span>
-              <span className="text-base break-words text-muted">{new Intl.ListFormat(language, { type: "unit" }).format(places.map((p) => placeIn(p, language).name))}</span>
+              <span className="text-base break-words text-muted">{new Intl.ListFormat(localeOf(language), { type: "unit" }).format(places.map((p) => placeIn(p, language).name))}</span>
             </span>
             <span className="shrink-0 font-semibold">{count("leaders.places", places.length)}</span>
           </Link>

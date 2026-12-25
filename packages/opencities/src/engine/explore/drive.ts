@@ -4,7 +4,7 @@ import type { World } from "./collide.ts";
 const TOP = 60, BOOST = 105, REVERSE = 14, RUSH = 50;
 const BASE = 2.76, ENDS = [1.45, 0, -1.45], WIDE = 0.95, TALL = 1.4;
 type Spot = { x: number; y: number; z: number };
-export type Pedals = { gas: number; /** From -1, left, to 1, right. */ steer: number; boost: boolean; air: boolean; /** How much of the extra speed is there, from 0 to 1. */ rush?: number };
+export type Pedals = { gas: number; /** From -1, left, to 1, right. */ steer: number; boost: boolean; air: boolean; /** How much of the extra speed is there, from 0 to 1. */ rush?: number; /** What top gear multiplies the top speed by. */ gear?: number };
 export type Drive = ReturnType<typeof driveOf>;
 
 /** How a car moves: it grips the road, slides along walls, and keeps its speed through a jump. */
@@ -52,10 +52,10 @@ export function driveOf(world: World) {
       return high - low < 1.6 ? (high + low) / 2 : high;
     },
     /** One step. Returns the new heading. */
-    step(at: Spot, heading: number, dt: number, { gas, steer, boost, air, rush = 0 }: Pedals) {
-      const sin = Math.sin(heading), cos = Math.cos(heading), top = (boost ? BOOST : TOP) + RUSH * rush;
+    step(at: Spot, heading: number, dt: number, { gas, steer, boost, air, rush = 0, gear = 1 }: Pedals) {
+      const sin = Math.sin(heading), cos = Math.cos(heading), top = ((boost ? BOOST : TOP) + RUSH * rush) * gear;
       let ahead = vx * sin + vz * cos, side = vx * cos - vz * sin;
-      if (gas > 0) ahead += (ahead < 0 ? 40 : ((boost ? 48 : 22) + 30 * rush) * Math.max(0, 1 - ahead / top)) * gas * dt * (air ? 0.6 : 1);
+      if (gas > 0) ahead += (ahead < 0 ? 40 : ((boost ? 48 : 22) + 30 * rush) * gear * Math.max(0, 1 - ahead / top)) * gas * dt * (air ? 0.6 : 1);
       else if (gas < 0) ahead += (ahead > 0.3 ? 45 : 12 * Math.max(0, 1 + ahead / REVERSE)) * gas * dt * (air ? 0.4 : 1);
       if (!air) {
         ahead -= Math.sign(ahead) * Math.min(Math.abs(ahead), (gas ? 0.3 : 5) * dt);

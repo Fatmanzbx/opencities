@@ -31,11 +31,12 @@ const numberOf = (id: string) => CONTRIBUTED + Number(id.slice(1)) + (id[0] === 
 export function applyEdits(scene: SceneData, edits: Edits, center: [number, number]): SceneData {
   const shaped = Object.values(edits.buildings).filter((b) => b.sections?.length), ids = new Set<string | 0>(shaped.map((b) => b.id));
   if (!shaped.length) return scene;
-  const to = flatten(center);
+  // Corners to 5 millimeters. The digits beyond that can't be seen, and were over half of what a street of detailed houses downloads.
+  const to = flatten(center), short = (v: number) => Math.round(v * 100) / 100;
   const parts = shaped.flatMap((b) => b.sections!.map((s): Part => {
     let ring = s.outline.map(to);
     if (THREE.ShapeUtils.area(ring.map(([x, y]) => new THREE.Vector2(x, y))) < 0) ring = ring.reverse();
-    return [s.top * 2, (s.base ?? 0) * 2, ROOF[s.roof ?? "flat"], (s.roofHeight ?? 0) * 2, s.roof === "gable" ? Number(s.ridge === "short") : Math.round(s.slopeToward ?? 0), WINDOWS[s.windows ?? "auto"], s.wall ?? "", s.roofColor ?? "", numberOf(b.id), b.id, ...ring.flat()];
+    return [s.top * 2, (s.base ?? 0) * 2, ROOF[s.roof ?? "flat"], (s.roofHeight ?? 0) * 2, s.roof === "gable" ? Number(s.ridge === "short") : Math.round(s.slopeToward ?? 0), WINDOWS[s.windows ?? "auto"], s.wall ?? "", s.roofColor ?? "", numberOf(b.id), b.id, ...ring.flat().map(short)];
   }));
   // Remember where the replaced blocks were, so every other building keeps its look.
   const gone = [...(scene.gone ?? [])], old = new Set(gone);

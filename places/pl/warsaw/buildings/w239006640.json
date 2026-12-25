@@ -1,0 +1,13 @@
+{
+  "id": "w239006640",
+  "name": "Warsaw Trade Tower",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 208,
+      "source": "https://www.skyscrapercenter.com/building/warsaw-trade-tower/1524",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "208 m includes the mast. The same page gives 187.2 m without it, and an engineering paper gives 184 m for the building: https://zenodo.org/record/1316554. The owner also gives 208 m."
+}

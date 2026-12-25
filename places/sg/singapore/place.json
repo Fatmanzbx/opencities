@@ -51,6 +51,30 @@
     "he": {
       "name": "סינגפור",
       "region": null
+    },
+    "fi": {
+      "name": "Singapore",
+      "region": null
+    },
+    "ar": {
+      "name": "سنغافورة",
+      "region": null
+    },
+    "id": {
+      "name": "Singapura",
+      "region": null
+    },
+    "tr": {
+      "name": "Singapur",
+      "region": null
+    },
+    "vi": {
+      "name": "Singapore",
+      "region": null
+    },
+    "ne": {
+      "name": "सिंगापुर",
+      "region": null
     }
   },
   "kind": "city",
@@ -110,11 +134,11 @@
     }
   ],
   "landmarks": [
-    {"id":"w172307472","name":"Marina Bay Sands","also":["w116801004","w172307471"],"wikidata":"Q548679","names":{"zh":"滨海湾金沙酒店","es":"Marina Bay Sands","fr":"Marina Bay Sands","ja":"マリーナベイ・サンズ","de":"Marina Bay Sands","pt":"Marina Bay Sands","it":"Marina Bay Sands","ko":"마리나 베이 샌즈","pl":"Marina Bay Sands","ru":"Marina Bay Sands","he":"מרינה ביי סנדס"}},
-    {"id":"r14314416","name":"ArtScience Museum","names":{"zh":"艺术科学博物馆","es":"ArtScience Museum","fr":"ArtScience Museum","ja":"アートサイエンス・ミュージアム","de":"ArtScience Museum","pt":"ArtScience Museum","ru":"Музей Искусства и Науки"}},
-    {"id":"w230082125","name":"Singapore Flyer","also":["w51761904"],"names":{"zh":"新加坡摩天观景轮","es":"Singapore Flyer","fr":"Singapore Flyer","ja":"シンガポール・フライヤー","de":"Singapore Flyer","pt":"Singapore Flyer","it":"Singapore Flyer","ko":"싱가포르 플라이어","pl":"Singapore Flyer","ru":"Сингапурское колесо обозрения","he":"סינגפור פלייר"}},
+    {"id":"w172307472","name":"Marina Bay Sands","also":["w116801004","w172307471"],"wikidata":"Q548679","names":{"zh":"滨海湾金沙酒店","es":"Marina Bay Sands","fr":"Marina Bay Sands","ja":"マリーナベイ・サンズ","de":"Marina Bay Sands","pt":"Marina Bay Sands","it":"Marina Bay Sands","ko":"마리나 베이 샌즈","pl":"Marina Bay Sands","ru":"Marina Bay Sands","he":"מרינה ביי סנדס","fi":"Marina Bay Sands","ar":"مارينا باي ساندز","id":"Marina Bay Sands","tr":"Marina Bay Sands","vi":"Marina Bay Sands"}},
+    {"id":"r14314416","name":"ArtScience Museum","names":{"zh":"艺术科学博物馆","es":"ArtScience Museum","fr":"ArtScience Museum","ja":"アートサイエンス・ミュージアム","de":"ArtScience Museum","pt":"ArtScience Museum","ru":"Музей Искусства и Науки","id":"ArtScience Museum","vi":"Bảo tàng ArtScience"}},
+    {"id":"w230082125","name":"Singapore Flyer","also":["w51761904"],"names":{"zh":"新加坡摩天观景轮","es":"Singapore Flyer","fr":"Singapore Flyer","ja":"シンガポール・フライヤー","de":"Singapore Flyer","pt":"Singapore Flyer","it":"Singapore Flyer","ko":"싱가포르 플라이어","pl":"Singapore Flyer","ru":"Сингапурское колесо обозрения","he":"סינגפור פלייר","fi":"Singapore Flyer","id":"Singapore Flyer","tr":"Singapore Flyer","vi":"Singapore Flyer"}},
     {"id":"w171142597","name":"Cloud Forest","names":{"zh":"云雾林","ja":"クラウド・フォレスト","ko":"클라우드 포레스트"}},
-    {"id":"w47298635","name":"Buddha Tooth Relic Temple","names":{"zh":"新加坡佛牙寺龙华院","ja":"シンガポール仏牙寺龍華院","de":"Buddha Tooth Relic Tempel und Museum"}}
+    {"id":"w47298635","name":"Buddha Tooth Relic Temple","names":{"zh":"新加坡佛牙寺龙华院","ja":"シンガポール仏牙寺龍華院","de":"Buddha Tooth Relic Tempel und Museum","fi":"Buddha Tooth Relic Temple and Museum","ar":"متحف ومعبد أسنان بوذا المقدس"}}
   ],
   "sources": [
     {

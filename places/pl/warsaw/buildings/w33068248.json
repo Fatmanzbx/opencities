@@ -1,0 +1,31 @@
+{
+  "id": "w33068248",
+  "name": "Złota 44",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 192,
+      "source": "https://libeskind.com/work/zlota44/",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "2017",
+      "source": "https://eurobuildcee.com/news/27118-zlota-z-pozwoleniem",
+      "checked": "2026-12-25",
+      "corrects": "the site said 2013, from the map"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/33068248",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+    "https://commons.wikimedia.org/wiki/File:2025_Warszawa_widok_z_Varso_na_Z%C5%82ot%C4%85_44,_1.jpg",
+    "https://commons.wikimedia.org/wiki/File:2025_Warszawa_widok_z_Varso_na_wierzcho%C5%82ek_Z%C5%82otej_44,_4.jpg",
+    "https://commons.wikimedia.org/wiki/File:2021_Z%C5%82ota_44_z_PKiN.jpg",
+    "https://commons.wikimedia.org/wiki/File:2022_Warszawa_widok_z_PKiN_na_Z%C5%82ot%C4%85_44,_taras,_1.jpg",
+    "https://commons.wikimedia.org/wiki/File:2019_Warszawa_Z%C5%82ota_44,_dolne_pi%C4%99tra_z_PKiN.jpg",
+    "https://commons.wikimedia.org/wiki/File:2018_Warszawa_Z%C5%82ota_44_spod_Varso.jpg",
+    "https://commons.wikimedia.org/wiki/File:Z%C5%82ota_44_w_Warszawie_2023.jpg",
+    "https://commons.wikimedia.org/wiki/File:POL_Warszawa_Zlota_44_01.jpg"
+  ],
+  "notes": "192 m is the tip of the curved side. GUGiK's surface model, scanned from the air, puts the tip at the same height and the flat roof at about 180 m. The map says 2013, but 2017 is when the building got its occupancy permit and opened. The Council on Vertical Urbanism gives 2016. The shape is the 3D model in models/zlota-44.json."
+}

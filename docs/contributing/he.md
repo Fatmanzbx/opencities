@@ -2,14 +2,14 @@
 
 # איך תורמים
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | עברית
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | עברית | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md) | [नेपाली](ne.md)
 
 הדרך הקלה ביותר היא לתת ל־AI שלכם לעשות את ההכנות. העתיקו הנחיה מ־[opencities.dev](https://opencities.dev/he), או בקשו מסוכן התכנות שלכם לקרוא את [AGENTS.md](../../AGENTS.md).
 
 ## מה קורה ל־pull request שלכם
 
 1. **בדיקות אוטומטיות** בוחנות את המבנה, המיקום, הגודל והמקורות.
-2. **אדם** משווה את העובדות למקורות ומסתכל על התוצאה בתלת־ממד.
+2. **אדם** מסתכל על התוצאה בתלת־ממד.
 3. אחרי המיזוג, השינוי עולה ל־opencities.dev, ושם המשתמש שלכם ב־GitHub מופיע בדף התורמים.
 
 ## תרומות טובות להתחלה
@@ -19,6 +19,8 @@
 - בנו אתר מוכר [בכל רמת פירוט שתרצו](../../AGENTS.md#add-a-building-or-improve-one). מקרוב רואים את כל הפרטים, ומרחוק גרסה פשוטה.
 - תקנו גובה או גג שנראים לא נכון.
 - תקנו תרגום, או הוסיפו שפה, ב־[`site/src/i18n`](../../site/src/i18n).
+
+אין צורך לכתוב עובדות או היסטוריה. [Exa מוצא אותן בזמן אמת](../../AGENTS.md#what-a-buildings-page-says) כשמישהו פותח בניין, בשפה שלו.
 
 ## לתחזק עיר
 

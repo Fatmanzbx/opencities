@@ -1,0 +1,23 @@
+{
+  "id": "w504034835",
+  "name": "Copernicus Science Centre",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 16.5,
+      "source": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/504034835",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+    "https://commons.wikimedia.org/wiki/File:Warszawa_Centrum_Nauki_Kopernik_(dron).jpg",
+    "https://commons.wikimedia.org/wiki/File:Barka_wynurzenie_i_centrum_nauki_kopernik.jpg",
+    "https://commons.wikimedia.org/wiki/File:Copernicus_Museum_from_the_river_bank,_Warsaw.jpg",
+    "https://commons.wikimedia.org/wiki/File:Centrum_Nauki_Kopernik_2018.jpg",
+    "https://commons.wikimedia.org/wiki/File:Zentrumkop1_DSC1330.JPG",
+    "https://commons.wikimedia.org/wiki/File:Planetarium_Niebo_Kopernika.jpg"
+  ],
+  "notes": "16.5 m is the top of the planetarium's dome above the terrace, measured in GUGiK's surface model. The two main halls are 13 m high there, and about 12 m according to the builders. The shape is the 3D model in models/copernicus-science-centre.json."
+}

@@ -21,9 +21,12 @@ const HELP = `OpenCities: build our cities in 3D, together.
       --most 40000                        Draw up to this many buildings, for a dense city (at most 44200)
       --photo-year 2021                   Use an older aerial photo (France only)
       --approved "issue link"             Skip the size rule once a maintainer has agreed
-  opencities measure places/us/portland  Measure its heights, ground and trees with a public laser scan (US only)
+  opencities measure places/us/portland  Measure its heights, ground and trees with a public laser scan (US and Turku)
+      --extract city.osm.pbf              Read its roads from a downloaded map file instead of asking the free service
   opencities roads places/us/portland    Read its roads again, with overpasses and interchanges at their right heights
+      --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
   opencities street places/us/portland   Read its shops and introductions again, for street level ("new" already does this)
+      --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
   opencities about places/us/portland    Read what the building panel says: address, hours, record, website ("new" already does this)
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
   opencities areas places/jp/tokyo        Find the neighborhood of each named building, where streets have no names ("new" already does this)
@@ -86,7 +89,7 @@ async function create(query) {
   mkdirSync(folder, { recursive: true });
   const records = await addRecords(map.buildings, center, box, place.code, say);
   map.parts.push(...(records?.sections ?? []));
-  if (records) say(`Added ${records.added} heights from official records.`);
+  if (records?.added) say(`Added ${records.added} heights from official records.`);
   if (records?.differ?.length) say(`${records.differ.length} heights on the map are far from the official ones, so check these by hand: ${records.differ.slice(0, 25).join(", ")}`);
   const contributed = (kind) => { const from = join(folder, kind); return existsSync(from) ? readdirSync(from).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(from, f), "utf8"))) : []; };
   if (looked.length) looked.push(...contributed("buildings").flatMap((b) => (b.sections?.length ? [b.sections[0].outline[0]] : [])));
@@ -137,13 +140,15 @@ async function create(query) {
   save("place.json", JSON.stringify(about, null, 2) + "\n");
   save("scene.json", JSON.stringify(scene));
   // A landmark that isn't a building, such as a bridge, isn't in the new map, so its facts are kept.
-  const before = old?.landmarks?.some((l) => l.shape) && existsSync(join(folder, "facts.json")) ? JSON.parse(readFileSync(join(folder, "facts.json"), "utf8")) : {};
+  const before = old?.landmarks && existsSync(join(folder, "facts.json")) ? JSON.parse(readFileSync(join(folder, "facts.json"), "utf8")) : {};
   for (const l of old?.landmarks ?? []) if (l.shape && before[l.id]) facts[l.id] = before[l.id];
+  // So is the name of one that the map leaves nameless, because its page needs it.
+  for (const l of old?.landmarks ?? []) if (facts[l.id] && !facts[l.id].name && before[l.id]?.name) facts[l.id] = { ...facts[l.id], name: before[l.id].name, ...(before[l.id].wikidata && { wikidata: before[l.id].wikidata }) };
   save("facts.json", `{\n${Object.entries(facts).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}\n`);
   save("trees.bin", trees);
   say(`Built ${folder}: ${counts.drawn} buildings (${counts.recorded} with a recorded height, ${counts.floors} from their floors, ${counts.guessed} estimated)${counts.blocks ? `, ${counts.joined} small houses joined into ${counts.blocks} blocks` : ""}, ${counts.trees} trees, ${Math.round(relief)} m from low to high ground.`);
   await addBorder(folder).catch((e) => say(`Its border couldn't be read (${e.message}). To try again: npm run border -- ${folder}`));
-  await (await import("../src/builder/street.mjs")).addStreet(folder, say);
+  await (await import("../src/builder/street.mjs")).addStreet(folder, say, { extract: values.extract });
   await (await import("../src/builder/about.mjs")).addAbout(folder, say, { extract: values.extract }).catch((e) => say(`The building panel still works, with less to say (${e.message}). To try again: npm run about -- ${folder}`));
   if (place.kind === "park") await (await import("../src/builder/sights.mjs")).addSights(folder, say).catch((e) => say(`Peaks and waterfalls have no page yet (${e.message}). To try again: npm run sights -- ${folder}`));
   if (!old?.landmarks) say(`Next, list its top five landmarks for the tour, as "landmarks" in ${folder}/place.json. AGENTS.md says how, under "List its five landmarks".`);
@@ -161,6 +166,11 @@ async function addBorder(folder) {
   say(`${place.name}: a border of ${border.rings.reduce((n, r) => n + r.length, 0)} points.`);
 }
 
+async function refresh(folder) {
+  const { refreshRoads, roadsIn } = await import("../src/builder/refresh.mjs");
+  return refreshRoads(folder, say, values.extract && roadsIn(values.extract));
+}
+
 try {
   if (values.help || !command) say(HELP);
   else if (command === "new" && target) await create(target);
@@ -168,13 +178,13 @@ try {
     const { counts, newer, save } = await (await import("../src/builder/measure.mjs")).measure(target, say);
     save();
     // Bridges now have measured heights, so the roads that join and cross them are worked out again.
-    await (await import("../src/builder/refresh.mjs")).refreshRoads(target.replace(/\/$/, ""), say).catch((e) => say(`Roads kept their shape: ${e.message}`));
+    await refresh(target.replace(/\/$/, "")).catch((e) => say(`Roads kept their shape: ${e.message}`));
     say(`Measured ${counts.city + counts.scan + counts.sections} buildings (${counts.city} from city records and the scan, ${counts.scan} from the scan alone, ${counts.sections} that the map already drew in sections). ${counts.kept} kept their old height, and ${counts.split} are newly split into sections.`);
     if (newer.length) say(`Probably built since the scan, so check these by hand: ${newer.map(([id, was, now]) => `${id} (map ${Math.round(was)} m, scan ${Math.round(now)} m)`).join(", ")}`);
-  } else if (command === "roads" && target) await (await import("../src/builder/refresh.mjs")).refreshRoads(target.replace(/\/$/, ""), say);
+  } else if (command === "roads" && target) await refresh(target.replace(/\/$/, ""));
   else if (command === "border" && target) await addBorder(target.replace(/\/$/, ""));
   else if (command === "elevation" && target) await (await import("../src/builder/elevation.mjs")).addElevation(target.replace(/\/$/, ""), say);
-  else if (command === "street" && target) await (await import("../src/builder/street.mjs")).addStreet(target.replace(/\/$/, ""), say);
+  else if (command === "street" && target) await (await import("../src/builder/street.mjs")).addStreet(target.replace(/\/$/, ""), say, { extract: values.extract });
   else if (command === "about" && target) await (await import("../src/builder/about.mjs")).addAbout(target.replace(/\/$/, ""), say, { extract: values.extract });
   else if (command === "sights" && target) await (await import("../src/builder/sights.mjs")).addSights(target.replace(/\/$/, ""), say);
   else if (command === "areas" && target) await (await import("../src/builder/about.mjs")).addAreas(target.replace(/\/$/, ""), say);

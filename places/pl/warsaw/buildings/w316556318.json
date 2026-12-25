@@ -1,0 +1,32 @@
+{
+  "id": "w316556318",
+  "name": "National Stadium",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 100,
+      "source": "https://inzynierbudownictwa.pl/stadion-narodowy-w-warszawie-konstrukcja-stalowa-linowa-i-dach-cz-ii/",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "2012",
+      "source": "https://stadiumdb.com/stadiums/pol/stadion_narodowy",
+      "checked": "2026-12-25",
+      "corrects": "the site said 2009, from the map"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/316556318",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+    "https://inzynierbudownictwa.pl/stadion-narodowy-w-warszawie-konstrukcja-stalowa-linowa-i-dach-cz-i/",
+    "https://inzynierbudownictwa.pl/stadion-narodowy-w-warszawie-konstrukcja-stalowa-linowa-i-dach-cz-ii/",
+    "https://commons.wikimedia.org/wiki/File:National_Stadium_Warsaw_aerial_view_1.jpg",
+    "https://commons.wikimedia.org/wiki/File:National_Stadium_Warsaw_aerial_view_2.jpg",
+    "https://commons.wikimedia.org/wiki/File:Kazimierz_G%C3%B3rski_National_Stadium,_2026,_Warsaw_Poland.jpg",
+    "https://commons.wikimedia.org/wiki/File:Stadion_Narodowy_-_crown.jpg",
+    "https://commons.wikimedia.org/wiki/File:2021-09_Warszawa_Stadion_Narodowy_(1).jpg",
+    "https://commons.wikimedia.org/wiki/File:National_Stadium_panorama.jpg",
+    "https://commons.wikimedia.org/wiki/File:PGE_Narodowy_in_2019.01.jpg"
+  ],
+  "notes": "100 m is the top of the spire above the pitch, and the engineers say \"about\". The masts reach 58 to 69 m above the pitch in GUGiK's surface model. The map says 2009, when nothing had opened yet: the stadium opened on January 29, 2012. The shape is the 3D model in models/national-stadium.json. It shows the inner roof open, as in the survey, and leaves out the sponsor's sign."
+}

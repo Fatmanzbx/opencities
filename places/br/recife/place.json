@@ -1,0 +1,148 @@
+{
+  "id": "br/recife",
+  "name": "Recife",
+  "region": "Pernambuco",
+  "country": "Brazil",
+  "names": {
+    "zh": {
+      "name": "累西腓",
+      "region": "伯南布哥州"
+    },
+    "es": {
+      "name": "Recife",
+      "region": "Pernambuco"
+    },
+    "fr": {
+      "name": "Recife",
+      "region": "Pernambouc"
+    },
+    "ja": {
+      "name": "レシフェ",
+      "region": "ペルナンブーコ"
+    },
+    "de": {
+      "name": "Recife",
+      "region": "Pernambuco"
+    },
+    "pt": {
+      "name": "Recife",
+      "region": "Pernambuco"
+    },
+    "it": {
+      "name": "Recife",
+      "region": "Pernambuco"
+    },
+    "ko": {
+      "name": "헤시피",
+      "region": "페르남부쿠"
+    },
+    "hi": {
+      "name": "Recife",
+      "region": "पेरनाम्बुको"
+    },
+    "pl": {
+      "name": "Recife",
+      "region": "Pernambuco"
+    },
+    "ru": {
+      "name": "Ресифи",
+      "region": "Пернамбуку"
+    },
+    "he": {
+      "name": "רסיפה",
+      "region": "פרנמבוקו"
+    },
+    "fi": {
+      "name": "Recife",
+      "region": "Pernambuco"
+    },
+    "ar": {
+      "name": "ريسيفي",
+      "region": "بيرنامبوكو"
+    },
+    "id": {
+      "name": "Recife",
+      "region": "Pernambuco"
+    },
+    "tr": {
+      "name": "Recife",
+      "region": "Pernambuco"
+    },
+    "vi": {
+      "name": "Recife",
+      "region": "Pernambuco"
+    },
+    "ne": {
+      "name": "Recife",
+      "region": "Pernambuco"
+    }
+  },
+  "kind": "city",
+  "center": [
+    -8.0631,
+    -34.8711
+  ],
+  "reach": 6500,
+  "population": 1488920,
+  "populationSource": "https://www.openstreetmap.org/relation/303585",
+  "qualifies": "Recife has about 1,488,920 people.",
+  "osm": "relation/303585",
+  "wikidata": "Q48344",
+  "style": "rio",
+  "maintainers": [
+    "bengalaconstrucoes"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 82074,
+    "drawn": 30514,
+    "recorded": 360,
+    "floors": 622,
+    "guessed": 29532,
+    "sections": 311,
+    "bridges": 331,
+    "trees": 58446,
+    "mappedTrees": 10763
+  },
+  "relief": 45,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      -8.0631,
+      -34.8711
+    ],
+    "facing": 345,
+    "distance": 2300,
+    "rise": 0.32,
+    "lookUp": 60
+  },
+  "walk": {
+    "at": [
+      -8.0631,
+      -34.8713
+    ],
+    "facing": 35
+  },
+  "landmarks": [
+    {"id":"w371961535","name":"Torre Malakoff","wikidata":"Q6741187","names":{"zh":"马拉科夫塔","pt":"Torre Malakoff"}},
+    {"id":"r5535457","name":"Palácio do Campo das Princesas","wikidata":"Q10344043","names":{"zh":"公主广场宫","es":"Palacio del Campo de las Princesas","pt":"Palácio do Campo das Princesas","ru":"Дворец Кампу-дас-Принсезас"}},
+    {"id":"w372504083","name":"Mercado de São José","wikidata":"Q6818002","names":{"zh":"圣何塞市场","pt":"Mercado de São José"}},
+    {"id":"w372357321","name":"Basílica do Carmo","wikidata":"Q9650880","names":{"zh":"圣母圣衣圣殿","es":"Basílica de Nuestra Señora del Carmen","de":"Basilika Unserer Lieben Frau vom Berg Karmel","pt":"Basílica do Carmo","hi":"बासिलिका और कॉन्वेंट ऑफ़ नोसा सेनहोरा डो कार्मो","id":"Basilika Biara Bunda Maria Karmel"}},
+    {"id":"r5543656","name":"Forte das Cinco Pontas","wikidata":"Q2463271","names":{"fr":"Fort de Saint-Jacques-des-Cinq-Points","pt":"Forte de São Tiago das Cinco Pontas"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ]
+}

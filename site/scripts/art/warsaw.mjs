@@ -1,5 +1,5 @@
 // Corrections to Warsaw's best-known buildings, written to places/pl/warsaw/buildings. Most sections come from OpenStreetMap, as they stand in scene.json.
-// What is added: masts the map stops short of, published heights, and the towers of the Royal Castle.
+// What is added: masts the map stops short of, and published heights.
 // Run with: node site/scripts/art/warsaw.mjs, after every `npm run new` for Warsaw. Then look at the buildings again, because the map may have changed.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -30,7 +30,7 @@ const tall = (path) => `https://www.skyscrapercenter.com/${path}`, photo = (f) =
 mkdirSync(`${PLACE}/buildings`, { recursive: true });
 function save(id, name, facts, sections, { photos = [], notes }) {
   const out = sections.map(({ ring, base, top, roof, roofHeight, slopeToward, ridge, windows, wall, roofColor }) => ({ outline: few(ring).map(spot), ...(base && { base: cm(base) }), top: cm(top), ...(roof && roof !== "flat" && { roof, roofHeight: cm(min(roofHeight, top - base)) }), ...(slopeToward !== undefined && { slopeToward }), ...(ridge && { ridge }), windows, ...(wall && { wall }), ...(roofColor && { roofColor }) }));
-  const known = Object.fromEntries(Object.entries(facts).map(([k, [value, source]]) => [k, { value, source, checked: DAY }]));
+  const known = Object.fromEntries(Object.entries(facts).map(([k, [value, source, corrects]]) => [k, { value, source, checked: DAY, ...(corrects && { corrects }) }]));
   const { sections: list, ...head } = { id, name, by: BY, facts: known, shapeSources: [osm(id), ...photos.map(photo)], notes, sections: out };
   writeFileSync(`${PLACE}/buildings/${id}.json`, `${JSON.stringify(head, null, 2).slice(0, -2)},\n  "sections": [\n${list.map((s) => `    ${JSON.stringify(s)}`).join(",\n")}\n  ]\n}\n`);
   console.log(`${name}: ${out.length} sections, ${max(...out.map((s) => s.top))} m`);
@@ -44,36 +44,9 @@ function save(id, name, facts, sections, { photos = [], notes }) {
     { photos: ["Varso, July 2024.jpg", "Varso 05.2022.jpg"], notes: "310 m includes the spire. The roof is at 230 m. The tower and the rings on the spire are from OpenStreetMap. How thick the spire is at each height is estimated from photos." });
 }
 
-// The Palace of Culture and Science. The map's steps fit the photo, so they stay. Its shape is kept simple on purpose, as BUILDING.md explains.
-{
-  const id = "r1319250", all = sectionsOf(id), PKIN = "https://pkin.pl/trivia/", STONE = "#c6ae7f", PALE = "#d8cba9", shaft = all.find((s) => s.base === 67 && s.top === 139), belfry = all.find((s) => s.base === 139), clock = all.find((s) => s.base === 168 && s.top === 204), lower = all.find((s) => s.base === 18 && s.top === 67);
-  const ring4 = (ring) => { const m = middle(ring), far = ring.map((p) => [hypot(p[0] - m[0], p[1] - m[1]), p]).sort((a, b) => b[0] - a[0]), out = []; for (const [, p] of far) if (out.length < 4 && out.every((q) => hypot(p[0] - q[0], p[1] - q[1]) > far[0][0] * 0.9)) out.push(p); return out; };
-  /** Small pointed stones along the edge of a roof, as wide as `w`, standing just inside its corners. */
-  const stones = (corners, m, from, tall, w) => corners.map((p) => { const d = hypot(m[0] - p[0], m[1] - p[1]), at = p.map((v, i) => v + ((m[i] - v) / d) * w * 0.9); return { ring: round8(at, w / 1.4, 4, PI / 9), base: from, top: from + tall, roof: "pointed", roofHeight: tall * 0.55, windows: "none", wall: PALE, roofColor: PALE }; });
-  const convex = (ring) => ring.filter((p, i) => { const a = ring.at(i - 1), b = ring[(i + 1) % ring.length]; return (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]) > 1; });
-  // Four clock faces, each 6.3 m across, as a stack of thin slabs.
-  const m = middle(clock.ring), faces = clock.ring.flatMap((a, i) => {
-    const b = clock.ring[(i + 1) % 4], c = [0, 1].map((k) => (a[k] + b[k]) / 2), long = hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / long, (b[1] - a[1]) / long], side = (c[0] - m[0]) * u[1] - (c[1] - m[1]) * u[0] > 0 ? 1 : -1, n = [u[1] * side, -u[0] * side], N = 9, R = 3.15, MID = 178;
-    return Array.from({ length: N }, (_, k) => { const lo = -R + (2 * R * k) / N, hi = lo + (2 * R) / N, w = Math.sqrt(R * R - ((lo + hi) / 2) ** 2); return { ring: [[-w, 0], [w, 0], [w, 0.35], [-w, 0.35]].map(([s, t]) => [0, 1].map((q) => c[q] + u[q] * s + n[q] * t)), base: MID + lo, top: MID + hi, windows: "none", wall: "#f0ede2", roofColor: "#f0ede2" }; });
-  });
-  save(id, "Palace of Culture and Science", { height: [237, PKIN], floors: [44, PKIN], year: ["1955", PKIN], architect: ["Lev Rudnev", "https://zabytek.pl/en/obiekty/palac-kultury-i-nauki-warszawa"] },
-    [...all, ...faces, ...stones(convex(shaft.ring), middle(shaft.ring), 139, 6, 1.6), ...stones(ring4(belfry.ring), middle(belfry.ring), 168, 5, 1.3), ...stones(convex(lower.ring), middle(lower.ring), 67, 5, 1.6)].map((s) => (s.wall ? s : { ...s, wall: STONE })),
-    { photos: ["Pałac Kultury i Nauki 2019.jpg"], notes: "237 m includes the antenna base added to the spire in 1994. Of its 46 levels, 2 are underground. The main shape is from OpenStreetMap. The clock faces are 6.3 m across, as the Palace says. Their height above the ground, and the stones along the roofs, are estimated from a photo." });
-}
+// The Palace of Culture and Science is a 3D model now, drawn in palace-of-culture.mjs.
 
-// The Royal Castle. The map drew its clock tower 40 m high, and its walls bare brick.
-{
-  const id = "r64436", all = sectionsOf(id), TOWER = "http://mbc.cyfrowemazowsze.pl/Content/71889/PDF/00077414_-_Biuletyn-Zamek-R-2-1972-nr-34-79-15-XI-_Sygn-Vars-CIM-VI-7-.pdf", BUILT = "https://www.zamek-krolewski.pl/sites/default/files/2023/12/1967/zegary.pdf", REBUILT = "https://zamek-krolewski.pl/en/strona/1221-brief-history", RED = "#c4694d", CREAM = "#e3dac6", COPPER = "#7fa08c", yard = all.reduce((a, b) => (size(b.ring) > size(a.ring) || b.ring.length > a.ring.length ? b : a));
-  const helmet = all.find((s) => s.top === 40), shaft = all.find((s) => s.top === 28), caps = all.filter((s) => s.base === 16 && s.top === 20);
-  // The wings' roofs now stand on walls of their own, in place of one brick block under all of them.
-  const wings = all.filter((s) => ![yard, helmet, shaft, ...caps].includes(s)).map((s) => ({ ...s, ...(s.roof === "slope" && { base: 0 }), wall: s.wall === "#d69f9a" ? RED : s.wall === "#eeeeee" ? "#e6e1d5" : s.wall }));
-  const at = middle(helmet.ring), copper = (ring, base, top, roof, roofHeight) => ({ ring, base, top, roof, roofHeight, windows: "none", wall: COPPER, roofColor: COPPER });
-  const tower = [{ ...shaft, base: 0, top: 37, roof: "flat", wall: RED, windows: "separate" }, { ring: grown(shaft.ring, 1.08), base: 36.6, top: 37.6, windows: "none", wall: CREAM, roofColor: COPPER }, { ring: grown(shaft.ring, 1.05), base: 27.6, top: 28.2, windows: "none", wall: CREAM, roofColor: CREAM },
-    copper(round8(at, 3.5), 37.6, 44.5, "dome", 5.5), copper(round8(at, 1.5), 43.5, 48.5, "flat", 0), copper(round8(at, 1.9), 48.5, 51, "dome", 2.2), copper(round8(at, 0.7), 50.5, 60, "pointed", 9)];
-  const corners = caps.flatMap((c) => { const p = middle(c.ring); return [{ ring: round8(p, 2.9, 4), base: 0, top: 18.6, windows: "none", wall: RED, roofColor: COPPER }, copper(round8(p, 2.1), 18.6, 22, "dome", 2.8), copper(round8(p, 0.8), 21.5, 23.5, "flat", 0), copper(round8(p, 0.5), 23.5, 27, "pointed", 3.3)]; });
-  save(id, "Royal Castle", { height: [60, TOWER], year: ["1619", BUILT], renovated: ["1971–1984", REBUILT] }, [...wings, ...tower, ...corners],
-    { photos: ["Warszawa-Zamek Królewski.jpg", "Poland-01104 - Castle Garden Side (30397740244).jpg"], notes: "60 m is the clock tower, Sigismund's Tower, from the bulletin of the committee that rebuilt the castle. 1619 is when the tower and the castle's enlargement were finished. The castle was blown up in 1944 and rebuilt from 1971 to 1984. The outline, the wings' heights and their roofs are from OpenStreetMap. The steps of the clock tower's copper top, the two corner towers and all colors are estimated from photos." });
-}
+// The Royal Castle and St. John's Archcathedral are 3D models too, made by sections.mjs from their own sections, measured from GUGiK's surface model.
 
 /** A tower whose map height stops at the roof, with the mast the photo shows. */
 function mast(id, name, total, roof, source, facts, photos, at, r = 0.6, wall = "#b9b3b0") {
@@ -83,6 +56,26 @@ function mast(id, name, total, roof, source, facts, photos, at, r = 0.6, wall = 
 mast("w389796182", "Q22", 195, "The roof is at 159 m on the map, and the same page gives 155 m.", tall("warsaw/q22-tower/15468"), { floors: [42, tall("warsaw/q22-tower/15468")], year: ["2016", tall("warsaw/q22-tower/15468")] }, ["Q22 Warszawa 2016.jpg", "Q22 z WTT.jpg"], (all) => middle(all.find((s) => s.top === 159).ring));
 mast("w30621990", "Rondo 1", 192, "The roof is at 159 m on the same page.", "https://rondo1.pl/en/about-building/", { floors: [40, tall("building/rondo-1/3416")], year: ["2006", tall("building/rondo-1/3416")] }, ["Rondo 1 Warszawa - widok z Prostej.jpg"]);
 mast("w25742823", "LIM Center", 170, "The roof is at 140 m on the same page.", tall("building/centrum-lim/4308"), { floors: [43, tall("building/centrum-lim/4308")], year: ["1989", tall("building/centrum-lim/4308")] }, ["Warszawa Hotel Marriott 2011.jpg", "Widok z PKiN na hotel Marriott i Dworzec Centralny w Warszawie 2008.jpg"], undefined, 1.3);
+
+// Chałubińskiego 8. The map gives the roof as 140 m, and the lattice mast on it was missing.
+{
+  const CH8 = tall("building/oxford-tower/4367");
+  mast("r19745206", "Chałubińskiego 8", 150, "The roof is at 140 m on the map and at 139 m on the same page.", CH8, {}, ["Chałubińskiego 8 w Warszawie 2022.jpg", "Warszawa - Chałubińskiego 8 - 23.09.2026 08-28-50.jpg"], (all) => middle(all.filter((s) => s.top === 140).sort((a, b) => size(b.ring) - size(a.ring))[0].ring));
+}
+
+// Warsaw Financial Center. The map stops at the roof. Its red and white mast stands at the north edge, near the west end.
+{
+  const id = "w30621656", all = sectionsOf(id), WFC = tall("building/warsaw-financial-center/2996"), at = [-660, -722.5], ROOF_AT = 144, TIP = 166, BANDS = 6, band = (TIP - ROOF_AT) / BANDS;
+  const bands = Array.from({ length: BANDS }, (_, i) => ({ ring: round8(at, 0.45, 8), base: ROOF_AT + i * band, top: ROOF_AT + (i + 1) * band, windows: "none", wall: i % 2 ? "#c23a34" : "#ece9e4", roofColor: i % 2 ? "#c23a34" : "#ece9e4" }));
+  save(id, "Warsaw Financial Center", { height: [TIP, WFC] }, [...all, ...bands],
+    { photos: ["2022 Warszawa widok z PKiN na Warsaw Financial Center, wierzchołek, 1.jpg", "2025 Warszawa widok z Varso na wierzchołek Warsaw Financial Center, 1.jpg"], notes: "166 m includes the mast. The roof is at 143.9 m on the same page. Another list gives 165 m. The tower is from OpenStreetMap. The mast's place was worked out from two photos, and its thickness and bands are estimated from them." });
+}
+
+// Warsaw Trade Tower. Its shape on the map already has the mast up to 208 m, so only its height is given.
+{
+  const WTT = tall("building/warsaw-trade-tower/1524"), known = { height: { value: 208, source: WTT, checked: DAY } };
+  writeFileSync(`${PLACE}/buildings/w239006640.json`, `${JSON.stringify({ id: "w239006640", name: "Warsaw Trade Tower", by: BY, facts: known, notes: "208 m includes the mast. The same page gives 187.2 m without it, and an engineering paper gives 184 m for the building: https://zenodo.org/record/1316554. The owner also gives 208 m." }, null, 2)}\n`);
+}
 
 /** A tower whose upper roofs move together to the published height. What is lower than `from` stays. */
 function lift(id, name, height, from, facts, notes) {
@@ -94,8 +87,8 @@ lift("w25911058", "Novotel Warszawa Centrum", 106, 10, { height: [106, NOVOTEL],
 lift("w1456269648", "Studio A", 105, 30, { height: [105, STUDIO], floors: [27, STUDIO], year: ["2025", "https://www.skanska.com/pl/en/press-releases/2026/studio-a-secures-occupancy-permit-and-leases-over-20000-sqm"] }, `${RAISED} Its owner counts 26 floors.`);
 const TOWAROWA = { height: [105, "https://www.gleeds.com/en/projects/towarowa-towers/"], floors: [29, "https://asbud.com/en/investments/towarowa-towers/"], year: ["2024", "https://www.whitemad.pl/en/towarowa-towers-two-new-residential-towers-in-warsaw/"] };
 for (const [id, letter] of [["w1186516012", "A"], ["w1186516013", "B"]]) lift(id, `Towarowa Towers, building ${letter}`, 105, 10, TOWAROWA, `${RAISED} 105 m includes the technical part on top. The roof is at 95 m.`);
-const POINT = "https://www.propertynews.pl/biura/ile-kosztuja-najlepsze-biurowce-w-polsce-niektore-sa-tansze-niz-apartamentowce-premium,203637.html";
-lift("w924778878", "Central Point", 93, 30, { height: [93, POINT], floors: [24, POINT], year: ["2021", "https://www.immobelgroup.com/en/news/central-point-with-occupancy-permit"] }, `${RAISED} Sources disagree: others give 86 m with 22 floors, and 94.65 m with 24.`);
+const POINT = "https://www.strabag.pl/databases/internet/_public/content.nsf/web/AC3BC6AF2DD435E4C12588D7002BA958";
+lift("w924778878", "Central Point", 93, 30, { height: [93, POINT], floors: [25, POINT, "the site said 24, from while it was being built"], year: ["2021", "https://www.immobelgroup.com/en/news/central-point-with-occupancy-permit"] }, `${RAISED} Height and floors are from its builder, after it was finished. While it was being built, the builder gave 94.7 m with 24 floors. Others give 86 m, with 21 or 22 floors.`);
 
 // St. Augustine's Church. The map draws one block, 18.5 m high, without the tower that once was the tallest in Warsaw.
 {
