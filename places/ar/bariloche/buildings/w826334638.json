@@ -1,0 +1,332 @@
+{
+  "id": "w826334638",
+  "name": "Catedral Nuestra Señora del Nahuel Huapi",
+  "by": "psytechvr",
+  "facts": {
+    "height": {
+      "value": 69,
+      "source": "https://www.rionegro.com.ar/sociedad/un-icono-de-bariloche-se-deteriora-en-silencio-por-falta-de-recursos-2400876/",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "1946",
+      "source": "https://www.rionegro.com.ar/sociedad/un-icono-de-bariloche-se-deteriora-en-silencio-por-falta-de-recursos-2400876/",
+      "checked": "2026-12-25"
+    },
+    "architect": {
+      "value": "Alejandro Bustillo",
+      "source": "https://www.rionegro.com.ar/sociedad/un-icono-de-bariloche-se-deteriora-en-silencio-por-falta-de-recursos-2400876/",
+      "checked": "2026-12-25"
+    },
+    "style": {
+      "value": "Gothic Revival",
+      "source": "https://www.rionegro.com.ar/sociedad/un-icono-de-bariloche-se-deteriora-en-silencio-por-falta-de-recursos-2400876/",
+      "checked": "2026-12-25"
+    },
+    "material": {
+      "value": "White stone over reinforced concrete, slate roof",
+      "source": "https://www.rionegro.com.ar/sociedad/un-icono-de-bariloche-se-deteriora-en-silencio-por-falta-de-recursos-2400876/",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/826334638",
+    "https://commons.wikimedia.org/wiki/File:Catedral_de_San_Carlos_de_Bariloche.JPG",
+    "https://commons.wikimedia.org/wiki/File:Vista_a%C3%A9rea_de_Bariloche_y_la_Catedral.jpg"
+  ],
+  "notes": "Only the 69 m to the tip of the spire is published. Every other height, the width of the tower and the split between nave, aisles, transept and apse are estimated from the two photos, inside the map's outline. The spire and bell tower were never finished as planned. Drawn as simple pieces on purpose.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -41.132889,
+          -71.302846
+        ],
+        [
+          -41.1328983,
+          -71.3027514
+        ],
+        [
+          -41.1327647,
+          -71.3027284
+        ],
+        [
+          -41.1327554,
+          -71.302823
+        ]
+      ],
+      "top": 15,
+      "wall": "#cbc2a4",
+      "windows": "none",
+      "roof": "flat",
+      "roofColor": "#41464c"
+    },
+    {
+      "outline": [
+        [
+          -41.1328673,
+          -71.3028363
+        ],
+        [
+          -41.1328789,
+          -71.302718
+        ],
+        [
+          -41.1327898,
+          -71.3027027
+        ],
+        [
+          -41.1327782,
+          -71.3028209
+        ]
+      ],
+      "top": 37,
+      "wall": "#cbc2a4",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          -41.1328673,
+          -71.3028363
+        ],
+        [
+          -41.1328789,
+          -71.302718
+        ],
+        [
+          -41.1327898,
+          -71.3027027
+        ],
+        [
+          -41.1327782,
+          -71.3028209
+        ]
+      ],
+      "base": 37,
+      "top": 45,
+      "roof": "pointed",
+      "roofHeight": 8,
+      "wall": "#cbc2a4",
+      "windows": "none",
+      "roofColor": "#cbc2a4"
+    },
+    {
+      "outline": [
+        [
+          -41.1328199,
+          -71.3027269
+        ],
+        [
+          -41.1327998,
+          -71.3027475
+        ],
+        [
+          -41.1327965,
+          -71.302781
+        ],
+        [
+          -41.132812,
+          -71.3028077
+        ],
+        [
+          -41.1328372,
+          -71.3028121
+        ],
+        [
+          -41.1328574,
+          -71.3027915
+        ],
+        [
+          -41.1328607,
+          -71.302758
+        ],
+        [
+          -41.1328451,
+          -71.3027312
+        ]
+      ],
+      "base": 37,
+      "top": 69,
+      "roof": "pointed",
+      "roofHeight": 32,
+      "wall": "#41464c",
+      "windows": "none",
+      "roofColor": "#41464c"
+    },
+    {
+      "outline": [
+        [
+          -41.1328822,
+          -71.3027487
+        ],
+        [
+          -41.1329262,
+          -71.3022992
+        ],
+        [
+          -41.1328247,
+          -71.3022817
+        ],
+        [
+          -41.1327807,
+          -71.3027311
+        ]
+      ],
+      "top": 30,
+      "roof": "gable",
+      "roofHeight": 8,
+      "wall": "#cbc2a4",
+      "windows": "none",
+      "roofColor": "#41464c"
+    },
+    {
+      "outline": [
+        [
+          -41.1327807,
+          -71.3027311
+        ],
+        [
+          -41.1328073,
+          -71.3024591
+        ],
+        [
+          -41.1327556,
+          -71.3024502
+        ],
+        [
+          -41.132729,
+          -71.3027222
+        ]
+      ],
+      "top": 13,
+      "roof": "slope",
+      "roofHeight": 3,
+      "slopeToward": 7.399999999999977,
+      "wall": "#cbc2a4",
+      "windows": "none",
+      "roofColor": "#41464c"
+    },
+    {
+      "outline": [
+        [
+          -41.1329339,
+          -71.3027576
+        ],
+        [
+          -41.1329605,
+          -71.3024855
+        ],
+        [
+          -41.1329089,
+          -71.3024766
+        ],
+        [
+          -41.1328822,
+          -71.3027487
+        ]
+      ],
+      "top": 13,
+      "roof": "slope",
+      "roofHeight": 3,
+      "slopeToward": 187.4,
+      "wall": "#cbc2a4",
+      "windows": "none",
+      "roofColor": "#41464c"
+    },
+    {
+      "outline": [
+        [
+          -41.133014,
+          -71.3024948
+        ],
+        [
+          -41.1330273,
+          -71.3023587
+        ],
+        [
+          -41.1327422,
+          -71.3023096
+        ],
+        [
+          -41.1327289,
+          -71.3024456
+        ]
+      ],
+      "top": 30,
+      "roof": "gable",
+      "roofHeight": 8,
+      "wall": "#cbc2a4",
+      "windows": "none",
+      "roofColor": "#41464c"
+    },
+    {
+      "outline": [
+        [
+          -41.1327645,
+          -71.3023134
+        ],
+        [
+          -41.1327784,
+          -71.3021715
+        ],
+        [
+          -41.1328527,
+          -71.3021061
+        ],
+        [
+          -41.1329284,
+          -71.3021192
+        ],
+        [
+          -41.1329877,
+          -71.3022076
+        ],
+        [
+          -41.1329738,
+          -71.3023495
+        ]
+      ],
+      "top": 11,
+      "wall": "#cbc2a4",
+      "windows": "none",
+      "roof": "pointed",
+      "roofHeight": 2,
+      "roofColor": "#41464c"
+    },
+    {
+      "outline": [
+        [
+          -41.1328206,
+          -71.3023231
+        ],
+        [
+          -41.1328281,
+          -71.3022462
+        ],
+        [
+          -41.1328613,
+          -71.3022038
+        ],
+        [
+          -41.1329058,
+          -71.3022115
+        ],
+        [
+          -41.1329297,
+          -71.3022637
+        ],
+        [
+          -41.1329222,
+          -71.3023406
+        ]
+      ],
+      "top": 29,
+      "wall": "#cbc2a4",
+      "windows": "none",
+      "roof": "pointed",
+      "roofHeight": 7,
+      "roofColor": "#41464c"
+    }
+  ]
+}

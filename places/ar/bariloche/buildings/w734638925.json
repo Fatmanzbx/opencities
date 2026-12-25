@@ -1,0 +1,23 @@
+{
+  "id": "w734638925",
+  "name": "Bariloche Center",
+  "by": "psytechvr",
+  "facts": {
+    "year": {
+      "value": "1972",
+      "source": "https://www.rionegro.com.ar/?p=2492782",
+      "checked": "2026-12-25"
+    },
+    "use": {
+      "value": "Apartments, with shops on the ground floor",
+      "source": "https://www.rionegro.com.ar/?p=2492782",
+      "checked": "2026-12-25"
+    },
+    "material": {
+      "value": "Concrete and glass",
+      "source": "https://www.rionegro.com.ar/?p=2492782",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "Its height isn't published in a source we could open. Sources disagree on the floors (the newspaper says ten, the map 16), so neither is given as a fact, and the drawn height comes from the map."
+}

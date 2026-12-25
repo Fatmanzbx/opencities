@@ -1,0 +1,114 @@
+{
+  "id": "ar/bariloche",
+  "name": "Bariloche",
+  "region": "Río Negro",
+  "country": "Argentina",
+  "names": {
+    "zh": {
+      "name": "圣卡洛斯-德巴里洛切",
+      "region": "黑河省"
+    },
+    "es": {
+      "name": "San Carlos de Bariloche",
+      "region": "Río Negro"
+    },
+    "fr": {
+      "name": "San Carlos de Bariloche",
+      "region": "Province de Río Negro"
+    },
+    "ja": {
+      "name": "サン・カルロス・デ・バリローチェ",
+      "region": "リオネグロ州"
+    },
+    "de": {
+      "name": "Bariloche",
+      "region": "Provinz Río Negro"
+    },
+    "pt": {
+      "name": "Bariloche",
+      "region": "Río Negro"
+    },
+    "it": {
+      "name": "San Carlos de Bariloche",
+      "region": "Provincia di Río Negro"
+    },
+    "ko": {
+      "name": "산카를로스데바릴로체",
+      "region": "리오네그로주"
+    },
+    "hi": {
+      "name": "San Carlos de Bariloche",
+      "region": "रियो नेग्रो प्रान्त, अर्जेन्टीना"
+    }
+  },
+  "kind": "city",
+  "center": [
+    -41.1335,
+    -71.3103
+  ],
+  "reach": 6000,
+  "population": 135755,
+  "populationSource": "https://www.openstreetmap.org/relation/3405247",
+  "qualifies": "Bariloche has about 135,755 people.",
+  "osm": "relation/3405247",
+  "wikidata": "Q47772",
+  "style": "bariloche",
+  "maintainers": [
+    "psytechvr"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "counts": {
+    "mapped": 3493,
+    "drawn": 3493,
+    "recorded": 8,
+    "floors": 423,
+    "guessed": 3062,
+    "sections": 106,
+    "bridges": 0,
+    "trees": 49483,
+    "mappedTrees": 61
+  },
+  "relief": 446,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2026",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Aerial photos"
+    }
+  ],
+  "view": {
+    "at": [
+      -41.1335,
+      -71.3065
+    ],
+    "facing": 232,
+    "distance": 900,
+    "rise": 0.18
+  },
+  "walk": {
+    "at": [
+      -41.13345,
+      -71.31005
+    ],
+    "facing": 165
+  }
+}

@@ -78,6 +78,8 @@ export const CITIES = [
   },
   // Milford Sound, in New Zealand's Fiordland. The laser scan covers the village and the valleys to the east.
   { box: MILFORD, ground: milfordGround, groundSource: COUNTRY, whole: true, roofs: milfordRoofs, source: SCAN },
+  // Bariloche stands on a lake in the Andes, with Cerro Otto inside its map. The world's heights are fine there, because it has few tall buildings.
+  { box: [-41.35, -71.85, -40.95, -71.1], mountains: true },
   // Singapore shares no bare ground heights or building heights that fit this project's license, so tall buildings are taken out of the world's.
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
 ];

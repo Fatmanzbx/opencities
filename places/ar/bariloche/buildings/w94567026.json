@@ -1,0 +1,185 @@
+{
+  "id": "w94567026",
+  "name": "Centro Cívico, west wing",
+  "by": "psytechvr",
+  "facts": {
+    "year": {
+      "value": "1940",
+      "source": "https://www.bariloche.gov.ar/?p=21160",
+      "checked": "2026-12-25"
+    },
+    "architect": {
+      "value": "Ernesto de Estrada",
+      "source": "https://www.bariloche.gov.ar/?p=21160",
+      "checked": "2026-12-25"
+    },
+    "material": {
+      "value": "Green volcanic stone and cypress over reinforced concrete, slate roof",
+      "source": "https://www.bariloche.gov.ar/?p=21160",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/94567026",
+    "https://commons.wikimedia.org/wiki/File:Bariloche_Centro_Civico.jpg",
+    "https://commons.wikimedia.org/wiki/File:Centro_C%C3%ADvico_y_Puerto_San_Carlos_en_Bariloche.jpg"
+  ],
+  "notes": "The side of the square with the tourist office. Heights and the split into wings are estimated from two photos, inside the map's outline. No published height was found. Drawn as simple pieces on purpose.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -41.133763,
+          -71.310843
+        ],
+        [
+          -41.1338007,
+          -71.3104574
+        ],
+        [
+          -41.133659,
+          -71.3104329
+        ],
+        [
+          -41.1336213,
+          -71.3108185
+        ]
+      ],
+      "top": 11,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 5
+    },
+    {
+      "outline": [
+        [
+          -41.1337695,
+          -71.310452
+        ],
+        [
+          -41.1337836,
+          -71.3103077
+        ],
+        [
+          -41.1336732,
+          -71.3102886
+        ],
+        [
+          -41.133659,
+          -71.3104329
+        ]
+      ],
+      "top": 11,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 5
+    },
+    {
+      "outline": [
+        [
+          -41.1337868,
+          -71.3110251
+        ],
+        [
+          -41.1338005,
+          -71.3108855
+        ],
+        [
+          -41.133649,
+          -71.3108594
+        ],
+        [
+          -41.1336354,
+          -71.310999
+        ]
+      ],
+      "top": 10.5,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 4.5
+    },
+    {
+      "outline": [
+        [
+          -41.1337595,
+          -71.3108785
+        ],
+        [
+          -41.133763,
+          -71.310843
+        ],
+        [
+          -41.1336926,
+          -71.3108308
+        ],
+        [
+          -41.1336891,
+          -71.3108663
+        ]
+      ],
+      "top": 6,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "flat",
+      "roofColor": "#454d58"
+    },
+    {
+      "outline": [
+        [
+          -41.133901,
+          -71.3108307
+        ],
+        [
+          -41.1339136,
+          -71.3107018
+        ],
+        [
+          -41.1337791,
+          -71.3106786
+        ],
+        [
+          -41.1337664,
+          -71.3108075
+        ]
+      ],
+      "top": 10,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 4.5
+    },
+    {
+      "outline": [
+        [
+          -41.1338259,
+          -71.3106072
+        ],
+        [
+          -41.1338398,
+          -71.3104653
+        ],
+        [
+          -41.1338006,
+          -71.3104586
+        ],
+        [
+          -41.1337867,
+          -71.3106005
+        ]
+      ],
+      "top": 6,
+      "wall": "#9b9a85",
+      "windows": "none",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 2
+    }
+  ]
+}
