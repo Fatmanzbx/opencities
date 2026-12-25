@@ -1,0 +1,123 @@
+{
+  "id": "w47808238",
+  "name": "Sofitel Dubai Jumeirah Beach Podium",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/47808238",
+    "https://sofitel.accor.com/en/hotels/6146.html"
+  ],
+  "notes": "Corrects unrecorded OSM height (guessed 50 m) to Sofitel Dubai Jumeirah Beach's elevated 3-story sandstone podium with its signature oceanfront Infini Pool Terrace.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.074954,
+          55.132305
+        ],
+        [
+          25.0753,
+          55.132598
+        ],
+        [
+          25.075633,
+          55.13215
+        ],
+        [
+          25.075437,
+          55.131969
+        ],
+        [
+          25.075318,
+          55.131838
+        ]
+      ],
+      "top": 1.5,
+      "wall": "#e2d4bc",
+      "roofColor": "#d9cab0",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074966,
+          55.132303
+        ],
+        [
+          25.075298,
+          55.132586
+        ],
+        [
+          25.075622,
+          55.132152
+        ],
+        [
+          25.075431,
+          55.131976
+        ],
+        [
+          25.075318,
+          55.131851
+        ]
+      ],
+      "base": 1.5,
+      "top": 12.2,
+      "wall": "#dfd0b6",
+      "roofColor": "#d7c7ac",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.074952,
+          55.132305
+        ],
+        [
+          25.0753,
+          55.1326
+        ],
+        [
+          25.075634,
+          55.13215
+        ],
+        [
+          25.075437,
+          55.131968
+        ],
+        [
+          25.075318,
+          55.131837
+        ]
+      ],
+      "base": 12.2,
+      "top": 13.5,
+      "wall": "#e8dcc6",
+      "roofColor": "#e1d4bd",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.075541,
+          55.132101
+        ],
+        [
+          25.075361,
+          55.132331
+        ],
+        [
+          25.075423,
+          55.132389
+        ],
+        [
+          25.075602,
+          55.132159
+        ]
+      ],
+      "base": 13.4,
+      "top": 13.9,
+      "wall": "#3ea0ba",
+      "roofColor": "#46abc5",
+      "windows": "none"
+    }
+  ]
+}

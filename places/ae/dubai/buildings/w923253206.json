@@ -1,0 +1,66 @@
+{
+  "id": "w923253206",
+  "name": "Acacia A",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 40,
+      "source": "https://www.openstreetmap.org/way/923253206",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/923253206"
+  ],
+  "notes": "Footprint, 40 m height and 9 floors follow OpenStreetMap; warm sand-stone and ribbon-window residential facade is estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.109174,
+          55.244882
+        ],
+        [
+          25.109312,
+          55.24501
+        ],
+        [
+          25.109455,
+          55.244822
+        ],
+        [
+          25.109512,
+          55.244874
+        ],
+        [
+          25.109679,
+          55.244654
+        ],
+        [
+          25.10997,
+          55.244924
+        ],
+        [
+          25.110085,
+          55.244771
+        ],
+        [
+          25.109646,
+          55.244364
+        ],
+        [
+          25.109488,
+          55.244572
+        ],
+        [
+          25.109442,
+          55.244529
+        ]
+      ],
+      "top": 40,
+      "wall": "#dcd4c6",
+      "roofColor": "#ccc6b9",
+      "windows": "bands"
+    }
+  ]
+}

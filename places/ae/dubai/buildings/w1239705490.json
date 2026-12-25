@@ -1,0 +1,221 @@
+{
+  "id": "w1239705490",
+  "name": "The Walk Boutique Pavilion — Bahar",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1239705490",
+    "https://en.wikipedia.org/wiki/The_Walk,_Dubai",
+    "https://commons.wikimedia.org/wiki/File:The_Walk_at_JBR,_Dubai_Marina,_Dubai_(9710295471).jpg",
+    "https://commons.wikimedia.org/wiki/File:The_Walk_at_JBR,_Dubai_Marina,_Dubai_(9710295611).jpg"
+  ],
+  "notes": "Golden-ochre sandstone retail arcade and plaza pavilion on The Walk at JBR with glazed storefronts, cafe awnings, and landscaped roof garden.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.077677,
+          55.134356
+        ],
+        [
+          25.077503,
+          55.13457
+        ],
+        [
+          25.0775,
+          55.134627
+        ],
+        [
+          25.07777,
+          55.134648
+        ],
+        [
+          25.077793,
+          55.13462
+        ],
+        [
+          25.077799,
+          55.134357
+        ]
+      ],
+      "base": 0,
+      "top": 6.6,
+      "wall": "#4c5f6e",
+      "roofColor": "#e4d5b7",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.077674,
+          55.134348
+        ],
+        [
+          25.077496,
+          55.134567
+        ],
+        [
+          25.077492,
+          55.134635
+        ],
+        [
+          25.077773,
+          55.134657
+        ],
+        [
+          25.0778,
+          55.134623
+        ],
+        [
+          25.077807,
+          55.134349
+        ]
+      ],
+      "base": 3,
+      "top": 3.6,
+      "wall": "#9e4b3d",
+      "roofColor": "#9e4b3d",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077673,
+          55.134347
+        ],
+        [
+          25.077495,
+          55.134566
+        ],
+        [
+          25.077491,
+          55.134636
+        ],
+        [
+          25.077774,
+          55.134658
+        ],
+        [
+          25.077801,
+          55.134624
+        ],
+        [
+          25.077808,
+          55.134348
+        ]
+      ],
+      "base": 6.6,
+      "top": 7.6,
+      "wall": "#e2ca98",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077586,
+          55.13445
+        ],
+        [
+          25.077578,
+          55.13446
+        ],
+        [
+          25.077583,
+          55.134464
+        ],
+        [
+          25.077591,
+          55.134455
+        ]
+      ],
+      "base": 0,
+      "top": 6.8,
+      "wall": "#dfc590",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077627,
+          55.134649
+        ],
+        [
+          25.077639,
+          55.13465
+        ],
+        [
+          25.077639,
+          55.134643
+        ],
+        [
+          25.077628,
+          55.134642
+        ]
+      ],
+      "base": 0,
+      "top": 6.8,
+      "wall": "#dfc590",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077807,
+          55.134494
+        ],
+        [
+          25.077807,
+          55.134481
+        ],
+        [
+          25.077801,
+          55.134481
+        ],
+        [
+          25.0778,
+          55.134493
+        ]
+      ],
+      "base": 0,
+      "top": 6.8,
+      "wall": "#dfc590",
+      "roofColor": "#e8d9bc",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077674,
+          55.134419
+        ],
+        [
+          25.077565,
+          55.134553
+        ],
+        [
+          25.077563,
+          55.134593
+        ],
+        [
+          25.077735,
+          55.134606
+        ],
+        [
+          25.07775,
+          55.134587
+        ],
+        [
+          25.077754,
+          55.13442
+        ]
+      ],
+      "base": 7.6,
+      "top": 8,
+      "wall": "#5b8045",
+      "roofColor": "#658a4d",
+      "windows": "none"
+    }
+  ]
+}

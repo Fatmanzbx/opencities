@@ -53,7 +53,7 @@ Two rules come first:
 | `npm run neighbors -- us/camden` | Check that a place lines up with the maps it overlaps |
 | `npm run tiles -- us/philadelphia us/camden` | Cut places into the tiles of the shared map, for the test page at `/shared-map`. Only needed when you work on the shared map |
 | `npm run ready -- us/portland` | Do everything a new or changed place needs before its pull request, and write the description. The site may be running already, or it starts it |
-| `npm run review -- 31` | For maintainers: prepare the review of a pull request. See [docs/reviewing.md](docs/reviewing.md) |
+| `npm run review -- 31` | For maintainers: prepare the review of a pull request, or of every one that only changes buildings with `npm run review -- buildings`. See [docs/reviewing.md](docs/reviewing.md) |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -190,6 +190,8 @@ So a city can have many detailed landmarks and still open quickly. `places/gb/lo
 - Look at it on the site from far away and up close, and after dark.
 - Never use a model traced or copied from Google, Apple or another closed map. The license must be an open one. Keep the project's notice in `DATA-LICENSE.md`.
 
+**A square below the street.** `pits` in `place.json` cuts the map's ground open, so a sunken square or open stairs can be drawn at their real depth. Read "Cut the ground open" in `BUILDING.md` first.
+
 **Other options, and the fields in `models/<id>.json`**
 
 - `building` is the landmark's map id. `replaces` lists any other map ids the model stands in for. Add `"partly": true` (`--partly`) when it covers only one wing, so the rest of the building stays. Check that the wing's old block doesn't show through.
@@ -258,6 +260,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - `--near` and `--mid` are for wide maps. Each takes a spot, like `--at`, and puts one of the two sharper photos there instead of at the center.
 - `--most` draws more buildings in a dense city, up to 44200. `--photo-year` picks an older aerial photo in France, when the newest shows a building site or an event. Both are kept in `place.json`.
 - If the map shows a tower that isn't finished, add `"unfinished": [{ "id": "w123456", "why": "...", "source": "...", "checked": "2026-12-23" }]` to `place.json` and run the same command again. It stays out until someone removes the line.
+- If the map still tags a finished building as under construction, add `"completed": [{ "id": "w123456", "why": "...", "source": "...", "checked": "2026-12-23" }]` to `place.json` and run the same command again. The builder draws it as the kind of building named in its `construction` tag. In `why`, say what the page in `source` says about its progress. Remove the line once the map agrees.
 - The free map service is sometimes busy. Wait a few minutes and run the same command again. Finished downloads are kept, so it continues where it stopped.
 - **For a big city, download the map first.** The free service isn't meant for that much data. Get a `.osm.pbf` file of the area from [BBBike](https://download.bbbike.org/osm/bbbike/) or [Geofabrik](https://download.geofabrik.de/), keep it in `.cache/`, and add `--extract .cache/NewYork.osm.pbf`.
 - Then set `style` in `place.json` to one from `packages/opencities/src/engine/styles.ts`, or add a new style there.

@@ -6,6 +6,8 @@
   "home.contribute": "Contribuir",
   "home.use": "Usar",
   "home.explorers": "pessoas já exploraram o Cidades Abertas",
+  "home.contributors_one": "<b>{count} pessoa</b> contribuiu",
+  "home.contributors_other": "<b>{count} pessoas</b> contribuíram",
   "contribute": "Contribuir com o mapa",
   "use": "Usar no meu projeto",
   "explore": "Explorar outras cidades",

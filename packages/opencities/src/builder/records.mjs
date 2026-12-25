@@ -92,6 +92,8 @@ export const CITIES = [
   },
   // Singapore shares no bare ground heights or building heights that fit this project's license, so tall buildings are taken out of the world's.
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
+  // Dubai's urban coast is nearly flat; inland sand dunes and sea depth otherwise trip terrain mode and blur wide-map streets.
+  { box: [24.95, 55.05, 25.4, 55.55], bare: true, flat: true },
   // Warsaw. The world's heights put a false hill of 13 m under the Palace of Culture. The Old Town stands on the edge of a real 25 m slope, so only towers are taken out, not its four-story houses.
   // The laser heights are the middle of each roof, so `middle` keeps them out of the panel of a church or a pitched roof, whose top is higher.
   {
@@ -127,6 +129,8 @@ export async function cityGround(center, box, say, ways) { return (await cityAt(
 export const groundCredit = (center) => cityAt(center)?.groundSource ?? null;
 /** Whether that ground covers the whole map, so the world's heights are used only beyond it. */
 export const wholeGround = (center) => Boolean(cityAt(center)?.whole);
+/** Whether a coastal plain should stay flat so streets stay sharp instead of blurring across a wide terrain grid. */
+export const isFlat = (center) => Boolean(cityAt(center)?.flat);
 /** Whether tall buildings must be taken out of the world's ground heights here. A number is how tall they must be, in meters, for a city with ordinary houses on a real slope. */
 export const needsBare = (center) => cityAt(center)?.bare ?? false;
 

@@ -1,0 +1,9 @@
+{
+  "id": "w367491792",
+  "name": "Warszawa Centralna",
+  "by": "pablo-mano",
+  "facts": {
+    "height": { "value": 20.9, "source": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/", "checked": "2026-12-25" }
+  },
+  "notes": "Measured from GUGiK's surface model: the roof's edges are at 136.6 m above the sea, and the ground on the east side at 115.7 m. The map's own height, 10.8 m, is only that of the offices under the roof."
+}

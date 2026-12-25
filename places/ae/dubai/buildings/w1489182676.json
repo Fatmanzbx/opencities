@@ -1,0 +1,57 @@
+{
+  "id": "w1489182676",
+  "name": "Creek Vista Heights Tower B",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 215.36,
+      "source": "https://www.skyscrapercenter.com/building/creek-vista-heights-tower-b/49458",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1489182676",
+    "https://www.skyscrapercenter.com/building/creek-vista-heights-tower-b/49458"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 250 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.1792023,
+          55.3018981
+        ],
+        [
+          25.1791529,
+          55.3018535
+        ],
+        [
+          25.1792158,
+          55.301774
+        ],
+        [
+          25.178816,
+          55.301382
+        ],
+        [
+          25.1787127,
+          55.3015011
+        ],
+        [
+          25.1787711,
+          55.3015607
+        ],
+        [
+          25.1787082,
+          55.3016401
+        ],
+        [
+          25.1791125,
+          55.3020172
+        ]
+      ],
+      "top": 215.36,
+      "windows": "auto"
+    }
+  ]
+}
