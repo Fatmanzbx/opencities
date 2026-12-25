@@ -9,6 +9,6 @@
   "files": ["bin", "src"],
   "engines": { "node": ">=22" },
   "scripts": { "test": "node --test tests/*.test.mjs" },
-  "dependencies": { "@photostructure/tz-lookup": "^11.8.0", "laz-perf": "^0.0.7", "lerc": "^4.3.2", "meshoptimizer": "^1.1.1", "sharp": "^0.34.0" },
+  "dependencies": { "@photostructure/tz-lookup": "^11.8.0", "hyparquet": "^1.35.3", "hyparquet-compressors": "^1.1.5", "laz-perf": "^0.0.7", "lerc": "^4.3.2", "meshoptimizer": "^1.1.1", "sharp": "^0.34.0" },
   "peerDependencies": { "three": ">=0.180.0" }
 }

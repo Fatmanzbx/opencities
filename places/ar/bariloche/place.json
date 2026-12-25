@@ -69,32 +69,14 @@
     "guessed": 3062,
     "sections": 106,
     "bridges": 0,
-    "trees": 49483,
-    "mappedTrees": 61
+    "trees": 49192,
+    "mappedTrees": 61,
+    "joined": 52975,
+    "blocks": 28536
   },
   "relief": 446,
   "built": "2026-12-25",
   "added": "2026-12-25",
-  "sources": [
-    {
-      "name": "OpenStreetMap contributors",
-      "license": "ODbL-1.0",
-      "url": "https://www.openstreetmap.org/copyright",
-      "used": "Buildings, streets, water, parks"
-    },
-    {
-      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
-      "license": "Various open licenses",
-      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
-      "used": "Ground heights"
-    },
-    {
-      "name": "Contains modified Copernicus Sentinel data 2026",
-      "license": "Copernicus Sentinel data terms (free, full and open)",
-      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
-      "used": "Aerial photos"
-    }
-  ],
   "view": {
     "at": [
       -41.1335,
@@ -110,5 +92,31 @@
       -71.31005
     ],
     "facing": 165
-  }
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2026",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Aerial photos"
+    }
+  ]
 }
