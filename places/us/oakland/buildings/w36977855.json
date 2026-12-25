@@ -1,0 +1,283 @@
+{
+  "id": "w36977855",
+  "name": "Oakland City Hall",
+  "by": "Grimnoth",
+  "facts": {
+    "height": {
+      "value": 104.5,
+      "source": "https://npgallery.nps.gov/GetAsset/13152d4d-6c33-4e73-92b8-38689f6d285c#page=2",
+      "checked": "2026-12-24"
+    },
+    "year": {
+      "value": "1914",
+      "source": "https://npgallery.nps.gov/GetAsset/13152d4d-6c33-4e73-92b8-38689f6d285c#page=2",
+      "checked": "2026-12-24"
+    },
+    "architect": {
+      "value": "Palmer & Hornbostel",
+      "source": "https://npgallery.nps.gov/GetAsset/13152d4d-6c33-4e73-92b8-38689f6d285c#page=2",
+      "checked": "2026-12-24"
+    },
+    "style": {
+      "value": "Beaux-Arts",
+      "source": "https://npgallery.nps.gov/GetAsset/13152d4d-6c33-4e73-92b8-38689f6d285c#page=2",
+      "checked": "2026-12-24"
+    },
+    "material": {
+      "value": "California granite and glazed terra cotta",
+      "source": "https://npgallery.nps.gov/GetAsset/13152d4d-6c33-4e73-92b8-38689f6d285c#page=2",
+      "checked": "2026-12-24"
+    },
+    "address": {
+      "value": "1 Frank H. Ogawa Plaza",
+      "source": "https://www.oaklandca.gov/Planning-Building/Historic-Preservation/List-of-Designated-Landmarks/Oakland-City-Hall",
+      "checked": "2026-12-24"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/relation/4682064",
+    "https://npgallery.nps.gov/GetAsset/13152d4d-6c33-4e73-92b8-38689f6d285c#page=2",
+    "https://npgallery.nps.gov/GetAsset/13152d4d-6c33-4e73-92b8-38689f6d285c#page=8",
+    "https://www.oaklandca.gov/Planning-Building/Historic-Preservation/List-of-Designated-Landmarks/Oakland-City-Hall"
+  ],
+  "notes": "The National Register nomination gives the base, tower dimensions and sidewalk-to-crown height. The transition, setbacks, octagonal clock stage, cupola profile and colors are approximations from the nomination and city landmark photograph.",
+  "sections": [
+    {
+      "outline": [
+        [
+          37.80562,
+          -122.2726209
+        ],
+        [
+          37.8056138,
+          -122.272605
+        ],
+        [
+          37.8055502,
+          -122.2724431
+        ],
+        [
+          37.8055305,
+          -122.272393
+        ],
+        [
+          37.8054686,
+          -122.2722352
+        ],
+        [
+          37.8054587,
+          -122.2722101
+        ],
+        [
+          37.8053028,
+          -122.2723019
+        ],
+        [
+          37.8051415,
+          -122.2724087
+        ],
+        [
+          37.8049911,
+          -122.2725048
+        ],
+        [
+          37.8051564,
+          -122.2729259
+        ],
+        [
+          37.8053044,
+          -122.2728329
+        ],
+        [
+          37.8053344,
+          -122.2729082
+        ],
+        [
+          37.8055242,
+          -122.2727874
+        ],
+        [
+          37.8054925,
+          -122.2727076
+        ]
+      ],
+      "top": 17.1,
+      "wall": "#c1bdb0",
+      "roofColor": "#a9a49a",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          37.8054577,
+          -122.272618
+        ],
+        [
+          37.8055281,
+          -122.2725821
+        ],
+        [
+          37.8054357,
+          -122.2723342
+        ],
+        [
+          37.8053386,
+          -122.2723932
+        ],
+        [
+          37.8051727,
+          -122.2724902
+        ],
+        [
+          37.8051191,
+          -122.2725222
+        ],
+        [
+          37.8052096,
+          -122.2727655
+        ],
+        [
+          37.805267,
+          -122.2727364
+        ]
+      ],
+      "base": 17.1,
+      "top": 27.1,
+      "wall": "#d0c7b6",
+      "roofColor": "#a5a195",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          37.8054769,
+          -122.2725853
+        ],
+        [
+          37.8052207,
+          -122.2727348
+        ],
+        [
+          37.8051428,
+          -122.2725211
+        ],
+        [
+          37.805399,
+          -122.2723716
+        ]
+      ],
+      "base": 27.1,
+      "top": 66.1,
+      "wall": "#c8c3b5",
+      "roofColor": "#a6a297",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          37.8054308,
+          -122.2725796
+        ],
+        [
+          37.8052472,
+          -122.2726868
+        ],
+        [
+          37.8051889,
+          -122.2725268
+        ],
+        [
+          37.8053725,
+          -122.2724196
+        ]
+      ],
+      "base": 66.1,
+      "top": 76.3,
+      "wall": "#d1c9b8",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          37.8053786,
+          -122.2725926
+        ],
+        [
+          37.8052889,
+          -122.272645
+        ],
+        [
+          37.8052627,
+          -122.2726327
+        ],
+        [
+          37.8052314,
+          -122.272547
+        ],
+        [
+          37.8052411,
+          -122.2725138
+        ],
+        [
+          37.8053308,
+          -122.2724614
+        ],
+        [
+          37.805357,
+          -122.2724737
+        ],
+        [
+          37.8053883,
+          -122.2725594
+        ]
+      ],
+      "base": 76.3,
+      "top": 89.6,
+      "wall": "#cfc8b8",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          37.8053617,
+          -122.2725868
+        ],
+        [
+          37.8052964,
+          -122.2726249
+        ],
+        [
+          37.8052761,
+          -122.2726154
+        ],
+        [
+          37.8052506,
+          -122.2725452
+        ],
+        [
+          37.805258,
+          -122.2725196
+        ],
+        [
+          37.8053233,
+          -122.2724815
+        ],
+        [
+          37.8053436,
+          -122.272491
+        ],
+        [
+          37.8053691,
+          -122.2725612
+        ]
+      ],
+      "base": 89.6,
+      "top": 104.5,
+      "roof": "dome",
+      "roofHeight": 5.7,
+      "wall": "#d8cfbe",
+      "roofColor": "#c3b9a8",
+      "windows": "none"
+    }
+  ]
+}

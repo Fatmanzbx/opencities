@@ -168,8 +168,10 @@ export function stream<T>(options: {
   }
 
   function retry() {
+    if (!failed.size) return false;
     failed.clear();
     reconcile();
+    return true;
   }
 
   function dispose() {

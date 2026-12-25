@@ -9,7 +9,7 @@ export type Shop = { id: string; name: string; kind: string; at: [lat: number, l
 export type ShopFile = { timeZone: string; shops: Shop[] };
 /** What someone reads after choosing a sign. */
 export type ShopCard = Shop & { week: Week | null; now: State | null; /** The day there now, Monday first. */ day: number };
-type Sign = { shop: Shop; x: number; y: number; z: number; /** Points away from the wall. */ nx: number; nz: number; wide: number };
+type Sign = { shop: Shop; wall: Solid; x: number; y: number; z: number; /** Points away from the wall. */ nx: number; nz: number; wide: number };
 
 const TALL = 0.75, SEEN = 95, MARGIN = 0.35, COLS = 4, W = 768, H = 96, CELL = 48;
 const GROUPS: [RegExp, string][] = [
@@ -20,6 +20,7 @@ const GROUPS: [RegExp, string][] = [
 const colorOf = (kind: string) => GROUPS.find(([r]) => r.test(kind))?.[1] ?? "#1f5273";
 /** A shop on another floor has no sign on the street. */
 const onStreet = (s: Shop) => !s.level || s.level.split(";").some((v) => v.trim() === "0");
+const wallCell = (x: number, z: number) => `${Math.floor(x / 12)},${Math.floor(z / 12)}`;
 
 const inside = (ring: THREE.Vector2[], x: number, z: number) => { let is = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if (a.y > -z !== b.y > -z && x < ((b.x - a.x) * (-z - a.y)) / (b.y - a.y) + a.x) is = !is; } return is; };
 /** How far a level ray goes before it meets a wall. */
@@ -63,7 +64,7 @@ export function hang(world: World, roads: Roads, shop: Shop, [px, pz]: readonly 
       for (let step = 0; step < 60; step++) {
         const t = near + (step % 2 ? 1 : -1) * Math.ceil(step / 2) * 0.7;
         if (t < room || t > long - room) continue;
-        const x = a.x + ux * t, z = -a.y + uz * t, s: Sign = { shop, x, y: Math.min(world.ground(x + nx, z + nz) + 4.08, solid.high - 0.5), z, nx, nz, wide };
+        const x = a.x + ux * t, z = -a.y + uz * t, s: Sign = { shop, wall: solid, x, y: Math.min(world.ground(x + nx, z + nz) + 4.08, solid.high - 0.5), z, nx, nz, wide };
         if (!free(s)) continue;
         // A wall on a street beats a closer one on a back courtyard.
         options.push({ s, score: away + Math.abs(t - near) + street * 0.7 + (street > 14 ? 35 : 0) + (solid === close[0].solid ? 0 : 12 + apart) });
@@ -80,7 +81,7 @@ export function hang(world: World, roads: Roads, shop: Shop, [px, pz]: readonly 
     });
     if (far.some((t) => t < 1 || t > 5.5 || Math.abs(t - far[0]) > 0.12)) continue;
     s.x += s.nx * (3 - far[0]); s.z += s.nz * (3 - far[0]);
-    const k = `${cell(s.x)},${cell(s.z)}`, list = taken.get(k);
+    const k = wallCell(s.x, s.z), list = taken.get(k);
     if (list) list.push(s); else taken.set(k, [s]);
     return s;
   }
@@ -105,7 +106,8 @@ const fragment = /* glsl */ `
 export function shopsOf(scene: THREE.Scene, world: World, roads: Roads, file: ShopFile, spot: (at: [number, number]) => readonly [x: number, z: number], uniforms: Record<string, THREE.IUniform>, small: boolean) {
   const slots = small ? 48 : 96, rows = slots / COLS, waiting = new Map<string, Shop[]>(), taken = new Map<string, Sign[]>(), up = new Map<string, Sign[]>(), key = (x: number, z: number) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
   const put = <T>(into: Map<string, T[]>, k: string, v: T) => { const l = into.get(k); if (l) l.push(v); else into.set(k, [v]); };
-  for (const s of file.shops) put(waiting, key(...spot(s.at)), s);
+  const waitForWall = (shop: Shop) => put(waiting, key(...spot(shop.at)), shop);
+  for (const s of file.shops) if (onStreet(s)) waitForWall(s);
   const shown: (Sign | null)[] = Array(slots).fill(null), weeks = new Map<Shop, Week | null>();
   const sheet = new THREE.DataTexture(new Uint8Array(COLS * W * rows * H * 4), COLS * W, rows * H), strip = Object.assign(document.createElement("canvas"), { width: W, height: H }), pen = strip.getContext("2d")!, page = new THREE.CanvasTexture(strip);
   Object.assign(sheet, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 8, needsUpdate: true });
@@ -116,6 +118,28 @@ export function shopsOf(scene: THREE.Scene, world: World, roads: Roads, file: Sh
   mesh.frustumCulled = false; mesh.renderOrder = 12;
   scene.add(mesh);
   let lastX = Infinity, lastZ = 0, wanted: Sign[] = [], todo: Shop[] = [], fresh = false;
+  let lastWalls: Solid[] | undefined, mounted = new Set<Solid>();
+
+  /** Forget signs whose walls have streamed out, including their reserved space on the wall. */
+  const forget = (wall: Set<Solid>) => {
+    for (const [k, signs] of up) {
+      const live = signs.filter((s) => {
+        if (wall.has(s.wall)) return true;
+        waitForWall(s.shop);
+        const place = wallCell(s.x, s.z), others = taken.get(place)!.filter((o) => o !== s);
+        if (others.length) taken.set(place, others); else taken.delete(place);
+        return false;
+      });
+      if (live.length) up.set(k, live); else up.delete(k);
+    }
+    let removed = false;
+    for (const [i, s] of shown.entries()) if (s && !wall.has(s.wall)) {
+      shown[i] = null;
+      at.fill(0, i * 90, (i + 1) * 90);
+      removed = true;
+    }
+    return removed;
+  };
 
   const paint = (renderer: THREE.WebGLRenderer, { shop, wide }: Sign, k: number) => {
     const w = (wide / TALL) * H, room = w - 40, font = (n: number) => (pen.font = `600 ${n}px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif`), long = (t: string) => pen.measureText(t).width;
@@ -141,17 +165,28 @@ export function shopsOf(scene: THREE.Scene, world: World, roads: Roads, file: Sh
 
   return {
     /** Keeps the nearest signs up as someone moves. A little work each frame, so nothing stutters. */
-    follow(renderer: THREE.WebGLRenderer, x: number, z: number) {
+    follow(renderer: THREE.WebGLRenderer, x: number, z: number, solids?: Solid[]) {
+      let wallsChanged = false, removed = false;
+      if (solids && solids !== lastWalls) {
+        lastWalls = solids;
+        const next = new Set(solids);
+        wallsChanged = next.size !== mounted.size || solids.some((s) => !mounted.has(s));
+        if (wallsChanged) { mounted = next; removed = forget(next); }
+      }
       const moved = Math.hypot(x - lastX, z - lastZ) > 6;
-      if (moved) {
+      if (moved || wallsChanged) {
         lastX = x; lastZ = z;
         const n = Math.ceil((SEEN + 30) / CELL), cx = Math.floor(x / CELL), cz = Math.floor(z / CELL), cells: [number, string][] = [];
         for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) if (waiting.has(`${cx + i},${cz + j}`)) cells.push([Math.hypot(i, j), `${cx + i},${cz + j}`]);
         for (const [, k] of cells.sort((a, b) => a[0] - b[0])) { todo.push(...waiting.get(k)!); waiting.delete(k); }
       }
       const until = performance.now() + 2.5;
-      while (todo.length && performance.now() < until) { const shop = todo.shift()!, s = hang(world, roads, shop, spot(shop.at), taken); if (s) { put(up, key(s.x, s.z), s); fresh = true; } }
-      if (moved || (fresh && !todo.length) || (fresh && !wanted.length)) {
+      while (todo.length && performance.now() < until) {
+        const shop = todo.shift()!, s = hang(world, roads, shop, spot(shop.at), taken);
+        if (s) { put(up, key(s.x, s.z), s); fresh = true; }
+        else if (solids) waitForWall(shop);
+      }
+      if (moved || wallsChanged || (fresh && !todo.length) || (fresh && !wanted.length)) {
         fresh = false;
         const near: [number, Sign][] = [], n = Math.ceil(SEEN / CELL), cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
         for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const s of up.get(`${cx + i},${cz + j}`) ?? []) { const d = Math.hypot(s.x - x, s.z - z); if (d < SEEN + 6) near.push([d, s]); }
@@ -166,7 +201,7 @@ export function shopsOf(scene: THREE.Scene, world: World, roads: Roads, file: Sh
         shown[k] = s; changed++;
         paint(renderer, s, k); build(s, k);
       }
-      if (changed) for (const a of Object.values(g.attributes)) (a as THREE.BufferAttribute).needsUpdate = true;
+      if (changed || removed) for (const a of Object.values(g.attributes)) (a as THREE.BufferAttribute).needsUpdate = true;
     },
     /** The shop whose sign a ray meets first, unless a wall is in front of it. */
     under({ origin: o, direction: d }: THREE.Ray, blocked: (far: number) => boolean): ShopCard | null {

@@ -1,6 +1,9 @@
 import { meaning } from "./gesture.ts";
+import { carVertex } from "./shaders.ts";
+import { vehicleFrame, type VehiclePose } from "./vehicle.ts";
 import * as THREE from "three";
 import { buildCity, type SceneData } from "./build.ts";
+import { sceneryPlan } from "./scenery-plan.ts";
 import { demandFor, prepareDemand } from "./demand.ts";
 import { stream, type Mounted } from "./tiles.ts";
 import { bringIn, cut, listed, turnOf, type Rows, type Spot, type Squares } from "./squares.ts";
@@ -9,12 +12,23 @@ import type { Time } from "./light.ts";
 import { pick, shell, type Solid, solidsOf } from "./pick.ts";
 import { drivesLeft } from "./traffic.ts";
 import { STYLES } from "./styles.ts";
-import type { explorer } from "./explore/index.ts";
+import { streetDemand, streetKeys, streetReady, STREET_MARGIN } from "./explore/street-stream.ts";
+import type { explorer, StreetLoading } from "./explore/index.ts";
 import type { ShopFile } from "./explore/shops.ts";
 import type { SmallMap } from "./explore/map.ts";
 import { highestOf } from "./hills.ts";
 
 export type Picked = { type: "building"; id: string; known: number; facts: Facts; edit?: Edits["buildings"][string]; at: [lat: number, lon: number] } | { type: "business"; business: Business } | { type: "sight"; id: string; sight: Sight };
+export type CameraPose = {
+  at: [lat: number, lon: number];
+  /** Degrees clockwise from north. */
+  facing: number;
+  /** Angle above the ground, in radians. */
+  rise: number;
+  distance: number;
+  /** Elevation to look at in meters. If omitted the view follows the ground. */
+  height?: number;
+};
 export type Options = {
   /** Such as "us/chicago". */
   place: string;
@@ -22,6 +36,10 @@ export type Options = {
   base?: string;
   /** Open the original scene in one piece. When omitted, use squares where available. */
   streamBuildings?: boolean;
+  /** Require streamed squares and never download the complete scene as a fallback. */
+  requireSquares?: boolean;
+  /** Open at a particular geographic camera pose. */
+  camera?: CameraPose;
   /** What screen readers call the map. */
   label?: string;
   onPick?: (picked: Picked | null) => void;
@@ -56,6 +74,12 @@ const homeOf = (place: Place) => {
   const [x, y] = place.view?.at ? flatten(place.center)(place.view.at) : [0, 0];
   return { angle: (-(place.view?.facing ?? 0) * Math.PI) / 180, rise: place.view?.rise ?? 0.34, distance: place.view?.distance ?? Math.min(2400, place.reach * 0.55), x: x / 2, z: -y / 2 };
 };
+const viewOf = (place: Place, pose: CameraPose) => {
+  const [lat, lon] = pose.at, center = place.center[1];
+  const turn = ((lon - center + 180) % 360 + 360) % 360 - 180;
+  const [x, y] = flatten(place.center)([lat, center + turn]);
+  return { angle: -pose.facing * Math.PI / 180, rise: pose.rise, distance: pose.distance, x: x / 2, z: -y / 2 };
+};
 /** How wide the camera sees up and down, in degrees. Tall screens get more. */
 const fovFor = (width: number, height: number) => (width < 640 && width / height < 0.8 ? 54 : 38);
 /** Where the camera is over the ground, for choosing which squares come first. */
@@ -87,7 +111,26 @@ function readSquare(rows: Rows) {
   return rows;
 }
 
-async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick, onTileError, streamBuildings }: Options, life: AbortController) {
+/** A landing must see the squares committed or rolled back, rather than an intermediate state. */
+export function landingChecks(resolve: () => void) {
+  let assembling = false;
+  const check = () => { if (!assembling) resolve(); };
+  return {
+    get assembling() { return assembling; },
+    check,
+    async during<T>(assemble: () => Promise<T>, resume: () => void) {
+      assembling = true;
+      try {
+        return await assemble();
+      } finally {
+        assembling = false;
+        try { resume(); } finally { check(); }
+      }
+    },
+  };
+}
+
+async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick, onTileError, streamBuildings, requireSquares, camera: initialPose }: Options, life: AbortController) {
   const gone = () => life.signal.aborted;
   const folder = `${base}/${id}`;
   const get = async <T>(name: string, fallback?: T, request?: RequestInit): Promise<T> => {
@@ -96,8 +139,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     return r.json() as Promise<T>;
   };
   const editsHere = get<Edits>("edits.json", { buildings: {}, businesses: [] });
-  const canonical = (integrity?: string) => get<SceneData>("scene.json", undefined, { integrity });
-  const prefetched = streamBuildings === false ? canonical() : null;
+  const canonical = (integrity?: string) => requireSquares
+    ? Promise.reject(new Error("This viewer requires streamed squares."))
+    : get<SceneData>("scene.json", undefined, { integrity });
+  const prefetched = streamBuildings === false && !requireSquares ? canonical() : null;
   // Whoever closes the map early never waits for these.
   void editsHere.catch(() => {});
   void prefetched?.catch(() => {});
@@ -105,13 +150,14 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const sightsHere = place.kind === "park" ? get<{ sights: Record<string, Sight> }>("sights.json", { sights: {} }).catch(() => ({ sights: {} })) : { sights: {} };
   const available = streamBuildings === false ? undefined : place.squares;
   const plan = available?.stream && !validPlan(available) ? undefined : available, within = `squares/${plan?.made}`;
+  if (requireSquares && !plan?.stream) throw new Error(`${id} does not have a streamed map.`);
   const facts: Record<string, Facts> = {};
   let factsAsked: Promise<void> | null = null, factsHere = false;
   /** What the map says about each building. Nothing on the screen needs it, so it comes after the first view. */
   const factsLoaded = () => (factsAsked ??= get<Record<string, Facts>>("facts.json", {}).then((f) => { Object.assign(facts, f); }, () => {}).then(() => { factsHere = true; }));
   // The files of the first view are asked for along with the streets and the ground, not after them.
   const early = new Map<string, Promise<Rows>>();
-  if (plan && !plan.stream) for (const { key } of plan.spots.filter((s) => turnOf(s, eyeOf(homeOf(place), Math.max(1, el.clientWidth), Math.max(1, el.clientHeight))) < 0)) { const file = get<Rows>(`${within}/${key}.json`); file.catch(() => {}); early.set(key, file); }
+  if (plan && !plan.stream) for (const { key } of plan.spots.filter((s) => turnOf(s, eyeOf(initialPose ? viewOf(place, initialPose) : homeOf(place), Math.max(1, el.clientWidth), Math.max(1, el.clientHeight))) < 0)) { const file = get<Rows>(`${within}/${key}.json`); file.catch(() => {}); early.set(key, file); }
   let local: Promise<ReturnType<typeof cut>> | null = null;
   /** The whole map in one file, cut here when squares are unavailable. */
   const fromWhole = async (streaming = false) => {
@@ -135,7 +181,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const data = plan ? await get<SceneData>(`${within}/base.json`, undefined, plan.stream ? { integrity: plan.baseIntegrity } : undefined).then((data) => {
     if (plan.stream && (!data || data.reach !== place.reach || !["buildings", "stadiums", "roads", "green", "water", "land", "piers", "islands"].every((k) => Array.isArray(data[k as keyof SceneData])))) throw new Error("This map's base is invalid.");
     return data;
-  }).catch(useLocal) : await useLocal(), edits = await editsHere;
+  }).catch((error) => {
+    if (requireSquares) throw error;
+    return useLocal();
+  }) : await useLocal(), edits = await editsHere;
   life.signal.throwIfAborted();
   const parkSights: Record<string, Sight> = (await sightsHere).sights;
   /** Lets the page answer before the next piece of work. */
@@ -154,6 +203,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const credit = document.createElement("div");
   // The map licenses require this credit wherever the city is shown.
   credit.style.cssText = "position:absolute;right:0;bottom:0;padding:3px 8px;background:rgba(10,10,10,.6);color:#fff;font:500 11px/1.5 system-ui,sans-serif;border-top-left-radius:6px";
+  if (requireSquares) credit.style.pointerEvents = "auto";
   for (const [i, [text, url]] of [["OpenCities", "https://opencities.dev"], ...place.sources.filter((s) => !/public domain/i.test(s.license)).map((s) => [`© ${s.name}`, s.url])].entries()) {
     const a = document.createElement("a");
     Object.assign(a, { textContent: text, href: url, target: "_blank", rel: "noopener" });
@@ -171,19 +221,33 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     box.remove();
     throw new Error("This browser can't show 3D. Try turning on hardware acceleration.");
   }
+  let creatingVehicle = false, rendererClosing = false;
+  const disposeRenderer = () => {
+    box.remove();
+    // The car builds a reflection map with this renderer. Let an in-flight local decode finish first.
+    if (creatingVehicle) { rendererClosing = true; return; }
+    renderer.dispose();
+    if (requireSquares && !renderer.getContext().isContextLost()) renderer.forceContextLoss();
+  };
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   THREE.ColorManagement.enabled = false;
   await breath();
-  if (gone()) { renderer.dispose(); box.remove(); life.signal.throwIfAborted(); }
+  if (gone()) { disposeRenderer(); life.signal.throwIfAborted(); }
   const from = (a: [number, number]): [number, number] => { const [x, y] = flatten(place.center)(a); return [x / 2, y / 2]; }, { near, mid } = place.photoSpots ?? {};
   const taken = { ...(near && { near: from(near) }), ...(mid && { mid: from(mid) }) }, looked = [near, mid, place.view?.at, place.walk?.at].flatMap((a) => (a ? [from(a)] : [])).map(([x, y]): [number, number] => [x, -y]);
-  const extras = { base: folder, photos: place.photos, spots: taken, ...(place.photoSpots && looked.length && { focus: looked }), left: drivesLeft(place.id), first: Boolean(plan), stream: streaming };
+  const extras = { base: folder, photos: place.photos, spots: taken, ...(place.photoSpots && looked.length && { focus: looked }), left: drivesLeft(place.id), first: Boolean(plan), stream: streaming, scenery: streaming ? sceneryPlan(plan?.scenery, Boolean(place.photos)) : undefined };
   const city = await buildCity(data, STYLES[place.style] ?? STYLES.city, extras, breath).catch((error) => {
-    renderer.dispose(); box.remove(); throw error;
+    disposeRenderer(); throw error;
   });
-  if (gone()) { city.dispose(); renderer.dispose(); box.remove(); life.signal.throwIfAborted(); }
-  type Held = { rows: Rows; mounted: Mounted; solids?: Solid[] };
+  if (gone()) { city.dispose(); disposeRenderer(); life.signal.throwIfAborted(); }
+  type Held = { rows: Rows; mounted: Mounted; solids?: Solid[]; walls?: Solid[] };
   const held = new Map<string, Held>();
+  let heldVersion = 0, mapVersion = -1, mapSolids: Solid[] = [];
+  const residentWalls = (square: Held) => (square.walls ??= solidIn(square.rows, true));
+  const mapWalls = () => {
+    if (heldVersion !== mapVersion) { mapVersion = heldVersion; mapSolids = Array.from(held.values()).flatMap(residentWalls); }
+    return mapSolids;
+  };
   const flat = flatten(place.center), here: Rows[] = [], solidIn = (rows: Rows, all = false) => solidsOf({ ...data, ...listed(rows) }, city.ground, all);
   const known: Solid[] = [];
   let counted = 0, every: Solid[] | null = null;
@@ -192,12 +256,16 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     while (counted < here.length) known.push(...solidIn(here[counted++]));
     return streaming ? Array.from(held.values()).flatMap((square) => (square.solids ??= solidIn(square.rows))) : known;
   };
-  /** Everything people can bump into, once the whole map is here. */
-  const walls = () => (every ??= streaming ? Array.from(held.values()).flatMap(({ rows }) => solidIn(rows, true)) : here.flatMap((rows) => solidIn(rows, true)));
+  /** Street taps need unnamed walls too. Only a whole map can keep the same walls forever. */
+  const walls = streaming ? mapWalls : () => (every ??= here.flatMap((rows) => solidIn(rows, true)));
+  type VehicleFrame = ReturnType<typeof vehicleFrame>;
+  let vehicle: { frame: VehicleFrame | null; remove: () => void } | null = null, loadingVehicle = false;
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
   const up = place.view?.lookUp ?? 40, park = place.kind === "park", clear = city.clear ?? CLEAR;
   const home = homeOf(place);
-  const goal = { ...home }, cam = { ...home };
+  const startAt = initialPose ? viewOf(place, initialPose) : home;
+  const goal = { ...startAt }, cam = { ...startAt };
+  let focusHeight = initialPose?.height;
 
   // The chosen building, and tags for businesses.
   const glow = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: "#f5c044", transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }));
@@ -279,6 +347,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       return;
     }
     if (b && !named && buildingStream && !solids().some((s) => s.id === b)) {
+      if (person || enteringStreet || vehicle) return;
       const request = ++selectRequest;
       void complete().then(() => {
         if (selectRequest === request && wanted === b) select(b, fly);
@@ -347,8 +416,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.fov = person ? (camera.aspect < 0.8 ? 68 : 55) : fovFor(width, height);
-    if (person) camera.clearViewOffset(); else camera.setViewOffset(width, height, 0, -height * 0.1, width, height);
+    camera.fov = person || vehicle?.frame ? (camera.aspect < 0.8 ? 68 : 55) : fovFor(width, height);
+    if (person || vehicle?.frame) camera.clearViewOffset(); else camera.setViewOffset(width, height, 0, -height * 0.1, width, height);
     city.scale.value = (height * ratio) / (2 * Math.tan((camera.fov * Math.PI) / 360));
   };
   /** The ground's height around a spot, averaged so the view glides over hills instead of bouncing. */
@@ -356,7 +425,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const aim = () => {
     // Between mountains, someone who comes close looks at the spot itself, not at the peaks above it or the slope behind.
     const near = park ? Math.min(1, cam.distance / home.distance) : 1;
-    look.set(cam.x, up * near + level(cam.x, cam.z, near), cam.z);
+    look.set(cam.x, focusHeight ?? up * near + level(cam.x, cam.z, near), cam.z);
     const across = Math.cos(cam.rise) * cam.distance;
     camera.position.set(cam.x + Math.sin(cam.angle) * across, look.y + Math.sin(cam.rise) * cam.distance, cam.z + Math.cos(cam.angle) * across);
     // Never inside a hill.
@@ -365,6 +434,31 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     camera.updateProjectionMatrix();
     camera.lookAt(look);
     camera.updateMatrixWorld();
+  };
+  const chase = (ride: VehicleFrame) => {
+    camera.position.set(...ride.eye);
+    camera.near = 0.3;
+    camera.updateProjectionMatrix();
+    camera.lookAt(look.set(...ride.look));
+    camera.updateMatrixWorld();
+    city.far.value = park ? clear : 3200;
+    city.follow(camera.position, look, 60);
+  };
+  // Other traffic still moves. Only move instances out of the shot if they overlap the coupe.
+  let traffic: THREE.InstancedMesh | undefined;
+  const trafficMatrix = new THREE.Matrix4();
+  const clearVehicle = (ride: VehicleFrame) => {
+    if (!traffic) return;
+    let changed = false;
+    for (let i = 0; i < traffic.count; i++) {
+      traffic.getMatrixAt(i, trafficMatrix);
+      const elements = trafficMatrix.elements;
+      if (Math.abs(elements[13] - ride.y) >= 4 || Math.hypot(elements[12] - ride.x, elements[14] - ride.z) >= 9) continue;
+      elements[13] = -10_000;
+      traffic.setMatrixAt(i, trafficMatrix);
+      changed = true;
+    }
+    if (changed) traffic.instanceMatrix.needsUpdate = true;
   };
   const placeTags = () => {
     let named = 0;
@@ -416,9 +510,17 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     const dt = Math.max(0, Math.min(0.05, (now - before) / 1000 || 0)), follow = still ? 1 : Math.min(1, dt * 9);
     before = now;
     for (const k of ["angle", "rise", "distance", "x", "z"] as const) cam[k] += (goal[k] - cam[k]) * follow;
-    if (person) { look.copy(person.step(dt, camera)); city.far.value = park ? clear : 3200; city.follow(camera.position, look, 60); }
+    if (person) {
+      look.copy(person.step(dt, camera));
+      city.far.value = park ? clear : 3200;
+      city.follow(camera.position, look, 60);
+      // Move the scenery focus before releasing the landing's pinned trees.
+      if (releaseLanding) cancelLanding();
+    }
+    else if (vehicle?.frame) chase(vehicle.frame);
     else { aim(); city.far.value = Math.max(hazeAt(cam.distance), park ? clear : 0); city.follow(camera.position, look, cam.distance); }
     updateDemand();
+    checkLanding();
     if (changedSquares) {
       changedSquares = false;
       if (edits.businesses.length) nameBusinesses();
@@ -426,6 +528,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (shadeAfter && performance.now() >= shadeAfter) shade();
     city.settle(still ? 1 : Math.min(1, dt * 2.6));
     city.update(still ? 0 : dt);
+    if (vehicle?.frame) clearVehicle(vehicle.frame);
     // The highlight fades to an outline, so the building's own colors show.
     glow.material.opacity = still ? 0 : 0.42 * Math.max(0, Math.min(1, 2.2 - (now - chosenAt) / 900));
     edge.material.opacity = still ? 0.6 : Math.max(0.3, Math.min(1, 3 - (now - chosenAt) / 1200));
@@ -443,7 +546,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const nextFocus = new THREE.Vector3();
   type Controller = ReturnType<typeof stream<Rows>>;
   let buildingStream: Controller | null = null, finishingStream: Controller | null = null;
-  let assembling = false, whole = false, completing: Promise<void> | null = null, settled = () => {};
+  let whole = false, completing: Promise<void> | null = null, settled = () => {};
+  const assembly = landingChecks(() => resolveLanding());
+  const checkLanding = assembly.check;
   let selectionFailed: string | null = null, selectRequest = 0, tileError = false, reportQueued = false, changedSquares = false;
   let shadeAfter = 0, shadeBy = 0, shadeTimer: ReturnType<typeof setTimeout> | undefined;
   const shade = () => {
@@ -459,7 +564,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   };
   const squaresChanged = () => {
     changedSquares = true;
-    if (!opened || gone() || assembling) return;
+    if (!opened || gone() || assembly.assembling) return;
     const now = performance.now();
     shadeBy ||= now + 350;
     shadeAfter = Math.min(now + 125, shadeBy);
@@ -472,18 +577,83 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     reportQueued = true;
     queueMicrotask(() => {
       reportQueued = false;
-      const failed = Boolean(selectionFailed || buildingStream?.status().failed.length);
+      const failed = Boolean(selectionFailed || streetFailed || buildingStream?.status().failed.length || city.sceneryStatus().failed.length);
       if (!gone() && failed !== tileError) { tileError = failed; onTileError(failed); }
     });
   };
+  type Landing = { x: number; z: number; finish: ((ready: boolean) => void) | null };
+  let landing: Landing | null = null, streetFailed = false, enteringStreet = false, entering = 0;
+  let retryStreet: (() => void) | null = null, checking = false, releaseLanding = false;
+  let collisionSquares: Held[] = [], collisionSolids: Solid[] = [];
+  const streetSolids = (x: number, z: number) => {
+    if (whole) return mapWalls();
+    const squares = streetKeys(demand, { x, z }, STREET_MARGIN).flatMap(({ key }) => { const live = held.get(key); return live ? [live] : []; });
+    if (squares.length !== collisionSquares.length || squares.some((s, i) => s !== collisionSquares[i])) {
+      collisionSquares = squares;
+      collisionSolids = squares.flatMap(residentWalls);
+    }
+    return collisionSolids;
+  };
+  const hasSquare = (key: string) => held.has(key);
+  const safety = (x: number, z: number) => {
+    const trees = city.treesReady(x, z);
+    return streetReady(demand, { x, z }, hasSquare) && trees;
+  };
+  const cancelLanding = () => {
+    const pending = landing;
+    landing = null;
+    releaseLanding = false;
+    pending?.finish?.(false);
+    city.cancelTreesPrep();
+  };
+  const resolveLanding = () => {
+    if (!landing?.finish || checking || gone()) return;
+    checking = true;
+    try {
+      const target = landing, { x, z } = target;
+      if (safety(x, z)) {
+        const finish = target.finish;
+        target.finish = null;
+        finish?.(true);
+      } else {
+        const keys = streetKeys(demand, target).map((s) => s.key), status = buildingStream?.status();
+        const blocked = status?.failed.some((key) => keys.includes(key))
+          || (status && !status.pending.length && keys.some((key) => !held.has(key)));
+        const treesFailed = city.treesFailed(x, z);
+        if (blocked || treesFailed) { streetFailed = true; cancelLanding(); reportError(); }
+      }
+    } finally { checking = false; }
+  };
+  const streetLoading: StreetLoading = {
+    prepare(x, z) {
+      cancelLanding();
+      streetFailed = false;
+      reportError();
+      return new Promise<boolean>((finish) => {
+        landing = { x, z, finish };
+        updateDemand();
+        checkLanding();
+        wake();
+      });
+    },
+    ready: (x, z) => !landing && safety(x, z),
+    solids: streetSolids,
+    placed() { releaseLanding = true; },
+  };
   const updateDemand = () => {
-    if (!buildingStream || assembling) return;
-    nextFocus.set(goal.x, look.y, goal.z);
+    if (!buildingStream || assembly.assembling) return;
+    const ride = vehicle?.frame;
+    if (ride) nextFocus.copy(look);
+    else nextFocus.set(goal.x, look.y, goal.z);
     const { ranked, warm } = demandFor(demand, camera, look, nextFocus, city.far.value * 1.25);
-    buildingStream.update(ranked, warm);
+    if (!person && !landing && !ride) { buildingStream.update(ranked, warm); return; }
+    const who = ride ?? (person && { x: person.at.x, z: person.at.z, facing: person.facing() });
+    const near = streetDemand(demand, who, landing);
+    const always = new Set(near.map((s) => s.key));
+    buildingStream.update([...near, ...ranked.filter((s) => !always.has(s.key))], warm);
   };
   const loadSquare = async (key: string, signal: AbortSignal, last: boolean) => {
-    if (last) {
+    if (last && !requireSquares) {
       const rows = (await spareSquares()).rows.get(key);
       if (!rows) throw new Error(`${key} is missing.`);
       return rows;
@@ -494,12 +664,14 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const mountSquare = (key: string, rows: Rows) => {
     const mounted = city.mountSquare(squareByKey.get(key)!, rows, opened && !still);
     held.set(key, { rows, mounted });
+    heldVersion++;
     closeUp(rows);
     squaresChanged();
     return { bytes: mounted.bytes, dispose() {
       // Completed squares now belong to the whole map, instead of either loader.
       if (whole) return;
       held.delete(key);
+      heldVersion++;
       dropCloseUp(rows);
       mounted.dispose();
       squaresChanged();
@@ -512,14 +684,13 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (gone()) finish();
     else { life.signal.addEventListener("abort", finish, { once: true }); settled(); }
   });
-  const change = () => { settled(); reportError(); wake(); };
+  const change = () => { settled(); checkLanding(); reportError(); wake(); };
 
-  /** Keep the loaded squares and fetch only what is missing. Walking starts after every square is here. */
+  /** Keep the loaded squares and fetch only what is missing. This is for explicit completion and distant building links. */
   const complete = (): Promise<void> => {
     if (gone()) return Promise.reject(life.signal.reason);
     if (!buildingStream) return coming?.whole.then(() => {}) ?? Promise.resolve();
-    return (completing ??= (async () => {
-      assembling = true;
+    return (completing ??= assembly.during(async () => {
       const current = buildingStream!;
       current.update(current.status().active.map((key) => ({ key, bytes: held.get(key)!.mounted.bytes })), []);
       const missing = spots!.filter((spot) => !held.has(spot.key)).map(({ key, bytes }) => ({ key, bytes: bytes ?? 6_000_000 }));
@@ -532,6 +703,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         life.signal.throwIfAborted();
         const failed = loader.status().failed;
         if (failed.length) {
+          if (requireSquares) throw new Error("Some map squares could not be loaded.");
           const { rows } = await spareSquares();
           for (const key of failed) {
             life.signal.throwIfAborted();
@@ -553,12 +725,15 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       } finally {
         finishingStream = null;
         loader.dispose();
-        assembling = false;
-        if (!whole) squaresChanged();
-        reportError();
-        wake();
       }
-    })().finally(() => { completing = null; }));
+    }, () => {
+      if (!whole) {
+        squaresChanged();
+        updateDemand();
+      }
+      reportError();
+      wake();
+    }).finally(() => { completing = null; }));
   };
 
   const fingers = new Map<number, [number, number]>();
@@ -574,7 +749,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   /** A finger that stays down after a tilt doesn't drag the map. */
   const lift = (e: PointerEvent) => { fingers.delete(e.pointerId); began = [...fingers.values()]; if (!fingers.size || doing !== "tilt") doing = null; };
   const on = {
-    pointerdown: (e: PointerEvent) => { if (!fingers.size) walked = 0; else walked = 99; fingers.set(e.pointerId, [e.clientX, e.clientY]); began = [...fingers.values()]; doing = null; view.setPointerCapture(e.pointerId); view.style.cursor = "grabbing"; },
+    pointerdown: (e: PointerEvent) => { if (vehicle?.frame) return; if (!fingers.size) walked = 0; else walked = 99; fingers.set(e.pointerId, [e.clientX, e.clientY]); began = [...fingers.values()]; doing = null; view.setPointerCapture(e.pointerId); view.style.cursor = "grabbing"; },
     pointermove: (e: PointerEvent) => {
       const was = fingers.get(e.pointerId);
       if (!was) { if (e.pointerType === "mouse") view.style.cursor = nameUnder(e, 2) ? "pointer" : "grab"; return; }
@@ -606,6 +781,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     },
     pointerup: (e: PointerEvent) => {
       lift(e);
+      if (vehicle?.frame) return;
       view.style.cursor = "grab";
       // A drag never counts as a tap.
       if (walked > 8 || fingers.size || e.button) return;
@@ -618,6 +794,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     pointercancel: (e: PointerEvent) => lift(e),
     contextmenu: (e: Event) => e.preventDefault(),
     keydown: (e: KeyboardEvent) => {
+      if (vehicle?.frame) return;
       const does: Record<string, () => void> = {
         ArrowLeft: () => (e.shiftKey ? turnBy(-25, 0) : slide(60, 0)), ArrowRight: () => (e.shiftKey ? turnBy(25, 0) : slide(-60, 0)),
         ArrowUp: () => (e.shiftKey ? turnBy(0, 16) : slide(0, 60)), ArrowDown: () => (e.shiftKey ? turnBy(0, -16) : slide(0, -60)),
@@ -630,7 +807,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     },
   };
   for (const [name, f] of Object.entries(on)) view.addEventListener(name, f as EventListener);
-  view.addEventListener("wheel", (e) => { e.preventDefault(); goal.distance *= Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.0035)); nudge(); }, { passive: false });
+  view.addEventListener("wheel", (e) => { e.preventDefault(); if (vehicle?.frame) return; goal.distance *= Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.0035)); nudge(); }, { passive: false });
   const sizes = new ResizeObserver(() => { resize(); wake(); });
   sizes.observe(box);
   const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); else { cancelAnimationFrame(frame); frame = 0; } });
@@ -640,6 +817,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const dispose = () => {
     if (disposed) return;
     disposed = true;
+    entering++;
+    cancelLanding();
     buildingStream?.dispose();
     finishingStream?.dispose();
     clearTimeout(shadeTimer);
@@ -647,6 +826,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     held.clear();
     coming?.stop();
     person?.leave();
+    vehicle?.remove();
     cancelAnimationFrame(frame);
     sizes.disconnect();
     watch.disconnect();
@@ -658,8 +838,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     edge.material.dispose();
     close?.dispose();
     city.dispose();
-    renderer.dispose();
-    box.remove();
+    disposeRenderer();
   };
   try {
     if (streaming) {
@@ -702,7 +881,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     }
     life.signal.throwIfAborted();
     view.addEventListener("webglcontextrestored", () => { city.restore(renderer, wake); wake(); });
-    await city.load(renderer, wake, breath);
+    await city.load(renderer, () => { reportError(); wake(); }, breath);
     await breath();
     life.signal.throwIfAborted();
   } catch (error) {
@@ -715,18 +894,47 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   void factsLoaded();
   wake();
   view.style.opacity = "1";
+  if (streaming) window.addEventListener("online", () => {
+    // A failed key can be outside current demand but still blocked on the next visit.
+    const buildingsRetried = buildingStream?.retry();
+    const sceneryRetried = city.retryScenery();
+    if (!buildingsRetried && !sceneryRetried) return;
+    reportError();
+    wake();
+  }, { signal: life.signal });
 
   return {
     place, facts, edits, sights: parkSights,
-    /** Settles when every part of the map is here, not only what is in view. */
+    /** Load all building squares. Scenery still follows the camera. */
     complete,
     /** Which streamed squares are mounted, waiting, or need a retry. */
     tileStatus: () => buildingStream?.status() ?? null,
-    retryTiles() { buildingStream?.retry(); if (selectionFailed) select(selectionFailed, true); },
+    /** Trees and aerial tiles currently held by the camera. */
+    sceneryStatus: () => extras.scenery ? city.sceneryStatus() : null,
+    terrainStatus: city.terrainStatus,
+    retryTiles() {
+      streetFailed = false;
+      buildingStream?.retry();
+      city.retryScenery();
+      if (selectionFailed) select(selectionFailed, true);
+      retryStreet?.();
+      reportError();
+      wake();
+    },
     zoom(by: number) { goal.distance *= by; nudge(); },
     turn() { goal.angle += Math.PI / 4; nudge(); },
     tilt() { goal.rise = goal.rise > 0.9 ? home.rise : goal.rise > 0.5 ? 1.3 : 0.7; nudge(); },
-    reset() { Object.assign(goal, home, { angle: home.angle + Math.round((goal.angle - home.angle) / (2 * Math.PI)) * 2 * Math.PI }); nudge(); },
+    reset() { focusHeight = undefined; Object.assign(goal, home, { angle: home.angle + Math.round((goal.angle - home.angle) / (2 * Math.PI)) * 2 * Math.PI }); nudge(); },
+    /** Positions the map camera immediately, so other views can follow the same pose. */
+    setCamera(pose: CameraPose) {
+      if (person || vehicle?.frame || gone()) return;
+      const next = viewOf(place, pose);
+      focusHeight = pose.height;
+      Object.assign(goal, next);
+      Object.assign(cam, next);
+      aim();
+      wake();
+    },
     /** Moves the view to a latitude and longitude, from this many meters away. */
     goTo(at: [lat: number, lon: number], distance = 800) { const [x, y] = flat(at); Object.assign(goal, { x: x / 2, z: -y / 2, distance }); nudge(); },
     /** Highlights a building, or a peak or waterfall with a page, by its map id and moves to it. */
@@ -739,7 +947,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       const caster = new THREE.Raycaster();
       caster.setFromCamera(new THREE.Vector2(x, y), camera);
       // Buildings without a map id have nothing to tell, but they still stand in front of others.
-      const hit = pick(caster.ray, [...solids(), ...walls()], city.ground);
+      const hit = pick(caster.ray, [...solids(), ...(streaming ? mapWalls() : walls())], city.ground);
       select(hit?.id || null);
     },
     /** Tints every building by how much is known about it. */
@@ -747,37 +955,136 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     /** Moves the sun, or brings out the moon and the city's lights. Places open in the afternoon. */
     time(t: Time) { city.setTime(t); wake(); },
     weather(w: "rain" | "snow" | null) { city.setWeather(w); wake(); },
+    /** Draw an externally simulated vehicle. The caller supplies every position and decides when to move. */
+    async attachVehicle(url: string, mountRoad: (scene: THREE.Scene, center: [number, number]) => () => void) {
+      if (gone() || vehicle || loadingVehicle || person || enteringStreet) throw new Error("A street view is already in use.");
+      loadingVehicle = true;
+      let assetURL: string | undefined, car: import("./explore/car.ts").Car | undefined, unmountRoad: (() => void) | undefined;
+      try {
+        const signal = AbortSignal.any([life.signal, AbortSignal.timeout(20_000)]);
+        const [{ loadCar }, asset] = await Promise.all([import("./explore/car.ts"), fetch(url, { signal }).then(async (response) => {
+          if (!response.ok) throw new Error(`${url} could not be loaded (${response.status})`);
+          return response.blob();
+        })]);
+        life.signal.throwIfAborted();
+        assetURL = URL.createObjectURL(asset);
+        creatingVehicle = true;
+        car = await loadCar(assetURL, renderer, city.light, "#dc381f");
+        life.signal.throwIfAborted();
+        const coupe = car;
+        unmountRoad = mountRoad(city.scene, [...place.center]);
+        life.signal.throwIfAborted();
+        const state = {
+          frame: null as VehicleFrame | null,
+          remove() {
+            if (vehicle !== state) return;
+            vehicle = null;
+            try { unmountRoad?.(); } finally {
+              coupe.dispose();
+              if (!gone()) {
+                city.cancelTreesPrep();
+                city.close(false);
+                if (state.frame) {
+                  Object.assign(goal, { x: state.frame.x, z: state.frame.z });
+                  limit();
+                  Object.assign(cam, goal);
+                }
+                resize();
+                wake();
+              }
+            }
+          },
+        };
+        traffic = city.scene.children.find((child): child is THREE.InstancedMesh =>
+          child instanceof THREE.InstancedMesh && child.material instanceof THREE.ShaderMaterial && child.material.vertexShader === carVertex);
+        coupe.group.visible = coupe.jets.visible = false;
+        city.scene.add(coupe.group, coupe.jets);
+        vehicle = state;
+        return {
+          pose(pose: VehiclePose) {
+            if (vehicle !== state || gone()) return;
+            const first = !state.frame, ride = vehicleFrame(place.center, pose);
+            state.frame = ride;
+            if (first) {
+              city.close(true);
+              coupe.group.visible = coupe.jets.visible = true;
+              resize();
+            }
+            coupe.pose(pose.dt, { x: ride.x, y: ride.y, z: ride.z, heading: ride.heading, slope: ride.slope, speed: pose.speed, wheel: pose.wheel, high: 0, air: false, hovering: false, boost: false, rising: 0 });
+            chase(ride);
+            updateDemand();
+            wake();
+          },
+          ready() {
+            const ride = state.frame;
+            return Boolean(ride && vehicle === state && !gone() && !assembly.assembling && !coming?.busy()
+              && Math.max(Math.abs(ride.x), Math.abs(ride.z)) <= place.reach && safety(ride.x, ride.z));
+          },
+          remove: state.remove,
+        };
+      } catch (error) {
+        try { unmountRoad?.(); } finally { car?.dispose(); }
+        throw error;
+      } finally {
+        if (assetURL !== undefined) URL.revokeObjectURL(assetURL);
+        creatingVehicle = loadingVehicle = false;
+        if (rendererClosing) disposeRenderer();
+      }
+    },
     /** Puts a person in the city, on the street nearest to a spot, to the place's own starting spot, or to the middle of the view if someone has moved it. Facing is a compass direction in degrees. */
     async explore(folder: string, avatar: string, at?: [lat: number, lon: number], facing = 0) {
-      const [{ explorer }] = await Promise.all([import("./explore/index.ts"), complete()]), own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
-      if (gone()) return null;
-      select(null);
-      const next = await explorer({ city, renderer, solids: walls(), decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
-      // The map was closed while the person loaded.
-      if (gone()) { next.leave(); return null; }
-      person?.leave();
-      person = next;
-      city.close(true);
-      resize(); wake();
-      return person;
+      if (person || enteringStreet || vehicle || loadingVehicle || gone()) return null;
+      const request = ++entering, cancelled = () => gone() || entering !== request;
+      enteringStreet = true;
+      try {
+        const [{ explorer }] = await Promise.all([import("./explore/index.ts"), streaming ? undefined : complete()]);
+        if (cancelled()) return null;
+        const own = !at && place.walk && Math.hypot(goal.x - home.x, goal.z - home.z) < 1 ? place.walk : null, start = at ?? own?.at, spot = start && flat(start), way = own?.facing ?? facing;
+        select(null);
+        const next = await explorer({ city, renderer, solids: streaming ? [] : walls(), street: streaming ? streetLoading : undefined, cancelled, decks: data.decks ?? [], green: data.green, roads: data.roads, reach: place.reach, highest: highestOf(data.hills), left: drivesLeft(place.id), shops: (shops ??= get<ShopFile | null>("street.json", null).catch(() => null)), spot: (a) => { const [x, y] = flat(a); return [x / 2, -y / 2]; } }, folder, avatar, spot ? { x: spot[0] / 2, z: -spot[1] / 2, facing: (-way * Math.PI) / 180, exact: Boolean(own), rise: own?.rise } : { x: goal.x, z: goal.z, facing: goal.angle });
+        if (cancelled()) { next?.leave(); return null; }
+        if (!next) return null;
+        person = next;
+        city.close(true);
+        resize(); wake();
+        return person;
+      } finally {
+        if (entering === request) enteringStreet = false;
+      }
     },
     /** Draws a small map of the same city on a canvas while someone walks. A click on it takes them there. */
     async map(canvas: HTMLCanvasElement, onGo?: () => void): Promise<SmallMap | null> {
       const { smallMap } = await import("./explore/map.ts"), who = person;
       if (!who || gone()) return null;
-      return smallMap(canvas, data, walls(), (b) => ({ name: edits.buildings[b]?.name ?? facts[b]?.name, known: Boolean(facts[b]?.wikidata) }), place.reach, {
+      return smallMap(canvas, data, streaming ? walls : walls(), (b) => ({ name: edits.buildings[b]?.name ?? facts[b]?.name, known: Boolean(facts[b]?.wikidata) }), place.reach, {
         at: who.at, facing: who.facing,
         go(x, z) {
-          who.go(x, z);
-          // A short fade, so the new street doesn't jump into view.
-          if (!still) view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
-          onGo?.();
+          const go = () => {
+            if (person !== who || gone()) return;
+            retryStreet = null;
+            void who.go(x, z).then((arrived) => {
+              if (person !== who || gone()) return;
+              if (!arrived) { if (streetFailed) retryStreet = go; return; }
+              // A short fade, so the new street doesn't jump into view.
+              if (!still) view.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
+              onGo?.();
+            });
+          };
+          go();
         },
       });
     },
     /** Goes back to the map, above where the person was. */
     leave() {
-      if (!person) return;
+      entering++;
+      enteringStreet = false;
+      retryStreet = null;
+      streetFailed = false;
+      cancelLanding();
+      reportError();
+      if (!person) { wake(); return; }
+      collisionSquares = [];
+      collisionSolids = [];
       Object.assign(goal, { x: person.at.x, z: person.at.z });
       person.leave(); person = null;
       city.close(false);

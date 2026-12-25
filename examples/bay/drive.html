@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c3037">
+<title>Drive to Oakland · OpenCities</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;--deep:#0d3139;--light:#fffdf6;--green:#006c60;--space:max(16px,env(safe-area-inset-left));color:var(--deep);background:#153843;font:15px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
+#map,.area{position:absolute;inset:0;overflow:hidden}
+header,aside,nav,footer{position:fixed;z-index:10}
+header{top:max(16px,env(safe-area-inset-top));left:var(--space);right:var(--space);display:flex;align-items:flex-start;gap:12px;pointer-events:none;justify-content:space-between}
+.card,details,aside,button,a.exit{box-shadow:0 3px 15px #031f3533,0 1px 2px #0b2c4444}
+.card,details{pointer-events:auto;background:var(--light);border-radius:20px}
+.card{width:min(340px,100% - 112px);padding:15px 18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+small{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+h1{margin:3px 0 6px;font:600 25px/1.12 Georgia,serif;letter-spacing:-.7px}
+.mini{color:var(--green);font-size:13px;font-weight:650}
+#line{height:5px;border-radius:9px;overflow:hidden;background:#dce5df;margin-top:10px}
+#bar{height:100%;background:#067f69;transform-origin:left;transform:scaleX(0)}
+details{background:var(--deep);color:white;padding:0 14px}
+summary{list-style:none;cursor:pointer;padding:14px 0;text-align:center;min-width:72px}
+summary::-webkit-details-marker{display:none}summary small{color:#98e5ce;letter-spacing:1px}
+#mph{font-size:34px;line-height:1.05;display:block;letter-spacing:-1.6px}
+dl{display:grid;grid-template-columns:1fr auto;gap:10px 24px;border-top:1px solid #ffffff38;margin:0 0 15px;padding-top:12px;font-size:13px}
+dd{font-weight:700;text-align:right;margin:0}
+button,a.exit{background:var(--light);display:inline-flex;align-items:center;justify-content:center;gap:6px;font:650 14px/1 system-ui,sans-serif;color:var(--deep);border:1px solid #fff9;border-radius:17px;min-width:48px;min-height:48px;cursor:pointer;text-decoration:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #ffb95a;outline-offset:2px}
+button:active,button.down{transform:translateY(3px);box-shadow:inset 0 3px 10px #081e2c70}
+button[aria-pressed=true]{background:#a6edd0;color:#063f37}
+#cruise{padding:0 16px}#gas{background:var(--green);color:white}#brake{background:#fff2e2;color:#a5321b}
+svg{width:21px;height:21px;flex:none}
+#pause svg{width:16px;height:16px}#pause[aria-pressed=false] .start,#pause[aria-pressed=true] .stop{display:none}
+nav,footer{left:var(--space);right:var(--space);display:flex;gap:10px;align-items:center;justify-content:center;pointer-events:none}
+nav>* ,footer>*{pointer-events:auto}
+footer{bottom:max(62px,env(safe-area-inset-bottom));justify-content:space-between}
+footer div{display:flex;gap:9px}
+footer button{min-width:76px;height:68px;font-size:16px;border-radius:22px}
+footer svg{width:28px;height:28px}
+nav{bottom:max(65px,env(safe-area-inset-bottom))}
+aside{top:max(146px,env(safe-area-inset-top) + 130px);left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:var(--deep);border-radius:16px;color:var(--light);text-align:center;font-size:14px;padding:12px 18px;line-height:1.5}
+aside button{margin:8px auto 0;display:flex;min-height:40px;padding:0 16px}
+[hidden]{display:none!important}body[data-state=waiting] #bar{background:#d87622}
+@media(max-width:770px){
+.card{padding:12px 14px}h1{font-size:20px}small{font-size:9px;letter-spacing:1px}summary{min-width:58px}#mph{font-size:29px}
+details[open]{position:absolute;right:0}header:has(details[open]) .card{visibility:hidden}
+footer button{min-width:clamp(56px,17vw,76px);height:57px;border-radius:18px;font-size:15px}footer div{gap:7px}nav{bottom:131px;gap:7px}nav button,a.exit{min-height:43px;min-width:44px}aside{top:max(138px,env(safe-area-inset-top) + 124px);font-size:13px;padding:8px 14px}
+}
+@media(max-height:525px){
+header{top:8px}.card{padding:8px 12px;max-width:230px}.card small{display:none}h1{font-size:18px;margin:0 0 3px}#line{margin-top:5px}summary{padding:8px 0}#mph{font-size:22px}footer,nav{bottom:40px}footer button{min-width:52px;height:48px;font-size:13px}aside{top:88px;padding:7px 12px;font-size:13px}nav{gap:6px}#cruise{padding:0 9px}
+}
+@media(max-height:525px) and (max-width:560px){nav{bottom:99px}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<header>
+  <div class="card">
+    <small>OpenCities &nbsp; / &nbsp; Eastbound</small>
+    <h1 id="place">San Francisco</h1>
+    <div class="row mini"><span id="distance">9.3 mi to Oakland</span><span id="pace">1×</span></div>
+    <div id="line"><div id="bar"></div></div>
+  </div>
+  <details>
+    <summary aria-label="Speed and live map statistics"><b id="mph">0</b><small>MPH &nbsp; +</small></summary>
+    <dl><dt>Areas held</dt><dd id="held">0</dd><dt>Areas released</dt><dd id="released">0</dd><dt>Building squares</dt><dd id="squares">0</dd><dt>Detail held</dt><dd id="bytes">0</dd><dt>Elevation</dt><dd id="height">—</dd></dl>
+  </details>
+</header>
+<aside role="status" id="notice"><span id="message">Getting the car ready…</span><button hidden id="retry">Retry</button></aside>
+<nav aria-label="Trip controls">
+  <button id="cruise" aria-pressed="false" title="Cruise control">Cruise</button>
+  <button id="rate" aria-pressed="false" title="Toggle fast forward">6×</button>
+  <button id="pause" aria-label="Pause" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path class="stop" d="M3 2h4v14H3zm8 0h4v14h-4z"/><path class="start" d="M3 1 17 9 3 17z"/></svg></button>
+  <button id="restart" aria-label="Restart drive" title="Restart drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg></button>
+  <a class="exit" href="./index.html" title="Take the aerial tour">Fly</a>
+</nav>
+<footer aria-label="Drive">
+  <div><button id="left" aria-label="Steer left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4l7-7M4 12l7 7"/></svg></button><button id="right" aria-label="Steer right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16l-7-7m7 7-7 7"/></svg></button></div>
+  <div><button id="brake">Brake</button><button id="gas">Gas</button></div>
+</footer>
+<script type="module">
+// A failed import stays failed under the same URL for the life of the page.
+try {
+  await import("./drive.js");
+} catch {
+  try {
+    await import("./drive.js?retry");
+  } catch {
+    document.getElementById("message").textContent = "Couldn’t load the driving controls.";
+    const retry = document.getElementById("retry");
+    retry.hidden = false;
+    retry.onclick = () => location.reload();
+    window.addEventListener("online", () => location.reload(), {once:true});
+  }
+}
+</script>
+</body></html>
