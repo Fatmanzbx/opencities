@@ -50,7 +50,7 @@ test("don't move the bump to the approach by putting a shared point too close to
   assert.throws(() => m.apply(), /steep/);
 });
 
-test("the actual driving surfaces agree across each shared stretch, including off center", () => {
+function surfaces() {
   const read = (file) => JSON.parse(readFileSync(new URL("../../" + file, import.meta.url)));
   const spans = read("examples/shared-decks.json"), links = read("examples/links.json"), maps = new Map();
   for (const id of new Set(spans.flatMap((s) => s.places))) {
@@ -63,6 +63,11 @@ test("the actual driving surfaces agree across each shared stretch, including of
       return world.bridge(x / 2, h - low, -y / 2) + low;
     });
   }
+  return { spans, maps };
+}
+
+test("the actual driving surfaces agree across each shared stretch, including off center", () => {
+  const { spans, maps } = surfaces();
   for (const { places, from, to } of spans) {
     const [x, y] = flatten(from)(to), length = Math.hypot(x, y), wide = 111320 * Math.cos(from[0] * Math.PI / 180);
     for (let i = 1; i < 20; i++) for (const side of [-2, 0, 2]) {
@@ -70,6 +75,19 @@ test("the actual driving surfaces agree across each shared stretch, including of
       const p = [lat + side * x / length / 111320, lon - side * y / length / wide];
       const [a, b] = places.map((id) => maps.get(id)(p, h));
       assert.ok(Math.abs(a - b) < 0.0001 && Math.abs(a - h) < 0.001, `${places} at ${p} expected ${h}, found ${a} and ${b}`);
+    }
+  }
+});
+
+test("a late map switch on foot still finds the same Ben Franklin Bridge surface", () => {
+  const { maps } = surfaces();
+  // Follow each carriageway through the travel test's 250 m allowance on
+  // either side of the border. The short joins at the crest need close samples.
+  for (const [lat, lon] of [[39.952879, -75.134360], [39.952979, -75.134337]]) {
+    for (let cm = -25000; cm <= 25000; cm++) for (const side of [-2, 0, 2]) {
+      const x = -75.1347 + cm / 100 / 85000, at = [lat - (x - lon) * 0.175 + side / 111320, x];
+      const a = maps.get("us/philadelphia")(at, Infinity), b = maps.get("us/camden")(at, Infinity);
+      assert.ok(Math.abs(a - b) < 0.0001, `at ${at} found ${a} and ${b}`);
     }
   }
 });

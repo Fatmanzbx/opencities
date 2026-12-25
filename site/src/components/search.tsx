@@ -34,7 +34,7 @@ export function Search({ places, place, buildings, sights, onPlace, onBuilding, 
 
   return (
     <div className={`ph-no-capture relative ${className}`} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
-      <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+      <svg className="pointer-events-none absolute top-1/2 start-3.5 -translate-y-1/2 text-muted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
       <input
         ref={input} type="text" role="combobox" aria-expanded={show} aria-controls={list} aria-activedescendant={show ? `${list}-${at}` : undefined} aria-label={t("search.all")} autoComplete="off" spellCheck={false}
         value={query} placeholder={t("search.hint")} onFocus={() => setOpen(true)}
@@ -44,9 +44,9 @@ export function Search({ places, place, buildings, sights, onPlace, onBuilding, 
           else if (e.key === "Enter") choose(rows[at]);
           else if (e.key === "Escape") { setOpen(false); input.current?.blur(); }
         }}
-        className="min-h-11 w-full rounded-lg border border-line bg-surface pr-14 pl-11 text-[17px] placeholder:text-muted focus:bg-page"
+        className="min-h-11 w-full rounded-lg border border-line bg-surface ps-11 pe-14 text-[17px] placeholder:text-muted focus:bg-page"
       />
-      <kbd className="label pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted max-md:hidden">⌘K</kbd>
+      <kbd className="label pointer-events-none absolute top-1/2 end-3 -translate-y-1/2 text-muted max-md:hidden">⌘K</kbd>
       {show && (
         <ul id={list} role="listbox" className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-lg border border-line bg-page p-1.5 shadow-2xl">
           {rows.map((r, i) => (

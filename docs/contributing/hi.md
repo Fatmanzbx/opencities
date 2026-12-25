@@ -1,6 +1,6 @@
 # योगदान कैसे दें
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | हिन्दी
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | हिन्दी | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md)
 
 सबसे आसान तरीका है कि सारी तैयारी अपने AI को करने दें। [opencities.dev](https://opencities.dev) से प्रॉम्प्ट कॉपी करें, या अपने कोडिंग एजेंट से [AGENTS.md](../../AGENTS.md) पढ़ने को कहें। यह फ़ाइल अंग्रेज़ी में है, लेकिन आपका एजेंट आपसे हिंदी में बात कर सकता है।
 
@@ -13,7 +13,8 @@
 ## शुरुआत के लिए अच्छे योगदान
 
 - साइट पर किसी ऐसी इमारत पर क्लिक करें जिसे आप जानते हैं, फिर "इस इमारत को बेहतर बनाएँ" चुनें।
-- अपना शहर जोड़ें।
+- अपना शहर जोड़ें। हर नई जगह के लिए [एक जैसे नियम](../../AGENTS.md#the-rules-for-every-new-place) हैं।
+- किसी मशहूर इमारत को [जितनी चाहें उतनी बारीकी से](../../AGENTS.md#add-a-building-or-improve-one) बनाएँ। पास से पूरी बारीकी दिखती है, और दूर से एक सरल रूप।
 - कोई ऊँचाई या छत ठीक करें जो गलत लगती हो।
 - [`site/src/i18n`](../../site/src/i18n) में कोई अनुवाद सुधारें या नई भाषा जोड़ें।
 

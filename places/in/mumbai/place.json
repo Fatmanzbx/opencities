@@ -1,0 +1,143 @@
+{
+  "id": "in/mumbai",
+  "name": "Mumbai",
+  "region": "Maharashtra",
+  "country": "India",
+  "names": {
+    "zh": {
+      "name": "孟买",
+      "region": "马哈拉施特拉邦"
+    },
+    "es": {
+      "name": "Bombay",
+      "region": "Maharastra"
+    },
+    "fr": {
+      "name": "Bombay",
+      "region": "Maharashtra"
+    },
+    "ja": {
+      "name": "ムンバイ",
+      "region": "マハーラーシュトラ州"
+    },
+    "de": {
+      "name": "Mumbai",
+      "region": "Maharashtra"
+    },
+    "pt": {
+      "name": "Mumbai",
+      "region": "Maharashtra"
+    },
+    "it": {
+      "name": "Mumbai",
+      "region": "Maharashtra"
+    },
+    "ko": {
+      "name": "뭄바이",
+      "region": "마하라슈트라"
+    },
+    "hi": {
+      "name": "मुंबई",
+      "region": "महाराष्ट्र"
+    },
+    "pl": {
+      "name": "Mumbaj",
+      "region": "Maharashtra"
+    },
+    "ru": {
+      "name": "Мумбаи",
+      "region": "Махараштра"
+    },
+    "he": {
+      "name": "מומבאי",
+      "region": "מהראשטרה"
+    },
+    "fi": {
+      "name": "Mumbai",
+      "region": "Maharashtra"
+    },
+    "ar": {
+      "name": "مومباي",
+      "region": "ماهاراشترا"
+    }
+  },
+  "kind": "city",
+  "center": [
+    18.952,
+    72.826
+  ],
+  "reach": 6400,
+  "population": 12478447,
+  "populationSource": "https://www.openstreetmap.org/relation/7888990",
+  "qualifies": "Mumbai has about 12,478,447 people.",
+  "osm": "relation/7888990",
+  "wikidata": "Q1156",
+  "style": "mumbai",
+  "maintainers": [
+    "nmscars"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 12512,
+    "drawn": 12512,
+    "recorded": 55,
+    "floors": 1867,
+    "guessed": 10590,
+    "sections": 193,
+    "bridges": 499,
+    "trees": 16105,
+    "mappedTrees": 4217
+  },
+  "relief": 19,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      18.9222,
+      72.834
+    ],
+    "facing": 300,
+    "distance": 420,
+    "rise": 0.22
+  },
+  "walk": {
+    "at": [
+      18.92245,
+      72.83395
+    ],
+    "facing": 130
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://zenodo.org/records/18887460",
+      "used": "Ground heights"
+    },
+    {
+      "name": "OpenCities, original shapes",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/mumbai.mjs",
+      "used": "Shapes of the Gateway of India, Chhatrapati Shivaji Maharaj Terminus and Rajabai Clock Tower"
+    }
+  ],
+  "landmarks": [
+    {"id":"w28845634","name":"Gateway of India","names":{"zh":"印度门","es":"Puerta de la India","fr":"Porte de l'Inde","ja":"インド門","de":"Gateway of India","pt":"Portal da Índia","it":"Porta dell'India","ko":"인도의 문","hi":"गेटवे ऑफ़ इंडिया","pl":"Brama Indii","ru":"Ворота в Индию","he":"השער להודו","ar":"بوابة الهند"}},
+    {"id":"w107441516","name":"Chhatrapati Shivaji Maharaj Terminus","wikidata":"Q235884","also":["w107441517"],"names":{"zh":"贾特拉帕蒂·希瓦吉·摩诃罗阇终点站","es":"Estación Chhatrapati Shivaji Maharaj","fr":"Gare Chhatrapati Shivaji Maharaj","ja":"チャトラパティ・シヴァージー・マハーラージ・ターミナス駅","de":"Chhatrapati Shivaji Maharaj Terminus","pt":"Estação Chhatrapati Shivaji Maharaj","it":"Stazione Chhatrapati Shivaji Maharaj","ko":"차트라파티 시바지 마하라지 터미너스역","hi":"छत्रपति शिवाजी महाराज टर्मिनस","pl":"Chhatrapati Shivaji Maharaj Terminus","ru":"Вокзал Чхатрапати-Шиваджи","he":"תחנת צ'האטראפאטי שיוואג'י","fi":"Chhatrapati Shivaji Maharaj Terminus","ar":"محطة قطار جاتراباتى شيواجى"}},
+    {"id":"w970357483","name":"Haji Ali Dargah","wikidata":"Q542756","also":["w48741850","w384553865","w1349899600"],"names":{"zh":"哈吉阿里陵墓","es":"Haji Ali Dargah","fr":"Haji Ali Dargah","ja":"ハッジ・アリ廟","de":"Haji Ali Dargah","pt":"Haji Ali Dargah","it":"Haji Ali Dargah","ko":"하지 알리 다르가","hi":"हाजी अली दरगाह","ru":"Мечеть Хаджи Али","ar":"مسجد حاجي علي دراغا"}},
+    {"id":"w206808196","name":"CSMVS Museum","names":{"zh":"贾特拉帕蒂·希瓦吉·摩诃罗阇博物馆","es":"Museo CSMVS","fr":"Musée CSMVS","ja":"CSMVS博物館","de":"CSMVS-Museum","pt":"Museu CSMVS","it":"Museo CSMVS","ko":"CSMVS 박물관","hi":"छत्रपति शिवाजी महाराज वास्तु संग्रहालय","ru":"Чхатрапати Шиваджи Махарадж Васту Санграхалая","he":"צ'אטראפאטי שיוואג'י מהרג'י וסטו סנגרהאלאיה"}},
+    {"id":"w1466720480","name":"Rajabai Clock Tower","wikidata":"Q7285587","names":{"zh":"拉贾拜钟楼","es":"Torre del reloj Rajabai","fr":"Tour de l'horloge Rajabai","ja":"ラジャバイ時計塔","de":"Rajabai-Uhrturm","pt":"Torre do Relógio Rajabai","it":"Torre dell'orologio Rajabai","ko":"라자바이 시계탑","hi":"राजाबाई घंटाघर","he":"מגדל השעון ראג'באי"}}
+  ]
+}

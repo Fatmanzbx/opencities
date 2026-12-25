@@ -1,6 +1,6 @@
 # Mitmachen
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | Deutsch | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | Deutsch | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md)
 
 Am einfachsten überlässt du die Einrichtung deiner KI. Kopiere einen Prompt von [opencities.dev](https://opencities.dev), oder sag deinem Coding-Agenten, er soll [AGENTS.md](../../AGENTS.md) lesen. Die Datei ist auf Englisch, aber dein Agent kann mit dir Deutsch sprechen.
 
@@ -13,7 +13,8 @@ Am einfachsten überlässt du die Einrichtung deiner KI. Kopiere einen Prompt vo
 ## Gute erste Beiträge
 
 - Klicke auf der Website auf ein Gebäude, das du kennst, und dann auf „Dieses Gebäude verbessern“.
-- Füge deine Heimatstadt hinzu.
+- Füge deine Heimatstadt hinzu. Für jeden neuen Ort gelten [dieselben Regeln](../../AGENTS.md#the-rules-for-every-new-place).
+- Baue ein Wahrzeichen mit [so vielen Details, wie du möchtest](../../AGENTS.md#add-a-building-or-improve-one). Aus der Nähe sieht man alle, aus der Ferne eine einfache Version.
 - Korrigiere eine Höhe oder ein Dach, das falsch aussieht.
 - Korrigiere eine Übersetzung oder füge eine Sprache hinzu, in [`site/src/i18n`](../../site/src/i18n).
 

@@ -39,6 +39,26 @@
     "hi": {
       "name": "सिएटल",
       "region": "वॉशिंगटन"
+    },
+    "pl": {
+      "name": "Seattle",
+      "region": "Waszyngton"
+    },
+    "ru": {
+      "name": "Сиэтл",
+      "region": "Вашингтон"
+    },
+    "he": {
+      "name": "סיאטל",
+      "region": "וושינגטון"
+    },
+    "fi": {
+      "name": "Seattle",
+      "region": "Washington"
+    },
+    "ar": {
+      "name": "سياتيل",
+      "region": "واشنطن"
     }
   },
   "kind": "city",
@@ -78,6 +98,13 @@
   "relief": 120,
   "built": "2026-12-24",
   "added": "2026-12-24",
+  "landmarks": [
+    {"id":"w12903132","name":"Space Needle","names":{"zh":"太空针塔","es":"Space Needle","fr":"Space Needle","ja":"スペースニードル","de":"Space Needle","pt":"Space Needle","it":"Space Needle","ko":"스페이스 니들","hi":"स्पेस नीडल","pl":"Space Needle","ru":"Спейс Нидл","he":"מחט החלל","fi":"Space Needle","ar":"الإبرة الفضائية"}},
+    {"id":"w161587742","name":"Museum of Pop Culture","names":{"zh":"流行文化博物馆","es":"Museo de Cultura Pop","fr":"Museum of Pop Culture","ja":"ミュージアム・オブ・ポップカルチャー","de":"Museum of Pop Culture","pt":"Museu da Cultura Pop","it":"Museum of Pop Culture","ko":"대중문화박물관","pl":"Museum of Pop Culture","ru":"Музей поп-культуры","ar":"متحف ثقافة البوب"}},
+    {"id":"w52781661","name":"Smith Tower","names":{"zh":"史密斯塔","es":"Smith Tower","fr":"Smith Tower","de":"Smith Tower","it":"Smith Tower","ko":"스미스 타워","pl":"Smith Tower","ru":"Smith Tower","he":"מגדל סמית'","ar":"برج سميث"}},
+    {"id":"w868099742","name":"Amazon Spheres","names":{"zh":"亚马逊球体","es":"Esferas de Amazon","fr":"Amazon Spheres","de":"Amazon Spheres","pt":"Amazon Spheres","it":"Amazon Spheres"}},
+    {"id":"w37056442","name":"Seattle Central Library","names":{"zh":"西雅图中央图书馆","es":"Biblioteca Central de Seattle","fr":"Bibliothèque centrale de Seattle","ja":"シアトル中央図書館","de":"Seattle Central Library","pt":"Biblioteca Central de Seattle","it":"Biblioteca Centrale di Seattle","ko":"시애틀 중앙도서관","ru":"Центральная библиотека Сиэтла","he":"הספרייה המרכזית של סיאטל","ar":"مكتبة سياتل المركزية"}}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

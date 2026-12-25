@@ -1,0 +1,27 @@
+{
+ "id": "w107441516",
+ "name": "Chhatrapati Shivaji Maharaj Terminus",
+ "by": "nmscars",
+ "facts": {
+  "year": {
+   "value": "1888",
+   "source": "https://whc.unesco.org/document/154660",
+   "checked": "2026-12-25"
+  },
+  "architect": {
+   "value": "Frederick William Stevens",
+   "source": "https://whc.unesco.org/document/154660",
+   "checked": "2026-12-25"
+  },
+  "style": {
+   "value": "Victorian Gothic Revival, with Indian traditional themes",
+   "source": "https://whc.unesco.org/document/154660",
+   "checked": "2026-12-25"
+  },
+  "material": {
+   "value": "Indian sandstone and limestone",
+   "source": "https://whc.unesco.org/document/154660",
+   "checked": "2026-12-25"
+  }
+ }
+}

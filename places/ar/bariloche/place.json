@@ -1,0 +1,149 @@
+{
+  "id": "ar/bariloche",
+  "name": "Bariloche",
+  "region": "Río Negro",
+  "country": "Argentina",
+  "names": {
+    "zh": {
+      "name": "圣卡洛斯-德巴里洛切",
+      "region": "黑河省"
+    },
+    "es": {
+      "name": "San Carlos de Bariloche",
+      "region": "Río Negro"
+    },
+    "fr": {
+      "name": "San Carlos de Bariloche",
+      "region": "Province de Río Negro"
+    },
+    "ja": {
+      "name": "サン・カルロス・デ・バリローチェ",
+      "region": "リオネグロ州"
+    },
+    "de": {
+      "name": "Bariloche",
+      "region": "Provinz Río Negro"
+    },
+    "pt": {
+      "name": "Bariloche",
+      "region": "Río Negro"
+    },
+    "it": {
+      "name": "San Carlos de Bariloche",
+      "region": "Provincia di Río Negro"
+    },
+    "ko": {
+      "name": "산카를로스데바릴로체",
+      "region": "리오네그로주"
+    },
+    "hi": {
+      "name": "बारिलोचे",
+      "region": "रियो नेग्रो प्रान्त, अर्जेन्टीना"
+    },
+    "pl": {
+      "name": "Bariloche",
+      "region": "Río Negro"
+    },
+    "ru": {
+      "name": "Сан-Карлос-де-Барилоче",
+      "region": "Рио-Негро"
+    },
+    "he": {
+      "name": "ברילוצ'ה",
+      "region": "ריו נגרו"
+    },
+    "fi": {
+      "name": "San Carlos de Bariloche",
+      "region": "Río Negron maakunta"
+    },
+    "ar": {
+      "name": "باريلوتشي",
+      "region": "ريو نيغرو"
+    }
+  },
+  "kind": "city",
+  "center": [
+    -41.1335,
+    -71.3103
+  ],
+  "reach": 6000,
+  "population": 135755,
+  "populationSource": "https://www.openstreetmap.org/relation/3405247",
+  "qualifies": "Bariloche has about 135,755 people.",
+  "osm": "relation/3405247",
+  "wikidata": "Q47772",
+  "style": "bariloche",
+  "maintainers": [
+    "psytechvr"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "counts": {
+    "mapped": 3493,
+    "drawn": 3493,
+    "recorded": 8,
+    "floors": 423,
+    "guessed": 3062,
+    "sections": 106,
+    "bridges": 0,
+    "trees": 49192,
+    "mappedTrees": 61,
+    "joined": 52975,
+    "blocks": 28536
+  },
+  "relief": 446,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      -41.1335,
+      -71.3065
+    ],
+    "facing": 232,
+    "distance": 900,
+    "rise": 0.18
+  },
+  "walk": {
+    "at": [
+      -41.13345,
+      -71.31005
+    ],
+    "facing": 165
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints and Google Open Buildings",
+      "license": "ODbL-1.0 (Microsoft); CC BY 4.0, also offered under ODbL-1.0 (Google)",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "Contains modified Copernicus Sentinel data 2026",
+      "license": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Aerial photos"
+    }
+  ],
+  "landmarks": [
+    {"id":"w709093754","name":"Centro Cívico","wikidata":"Q5761205","also":["w734638909","w94567026","r3441941"],"names":{"zh":"市政中心广场","es":"Centro Cívico","fr":"Centro Cívico","ja":"セントロ・シビコ","de":"Centro Cívico","pt":"Centro Cívico","it":"Centro Cívico","ko":"센트로 시비코","hi":"सेंट्रो सिविको","pl":"Centro Cívico","ru":"Сентро-Сивико","he":"סנטרו סיוויקו"}},
+    {"id":"w826334638","name":"Bariloche Cathedral","wikidata":"Q2942784","names":{"zh":"巴里洛切主教座堂","es":"Catedral de Bariloche","fr":"Cathédrale de Bariloche","ja":"バリローチェ大聖堂","de":"Kathedrale von Bariloche","pt":"Catedral de Bariloche","it":"Cattedrale di Bariloche","ko":"바릴로체 대성당","hi":"बारिलोचे कैथेड्रल","pl":"Katedra w Bariloche","ru":"Собор Барилоче","he":"קתדרלת ברילוצ'ה"}},
+    {"id":"w304391116","name":"Cerro Otto","wikidata":"Q5763158","names":{"zh":"奥托山","es":"Cerro Otto","fr":"Cerro Otto","ja":"セロ・オットー","de":"Cerro Otto","pt":"Cerro Otto","it":"Cerro Otto","ko":"세로 오토","hi":"सेरो ओटो","pl":"Cerro Otto","ru":"Серро-Отто","he":"סרו אוטו"},"also":["w304391117"]},
+    {"id":"w315230591","name":"Museo del Chocolate","names":{"zh":"巧克力博物馆","es":"Museo del Chocolate","fr":"Musée du chocolat","ja":"チョコレート博物館","de":"Schokoladenmuseum","pt":"Museu do Chocolate","it":"Museo del cioccolato","ko":"초콜릿 박물관","hi":"चॉकलेट संग्रहालय","pl":"Muzeum Czekolady","ru":"Музей шоколада","he":"מוזיאון השוקולד"}},
+    {"id":"w115883804","name":"Bariloche Railway Station","wikidata":"Q5844711","names":{"zh":"巴里洛切火车站","es":"Estación de tren de Bariloche","fr":"Gare de Bariloche","ja":"バリローチェ駅","de":"Bahnhof Bariloche","pt":"Estação ferroviária de Bariloche","it":"Stazione di Bariloche","ko":"바릴로체역","hi":"बारिलोचे रेलवे स्टेशन","pl":"Dworzec kolejowy w Bariloche","ru":"Вокзал Барилоче","he":"תחנת הרכבת ברילוצ'ה"}}
+  ]
+}

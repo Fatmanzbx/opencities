@@ -3,6 +3,7 @@ import { type Car, clearAhead, copyTraffic, joined, lanesOf, moveCars, type Road
 import { buildLight, type Time } from "./light.ts";
 import { BAY, facadeOf, pairs, rollOf } from "./facades.ts";
 import { compact, cornersOf, letGo } from "./corners.ts";
+import { CONTRIBUTED } from "./data.ts";
 import { type Part, partGeometry } from "./parts.ts";
 import { buildDetail, type Extras } from "./detail.ts";
 import type { Piece } from "./explore/roofs.ts";
@@ -156,13 +157,13 @@ export function buildingGeometry(data: Pick<SceneData, "buildings" | "stadiums" 
   return all.done();
 }
 
-function flatGeometry(rings: THREE.Vector2[][]) {
+export function flatGeometry(rings: THREE.Vector2[][]) {
   const position: number[] = [];
   for (const ring of rings) for (const tri of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of tri) position.push(ring[i].x, 0, -ring[i].y);
   return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
 }
 
-function roadGeometry(roads: SceneData["roads"]) {
+export function roadGeometry(roads: SceneData["roads"]) {
   const position: number[] = [];
   for (const [width, ...flat] of roads) {
     const line = pairs(flat);
@@ -376,12 +377,14 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   };
   const deckShapes = decks.length ? decksOf(decks, look.road, data.deckColors, { ground, banks: data.banks ?? (data.posts && []), posts: data.posts }) : null;
 
-  const squareSteps = (spot: Spot, { b, p, t, m = [], k = {} }: Rows, put: (make: Standing["make"], defines: Defines, model?: number) => void) => {
+  const squareSteps = (spot: Spot, { b, p, t, m = [], x = [], k = {} }: Rows, put: (make: Standing["make"], defines: Defines, model?: number) => void) => {
     const known = (id: string | 0) => k[id] ?? 0;
     const steps: (() => void)[] = [], step = (make: Standing["make"], defines: Defines, model?: number) => steps.push(() => put(make, defines, model));
-    const own = { ...data, stadiums: [], buildings: b.map(([, ...rest]) => rest as SceneData["buildings"][number]) }, numbers = b.map(([n]) => n), sections = [...p, ...t];
+    const own = { ...data, stadiums: [], buildings: b.map(([, ...rest]) => rest as SceneData["buildings"][number]) }, numbers = b.map(([n]) => n), heavy = new Set(x.map(([group]) => group)), sections = [...p.filter((r) => !heavy.has(r[8])), ...t];
     if (b.length) step(() => buildingGeometry(own, ground, known, look.glass, numbers, extras.stream), {});
     if (sections.length) step(() => partGeometry(sections, known, ground, look.glass), { PAINT: 1 });
+    // These stand alone, so their detailed version can take their place.
+    for (const group of heavy) { const simple = p.filter((r) => r[8] === group); step(() => partGeometry(simple, known, ground, look.glass), { PAINT: 1 }, group); }
     if (deckShapes && (spot.d || spot.o)) step(() => deckShapes(spot.d ?? [], spot.o ?? []), { PAINT: 1 });
     for (const [index, model] of m) step(() => modelGeometry([model], known, [index]), { PAINT: 1, MODEL: 1 }, index);
     return steps;
@@ -563,6 +566,15 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     closeUp: {
       scene, small: detail.small, skin: { defines: extra.defines, uniforms: { ...lit, ...extra.uniforms } },
       swap(index: number, detailed: boolean) { if (closed) return; if (detailed) hidden.add(index); else hidden.delete(index); const m = landmarks.get(index); if (m) m.visible = !detailed; },
+      /** Puts up all sections of a building in place of its simple version. */
+      sections(index: number, parts: Part[], known: number) {
+        const own = stand(() => partGeometry(parts, () => known, ground, look.glass), { PAINT: 1 }), plain = [...standing].filter((s) => s.model === index);
+        if (castTo.y) spread(own);
+        this.swap(index, true);
+        for (const s of plain) if (s.shadow) s.shadow.visible = false;
+        detail.shade();
+        return () => { if (closed) return; takeDown(own); this.swap(index, false); for (const s of plain) if (s.shadow) s.shadow.visible = true; detail.shade(); };
+      },
     },
     spots,
     country: Boolean(look.country),
@@ -592,7 +604,7 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
     /** Hides the lights of the lamps in this list far below the ground, and shows all others. */
     dim(which: Set<number>) { const at = lamps.geometry.attributes.position as THREE.BufferAttribute; spots.forEach(([, y], i) => at.setY(i, which.has(i) ? -900 : y)); at.needsUpdate = true; },
     /** Everything built, in pieces that give their triangle corners when asked. */
-    pieces: (): Piece[] => Array.from(standing, ({ make, box }) => {
+    pieces: (): Piece[] => Array.from([...standing].filter((s) => s.model === undefined || s.model < CONTRIBUTED || !hidden.has(s.model)), ({ make, box }) => {
       const { min, max } = box;
       return { x0: min.x, z0: min.z, x1: max.x, z1: max.z, corners: () => {
         const g = make(), at = g.getAttribute("position").array, order = g.index!.array, all = new Float32Array(order.length * 3);

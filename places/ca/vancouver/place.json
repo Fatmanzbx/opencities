@@ -12,7 +12,12 @@
     "pt": {"name": "Vancouver", "region": "Colúmbia Britânica"},
     "it": {"name": "Vancouver", "region": "Columbia Britannica"},
     "ko": {"name": "밴쿠버", "region": "브리티시컬럼비아주"},
-    "hi": {"name": "वैंकूवर", "region": "ब्रिटिश कोलंबिया"}
+    "hi": {"name": "वैंकूवर", "region": "ब्रिटिश कोलंबिया"},
+    "pl": {"name": "Vancouver", "region": "Kolumbia Brytyjska"},
+    "ru": {"name": "Ванкувер", "region": "Британская Колумбия"},
+    "he": {"name": "ונקובר", "region": "קולומביה הבריטית"},
+    "fi": {"name": "Vancouver", "region": "Brittiläinen Kolumbia"},
+    "ar": {"name": "فانكوفر", "region": "كولومبيا البريطانية"}
   },
   "kind": "city",
   "added": "2026-12-23",
@@ -21,6 +26,7 @@
     -123.119
   ],
   "reach": 5300,
+  "elevation": 0,
   "population": 662248,
   "populationSource": "City of Vancouver, 2021 Census, https://vancouver.ca/news-calendar/our-city.aspx (checked 2026-12-24)",
   "osm": "relation/1852574",
@@ -60,6 +66,13 @@
     "facing": 190
   },
   "heights": "OpenStreetMap, 2025 LidarBC roof estimates and City of Vancouver survey sections. Other heights are estimated from floor counts and nearby buildings. Bridge approaches, roof details, decorations and colours are approximate.",
+  "landmarks": [
+    {"id":"w223635729","name":"Canada Place","names":{"zh":"加拿大广场","fr":"Canada Place","ja":"カナダプレース","de":"Canada Place","pt":"Canada Place","it":"Canada Place","ko":"캐나다 플레이스"}},
+    {"id":"w37084312","name":"Science World","names":{"zh":"科学世界","es":"Science World","fr":"Science World","ja":"サイエンスワールド","de":"Science World","pt":"Science World"}},
+    {"id":"w24705904","name":"BC Place","names":{"zh":"卑诗体育馆","es":"Estadio BC Place","fr":"BC Place Stadium","ja":"BCプレイス・スタジアム","de":"BC Place Stadium","pt":"Estádio BC Place","it":"BC Place","ko":"BC 플레이스 스타디움","hi":"बीसी प्लेस","pl":"BC Place Stadium","ru":"Би-Си Плэйс","he":"בי סי פלייס","fi":"BC Place","ar":"بي سي بليس"}},
+    {"id":"w125579375","name":"Marine Building","names":{"zh":"海运大厦","fr":"Marine Building","de":"Marine Building","pt":"Marine Building"}},
+    {"id":"w37111640","name":"Central Library","names":{}}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

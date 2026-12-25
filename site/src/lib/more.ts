@@ -9,10 +9,10 @@ export type Reply = { results?: { url: string; text?: string }[]; output?: { con
 /** Homes for sale, reviews and people's profiles have no place here. */
 export const SKIPPED = ["rightmove.co.uk", "zoopla.co.uk", "onthemarket.com", "lovetorent.co.uk", "zillow.com", "realtor.com", "redfin.com", "trulia.com", "apartments.com", "streeteasy.com", "yelp.com", "tripadvisor.com", "tripadvisor.co.uk", "linkedin.com", "facebook.com", "instagram.com", "bytenants.com", "ukpostcodechecker.com", "streetcheck.co.uk", "geoview.info", "cartogiraffe.com", "suumo.jp", "homes.co.jp", "athome.co.jp", "livable.co.jp", "mansion-review.jp", "e-mansion.co.jp", "mansion-note.homes.co.jp", "cowcamo.jp", "sohonavi.jp", "haruta-home.co.jp", "integrity-inc.co.jp", "creavision.co.jp", "housingjapan.com", "exa.ai"];
 /** How people search for a building's past in the language of its country. */
-const PAST: Record<string, string> = { fr: "histoire du bâtiment architecture", jp: "建物 歴史 概要", de: "Gebäude Geschichte Architektur", it: "edificio storia architettura", es: "edificio historia arquitectura", mx: "edificio historia arquitectura", br: "edifício história arquitetura", kr: "건물 역사", cn: "建筑 历史" };
+const PAST: Record<string, string> = { fr: "histoire du bâtiment architecture", jp: "建物 歴史 概要", de: "Gebäude Geschichte Architektur", it: "edificio storia architettura", es: "edificio historia arquitectura", mx: "edificio historia arquitectura", ar: "edificio historia arquitectura", br: "edifício história arquitetura", kr: "건물 역사", cn: "建筑 历史", pl: "budynek historia architektura", kz: "здание история архитектура", il: "בניין היסטוריה אדריכלות", fi: "rakennus historia arkkitehtuuri", ae: "مبنى تاريخ عمارة", eg: "مبنى تاريخ عمارة", sa: "مبنى تاريخ عمارة", ma: "مبنى تاريخ عمارة", qa: "مبنى تاريخ عمارة" };
 /** The newest page wins, because shops and exhibitions come and go. */
 const fresh = () => `Today is ${new Date().toISOString().slice(0, 10)}. When pages disagree, believe the newest, and never describe something as there now if a page says it closed or if only old pages mention it.`;
-const LANGUAGE: Record<string, string> = { en: "English", zh: "Simplified Chinese", es: "Spanish", fr: "French", ja: "Japanese", de: "German", pt: "Brazilian Portuguese", it: "Italian", ko: "Korean", hi: "Hindi" };
+const LANGUAGE: Record<string, string> = { en: "English", zh: "Simplified Chinese", es: "Spanish", fr: "French", ja: "Japanese", de: "German", pt: "Brazilian Portuguese", it: "Italian", ko: "Korean", hi: "Hindi", pl: "Polish", ru: "Russian", he: "Hebrew", fi: "Finnish", ar: "Arabic" };
 
 /** What each kind of spot in a park is called in a question. */
 const WILD = { peak: "mountain or rock", fall: "waterfall", camp: "mountaineering camp", icefall: "icefall on a glacier" };
@@ -34,7 +34,7 @@ export function questionFor({ name, address, near, area, city, language, sight }
     outputSchema: {
       type: "object", required: ["about", "surprise", "story", "inside"],
       properties: {
-        about: says("What this building is and why it matters, for someone who has never heard of it. One or two plain sentences, under 40 words. No height, architect or address, which are shown beside it."),
+        about: says("What this building is and why it matters, for someone who has never heard of it. One or two plain sentences, under 40 words. Say when it was built if the pages do. No address, which is shown beside it."),
         surprise: says("The single most surprising true thing about this building, that people would repeat to a friend. One vivid sentence under 30 words with a concrete detail. Empty if nothing is surprising."),
         story: { type: "object", required: ["title", "text"], properties: { title: says("A headline under 7 words"), text: says("A true episode from its past with a person, an accident, a secret, a rivalry or a film. 2 short sentences, under 50 words. Different from the surprise. Empty if there is none.") } },
         inside: { type: "array", maxItems: 4, description: "Specific things a visitor can see, eat or do inside this building now. Nothing on the outside, and no generic amenities such as offices, gyms, lounges or meeting rooms. Empty if visitors can't go in.", items: { type: "object", required: ["name", "text"], properties: { name: says("Its name, under 6 words"), text: says("What makes it worth seeing, under 14 words") } } },
@@ -94,7 +94,7 @@ function isAbout(asked: Asked) {
   };
 }
 /** The letters of a language, to notice an answer in another one. */
-const LETTERS: Record<string, RegExp> = { zh: /[\u4e00-\u9fff]/, ja: /[\u3040-\u30ff\u4e00-\u9fff]/, ko: /[\uac00-\ud7af]/, hi: /[\u0900-\u097f]/ };
+const LETTERS: Record<string, RegExp> = { zh: /[\u4e00-\u9fff]/, ja: /[\u3040-\u30ff\u4e00-\u9fff]/, ko: /[\uac00-\ud7af]/, hi: /[\u0900-\u097f]/, ru: /[\u0400-\u04ff]/, he: /[\u0590-\u05ff]/, ar: /[\u0600-\u06ff]/ };
 const isIn = (language: string, text: string) => language === "en" || (LETTERS[language] ? LETTERS[language].test(text) : (text.match(/\b(the|and|of|was|with|is|its)\b/gi) ?? []).length < 3);
 /** Keeps something only if a page it came from is about this building, and has every number it mentions. */
 export function checked({ results, output }: Reply, asked: Asked): Found {

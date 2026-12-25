@@ -50,8 +50,42 @@ export function footing(ground: Ground, ring: THREE.Vector2[]) {
   return { foot, rise: under.reduce((a, b) => a + b, 0) / under.length - foot };
 }
 
+/** Flat layers in the order they are painted. One that is `over` keeps to the land. */
+export type Paint = { geometry: THREE.BufferGeometry; color: string; over?: boolean }[];
+/** Paints flat layers into one picture of a box: west, north, east and south in the scene. Where nothing is painted, it stays clear. */
+export function paintFlat(renderer: THREE.WebGLRenderer, paint: Paint, [west, north, east, south]: [number, number, number, number], size: number) {
+  const only = new THREE.Scene(), x = (west + east) / 2, z = (north + south) / 2;
+  const target = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  target.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const eye = new THREE.OrthographicCamera(west - x, east - x, z - north, z - south, 1, 100);
+  eye.position.set(x, 50, z);
+  eye.up.set(0, 0, -1);
+  eye.lookAt(x, 0, z);
+  const used = paint.map(({ geometry, color, over }, i) => {
+    // Streets and parks keep to the land, so one that crosses water doesn't paint a causeway.
+    const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color), side: THREE.DoubleSide, depthTest: false, depthWrite: false, ...(over && { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }) });
+    const o = new THREE.Mesh(geometry, m);
+    o.renderOrder = i;
+    // Three draws see-through things last, so everything counts as see-through to keep the order.
+    m.transparent = true;
+    o.frustumCulled = false;
+    only.add(o);
+    return m;
+  });
+  const before = renderer.getRenderTarget(), color = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
+  renderer.setRenderTarget(target);
+  renderer.setClearColor(0x000000, 0);
+  renderer.clear();
+  renderer.render(only, eye);
+  renderer.setRenderTarget(before);
+  renderer.setClearColor(color, alpha);
+  used.forEach((m) => m.dispose());
+  paint.forEach((p) => p.geometry.dispose());
+  return target;
+}
+
 /** The hills, wearing the map's own colors until the photos arrive. `paint` holds the flat layers in the order they are painted. */
-export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry; color: string; over?: boolean }[], uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false, stream = false, rock?: string) {
+export function buildHills(hills: Hills, paint: Paint, uniforms: Record<string, THREE.IUniform>, cliffs = false, country = false, stream = false, rock?: string) {
   const { half, across } = hills, grid = terrainGrid(hills, heightsOf(hills));
   const map = { value: null as THREE.Texture | null };
   const material = new THREE.ShaderMaterial({ defines: { PHOTO: 1, HILLS: 1, ...(uniforms.uPhotoAtlas && { STREAMED_SCENERY: 1 }), ...(cliffs && { CLIFFS: 1 }), ...(country && { COUNTRY: 1 }), ...(rock && { ROCK: 1 }) }, vertexShader: terrainVertex, fragmentShader: terrainFragment, uniforms: { ...uniforms, uPaint: map, uWaterColor: { value: new THREE.Color(LIGHT.water) }, uHalf: { value: half }, ...(rock && { uRock: { value: new THREE.Color(rock) } }) }, side: THREE.DoubleSide });
@@ -71,34 +105,9 @@ export function buildHills(hills: Hills, paint: { geometry: THREE.BufferGeometry
     /** Paints the land, parks and streets into one picture, once. Where nothing is painted, the sea shows. */
     draw(renderer: THREE.WebGLRenderer, small: boolean) {
       if (closed) return;
-      const size = Math.min(small ? 2048 : 4096, renderer.capabilities.maxTextureSize), only = new THREE.Scene();
+      const size = Math.min(small ? 2048 : 4096, renderer.capabilities.maxTextureSize);
       target?.dispose();
-      target = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-      target.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-      const eye = new THREE.OrthographicCamera(-half, half, half, -half, 1, 100);
-      eye.position.set(0, 50, 0);
-      eye.up.set(0, 0, -1);
-      eye.lookAt(0, 0, 0);
-      const used = paint.map(({ geometry, color, over }, i) => {
-        // Streets and parks keep to the land, so one that crosses water doesn't paint a causeway.
-        const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color), side: THREE.DoubleSide, depthTest: false, depthWrite: false, ...(over && { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }) });
-        const o = new THREE.Mesh(geometry, m);
-        o.renderOrder = i;
-        // Three draws see-through things last, so everything counts as see-through to keep the order.
-        m.transparent = true;
-        o.frustumCulled = false;
-        only.add(o);
-        return m;
-      });
-      const before = renderer.getRenderTarget(), color = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
-      renderer.setRenderTarget(target);
-      renderer.setClearColor(0x000000, 0);
-      renderer.clear();
-      renderer.render(only, eye);
-      renderer.setRenderTarget(before);
-      renderer.setClearColor(color, alpha);
-      used.forEach((m) => m.dispose());
-      paint.forEach((p) => p.geometry.dispose());
+      target = paintFlat(renderer, paint, [-half, -half, half, half], size);
       map.value = target.texture;
     },
     dispose() {
