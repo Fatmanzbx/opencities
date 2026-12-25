@@ -90,6 +90,8 @@ for (const [id, folder] of source) {
     for (const b of near) if (here.has(b.id)) edits.buildings[b.id] ??= b;
   }
   writeFileSync(join(target, "edits.json"), JSON.stringify(edits));
+  // The map already has their shapes in its squares, so it loads the facts alone.
+  writeFileSync(join(target, "edits-light.json"), JSON.stringify({ ...edits, buildings: Object.fromEntries(Object.entries(edits.buildings).map(([k, { sections, ...b }]) => [k, b])) }));
   // A road through a hill: latitude, longitude and meters above the sea at each end.
   if (place.tunnels && !preview) {
     const [lat, lon] = place.center, low = zeroOf(data.hills, place), spot = ([a, b, up]) => [(b - lon) * 111320 * Math.cos(lat * Math.PI / 180), (lat - a) * 111320, up - low];
@@ -99,13 +101,14 @@ for (const [id, folder] of source) {
   const facts = existsSync(join(folder, "facts.json")) ? json(join(folder, "facts.json")) : {};
   const stream = preview || STREAMED.has(place.id);
   const drawn = applyEdits(data, edits, place.center);
-  const { base, spots, rows } = cut(drawn, place.center, STYLES[place.style]?.tiles, (id) => howKnown(id, facts, edits), stream);
+  const { base, spots, rows, details } = cut(drawn, place.center, STYLES[place.style]?.tiles, (id) => howKnown(id, facts, edits), stream);
   const baseText = JSON.stringify(base), hash = createHash("sha256");
   const files = [["base", baseText], ...spots.map((spot) => {
     const text = JSON.stringify(rows.get(spot.key));
     if (stream) spot.integrity = integrity(text);
     return [spot.key, text];
-  })];
+  // Every section of a very detailed building, for people who come close.
+  }), ...[...details].map(([id, parts]) => [id, JSON.stringify(parts)])];
   for (const [name, text] of files) hash.update(name).update(text);
   // The folder is named after what is in it, so browsers can keep the files for good.
   const made = hash.digest("hex").slice(0, 12), into = join(target, "squares", made);

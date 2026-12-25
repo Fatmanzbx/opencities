@@ -92,7 +92,7 @@ Every city and park uses the same viewer, so these rules apply to all of them:
 - **Stay within the limits.** On a phone, a place opens in about 2 seconds without freezing, and takes at most 250 MB of graphics memory and 150 MB of page memory. `npm run speed -- fr/paris` measures it, and `npm run check` refuses a place that takes too much graphics memory.
 - **Never trade looks for speed.** Pictures before and after a speed change must match.
 - **Keep the whole place light.** Its map, photos and trees add up to at most 10 MB. `npm run check` measures it.
-- **Load detail only up close.** Add a landmark with `npm run landmark`, which makes a light shape for the map and a detailed one that waits until someone comes near.
+- **Add as much detail as you like.** People see it up close, and a simple version from far away. Add a landmark with `npm run landmark`, which makes a light shape for the map and a detailed one that waits until someone comes near.
 - **Store each corner once.** Buildings, bridges and landmarks share the corners of their walls and roofs, which takes about a quarter less memory. `npm test` checks this.
 - **Test the biggest places.** After changing the viewer, measure Paris and London and compare them with the version before.
 

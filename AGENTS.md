@@ -69,6 +69,8 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 
 ## Add a building, or improve one
 
+**Add as much detail as you like.** People see all of it up close, and a simple version from far away, so detail never slows down the rest of the city. You make one building, and the site makes the simple version for you.
+
 Find its map id by clicking it on the site, or search `facts.json` for its name. Ids look like `w123456` (an OpenStreetMap way) or `r123456` (a relation). Then write `buildings/<map id>.json`, and create the `buildings` folder if it isn't there:
 
 ```json
@@ -99,6 +101,8 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 - `roof` is `flat`, `pointed`, `dome`, `gable` or `slope`. `roofHeight` is how much of the section is roof. For `slope`, `slopeToward` is the compass direction in degrees that the roof faces. For `gable`, the ridge runs along the longer side unless you add `"ridge": "short"`.
 - `windows` is `separate` (ordinary windows in a wall), `glass` (a glass front), `bands` (long strips), `none`, or `auto`, which picks a likely one. Choose one yourself if you know.
 - Colors are typical daylight colors. See `STYLE.md`.
+- A building can have up to 2,000 sections and about 45,000 triangles. `npm run check` names one that goes over, and a 3D model can hold more: see "Add a 3D model of a landmark".
+- Above about 5,000 triangles, the full shape loads only within about 600 meters. From farther away people see a simple version with the same height, outline and colors, and its small pieces joined together. It may look different, and that is fine.
 - Every section must stay within 15 meters of the building's outline on the map.
 - **Finding heights:** public laser scans are the best source for the height of each wing and tower. In the US, `npm run measure` reads the USGS 3D Elevation Program for every building at once. Many cities elsewhere publish their own.
 - **See it up close:** with the site running, `node site/scripts/shots.mjs pictures us/chicago/w123456` takes a picture from four sides. It needs a browser, as described under "Improve the look".
@@ -139,7 +143,7 @@ So a city can have many detailed landmarks and still open quickly. `places/gb/lo
 - Its origin goes in the middle of the building. Use `--at "lat, lon"` to put it somewhere else. A tower that the map doesn't count as a building always needs it.
 - Name the materials after what they are, because the name decides the surface: `brick`, `ashlar` (stone blocks), `stone`, `concrete`, `slate`, `lead`, `copper`, `metal`, `gold`, `glass`, `paint` or `lamp`. Stone joints, bricks and weathering are drawn for you, so plain colors are enough. Anything made of `lamp` glows after dark, from far away too, so it suits a tower that is lit at night.
 - Use pictures for things such as clock faces and signs. A texture can repeat, up to 32 times across one triangle, and a model can have 16 pictures.
-- Use as much detail as you like. The command simplifies it to about 120,000 triangles, and `npm run check` allows at most 600 KB for each file.
+- Use as much detail as you like. The command simplifies it to about 250,000 triangles for computers and 45,000 for phones. `npm run check` allows at most 1,200 KB for the full file, and 600 KB for the phone file.
 
 **Before you open the pull request**
 

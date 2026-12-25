@@ -1,4 +1,5 @@
 // Checks every place, building and business before a pull request. The same checks run on GitHub.
+import { trianglesOf } from "./engine/heavy.ts";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
@@ -45,7 +46,7 @@ export function checkBuilding(b, file, { center, outlines }) {
   if (!b.sections?.length && !Object.keys(b.facts ?? {}).length) say("needs at least one fact or one section");
   const home = outlines.get(b.id);
   if (!home) say(`${b.id} isn't a building on this map`);
-  if (b.sections && (!Array.isArray(b.sections) || b.sections.length > 400)) return [...bad, "\"sections\" must be a list of at most 400"];
+  if (b.sections && (!Array.isArray(b.sections) || b.sections.length > 2000)) return [...bad, "\"sections\" must be a list of at most 2,000"];
   if (b.notes !== undefined && !text(b.notes, 600)) say("\"notes\" must be text of at most 600 characters");
   if (b.sections?.length && !b.shapeSources?.length) say("needs \"shapeSources\", a list of the pages its shape and colors came from");
   if (b.shapeSources !== undefined && !Array.isArray(b.shapeSources)) say("\"shapeSources\" must be a list");
@@ -66,6 +67,9 @@ export function checkBuilding(b, file, { center, outlines }) {
     if (s.ridge !== undefined && !["long", "short"].includes(s.ridge)) say(`${at}'s ridge must be long or short`);
     for (const c of ["wall", "roofColor"]) if (s[c] !== undefined && !HEX.test(s[c])) say(`${at}'s "${c}" must be a color such as #cdc3b1`);
   });
+  // Up close every section is drawn, on phones too.
+  const triangles = bad.length ? 0 : (b.sections ?? []).reduce((n, s) => n + trianglesOf([0, 0, s.roof === "dome" ? 2 : s.roof === "pointed" ? 1 : 0, 0, 0, 0, "", "", 0, 0, ...s.outline.flat()]), 0);
+  if (triangles > 45_000) say(`has about ${Math.round(triangles / 1000)},000 triangles, over the limit of 45,000. Use a 3D model instead, which can hold more: see "Add a 3D model of a landmark" in AGENTS.md`);
   const said = b.facts?.height?.value, tallest = Math.max(0, ...(b.sections ?? []).map((s) => s.top));
   if (typeof said === "number" && tallest && Math.abs(said - tallest) > Math.max(3, said * 0.05)) say(`the shape is ${tallest} m tall, but the height fact says ${said} m`);
   return bad;
@@ -250,12 +254,14 @@ export function checkNear(ids, files, read) {
   for (const f of wanted) {
     if (!files.includes(f)) { bad.push(`${f} is missing`); continue; }
     const file = read(f), size = file.length;
-    if (size > 600 * 1024) bad.push(`${f} downloads ${Math.round(size / 1024)} KB, over the 600 KB limit. Simplify it`);
+    // A phone gets the small file, so only the other one may be twice as heavy.
+    const more = f.endsWith("-small.bin") ? 1 : 2;
+    if (size > more * 600 * 1024) bad.push(`${f} downloads ${Math.round(size / 1024)} KB, over the ${more * 600} KB limit. Simplify it`);
     try {
-      const bytes = gunzipSync(file, { maxOutputLength: 20 * MB }), long = bytes.readUInt32LE(0), h = JSON.parse(bytes.subarray(4, 4 + long).toString());
-      if (h.faces > 130_000) bad.push(`${f} has ${h.faces} triangles, over the limit of 130,000`);
+      const bytes = gunzipSync(file, { maxOutputLength: 40 * MB }), long = bytes.readUInt32LE(0), h = JSON.parse(bytes.subarray(4, 4 + long).toString());
+      if (h.faces > more * 130_000) bad.push(`${f} has ${h.faces} triangles, over the limit of ${(more * 130_000).toLocaleString("en")}`);
       if (4 + long + h.faces * 9 + h.corners * 15 + h.drawn * 4 + h.picture !== bytes.length) bad.push(`${f} is cut short`);
-      else if (h.corners > 260_000) bad.push(`${f} has ${h.corners} corners, over the limit of 260,000`);
+      else if (h.corners > more * 260_000) bad.push(`${f} has ${h.corners} corners, over the limit of ${(more * 260_000).toLocaleString("en")}`);
     } catch { bad.push(`${f} can't be read`); }
   }
   return bad;

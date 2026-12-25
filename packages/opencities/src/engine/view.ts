@@ -8,6 +8,7 @@ import { demandFor, prepareDemand } from "./demand.ts";
 import { stream, type Mounted } from "./tiles.ts";
 import { zeroOf } from "./sea.mjs";
 import { bringIn, cut, listed, turnOf, type Rows, type Spot, type Squares } from "./squares.ts";
+import type { Part } from "./parts.ts";
 import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Landmark, type Place, type Sight } from "./data.ts";
 import type { Time } from "./light.ts";
 import { blocksOf, holds, pick, shell, type Solid, solidsOf } from "./pick.ts";
@@ -101,14 +102,16 @@ const validPlan = (plan: Squares) => /^[a-zA-Z0-9_-]+$/.test(plan.made) && Array
     && (s.bytes === undefined || Number.isSafeInteger(s.bytes) && s.bytes > 0))
   && new Set(plan.spots.map((s) => s.key)).size === plan.spots.length;
 
+const rings = (row: unknown, from: number): row is unknown[] => Array.isArray(row) && row.length >= from + 6 && (row.length - from) % 2 === 0 && row.slice(from).every(Number.isFinite);
+const id = (value: unknown) => value === 0 || typeof value === "string";
+const part = (row: unknown) => rings(row, 10) && row.slice(0, 6).every(Number.isFinite)
+  && typeof row[6] === "string" && typeof row[7] === "string" && Number.isFinite(row[8]) && id(row[9]);
+
 function readSquare(rows: Rows) {
-  const rings = (row: unknown, from: number): row is unknown[] => Array.isArray(row) && row.length >= from + 6 && (row.length - from) % 2 === 0 && row.slice(from).every(Number.isFinite);
-  const id = (value: unknown) => value === 0 || typeof value === "string";
-  const part = (row: unknown) => rings(row, 10) && row.slice(0, 6).every(Number.isFinite)
-    && typeof row[6] === "string" && typeof row[7] === "string" && Number.isFinite(row[8]) && id(row[9]);
   if (!rows || !Array.isArray(rows.b) || !Array.isArray(rows.p) || !Array.isArray(rows.t)
     || !rows.b.every((r) => rings(r, 3) && Number.isSafeInteger(r[0]) && id(r[1]) && Number.isFinite(r[2]))
     || !rows.p.every(part) || !rows.t.every(part)
+    || (rows.x !== undefined && (!Array.isArray(rows.x) || !rows.x.every((x) => Array.isArray(x) && Number.isFinite(x[0]) && /^[wr]\d+$/.test(x[1]) && Number.isFinite(x[2]))))
     || (rows.m !== undefined && (!Array.isArray(rows.m) || !rows.m.every((entry) => {
       if (!Array.isArray(entry) || !Number.isSafeInteger(entry[0])) return false;
       const m = entry[1];
@@ -145,7 +148,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (!r.ok) { if (fallback !== undefined) return fallback; throw new Error(`${id} could not be loaded (${r.status}).`); }
     return r.json() as Promise<T>;
   };
-  const editsHere = get<Edits>("edits.json", { buildings: {}, businesses: [] });
+  /** What contributors wrote, with every shape. Only cutting the whole map needs the shapes, and the squares already hold them. */
+  const allEdits = () => get<Edits>("edits.json", { buildings: {}, businesses: [] });
+  const editsHere = get<Edits | null>("edits-light.json", null).then((e) => e ?? allEdits());
   const canonical = (integrity?: string) => requireSquares
     ? Promise.reject(new Error("This viewer requires streamed squares."))
     : get<SceneData>("scene.json", undefined, { integrity });
@@ -168,7 +173,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   let local: Promise<ReturnType<typeof cut>> | null = null;
   /** The whole map in one file, cut here when squares are unavailable. */
   const fromWhole = async (streaming = false) => {
-    const [scene, edits] = await Promise.all([prefetched ?? canonical(streaming ? plan?.sceneIntegrity : undefined), editsHere, factsLoaded()]);
+    const [scene, edits] = await Promise.all([prefetched ?? canonical(streaming ? plan?.sceneIntegrity : undefined), allEdits(), factsLoaded()]);
     life.signal.throwIfAborted();
     return cut(applyEdits(scene, edits, place.center), place.center, tiles, (b) => howKnown(b, facts, edits), streaming);
   };
@@ -585,12 +590,31 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   let close: ReturnType<typeof import("./near.ts").nearby> | null = null;
   const sights: import("./near.ts").Spot[] = [];
   let looking = false, closeEpoch = 0;
+  const rewall = (rows: Rows) => {
+    every = null;
+    collisionSquares = [];
+    for (const square of held.values()) if (square.rows === rows) { square.walls = undefined; heldVersion++; }
+    if (!streaming) person?.resurface(walls());
+    wake();
+  };
   const closeUp = (rows?: Rows) => {
     for (const [index, m] of rows?.m ?? []) {
       if (!m.near || !m.name) continue;
       const box = new THREE.Box3(), sum = [0, 0, 0];
       for (let i = 0; i < m.corners.length; i += 3) { for (const j of [0, 1, 2]) sum[j] += m.corners[i + j]; box.expandByPoint(new THREE.Vector3(sum[0] / 10, sum[1] / 10, -sum[2] / 10)); }
       sights.push({ index, name: m.name, at: new THREE.Vector3(m.near[0] / 10, m.foot / 10, -m.near[1] / 10), box });
+    }
+    for (const [group, name, triangles] of rows?.x ?? []) {
+      const plain = rows!.p.filter((p) => p[8] === group), box = new THREE.Box3();
+      for (const p of plain) for (let i = 10; i < p.length; i += 2) { const x = (p[i] as number) / 2, z = -(p[i + 1] as number) / 2, y = city.ground(x, z); box.expandByPoint(new THREE.Vector3(x, y, z)); box.expandByPoint(new THREE.Vector3(x, y + p[0] / 2, z)); }
+      const get = async (signal: AbortSignal) => {
+        const parts = local ? (await local).details.get(name) : await fetch(`${folder}/${within}/${name}.json`, { signal }).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json() as Promise<Part[]>; });
+        if (!Array.isArray(parts) || !parts.length || !parts.every(part)) throw new Error(`${name} is invalid.`);
+        // From now on people bump into the real walls, and stand on the real roofs. They change after the shape does.
+        if (rows!.p.includes(plain[0])) { rows!.p = [...rows!.p.filter((p) => p[8] !== group), ...parts]; setTimeout(() => { if (!gone()) rewall(rows!); }, 0); }
+        return parts;
+      };
+      sights.push({ index: group, name, at: box.getCenter(new THREE.Vector3()), box, sections: { get, triangles, known: rows!.k?.[name] ?? 0 } });
     }
     if (!sights.length || !opened || looking || gone()) return;
     looking = true;
@@ -599,7 +623,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   };
   const dropCloseUp = (rows: Rows) => {
     const before = sights.length;
-    for (const [index, model] of rows.m ?? []) if (model.near) {
+    for (const index of [...(rows.m ?? []).filter(([, model]) => model.near).map(([i]) => i), ...(rows.x ?? []).map(([group]) => group)]) {
       const at = sights.findIndex((s) => s.index === index);
       if (at >= 0) sights.splice(at, 1);
     }

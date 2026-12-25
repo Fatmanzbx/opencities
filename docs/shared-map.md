@@ -150,25 +150,21 @@ William sets up the storage himself. Until then, generated files stay with the s
 
 ## Detailed buildings
 
-A plan only. Nothing here is built. Landmarks already work this way, and it would extend to any building.
+**Add as much detail as you like. People see it up close, and a simple version from far away.** This works on today's map. The shared map's test page doesn't load detail up close yet, so its tiles hold each contributed building in full.
 
-- **Two versions of each building,** as two steps on the ladder of detail (rule 3). A simple one is in the tile and is seen from far away. A detailed one is a file of its own that loads up close, and leaves memory when people move away.
-- **A detail budget for each building,** so one building can't slow down a whole street.
-- **A check on every pull request** that names each building over its budget, and by how much. `npm run check` already runs on every pull request, so the check goes there.
+- **Two versions of each building,** as two steps on the ladder of detail (rule 3). The simple one is in the map square and is seen from far away. The detailed one is a file of its own that loads within about 600 meters, and leaves memory when people move away.
+- **Nobody makes the simple version by hand.** `npm run landmark` makes it for a 3D model. For a building made of sections, the site makes it when it prepares the map, in `packages/opencities/src/engine/heavy.ts`.
+- **The nearest buildings get their detail first.** Only so much detail is open at once, set by `ROOM` in `packages/opencities/src/engine/near.ts`. A street full of detailed buildings shows the closest ones in full.
 
-The budget starts from the limits we already have:
-
-| What | Limit today |
+| What | Limit |
 | --- | --- |
-| Detailed version, each file in `near/` | 600 KB, 130,000 triangles and 260,000 corners. `npm run landmark` aims for about 120,000 triangles |
-| Simple version of a landmark, in `models/` | 600 KB |
-| Contributed building, in `buildings/` | 400 sections of up to 200 corners. It has no triangle limit, so this is the gap to close first |
-| Whole place | A 10 MB download, and 250 MB of graphics memory for shapes |
-
-**To decide before building it:**
-
-- The most triangles for the simple version. Measure today's contributed buildings first, so that the limit flags the few heavy ones and not the usual ones.
-- How many detailed buildings may be loaded at once, so that a street full of them stays within the 250 MB for shapes and 150 MB for the page under "What each stage must pass".
+| 3D model up close, on computers | 1,200 KB and 260,000 triangles for each file |
+| 3D model up close, on phones | 600 KB and 130,000 triangles for each file. `npm run landmark` aims for 45,000 |
+| Light version of a 3D model, in `models/` | 600 KB |
+| Building made of sections, in `buildings/` | 2,000 sections and about 45,000 triangles. Above 5,000 it gets a simple version of about 4,000 |
+| All detail open at once, on computers | 650,000 triangles and 250 MB of graphics memory |
+| All detail open at once, on phones | 140,000 triangles and 45 MB of graphics memory |
+| Whole place, without the detail up close | A 10 MB download, and 250 MB of graphics memory for shapes |
 
 ## Rough size
 

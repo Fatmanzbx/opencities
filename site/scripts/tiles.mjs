@@ -62,6 +62,8 @@ async function open(head, folder, place) {
   const known = {};
   for (const { key } of place.squares.spots) {
     const rows = json(join(files, `${key}.json`));
+    // The most detailed buildings are in files of their own. A full tile holds all of their detail.
+    for (const [group, id] of rows.x ?? []) rows.p = [...rows.p.filter((r) => r[8] !== group), ...json(join(files, `${id}.json`))];
     Object.assign(known, rows.k);
     if (rows.m?.length) throw new Error(`${head.id} has 3D landmarks, which the shared map can't show yet`);
     for (const r of rows.b) add("b", r[1], [r], two(r.slice(3)), r[2] / 2);

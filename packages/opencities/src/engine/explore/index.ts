@@ -153,6 +153,8 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
 
   return {
     at, held, go,
+    /** Walls and roofs changed, as when a building shows its detail. */
+    resurface(next: Solid[]) { contact = next; walls.setSolids(next, roofsNear(city.pieces())); },
     /** Where the person looks: 0 is north, and it grows toward the west. */
     facing: () => yaw,
     /** A thumb stick, from -1 to 1 each way. */

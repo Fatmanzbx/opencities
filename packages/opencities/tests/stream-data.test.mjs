@@ -21,7 +21,7 @@ const scene = applyEdits(originals, edits, place.center), facts = read("facts.js
 const known = (id) => howKnown(id, facts, edits);
 
 test("Philadelphia streams small squares without changing building numbers, sections, or raised roads", () => {
-  const { base, spots, rows } = cut(scene, place.center, look.tiles, known, true);
+  const { base, spots, rows, details } = cut(scene, place.center, look.tiles, known, true);
   const ordinary = cut(scene, place.center, look.tiles, known);
   // Three requests per round. Leave room for up to 22 round trips when someone asks for the whole city.
   assert.ok(spots.length <= 66, `Philadelphia needs ${spots.length} square requests`);
@@ -34,13 +34,15 @@ test("Philadelphia streams small squares without changing building numbers, sect
   assert.deepEqual([...rows.values()].flatMap(({ b }) => b).sort(([a], [b]) => a - b),
     originals.buildings.map((row, index) => [index, ...row]).filter(([, id]) => !edits.buildings[id]?.sections?.length));
   const groups = new Set(), parts = [];
-  for (const { p, t } of rows.values()) {
+  for (const { p, t, x = [] } of rows.values()) {
     assert.equal(t.length, 0, "Philadelphia keeps its flat roofs");
     for (const group of new Set(p.map((part) => part[8]))) {
       assert.ok(!groups.has(group), `sections in group ${group} share one square`);
       groups.add(group);
     }
-    parts.push(...p);
+    // The heaviest buildings are here in their simple version, with every section in a file of their own.
+    const heavy = new Set(x.map(([group]) => group));
+    parts.push(...p.filter((part) => !heavy.has(part[8])), ...x.flatMap(([, id]) => details.get(id)));
   }
   const sort = (list) => list.map((row) => JSON.stringify(row)).sort();
   assert.deepEqual(sort(parts), sort(scene.parts));
