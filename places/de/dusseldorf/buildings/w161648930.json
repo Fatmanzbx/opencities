@@ -2,6 +2,13 @@
   "id": "w161648930",
   "name": "Rheinturm",
   "by": "kinski69",
+  "facts": {
+    "height": {
+      "value": 240.5,
+      "source": "https://www.mtm-ingenieure.de/rheinturm",
+      "checked": "2026-12-25"
+    }
+  },
   "notes": "240.5 m includes the antenna. The widths and heights of the shaft, pod and antenna are from OpenStreetMap's 3D pieces. The curve between them and the colors are estimated.",
   "sections": [
     {
