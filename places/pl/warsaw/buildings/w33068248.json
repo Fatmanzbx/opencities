@@ -11,7 +11,8 @@
     "year": {
       "value": "2017",
       "source": "https://eurobuildcee.com/news/27118-zlota-z-pozwoleniem",
-      "checked": "2026-12-25"
+      "checked": "2026-12-25",
+      "corrects": "the site said 2013, from the map"
     }
   },
   "shapeSources": [

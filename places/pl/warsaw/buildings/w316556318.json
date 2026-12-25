@@ -11,7 +11,8 @@
     "year": {
       "value": "2012",
       "source": "https://stadiumdb.com/stadiums/pol/stadion_narodowy",
-      "checked": "2026-12-25"
+      "checked": "2026-12-25",
+      "corrects": "the site said 2009, from the map"
     }
   },
   "shapeSources": [

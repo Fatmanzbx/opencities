@@ -11,7 +11,8 @@
     "floors": {
       "value": 25,
       "source": "https://www.strabag.pl/databases/internet/_public/content.nsf/web/AC3BC6AF2DD435E4C12588D7002BA958",
-      "checked": "2026-12-25"
+      "checked": "2026-12-25",
+      "corrects": "the site said 24, from while it was being built"
     },
     "year": {
       "value": "2021",

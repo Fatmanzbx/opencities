@@ -30,7 +30,7 @@ const tall = (path) => `https://www.skyscrapercenter.com/${path}`, photo = (f) =
 mkdirSync(`${PLACE}/buildings`, { recursive: true });
 function save(id, name, facts, sections, { photos = [], notes }) {
   const out = sections.map(({ ring, base, top, roof, roofHeight, slopeToward, ridge, windows, wall, roofColor }) => ({ outline: few(ring).map(spot), ...(base && { base: cm(base) }), top: cm(top), ...(roof && roof !== "flat" && { roof, roofHeight: cm(min(roofHeight, top - base)) }), ...(slopeToward !== undefined && { slopeToward }), ...(ridge && { ridge }), windows, ...(wall && { wall }), ...(roofColor && { roofColor }) }));
-  const known = Object.fromEntries(Object.entries(facts).map(([k, [value, source]]) => [k, { value, source, checked: DAY }]));
+  const known = Object.fromEntries(Object.entries(facts).map(([k, [value, source, corrects]]) => [k, { value, source, checked: DAY, ...(corrects && { corrects }) }]));
   const { sections: list, ...head } = { id, name, by: BY, facts: known, shapeSources: [osm(id), ...photos.map(photo)], notes, sections: out };
   writeFileSync(`${PLACE}/buildings/${id}.json`, `${JSON.stringify(head, null, 2).slice(0, -2)},\n  "sections": [\n${list.map((s) => `    ${JSON.stringify(s)}`).join(",\n")}\n  ]\n}\n`);
   console.log(`${name}: ${out.length} sections, ${max(...out.map((s) => s.top))} m`);
@@ -88,7 +88,7 @@ lift("w1456269648", "Studio A", 105, 30, { height: [105, STUDIO], floors: [27, S
 const TOWAROWA = { height: [105, "https://www.gleeds.com/en/projects/towarowa-towers/"], floors: [29, "https://asbud.com/en/investments/towarowa-towers/"], year: ["2024", "https://www.whitemad.pl/en/towarowa-towers-two-new-residential-towers-in-warsaw/"] };
 for (const [id, letter] of [["w1186516012", "A"], ["w1186516013", "B"]]) lift(id, `Towarowa Towers, building ${letter}`, 105, 10, TOWAROWA, `${RAISED} 105 m includes the technical part on top. The roof is at 95 m.`);
 const POINT = "https://www.strabag.pl/databases/internet/_public/content.nsf/web/AC3BC6AF2DD435E4C12588D7002BA958";
-lift("w924778878", "Central Point", 93, 30, { height: [93, POINT], floors: [25, POINT], year: ["2021", "https://www.immobelgroup.com/en/news/central-point-with-occupancy-permit"] }, `${RAISED} Height and floors are from its builder, after it was finished. While it was being built, the builder gave 94.7 m with 24 floors. Others give 86 m, with 21 or 22 floors.`);
+lift("w924778878", "Central Point", 93, 30, { height: [93, POINT], floors: [25, POINT, "the site said 24, from while it was being built"], year: ["2021", "https://www.immobelgroup.com/en/news/central-point-with-occupancy-permit"] }, `${RAISED} Height and floors are from its builder, after it was finished. While it was being built, the builder gave 94.7 m with 24 floors. Others give 86 m, with 21 or 22 floors.`);
 
 // St. Augustine's Church. The map draws one block, 18.5 m high, without the tower that once was the tallest in Warsaw.
 {
