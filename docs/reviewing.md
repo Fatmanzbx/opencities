@@ -69,7 +69,7 @@ Music is optional for contributors, so never ask for it or hold a merge for it. 
 - [ ] If there is none, or it doesn't fit, make one with Higgsfield, about 120 seconds long. Choose a style the place is known for, with a tempo, meter and instruments that no other place has
 - [ ] Set it to -22 LUFS, as AAC in stereo at 44.1 kHz and 112 kbps, like the others
 - [ ] Check the file: about 2 minutes, the right loudness, and no long silence. Don't wait for approval
-- [ ] Put the file in the music store as `music/places/<country>-<place>.m4a`, never in this repository
+- [ ] Put the file in the music store as `music/places/<country>-<place>.m4a`, never in this repository. To replace a tune, add a number to the name, such as `us-scottsdale-2.m4a`, and set it in `VERSIONS` in `site/src/lib/music.ts`, because browsers keep the old file for a year
 - [ ] Add the place to `THEMES` in `site/src/lib/music.ts`, and play it on the live site
 - [ ] If a contributor made it, credit them, and add its terms to "Not included: the music" in [DATA-LICENSE.md](../DATA-LICENSE.md)
 

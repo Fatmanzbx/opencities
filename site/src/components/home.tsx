@@ -19,6 +19,7 @@ import { type Burst, Confetti } from "./confetti";
 import { Cheer, progress, TourButton, TourNext, useProgress } from "./tour";
 import { Walk, WalkButton } from "./walk";
 import { type Sky, TimeOfDay, Weather } from "./weather";
+import { useHeadset } from "@/lib/headset";
 
 const Explore = dynamic(() => import("./explore").then((m) => m.Explore), { ssr: false });
 const World = dynamic(() => import("./world").then((m) => m.World), { ssr: false });
@@ -51,6 +52,8 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   const pass = (to: Time) => { timeNow.current = to; setTime(to); city.current?.time(to); };
   const settle = useCallback((h: Height) => setHeight((was) => { setRising(was === "closed" && h !== "closed"); return h; }), []);
   // Walking fills the page, and leaving goes back to the map as it was.
+  /** Someone wears a headset, where the tour can't take them anywhere yet. */
+  const [worn, setWorn] = useState(false);
   const [stop, setStop] = useState<Landmark | null>(null), [walk, setWalk] = useState<"pick" | "walk" | null>(null), wasFull = useRef(false);
   // While someone walks, the panel shows only when they choose a building.
   const reading = walk === "walk" && panel === "picked";
@@ -136,6 +139,8 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   }, []);
   // The tour of the city on the screen, which can be the next one someone roamed into.
   const [tour, setTour] = useState<{ id: string; stops?: Landmark[] }>({ id }), [aim, setAim] = useState<string | null>(null), aimNow = useRef(aim), flying = useRef(false), told = useProgress();
+  /** Whether a headset is there, for the VR button beside the weather and the one while roaming. */
+  const headset = useHeadset(flying);
   const [burst, setBurst] = useState<Burst | null>(null), [cheer, setCheer] = useState<{ text: string; half: boolean; next?: Landmark } | null>(null), [party, setParty] = useState<{ id: string; fresh: boolean } | null>(null);
   aimNow.current = aim;
   const pin = useCallback((c: CityView, to: string | null) => { const stops = c.place.landmarks ?? []; c.tour(stops.map((s) => ({ ...s, name: landmarkIn(s, language) })), seenOf(progress.read(), c.place.id, stops), to); }, [language]);
@@ -295,12 +300,12 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
             {panel !== "home" && <button onClick={() => show()} className="-my-1 -ms-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">{reading ? `✕ ${t("walk.close")}` : <><Back /> {t("back", { place: place.name })}</>}</button>}
             {panel === "home" && (
               <>
-                <h1 className="text-[2.3rem] leading-[1.04] lg:text-[clamp(1.8rem,9.4cqi,3rem)] max-sm:text-[clamp(1.15rem,5.9vw,1.6rem)]">{t("tagline")}</h1>
+                <h1 className="text-[1.9rem] leading-[1.08] lg:text-[clamp(1rem,6.6cqi,2.2rem)] max-sm:text-[clamp(1.15rem,5.2vw,1.4rem)]">{t("tagline")}</h1>
                 <div className="grid gap-1.5">
                   <p className="label">{t("home.open")}</p>
                   <p className="text-[1.3rem] leading-snug font-bold lg:text-[clamp(1rem,5.3cqi,1.6rem)] max-sm:text-[1.12rem] tracking-tight">{t("home.anyone")}<br />{t("home.use")}</p>
                 </div>
-                <div className="grid gap-2.5 pt-1 max-sm:pt-0">
+                <div className="grid gap-2 pt-1 max-sm:gap-2.5 max-sm:pt-0">
                   <WalkButton place={place.name} onClick={() => setWalk("pick")} />
                   <Action icon="M4 20V9l6-3.5V20M10 20v-9h6v9M2.5 20h15M19 3v6M16 6h6" color="bg-[#0b5cad] text-white" onClick={() => add("")}>{t("contribute")}</Action>
                   <Action icon="M8 6.5 2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5M13.5 4.5l-3 15" color="bg-[#1d6b4c] text-white" onClick={() => show("use")}>{t("use")}</Action>
@@ -322,7 +327,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
           {/* Hidden while a globe shows, so only one 3D view runs at a time. */}
           <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0 isolate"} />
           {arrived && <p role="status" className="pointer-events-none absolute inset-x-3 top-[22%] z-20 mx-auto w-fit glass rounded-lg px-6 py-3 text-center text-3xl font-semibold tracking-tight max-lg:top-[30%] max-lg:px-4 max-lg:py-2 max-lg:text-lg">{arrived}</p>}
-          {walk && <Walk key={roamed} places={places} area={area?.id ?? id} box={box} layer={layer} listen={listen} dress={dress} onCross={cross} city={city} ready={state === "ready"} step={walk} reading={reading} stop={stop} onSwap={() => { stroll(null); setTimeout(() => setWalk("pick")); }} onAir={(up) => { flying.current = up; }} onClose={() => city.current?.select(null)} onStep={(to) => { if (!to && walk === "walk") settled.current = true; stroll(to); }} />}
+          {walk && <Walk key={roamed} places={places} area={area?.id ?? id} box={box} layer={layer} listen={listen} dress={dress} onCross={cross} city={city} ready={state === "ready"} step={walk} reading={reading} stop={stop} onSwap={() => { stroll(null); setTimeout(() => setWalk("pick")); }} headset={headset} onAir={(up) => { flying.current = up; }} onWorn={setWorn} onClose={() => city.current?.select(null)} onStep={(to) => { if (!to && walk === "walk") settled.current = true; stroll(to); }} />}
           {note && !walk && <p role="status" className="pointer-events-none absolute inset-x-3 bottom-10 z-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{note.place ? t("near.found", { place: note.place }) : t("near.failed")}</p>}
           {hint === "shown" && !note && !cheer && !tileError && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
           {state !== "ready" && <div className="pointer-events-none absolute inset-x-6 top-1/2 grid justify-items-center gap-2 text-center text-white">
@@ -338,7 +343,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
             <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>
             <svg className="shrink-0 max-lg:size-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
           </button>
-          {state === "ready" && !world && <TourButton key={tour.id} city={city} roaming={walk === "walk"} place={tour.id} stops={tour.stops} aim={aim} onAim={lead} onAgain={() => { progress.again(tour.id, tour.stops ?? []); city.current?.restart(); settled.current = false; setAim(null); setCheer(null); }} onBadge={() => setParty({ id: tour.id, fresh: false })} />}
+          {state === "ready" && !world && !worn && <TourButton key={tour.id} city={city} roaming={walk === "walk"} place={tour.id} stops={tour.stops} aim={aim} onAim={lead} onAgain={() => { progress.again(tour.id, tour.stops ?? []); city.current?.restart(); settled.current = false; setAim(null); setCheer(null); }} onBadge={() => setParty({ id: tour.id, fresh: false })} />}
           {cheer && walk === "walk" && <Cheer {...cheer} next={reading ? undefined : cheer.next} onNext={lead} />}
           <div className={`absolute top-3 right-3 glass grid rounded-lg ${walk === "walk" ? "z-30 max-lg:grid-cols-4" : "z-30 short:grid-cols-2"}`}>
             <Tool name={t(full ? "tool.leave" : "tool.full")} d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} onClick={() => fill(!full)} />
@@ -346,9 +351,10 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
             <Tool name={t("tool.in")} d="M12 5v14M5 12h14" onClick={() => city.current?.zoom(0.7)} />
             <Tool name={t("tool.out")} d="M5 12h14" onClick={() => city.current?.zoom(1.4)} />
             </>}
-            <Music place={id} />
+            <Music place={id} below={walk === "walk"} />
             <TimeOfDay time={time} onChange={pass} below={walk === "walk"} />
             <Weather sky={sky} onChange={change} below={walk === "walk"} />
+            {headset.ready && !walk && !world && state === "ready" && <Tool name={t("walk.vr")} d="M4.500 7h15A1.500 1.500 0 0 1 21 8.500v7a1.500 1.500 0 0 1-1.500 1.500h-4l-2-2.500h-3L8.500 17h-4A1.500 1.500 0 0 1 3 15.500v-7A1.500 1.500 0 0 1 4.500 7ZM7 11h2.500M14.500 11H17" onClick={() => setWalk("pick")} />}
           </div>
         </div>
       </div>
@@ -360,10 +366,10 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
 }
 /** The three main choices. Colors come from the globe: ocean, land and city lights. */
 const Action = ({ icon, color, onClick, children }: { icon: string; color: string; onClick: () => void; children: React.ReactNode }) => (
-  <button onClick={onClick} className={`group flex min-h-18 items-center gap-4 rounded-lg px-5 text-start text-xl font-semibold tracking-tight hover:brightness-110 lg:text-[clamp(1rem,5.1cqi,1.25rem)] max-sm:min-h-14 max-sm:text-lg ${color}`}>
-    <svg className="shrink-0" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={icon} /></svg>
+  <button onClick={onClick} className={`group flex min-h-14 items-center gap-3.5 rounded-lg px-4 text-start text-lg font-semibold tracking-tight hover:brightness-110 lg:text-[clamp(1rem,4.7cqi,1.125rem)] max-sm:gap-4 max-sm:px-5 ${color}`}>
+    <svg className="size-5.5 shrink-0 max-sm:size-6.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={icon} /></svg>
     <span className="min-w-0 flex-1">{children}</span>
-    <svg className="shrink-0 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 motion-reduce:transition-none" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></svg>
+    <svg className="size-5 shrink-0 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 motion-reduce:transition-none max-sm:size-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></svg>
   </button>
 );
 const Ball = () => <svg className="shrink-0" width="22" height="22" viewBox="0 0 24 24" aria-hidden><g fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c3 2.8 4.2 6 4.2 9.5S15 18.700 12 21.5C9 18.700 7.800 15.500 7.800 12S9 5.300 12 2.500Z" /></g></svg>;
