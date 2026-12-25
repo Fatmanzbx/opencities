@@ -18,11 +18,12 @@ export function Passport({ places: all, stops }: { places: Listed[]; stops: Reco
     <>
       <Header />
       <main className="mx-auto grid max-w-6xl gap-6 px-5 py-6 text-lg sm:py-10">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
           <div className="max-w-2xl"><h1 className="text-[clamp(2.4rem,7vw,4rem)] leading-none">{t("passport")}</h1><p className="pt-3 text-muted">{t("passport.text")}</p></div>
           <div className="min-w-56 flex-1 sm:max-w-80">
             <p className="pb-2 text-2xl font-semibold tracking-tight">{t("passport.count", { seen: done, all: pages.length })}</p>
             <div aria-hidden className="h-3 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-[#1d6b4c]" style={{ width: `${(done / pages.length) * 100}%` }} /></div>
+            {pages.some((p) => p.seen || p.done) && <Clear />}
           </div>
         </div>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
@@ -41,7 +42,6 @@ export function Passport({ places: all, stops }: { places: Listed[]; stops: Reco
             </li>
           ))}
         </ul>
-        {pages.some((p) => p.seen || p.done) && <Clear />}
         <Footer />
       </main>
     </>
@@ -52,11 +52,11 @@ export function Passport({ places: all, stops }: { places: Listed[]; stops: Reco
 function Clear() {
   const { t } = useText(), [asking, setAsking] = useState(false), keep = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (asking) keep.current?.focus(); }, [asking]);
-  if (!asking) return <button onClick={() => setAsking(true)} className="min-h-11 justify-self-center rounded-lg px-4 text-base font-medium text-muted underline underline-offset-4 hover:text-ink">{t("passport.clear")}</button>;
+  if (!asking) return <button onClick={() => setAsking(true)} className="mt-1 min-h-11 text-base font-medium text-muted underline underline-offset-4 hover:text-ink">{t("passport.clear")}</button>;
   return (
-    <div role="group" aria-labelledby="passport-clear" className="grid justify-items-center gap-3 rounded-xl border border-line bg-surface p-5 text-center">
+    <div role="group" aria-labelledby="passport-clear" className="mt-3 grid gap-3 rounded-xl border border-line bg-surface p-4 text-base">
       <p id="passport-clear" className="max-w-xl">{t("passport.clear.ask")}</p>
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="grid gap-2">
         <button ref={keep} onClick={() => setAsking(false)} className="min-h-12 rounded-lg bg-[#1d6b4c] px-5 font-semibold text-white hover:brightness-110">{t("passport.clear.no")}</button>
         <button onClick={() => { setAsking(false); progress.clear(); }} className="min-h-12 rounded-lg bg-[#b3261e] px-5 font-semibold text-white hover:brightness-110">{t("passport.clear.yes")}</button>
       </div>
