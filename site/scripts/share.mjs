@@ -1,0 +1,39 @@
+// Makes the picture a shared link shows in each language, from the English one with its tagline replaced.
+//   node site/scripts/share.mjs [ja ...]
+// Run it after adding a language, or changing a tagline or the English picture. It needs a browser, or CHANNEL=chrome, and the internet for the fonts.
+import { mkdirSync, readFileSync } from "node:fs";
+import { chromium } from "playwright-core";
+import sharp from "sharp";
+import { OTHERS } from "../src/lib/language.ts";
+
+const at = (path) => new URL(path, import.meta.url), data = (path, type) => `data:${type};base64,${readFileSync(at(path)).toString("base64")}`;
+const picture = data("../src/app/opengraph-image.jpg", "image/jpeg"), geist = data("../assets/GeistSerif-Regular.ttf", "font/ttf");
+// The letters Geist lacks, and where a line may end in languages without spaces.
+const FONTS = { zh: "Noto Serif SC", ja: "Noto Serif JP", ko: "Noto Serif KR", hi: "Noto Serif Devanagari" };
+const LINES = { zh: ["一起用 3D ", "建造我们的", "城市。"], ja: ["みんなで、", "街を3Dで", "つくろう。"] };
+
+mkdirSync(at("../public/share"), { recursive: true });
+const browser = await chromium.launch({ channel: process.env.CHANNEL });
+for (const l of process.argv.slice(2).length ? process.argv.slice(2) : OTHERS) {
+  const { tagline } = JSON.parse(readFileSync(at(`../src/i18n/${l}.json`), "utf8")), lines = LINES[l] ?? [tagline], font = FONTS[l];
+  if (lines.join("") !== tagline) throw new Error(`The tagline in ${l}.json changed. Update its lines in share.mjs.`);
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.setContent(`<html lang="${l}">${font ? `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${font.replaceAll(" ", "+")}&display=block">` : ""}<style>
+    @font-face { font-family: Geist; src: url(${geist}) }
+    body { margin: 0; width: 1200px; height: 630px; background: url(${picture}) }
+    div { position: absolute; left: 0; top: 190px; width: 480px; height: 300px; background: #fff; display: flex; align-items: center }
+    h1 { margin: 0 0 0 57px; width: 420px; font: 400 80px/1.04 Geist${font ? `, "${font}"` : ""}; letter-spacing: ${font ? 0 : "-0.02em"}; color: #0a0a0a; text-wrap: balance; word-break: keep-all }
+    ${font ? "h1 { line-height: 1.25 }" : ""}</style><div><h1>${lines.join("<br>")}</h1></div></html>`, { waitUntil: "networkidle" });
+  const size = await page.evaluate(async ([font, text]) => {
+    const h1 = document.querySelector("h1");
+    await document.fonts.load("80px Geist", text);
+    if (font && !(await document.fonts.load(`80px "${font}"`, text)).length) throw new Error(`${font} did not load`);
+    let size = 80;
+    while (size > 40 && (h1.scrollWidth > 420 || h1.offsetHeight > 290)) h1.style.fontSize = `${--size}px`;
+    return size;
+  }, [font, tagline]);
+  await sharp(await page.screenshot()).jpeg({ quality: 88, mozjpeg: true }).toFile(at(`../public/share/${l}.jpg`).pathname);
+  await page.close();
+  console.log(`${l} pictured, ${size}px`);
+}
+await browser.close();

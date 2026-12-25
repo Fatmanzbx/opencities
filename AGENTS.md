@@ -213,6 +213,7 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 - To add a language, copy `en.json`, translate it, and add it to `LANGUAGES` in `site/src/lib/language.ts` and `FILES` in `site/src/components/text.tsx`. A fluent person should read it before you open a pull request.
 - Then add its code to `packages/opencities/src/builder/languages.mjs` and its name in English to `LANGUAGE` in `site/src/lib/more.ts`. `npm run languages -- places/us/boston` fetches the names of that place, its architects and its styles in it, and changes nothing else. Run it for every place, and check the names, because OpenStreetMap often gives the English one.
 - If the Geist font lacks its letters, add fonts for it in `site/src/app/globals.css`, as Korean and Hindi do. A language that needs more than two forms for counting, such as Polish, or that reads right to left, needs more work first, so open an issue.
+- `node site/scripts/share.mjs ja` makes the picture that a shared link shows in that language. Run it for a new language, or after changing its tagline.
 - Each language gets its own addresses, such as `/zh` and `/zh/us/boston`, from its code in `LANGUAGES`.
 - Keep `{gaps}` and `<a>links</a>` as they are. Names of buildings are never translated. Names of places are, in `names` in `place.json`, and `npm run new` fills them in from OpenStreetMap. Check them.
 
