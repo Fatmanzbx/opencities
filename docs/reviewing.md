@@ -41,7 +41,7 @@ Copy this into your notes for each review.
 **5. Look at it in Chrome**
 
 - [ ] The opening view shows the best-known landmark, and the skyline looks right
-- [ ] Take the whole tour until the badge appears. "Take me there" saves the long flights
+- [ ] Take the whole tour until the badge appears. Your avatar flies to each landmark by itself when you choose it
 - [ ] Click all five landmarks. Each opens its own page
 - [ ] Close the map, then run `npm run speed -- <place> gb/london` with nothing else running
 

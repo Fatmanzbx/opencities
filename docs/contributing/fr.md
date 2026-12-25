@@ -18,6 +18,8 @@ Le plus simple est de laisser votre IA tout préparer. Copiez un prompt sur [ope
 - Corrigez une hauteur ou un toit qui semble faux.
 - Corrigez une traduction, ou ajoutez une langue, dans [`site/src/i18n`](../../site/src/i18n).
 
+Vous n'avez pas à écrire de faits ni d'histoire. [Exa les trouve en direct](../../AGENTS.md#what-a-buildings-page-says) quand quelqu'un ouvre un bâtiment, dans sa langue.
+
 ## S'occuper d'une ville
 
 Si vous connaissez bien une ville, vous pouvez en devenir responsable et relire ses modifications. Ouvrez une issue pour le demander.

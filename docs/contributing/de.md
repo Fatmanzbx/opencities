@@ -18,6 +18,8 @@ Am einfachsten überlässt du die Einrichtung deiner KI. Kopiere einen Prompt vo
 - Korrigiere eine Höhe oder ein Dach, das falsch aussieht.
 - Korrigiere eine Übersetzung oder füge eine Sprache hinzu, in [`site/src/i18n`](../../site/src/i18n).
 
+Du musst keine Fakten und keine Geschichte schreiben. [Exa findet sie live](../../AGENTS.md#what-a-buildings-page-says), wenn jemand ein Gebäude öffnet, in der Sprache dieser Person.
+
 ## Eine Stadt betreuen
 
 Wenn du eine Stadt gut kennst, kannst du sie betreuen und Änderungen an ihr prüfen. Eröffne ein Issue, um zu fragen.

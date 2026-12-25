@@ -18,6 +18,8 @@ Najłatwiej pozwolić, aby Twoja AI zajęła się przygotowaniem. Skopiuj polece
 - Popraw wysokość lub dach, które wyglądają źle.
 - Popraw tłumaczenie albo dodaj język w [`site/src/i18n`](../../site/src/i18n).
 
+Nie musisz pisać faktów ani historii. [Exa znajduje je na bieżąco](../../AGENTS.md#what-a-buildings-page-says), gdy ktoś otwiera budynek, w języku tej osoby.
+
 ## Opieka nad miastem
 
 Jeśli dobrze znasz jakieś miasto, możesz zostać jego opiekunem i oceniać dotyczące go zmiany. Zgłoś się, otwierając issue.
