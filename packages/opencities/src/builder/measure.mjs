@@ -3,7 +3,9 @@ import { heightsOf } from "./refresh.mjs";
 import { settle } from "./roads.mjs";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { groundFrom } from "./bridges.mjs";
 import { area, boxOf, project, simplify, tidy } from "./geo.mjs";
+import { placeModel } from "./models.mjs";
 import { cityRoofs } from "./roofs.mjs";
 import { EMPTY, newestScan, readScan } from "./scan.mjs";
 
@@ -47,6 +49,24 @@ function groundOf(scan, old) {
     return u + v <= 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v);
   };
   return { hills, at, under: (points) => points.reduce((s, p) => s + at(p), 0) / points.length };
+}
+
+/**
+ * `npm run new` counts heights from the map's lowest ground, `hills.low`, and a scan counts them from the sea. This moves everything a new scene holds
+ * at a height of its own over to the sea's zero: raised roads, their posts, bridge towers and cables, and the country past the edge. The ground follows in `groundOf`.
+ * Buildings, stadiums and trees count from the street, falls only say where they run, and peaks are above the sea already.
+ */
+export function countFromSea(scene) {
+  const { low = 0 } = scene.hills;
+  if (!low) return 0;
+  // Half meters, to one decimal, as roads.mjs and bridges.mjs write them.
+  const up = (v) => Math.round((v + low * 2) * 10) / 10;
+  for (const d of scene.decks ?? []) for (let i = 3; i < d.length; i += 3) d[i] = up(d[i]);
+  for (const q of scene.posts ?? []) q[2] = up(q[2]);
+  for (const b of scene.beams ?? []) { b[4] = up(b[4]); b[7] = up(b[7]); }
+  // Each step is the change from the one before it, so the first one carries all the rest.
+  if (scene.beyond) scene.beyond.steps[0] += Math.round(low * 10);
+  return low;
 }
 
 /** Where a building's high part stands: up to five rectangles lined up with its longest wall. */
@@ -112,8 +132,10 @@ export async function measure(folder, say = console.log) {
   const sorted = sortedOut(scan);
   if (!sorted) { scan.roof = scan.other; say("This scan doesn't mark roofs or plants, so roofs are the highest points inside each outline, and the trees stay as they were."); }
   if (!scene.hills) throw new Error(`${place.name} is flat, and measuring flat places isn't ready yet.`);
-  const { hills, at, under } = groundOf(scan, scene.hills);
+  const low = countFromSea(scene), { hills, at, under } = groundOf(scan, scene.hills);
   scene.hills = hills;
+  // A contributed model stands on the ground, or gives its road's height above the measured map's zero, so it is placed again.
+  if (low && scene.models) scene.models = readdirSync(join(folder, "models")).filter((f) => f.endsWith(".json")).sort().map((f) => placeModel(JSON.parse(readFileSync(join(folder, "models", f), "utf8")), center, groundFrom(hills)));
 
   // The map sometimes draws a bridge's towers as buildings too. A contributed bridge already has them.
   const { to } = project(center), spot = ([lat, lon]) => to({ lat, lon }), kept = join(folder, "bridges");
