@@ -1,0 +1,50 @@
+{
+ "id": "w935083294",
+ "name": "Lodha Venezia Tower B",
+ "by": "nmscars",
+ "facts": {
+  "height": {
+   "value": 217,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2021",
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 68,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/935083294"
+ ],
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9915763,
+     72.8402328
+    ],
+    [
+     18.9915221,
+     72.8405238
+    ],
+    [
+     18.9917489,
+     72.8405711
+    ],
+    [
+     18.9918031,
+     72.8402801
+    ]
+   ],
+   "top": 217,
+   "windows": "auto"
+  }
+ ]
+}

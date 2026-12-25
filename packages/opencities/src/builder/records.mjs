@@ -45,6 +45,10 @@ export const CITIES = [
     box: [22.15, 113.98, 22.4, 114.32], ground: townGround, groundSource: GEDTM,
   },
   {
+    // Mumbai's island city. The usual heights flatten Malabar Hill and hold the tops of buildings elsewhere. `hilly`: so much of the map is sea that its hills, up to 55 m, would count as flat.
+    box: [18.88, 72.76, 19.32, 73.0], ground: townGround, groundSource: GEDTM, hilly: true,
+  },
+  {
     box: [48.81, 2.22, 48.91, 2.47],
     trees: {
       source: { name: "Ville de Paris, Les arbres", license: "ODbL-1.0", url: "https://opendata.paris.fr/explore/dataset/les-arbres/", used: "Positions and heights of trees" },
@@ -91,6 +95,9 @@ export async function cityTrees(center, box) {
 
 /** Whether mountains stand inside this city, so it needs finer ground and the country around it. */
 export const hasMountains = (center) => Boolean(cityAt(center)?.mountains);
+
+/** Whether this city's hills are kept although they cover little of its map. */
+export const keepsHills = (center) => Boolean(cityAt(center)?.hilly);
 
 /** The bare ground's height, where a city publishes it. Satellite heights include the tops of tall buildings, which look like hills. */
 export async function cityGround(center, box, say, ways) { return (await cityAt(center)?.ground?.(box, say, ways)) ?? null; }

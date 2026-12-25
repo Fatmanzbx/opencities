@@ -1,0 +1,66 @@
+{
+ "id": "w353799786",
+ "name": "One Avighna Park",
+ "by": "nmscars",
+ "facts": {
+  "height": {
+   "value": 260,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2017",
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 64,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/353799786"
+ ],
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9944821,
+     72.8354835
+    ],
+    [
+     18.9942207,
+     72.8355098
+    ],
+    [
+     18.9942327,
+     72.8357263
+    ],
+    [
+     18.9941767,
+     72.8357316
+    ],
+    [
+     18.9942307,
+     72.8362444
+    ],
+    [
+     18.9942773,
+     72.836281
+    ],
+    [
+     18.9946041,
+     72.8362522
+    ],
+    [
+     18.9945311,
+     72.8355202
+    ]
+   ],
+   "top": 260,
+   "windows": "auto"
+  }
+ ]
+}

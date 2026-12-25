@@ -1,0 +1,78 @@
+{
+ "id": "w635488341",
+ "name": "The St. Regis Mumbai",
+ "by": "nmscars",
+ "facts": {
+  "height": {
+   "value": 155,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2012",
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 40,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/635488341"
+ ],
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9941462,
+     72.8237216
+    ],
+    [
+     18.994008,
+     72.8239825
+    ],
+    [
+     18.9938373,
+     72.8243047
+    ],
+    [
+     18.9939382,
+     72.8243645
+    ],
+    [
+     18.9940403,
+     72.8241719
+    ],
+    [
+     18.9941496,
+     72.8242367
+    ],
+    [
+     18.9941797,
+     72.8241798
+    ],
+    [
+     18.9943324,
+     72.8242702
+    ],
+    [
+     18.994438,
+     72.8240708
+    ],
+    [
+     18.9941871,
+     72.8239222
+    ],
+    [
+     18.9942582,
+     72.823788
+    ]
+   ],
+   "top": 155,
+   "windows": "glass"
+  }
+ ]
+}

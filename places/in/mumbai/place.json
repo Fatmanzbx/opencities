@@ -1,0 +1,116 @@
+{
+  "id": "in/mumbai",
+  "name": "Mumbai",
+  "region": "Maharashtra",
+  "country": "India",
+  "names": {
+    "zh": {
+      "name": "孟买",
+      "region": "马哈拉施特拉邦"
+    },
+    "es": {
+      "name": "Bombay",
+      "region": "Maharastra"
+    },
+    "fr": {
+      "name": "Bombay",
+      "region": "Maharashtra"
+    },
+    "ja": {
+      "name": "ムンバイ",
+      "region": "マハーラーシュトラ州"
+    },
+    "de": {
+      "name": "Mumbai",
+      "region": "Maharashtra"
+    },
+    "pt": {
+      "name": "Mumbai",
+      "region": "Maharashtra"
+    },
+    "it": {
+      "name": "Mumbai",
+      "region": "Maharashtra"
+    },
+    "ko": {
+      "name": "뭄바이",
+      "region": "마하라슈트라"
+    },
+    "hi": {
+      "name": "मुंबई",
+      "region": "महाराष्ट्र"
+    }
+  },
+  "kind": "city",
+  "center": [
+    18.952,
+    72.826
+  ],
+  "reach": 6400,
+  "population": 12478447,
+  "populationSource": "https://www.openstreetmap.org/relation/7888990",
+  "qualifies": "Mumbai has about 12,478,447 people.",
+  "osm": "relation/7888990",
+  "wikidata": "Q1156",
+  "style": "mumbai",
+  "maintainers": [
+    "nmscars"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 12512,
+    "drawn": 12512,
+    "recorded": 55,
+    "floors": 1867,
+    "guessed": 10590,
+    "sections": 193,
+    "bridges": 499,
+    "trees": 16105,
+    "mappedTrees": 4217
+  },
+  "relief": 19,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      18.9222,
+      72.834
+    ],
+    "facing": 300,
+    "distance": 420,
+    "rise": 0.22
+  },
+  "walk": {
+    "at": [
+      18.92245,
+      72.83395
+    ],
+    "facing": 130
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "OpenGeoHub, GEDTM30 v1.2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://zenodo.org/records/18887460",
+      "used": "Ground heights"
+    },
+    {
+      "name": "OpenCities, original shapes",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/mumbai.mjs",
+      "used": "Shape of Gateway of India"
+    }
+  ]
+}

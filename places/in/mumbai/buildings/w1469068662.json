@@ -1,0 +1,82 @@
+{
+ "id": "w1469068662",
+ "name": "Nathani Heights",
+ "by": "nmscars",
+ "facts": {
+  "height": {
+   "value": 261.6,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2020",
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 72,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/1469068662"
+ ],
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9686312,
+     72.819661
+    ],
+    [
+     18.9684722,
+     72.819683
+    ],
+    [
+     18.9684878,
+     72.8198091
+    ],
+    [
+     18.968443,
+     72.8198152
+    ],
+    [
+     18.9684841,
+     72.8201486
+    ],
+    [
+     18.9685214,
+     72.8201434
+    ],
+    [
+     18.9685337,
+     72.8202429
+    ],
+    [
+     18.9686994,
+     72.8202201
+    ],
+    [
+     18.9686876,
+     72.8201239
+    ],
+    [
+     18.9687218,
+     72.8201192
+    ],
+    [
+     18.9686818,
+     72.8197944
+    ],
+    [
+     18.9686482,
+     72.8197991
+    ]
+   ],
+   "top": 261.6,
+   "windows": "auto"
+  }
+ ]
+}

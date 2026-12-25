@@ -1,0 +1,90 @@
+{
+ "id": "w353995753",
+ "name": "Raheja Vivarea B",
+ "by": "nmscars",
+ "facts": {
+  "height": {
+   "value": 193.8,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2012",
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 45,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/353995753"
+ ],
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9793702,
+     72.8257235
+    ],
+    [
+     18.9792732,
+     72.8257927
+    ],
+    [
+     18.979231,
+     72.8257442
+    ],
+    [
+     18.9791519,
+     72.8258761
+    ],
+    [
+     18.9792534,
+     72.8259433
+    ],
+    [
+     18.979322,
+     72.8260693
+    ],
+    [
+     18.9793188,
+     72.8261836
+    ],
+    [
+     18.9794554,
+     72.8261747
+    ],
+    [
+     18.9794466,
+     72.8260074
+    ],
+    [
+     18.979505,
+     72.8259613
+    ],
+    [
+     18.9794991,
+     72.825949
+    ],
+    [
+     18.9795084,
+     72.8259417
+    ],
+    [
+     18.9794077,
+     72.8257607
+    ],
+    [
+     18.9793957,
+     72.8257693
+    ]
+   ],
+   "top": 193.8,
+   "windows": "auto"
+  }
+ ]
+}

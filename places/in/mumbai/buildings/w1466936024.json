@@ -1,0 +1,66 @@
+{
+ "id": "w1466936024",
+ "name": "Palais Royale",
+ "by": "nmscars",
+ "facts": {
+  "height": {
+   "value": 297.5,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2026",
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 84,
+   "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/1466936024"
+ ],
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded. Older pages give 320 m. Topped out in 2018, and listed as finished in 2026.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9993786,
+     72.8200124
+    ],
+    [
+     18.9990594,
+     72.8200129
+    ],
+    [
+     18.9988817,
+     72.8201773
+    ],
+    [
+     18.9988787,
+     72.8205717
+    ],
+    [
+     18.9990563,
+     72.820763
+    ],
+    [
+     18.9993436,
+     72.8207966
+    ],
+    [
+     18.999533,
+     72.8205972
+    ],
+    [
+     18.9995542,
+     72.8201807
+    ]
+   ],
+   "top": 297.5,
+   "windows": "auto"
+  }
+ ]
+}
