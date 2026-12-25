@@ -112,10 +112,11 @@ for (const [id, folder] of source) {
   // The building panel downloads one small piece of what is known, and never the whole file.
   mkdirSync(join(target, "about"), { recursive: true });
   piecesOf(folder).forEach((p, i) => writeFileSync(join(target, "about", `${i}.json`), JSON.stringify(p)));
-  if (preview) { areas.push({ id, center: place.center, reach: place.reach, name: place.name, spots: spots.length }); continue; }
+  const areaInfo = { id, name: place.name, center: place.center, reach: place.reach, ...(isLink(id) && { link: true, preferred: place.preferred }) };
+  if (preview) { areas.push({ ...areaInfo, spots: spots.length }); continue; }
   // A border is sent only where another map is close enough to matter.
   const border = join(folder, "border.json"), met = shaped.some((s) => s.id !== id && !isLink(s.id) && touch(s, place));
-  areas.push({ id, ...(met && existsSync(border) && { border: json(border).rings }), name: place.name, names: place.names, center: place.center, reach: place.reach, ...(isLink(id) && { link: true, preferred: place.preferred }) });
+  areas.push({ ...areaInfo, names: place.names, ...(met && existsSync(border) && { border: json(border).rings }) });
   if (isLink(id)) continue;
   for (const who of place.maintainers ?? []) credit(who, place.id, "added");
   for (const kind of ["buildings", "bridges", "businesses"]) for (const x of read(kind)) {
