@@ -1,0 +1,140 @@
+{
+  "id": "np/itahari",
+  "name": "Itahari",
+  "region": "Koshi Province",
+  "country": "Nepal",
+  "names": {
+    "hi": {
+      "name": "\u0907\u091f\u0939\u0930\u0940",
+      "region": "\u0915\u094b\u0936\u0940 \u092a\u094d\u0930\u0926\u0947\u0936"
+    },
+    "pl": {
+      "name": "Itahari"
+    },
+    "ar": {
+      "name": "\u0625\u064a\u062a\u0627\u0647\u0627\u0631\u064a"
+    }
+  },
+  "kind": "city",
+  "center": [
+    26.66225,
+    87.2749
+  ],
+  "reach": 5000,
+  "population": 74501,
+  "populationSource": "https://www.wikidata.org/wiki/Q1675026",
+  "qualifies": "Itahari has about 74,501 people.",
+  "osm": "relation/12379916",
+  "wikidata": "Q1675026",
+  "style": "city",
+  "maintainers": [
+    "Aayush0966"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 61034,
+    "drawn": 26000,
+    "recorded": 0,
+    "floors": 40,
+    "guessed": 25960,
+    "sections": 5,
+    "bridges": 3,
+    "trees": 44295,
+    "mappedTrees": 5
+  },
+  "relief": 48,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Streetahari by Aayush Budhathoki",
+      "license": "MIT",
+      "url": "https://streetahari.lowkeybuilds.dev/",
+      "used": "Shape of Itahari Chowk"
+    }
+  ],
+  "view": {
+    "at": [
+      26.66305,
+      87.27441
+    ],
+    "facing": 0,
+    "distance": 900,
+    "rise": 0.3
+  },
+  "walk": {
+    "at": [
+      26.6626,
+      87.27441
+    ],
+    "facing": 0
+  },
+  "landmarks": [
+    {
+      "id": "n4779829038",
+      "name": "Itahari Chowk"
+    },
+    {
+      "id": "n9799020766",
+      "name": "Shree Krishna Pranami Mandir",
+      "shape": [
+        {
+          "ends": [
+            [
+              26.66084,
+              87.28511
+            ],
+            [
+              26.66124,
+              87.28511
+            ]
+          ],
+          "width": 30,
+          "low": 0,
+          "high": 25
+        }
+      ]
+    },
+    {
+      "id": "w516177686",
+      "name": "Itahari Rangasala",
+      "shape": [
+        {
+          "ends": [
+            [
+              26.65407,
+              87.2782
+            ],
+            [
+              26.65407,
+              87.27915
+            ]
+          ],
+          "width": 70,
+          "low": 0,
+          "high": 15
+        }
+      ]
+    },
+    {
+      "id": "w455059003",
+      "name": "Itahari Sub-Metropolitan City Office"
+    },
+    {
+      "id": "w993451709",
+      "name": "Bhatbhateni Super Market"
+    }
+  ]
+}
