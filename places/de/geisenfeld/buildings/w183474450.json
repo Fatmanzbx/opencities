@@ -1,0 +1,146 @@
+{
+  "id": "w183474450",
+  "name": "St. Ulrich, Ainau",
+  "by": "Soachkatzl",
+  "facts": {
+    "height": {
+      "value": 18.0,
+      "source": "https://download1.bayernwolke.de/a/lod2/citygml/692_5394.gml",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://download1.bayernwolke.de/a/lod2/citygml/692_5394.gml",
+    "https://geodaten.bayern.de/denkmal_static_data/externe_denkmalliste/pdf/denkmalliste_merge_186122.pdf"
+  ],
+  "notes": "Nave, round tower and annex follow the state's 3D model. Colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          48.6693635,
+          11.6165635
+        ],
+        [
+          48.6693833,
+          11.6167608
+        ],
+        [
+          48.6694524,
+          11.6167472
+        ],
+        [
+          48.6694318,
+          11.6165472
+        ]
+      ],
+      "top": 11.2,
+      "roof": "gable",
+      "roofHeight": 3.5,
+      "wall": "#efe9da",
+      "roofColor": "#9c4f38",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          48.6694183,
+          11.6167948
+        ],
+        [
+          48.6694272,
+          11.6167922
+        ],
+        [
+          48.6694348,
+          11.6167845
+        ],
+        [
+          48.6694399,
+          11.616773
+        ],
+        [
+          48.6694416,
+          11.6167595
+        ],
+        [
+          48.6694399,
+          11.6167459
+        ],
+        [
+          48.6694348,
+          11.6167345
+        ],
+        [
+          48.6694272,
+          11.6167268
+        ],
+        [
+          48.6694183,
+          11.6167241
+        ],
+        [
+          48.6694094,
+          11.6167268
+        ],
+        [
+          48.6694018,
+          11.6167345
+        ],
+        [
+          48.6693967,
+          11.6167459
+        ],
+        [
+          48.6693949,
+          11.6167595
+        ],
+        [
+          48.6693967,
+          11.616773
+        ],
+        [
+          48.6694018,
+          11.6167845
+        ],
+        [
+          48.6694094,
+          11.6167922
+        ]
+      ],
+      "top": 18.0,
+      "roof": "pointed",
+      "roofHeight": 3.5,
+      "wall": "#efe9da",
+      "roofColor": "#9c4f38",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          48.6694443,
+          11.6166792
+        ],
+        [
+          48.6694506,
+          11.6167404
+        ],
+        [
+          48.6694857,
+          11.6167323
+        ],
+        [
+          48.6694794,
+          11.6166724
+        ]
+      ],
+      "top": 4.6,
+      "roof": "gable",
+      "ridge": "short",
+      "roofHeight": 0.8,
+      "wall": "#efe9da",
+      "roofColor": "#9c4f38",
+      "windows": "none"
+    }
+  ]
+}
