@@ -69,7 +69,7 @@ ${code.length ? code.map((f) => `- ${cell(f)}`).join("\n") : "None."}
 ${rows.join("\n")}
 ## Left for you
 
-- [ ] Each height is on the page it links to, and says what it includes
+- [ ] No height is plainly wrong. A small difference is fine
 - [ ] The landmarks look right. A simple shape is fine, and can get better later
 - [ ] The tour works on the site, up to the badge
 `);

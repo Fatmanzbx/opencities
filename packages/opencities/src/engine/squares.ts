@@ -8,10 +8,10 @@ import { tileOf } from "./grid.ts";
 import { type Heavy, lighten } from "./heavy.ts";
 
 /** What one square of the map holds. A building's number decides its colors and windows, so it stays the same whichever square it is in. */
-export type Rows = { b: [number: number, id: string | 0, height: number, ...ring: number[]][]; p: Part[]; /** Buildings that were given a pitched roof. */ t: Part[]; /** Light landmarks, each with its place in the whole list. */ m?: [number: number, model: Model][]; /** Contributed buildings that are here in their simple version. All of their detail is in a file of its own. */ x?: Heavy[]; /** How much is known about each building, where that is more than nothing. */ k?: Record<string, number> };
+export type Rows = { b: [number: number, id: string | 0, height: number, ...ring: number[]][]; p: Part[]; /** Buildings that were given a pitched roof. */ t: Part[]; /** Light landmarks, each with its place in the whole list. */ m?: [number: number, model: Model][]; /** Contributed buildings that are here in their simple version. All of their detail is in a file of its own. */ x?: Heavy[]; /** Its smallest pieces are in a file of their own, `<key>-small`, which loads after the first view. */ s?: true; /** How much is known about each building, where that is more than nothing. */ k?: Record<string, number> };
 /** Where a square is: its name, which is its tile on the web map grid as `zoom_x_y`, then west, south, east and north in half meters, then how high it reaches in meters. `d` and `o` list its raised roads and their posts. */
 export type Spot = { key: string; box: [number, number, number, number]; high: number; d?: number[]; o?: number[]; integrity?: string; bytes?: number };
-export type Squares = { /** Changes whenever the map does, so an old and a new file are never mixed. */ made: string; spots: Spot[]; stream?: boolean; scenery?: Scenery; baseIntegrity?: string; sceneIntegrity?: string };
+export type Squares = { /** Changes whenever the map does, so an old and a new file are never mixed. */ made: string; spots: Spot[]; /** `base-packed.json` holds the same map in a smaller file. See pack.ts. */ packed?: boolean; stream?: boolean; scenery?: Scenery; baseIntegrity?: string; sceneIntegrity?: string };
 
 /** The zoom of the widest and the narrowest square, and how many numbers one may hold before it is divided. At 40 degrees north these are about 3.7 km and 470 m wide. */
 const WIDEST = 13, NARROWEST = 16, MOST = 60_000;
@@ -108,9 +108,9 @@ export function turnOf({ box }: Spot, { x, z, angle, half }: Eye) {
   return seen ? away - 1e6 : away;
 }
 
-type Loading = { spots: Spot[]; load: (key: string) => Promise<Rows>; /** What to do with a square, in short steps. */ steps: (spot: Spot, rows: Rows) => (() => void)[]; /** What to build before any square. */ first?: (() => void)[]; eye: () => Eye; /** Whether the map was closed. */ gone?: () => boolean };
+type Loading = { spots: Spot[]; load: (key: string) => Promise<Rows>; /** What to do with a square, in short steps. */ steps: (spot: Spot, rows: Rows) => (() => void)[]; /** What to do with its small pieces. */ small?: (rows: Rows, small: Rows) => (() => void)[]; /** What to build before any square. */ first?: (() => void)[]; eye: () => Eye; /** Whether the map was closed. */ gone?: () => boolean };
 /** Brings in the squares, those in view first. `opening` settles when the first view is whole, and `whole` when the map is. */
-export function bringIn({ spots, load, steps, first = [], eye, gone: closed = () => false }: Loading) {
+export function bringIn({ spots, load, steps, small, first = [], eye, gone: closed = () => false }: Loading) {
   const waiting = new Set(spots), coming = new Map<Spot, Promise<Rows | null>>();
   let stopped = false, running = true, opened = false;
   const over = () => stopped || closed();
@@ -125,7 +125,7 @@ export function bringIn({ spots, load, steps, first = [], eye, gone: closed = ()
     await new Promise<void>((r) => { ring = r; bell.port2.postMessage(0); });
     since = performance.now();
   };
-  const missed: Spot[] = [];
+  const missed: Spot[] = [], late: [Spot, Rows][] = [];
   const one = async ([, spot]: readonly [number, Spot]) => {
     waiting.delete(spot);
     const rows = await coming.get(spot)!;
@@ -133,6 +133,12 @@ export function bringIn({ spots, load, steps, first = [], eye, gone: closed = ()
     if (over()) return;
     if (!rows) return void missed.push(spot);
     for (const step of steps(spot, rows)) { if (over()) return; step(); await breathe(running && opened ? 6 : 30); }
+    if (rows.s && small) late.push([spot, rows]);
+  };
+  const finish = async ([spot, rows]: [Spot, Rows]) => {
+    // Without this file the houses only miss their panes.
+    const own = await load(`${spot.key}-small`).catch(() => null);
+    if (own) for (const step of small!(rows, own)) { if (over()) return; step(); await breathe(6); }
   };
   const open = async () => {
     const seen = next().filter(([turn]) => turn < 0);
@@ -143,7 +149,10 @@ export function bringIn({ spots, load, steps, first = [], eye, gone: closed = ()
   const opening = open();
   const whole = opening.then(async () => {
     opened = true;
-    while (waiting.size && !over()) { const list = next(); fetchAhead(list, 6); await one(list[0]); }
+    while ((late.length || waiting.size) && !over()) {
+      if (late.length) { await finish(late.shift()!); continue; }
+      const list = next(); fetchAhead(list, 6); await one(list[0]);
+    }
     running = false;
     bell.port1.close();
     return missed;

@@ -171,6 +171,18 @@
       "license": "ODbL-1.0",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/saski.mjs",
       "used": "Shapes of the Tomb of the Unknown Soldier, Piłsudski Square and its monuments, and the Saxon Garden, made from OpenStreetMap and GUGiK data"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://commons.wikimedia.org/wiki/Category:Syrenka_in_the_Old_Town_Market_Square",
+      "used": "Shape of Syrenka Warszawska"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://commons.wikimedia.org/wiki/Category:Sigismund's_Column",
+      "used": "Shape of Sigismund's Column"
     }
   ]
 }

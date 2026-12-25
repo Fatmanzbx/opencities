@@ -28,7 +28,7 @@ export function Handle({ title, height, onHeight, middle = MAP }: { title: strin
   };
   return (
     <button
-      ref={bar} aria-expanded={height !== "closed"} aria-label={height === "closed" ? `${t("panel.open")}: ${title}` : t("panel.close")}
+      ref={bar} aria-expanded={height !== "closed"} aria-label={`${t(height === "closed" ? "panel.expand" : "panel.collapse")}: ${title}`}
       onClick={() => { if (dragged.current) dragged.current = false; else onHeight(height === "closed" ? "open" : "closed"); }}
       onPointerDown={(e) => { dragged.current = false; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, from: panel().offsetHeight, last: e.clientY, at: e.timeStamp, speed: 0 }; }}
       onPointerMove={(e) => {
@@ -41,10 +41,14 @@ export function Handle({ title, height, onHeight, middle = MAP }: { title: strin
         panel().style.height = `${Math.max(48, Math.min(room() - 60, d.from + d.y - e.clientY))}px`;
       }}
       onPointerUp={end} onPointerCancel={end}
-      className={`relative flex w-full shrink-0 touch-none items-center justify-between gap-3 px-4 pt-3 lg:hidden ${height === "closed" ? "h-14" : "h-7"}`}
+      className={`relative flex w-full shrink-0 touch-none items-center gap-3 px-4 pt-3 select-none lg:hidden ${height === "closed" ? "h-14 justify-between" : "h-12 justify-center"}`}
     >
-      <span className="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-muted/50" />
-      {height === "closed" && <><span className="truncate font-semibold">{title}</span><svg className="shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 15l7-7 7 7" /></svg></>}
+      <span className="absolute top-2 left-1/2 h-1 w-12 -translate-x-1/2 rounded-full bg-muted/50" />
+      {height === "closed" && <span className="min-w-0 truncate font-semibold">{title}</span>}
+      <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-ink/8 px-3.5 py-1 text-[15px] font-medium">
+        {t(height === "closed" ? "panel.expand" : "panel.collapse")}
+        <svg className={height === "closed" ? "" : "rotate-180"} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 15l7-7 7 7" /></svg>
+      </span>
     </button>
   );
 }
