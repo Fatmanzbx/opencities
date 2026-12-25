@@ -1,0 +1,41 @@
+{
+  "id": "w1237100037",
+  "name": "The S Tower",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 228.91,
+      "source": "https://www.skyscrapercenter.com/building/the-s-tower/41019",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1237100037",
+    "https://www.skyscrapercenter.com/building/the-s-tower/41019"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.0994889,
+          55.1679484
+        ],
+        [
+          25.0991381,
+          55.1682814
+        ],
+        [
+          25.0994785,
+          55.1687188
+        ],
+        [
+          25.0998294,
+          55.1683858
+        ]
+      ],
+      "top": 228.91,
+      "windows": "auto"
+    }
+  ]
+}

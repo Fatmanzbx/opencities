@@ -1,0 +1,422 @@
+{
+  "id": "w196657209",
+  "name": "Murjan 1",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 151.0,
+      "source": "https://www.skyscrapercenter.com/building/murjan-1/3902",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/196657209",
+    "https://en.wikipedia.org/wiki/Jumeirah_Beach_Residence",
+    "https://commons.wikimedia.org/wiki/File:Jumeirah_Beach_Residence_on_22_June_2007_Pict_1.jpg",
+    "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_12_March_2007_Pict_1.jpg",
+    "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_7_May_2007.jpg"
+  ],
+  "notes": "JBR Murjan cluster residential tower modeled with warm sandstone facade, vertical pilasters, mid-tower bronze mashrabiya loggia break, and three-tier stepped Arabian-Mediterranean penthouse crown from Wikimedia Commons photography. The tower follows its published height, 151 m. OpenStreetMap's 188.6 m counts more for each floor.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.081681,
+          55.139564
+        ],
+        [
+          25.081359,
+          55.139232
+        ],
+        [
+          25.081078,
+          55.139564
+        ],
+        [
+          25.0814,
+          55.139896
+        ]
+      ],
+      "base": 7.4,
+      "top": 15.5,
+      "wall": "#e0cea8",
+      "roofColor": "#ece1c9",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.081684,
+          55.139564
+        ],
+        [
+          25.081359,
+          55.139228
+        ],
+        [
+          25.081075,
+          55.139564
+        ],
+        [
+          25.0814,
+          55.1399
+        ]
+      ],
+      "base": 15.5,
+      "top": 16.6,
+      "wall": "#ece1c9",
+      "roofColor": "#ece1c9",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081671,
+          55.139564
+        ],
+        [
+          25.081359,
+          55.139242
+        ],
+        [
+          25.081088,
+          55.139564
+        ],
+        [
+          25.0814,
+          55.139886
+        ]
+      ],
+      "base": 16.6,
+      "top": 74.35,
+      "wall": "#e0cea8",
+      "roofColor": "#ece1c9",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.08168,
+          55.139564
+        ],
+        [
+          25.081359,
+          55.139232
+        ],
+        [
+          25.081079,
+          55.139564
+        ],
+        [
+          25.0814,
+          55.139896
+        ]
+      ],
+      "base": 74.35,
+      "top": 76.85,
+      "wall": "#9a7c5d",
+      "roofColor": "#ece1c9",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          25.081684,
+          55.139564
+        ],
+        [
+          25.081359,
+          55.139228
+        ],
+        [
+          25.081075,
+          55.139564
+        ],
+        [
+          25.0814,
+          55.1399
+        ]
+      ],
+      "base": 76.85,
+      "top": 77.63,
+      "wall": "#ece1c9",
+      "roofColor": "#ece1c9",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081671,
+          55.139564
+        ],
+        [
+          25.081359,
+          55.139242
+        ],
+        [
+          25.081088,
+          55.139564
+        ],
+        [
+          25.0814,
+          55.139886
+        ]
+      ],
+      "base": 77.63,
+      "top": 117.09,
+      "wall": "#e0cea8",
+      "roofColor": "#ece1c9",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.081527,
+          55.139401
+        ],
+        [
+          25.081516,
+          55.139391
+        ],
+        [
+          25.081513,
+          55.139395
+        ],
+        [
+          25.081523,
+          55.139405
+        ]
+      ],
+      "base": 16.6,
+      "top": 117.09,
+      "wall": "#ece1c9",
+      "roofColor": "#ece1c9",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081222,
+          55.13939
+        ],
+        [
+          25.081212,
+          55.139402
+        ],
+        [
+          25.081216,
+          55.139406
+        ],
+        [
+          25.081225,
+          55.139394
+        ]
+      ],
+      "base": 16.6,
+      "top": 117.09,
+      "wall": "#ece1c9",
+      "roofColor": "#ece1c9",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081232,
+          55.139727
+        ],
+        [
+          25.081243,
+          55.139737
+        ],
+        [
+          25.081246,
+          55.139733
+        ],
+        [
+          25.081236,
+          55.139723
+        ]
+      ],
+      "base": 16.6,
+      "top": 117.09,
+      "wall": "#ece1c9",
+      "roofColor": "#ece1c9",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081537,
+          55.139738
+        ],
+        [
+          25.081547,
+          55.139726
+        ],
+        [
+          25.081543,
+          55.139722
+        ],
+        [
+          25.081534,
+          55.139734
+        ]
+      ],
+      "base": 16.6,
+      "top": 117.09,
+      "wall": "#ece1c9",
+      "roofColor": "#ece1c9",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081684,
+          55.139564
+        ],
+        [
+          25.081359,
+          55.139228
+        ],
+        [
+          25.081075,
+          55.139564
+        ],
+        [
+          25.0814,
+          55.1399
+        ]
+      ],
+      "base": 117.09,
+      "top": 118.1,
+      "wall": "#ece1c9",
+      "roofColor": "#ece1c9",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081632,
+          55.139564
+        ],
+        [
+          25.081362,
+          55.139285
+        ],
+        [
+          25.081127,
+          55.139564
+        ],
+        [
+          25.081397,
+          55.139843
+        ]
+      ],
+      "base": 118.1,
+      "top": 133.34,
+      "wall": "#e0cea8",
+      "roofColor": "#ece1c9",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.081641,
+          55.139564
+        ],
+        [
+          25.081361,
+          55.139275
+        ],
+        [
+          25.081118,
+          55.139564
+        ],
+        [
+          25.081398,
+          55.139853
+        ]
+      ],
+      "base": 133.34,
+      "top": 134.2,
+      "wall": "#ece1c9",
+      "roofColor": "#ece1c9",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081582,
+          55.139564
+        ],
+        [
+          25.081366,
+          55.139341
+        ],
+        [
+          25.081177,
+          55.139564
+        ],
+        [
+          25.081393,
+          55.139787
+        ]
+      ],
+      "base": 134.2,
+      "top": 144.36,
+      "wall": "#e0cea8",
+      "roofColor": "#ece1c9",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          25.081522,
+          55.139564
+        ],
+        [
+          25.08137,
+          55.139407
+        ],
+        [
+          25.081237,
+          55.139564
+        ],
+        [
+          25.081389,
+          55.139721
+        ]
+      ],
+      "base": 144.36,
+      "top": 150.37,
+      "wall": "#ece1c9",
+      "roofColor": "#e6d6b4",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.081481,
+          55.139564
+        ],
+        [
+          25.081373,
+          55.139452
+        ],
+        [
+          25.081278,
+          55.139564
+        ],
+        [
+          25.081386,
+          55.139676
+        ]
+      ],
+      "base": 150.37,
+      "top": 151.0,
+      "wall": "#9a7c5d",
+      "roofColor": "#ece1c9",
+      "windows": "none"
+    }
+  ]
+}

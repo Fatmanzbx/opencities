@@ -1,4 +1,6 @@
 "use client";
+import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { roundedDown, stepsTo } from "@/lib/explorers";
 import { localeOf } from "@/lib/language";
@@ -37,6 +39,29 @@ export function Explorers() {
       </div>
       <p aria-hidden className="text-center text-sm leading-snug">{t("home.explorers")}</p>
     </div>
+  );
+}
+
+type Builders = { total: number; newest: string[] };
+let builders: Builders | null = null;
+/** How many people have contributed, with the faces of the newest ones. It leads to the page that thanks them all. Nothing shows until the number is there. */
+export function Contributors() {
+  const { count } = useText(), [people, setPeople] = useState(builders);
+  useEffect(() => {
+    if (builders) return;
+    let here = true;
+    fetch("/api/contributors").then((r) => (r.ok ? r.json() : null)).then((a: Builders | null) => { if (!a?.total) return; builders = a; if (here) setPeople(a); }).catch(() => {});
+    return () => { here = false; };
+  }, []);
+  if (!people) return null;
+  return (
+    <Link href="/contributors" className="group flex min-h-12 items-center gap-3 rounded-lg bg-[#d5e6f4] px-3 py-1.5 text-start text-[15px] leading-tight text-black hover:brightness-105">
+      <span className="flex shrink-0 -space-x-2.5 rtl:space-x-reverse">
+        {people.newest.map((user, i) => <Image key={user} src={`https://github.com/${user}.png`} alt="" width={34} height={34} className={`size-8.5 rounded-full border-2 border-[#d5e6f4] bg-white object-cover ${i > 2 ? "max-sm:hidden" : ""}`} />)}
+      </span>
+      <span className="min-w-0 flex-1">{count("home.contributors", people.total).split(/<b>(.*?)<\/b>/).map((part, i) => (i % 2 ? <b key={i} className="font-semibold">{part}</b> : part))}</span>
+      <svg className="size-4.5 shrink-0 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></svg>
+    </Link>
   );
 }
 

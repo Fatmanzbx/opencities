@@ -1,0 +1,45 @@
+{
+  "id": "w175842561",
+  "name": "The Jewels, Tower 1",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 60.0,
+      "source": "https://www.skyscrapercenter.com/building/the-jewels-tower-1/24452",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/175842561",
+    "https://www.skyscrapercenter.com/building/the-jewels-tower-1/24452"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 90 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.0711175,
+          55.1298409
+        ],
+        [
+          25.0711355,
+          55.1300493
+        ],
+        [
+          25.0714364,
+          55.1300245
+        ],
+        [
+          25.0714813,
+          55.1300196
+        ],
+        [
+          25.0714678,
+          55.1298161
+        ]
+      ],
+      "top": 60.0,
+      "windows": "auto"
+    }
+  ]
+}

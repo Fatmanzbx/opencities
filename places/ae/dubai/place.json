@@ -1,0 +1,374 @@
+{
+  "id": "ae/dubai",
+  "name": "Dubai",
+  "region": "Dubai Emirate",
+  "country": "United Arab Emirates",
+  "names": {
+    "zh": {
+      "name": "迪拜",
+      "region": null
+    },
+    "es": {
+      "name": "Dubái",
+      "region": null
+    },
+    "fr": {
+      "name": "Doubaï",
+      "region": null
+    },
+    "ja": {
+      "name": "ドバイ",
+      "region": null
+    },
+    "de": {
+      "name": "Dubai",
+      "region": null
+    },
+    "pt": {
+      "name": "Dubai",
+      "region": null
+    },
+    "it": {
+      "name": "Dubai",
+      "region": null
+    },
+    "ko": {
+      "name": "두바이",
+      "region": null
+    },
+    "hi": {
+      "name": "दुबई",
+      "region": null
+    },
+    "pl": {
+      "name": "Dubaj",
+      "region": "Dubaj"
+    },
+    "ru": {
+      "name": "Дубай",
+      "region": "Дубай"
+    },
+    "he": {
+      "name": "דובאי",
+      "region": "דובאי"
+    },
+    "fi": {
+      "name": "Dubai"
+    },
+    "ar": {
+      "name": "دبي",
+      "region": "دبي"
+    },
+    "id": {
+      "name": "Dubai",
+      "region": "Keamiran Dubai"
+    },
+    "tr": {
+      "name": "Dubai",
+      "region": "Dubai Emirliği"
+    },
+    "vi": {
+      "name": "Dubai",
+      "region": "Dubai (tiểu vương quốc)"
+    },
+    "ne": {
+      "name": "दुबई"
+    }
+  },
+  "kind": "city",
+  "center": [
+    25.165,
+    55.24
+  ],
+  "reach": 13500,
+  "elevation": 0,
+  "completed": [
+    {
+      "id": "w1534915473",
+      "why": "Drawn at its full height. The structure had reached the upper roof in September 2026, but the regulator put progress at 43.68%, so work on the facade and inside goes on. OpenStreetMap still tags it as construction.",
+      "source": "https://meraas.com/en/project/citywalk-central-park",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1534915474",
+      "why": "Drawn at its full height. The regulator put progress at 90.76% in May 2026, and Meraas at 94.44% in June, with testing and preparations for handover under way. OpenStreetMap still tags it as construction.",
+      "source": "https://meraas.com/en/central-park-laurel",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1534915475",
+      "why": "Drawn at its full height. Meraas reports the building completion certificate received and 100% approved by the regulator. OpenStreetMap still tags it as construction.",
+      "source": "https://meraas.com/en/project/citywalk-central-park",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1534915476",
+      "why": "Drawn at its full height. The regulator put progress at 87.05% in February 2026, and Meraas at 92.08% in March, with the facade close to completion. OpenStreetMap still tags it as construction.",
+      "source": "https://meraas.com/en/central-park-erin",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1534915477",
+      "why": "Drawn at its full height. The regulator put progress at 94.34% in May 2026, and Meraas at 98.92% in June, with final approvals under way. OpenStreetMap still tags it as construction.",
+      "source": "https://meraas.com/en/central-park-castleton",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1534915478",
+      "why": "Drawn at its full height. The regulator put progress at 91.19% in May 2026, and Meraas at 98.36% in June, with testing under way. OpenStreetMap still tags it as construction.",
+      "source": "https://meraas.com/en/central-park-fern",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1496576973",
+      "why": "The Skyscraper Center lists Al Habtoor Tower as completed in 2026. OpenStreetMap still tags it as construction.",
+      "source": "https://www.skyscrapercenter.com/building/al-habtoor-city-tower/45685",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1049260707",
+      "why": "The Skyscraper Center lists Palm Beach Towers as completed in 2026. OpenStreetMap still tags it as construction.",
+      "source": "https://www.skyscrapercenter.com/building/tubular-tower/17736",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1557828698",
+      "why": "The Skyscraper Center lists Verde by Sobha as completed in 2026. OpenStreetMap still tags it as construction.",
+      "source": "https://www.skyscrapercenter.com/building/verde-by-sobha/45429",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1569942850",
+      "why": "The Skyscraper Center lists The First Collection at Jumeirah Village Circle as completed in 2022. OpenStreetMap still tags it as construction.",
+      "source": "https://www.skyscrapercenter.com/building/the-first-collection-at-jumeirah-village-circle/27149",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w195291793",
+      "why": "The Skyscraper Center lists Wind Tower 1 as completed in 2026. OpenStreetMap still tags it as construction.",
+      "source": "https://www.skyscrapercenter.com/building/wind-tower-1/10670",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w195291794",
+      "why": "The Skyscraper Center lists Wind Tower 2 as completed in 2026. OpenStreetMap still tags it as construction.",
+      "source": "https://www.skyscrapercenter.com/building/wind-tower-2/10671",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1237100037",
+      "why": "The Skyscraper Center lists The S Tower as completed in 2025. OpenStreetMap still tags it as construction.",
+      "source": "https://www.skyscrapercenter.com/building/the-s-tower/41019",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1529989973",
+      "why": "The Skyscraper Center lists Society House as completed in 2026. OpenStreetMap still tags it as construction.",
+      "source": "https://www.skyscrapercenter.com/building/society-house/51311",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w752109960",
+      "why": "The Skyscraper Center lists LIV LUX as completed in 2025. OpenStreetMap still tags it as construction.",
+      "source": "https://www.skyscrapercenter.com/building/liv-lux/41686",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1528974541",
+      "why": "The Skyscraper Center lists The Edge, Tower A as completed in 2026. OpenStreetMap still tags it as construction.",
+      "source": "https://www.skyscrapercenter.com/building/the-edge-tower-a/51151",
+      "checked": "2026-12-26"
+    },
+    {
+      "id": "w1528974540",
+      "why": "The Skyscraper Center lists The Edge, Tower B as completed in 2026. OpenStreetMap still tags it as construction.",
+      "source": "https://www.skyscrapercenter.com/building/the-edge-tower-b/51152",
+      "checked": "2026-12-26"
+    }
+  ],
+  "population": 4248200,
+  "populationSource": "https://www.openstreetmap.org/node/31248510",
+  "qualifies": "Dubai has about 4,248,200 people.",
+  "osm": "node/31248510",
+  "wikidata": "Q612",
+  "style": "dubai",
+  "maintainers": [
+    "inikitin"
+  ],
+  "photos": null,
+  "photoSpots": {
+    "near": [
+      25.1972,
+      55.2744
+    ],
+    "mid": [
+      25.0805,
+      55.1403
+    ]
+  },
+  "counts": {
+    "mapped": 156045,
+    "drawn": 44200,
+    "recorded": 2642,
+    "floors": 2494,
+    "guessed": 39064,
+    "sections": 1606,
+    "bridges": 1607,
+    "trees": 17634,
+    "mappedTrees": 15452
+  },
+  "relief": 41,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      25.1972,
+      55.2744
+    ],
+    "facing": 50,
+    "distance": 2800,
+    "rise": 0.155,
+    "lookUp": 50
+  },
+  "walk": {
+    "at": [
+      25.1942,
+      55.272
+    ],
+    "facing": 38,
+    "rise": -0.25
+  },
+  "landmarks": [
+    {
+      "id": "w446646206",
+      "name": "Burj Khalifa",
+      "names": {
+        "zh": "哈利法塔",
+        "es": "Burj Khalifa",
+        "fr": "Burj Khalifa",
+        "ja": "ブルジュ・ハリーファ",
+        "de": "Burj Khalifa",
+        "pt": "Burj Khalifa",
+        "it": "Burj Khalifa",
+        "ko": "부르즈 할리파",
+        "hi": "बुर्ज ख़लीफ़ा",
+        "pl": "Burdż Chalifa",
+        "ru": "Бурдж-Халифа",
+        "he": "בורג' ח'ליפה",
+        "fi": "Burj Khalifa",
+        "ar": "برج خليفة",
+        "id": "Menara Khalifa",
+        "tr": "Burç Halife",
+        "vi": "Burj Khalifa",
+        "ne": "बुर्ज खलिफा"
+      }
+    },
+    {
+      "id": "w12700546",
+      "name": "Burj Al Arab",
+      "names": {
+        "zh": "阿拉伯塔",
+        "es": "Burj Al Arab",
+        "fr": "Burj-Al-Arab",
+        "ja": "ブルジュ・アル・アラブ",
+        "de": "Burj al Arab",
+        "pt": "Burj Al Arab",
+        "it": "Burj al-Arab",
+        "ko": "부르즈 알 아랍",
+        "hi": "बुर्ज अल अरब",
+        "pl": "Burdż al-Arab",
+        "ru": "Бурдж аль-Араб",
+        "he": "בורג' אל-ערב",
+        "fi": "Burj al-arab",
+        "ar": "برج العرب",
+        "id": "Burj al-Arab",
+        "tr": "Burç El Arap",
+        "vi": "Burj al-Arab"
+      }
+    },
+    {
+      "id": "r23154417",
+      "name": "Museum of the Future",
+      "names": {
+        "zh": "迪拜未来博物馆",
+        "es": "Museo del futuro",
+        "fr": "Musée du futur",
+        "de": "Museum der Zukunft",
+        "pt": "Museu do Futuro",
+        "it": "Museo del futuro",
+        "hi": "भविष्य का संग्रहालय",
+        "he": "מוזיאון העתיד",
+        "fi": "Tulevaisuuden museo",
+        "ar": "متحف المستقبل",
+        "id": "Museum of the Future"
+      }
+    },
+    {
+      "id": "w89790675",
+      "name": "Atlantis, The Palm",
+      "names": {
+        "zh": "亞特蘭提斯酒店",
+        "es": "Hotel Atlantis",
+        "fr": "Hôtel Atlantis",
+        "ja": "アトランティス・ザ・パーム",
+        "de": "Atlantis The Palm, Dubai",
+        "pt": "Atlantis Hotel",
+        "it": "Atlantis",
+        "ko": "아틀란티스 더 팜",
+        "pl": "Atlantis The Palm",
+        "ru": "Atlantis The Palm",
+        "fi": "Atlantis-hotelli",
+        "ar": "أتلانتس دبي",
+        "id": "Atlantis, The Palm",
+        "tr": "Atlantis Otel",
+        "vi": "Atlantis The Palm, Dubai"
+      }
+    },
+    {
+      "id": "w386649647",
+      "name": "Dubai Frame",
+      "names": {
+        "es": "Dubai Frame",
+        "fr": "Dubai Frame",
+        "ja": "ドバイフレーム",
+        "de": "Dubai Frame",
+        "it": "Dubai Frame",
+        "ko": "두바이 프레임",
+        "hi": "दुबई फ्रेम",
+        "ru": "Дубайская рамка",
+        "he": "מסגרת דובאי",
+        "fi": "Dubai Frame",
+        "ar": "برواز دبي",
+        "id": "Dubai Frame"
+      }
+    }
+  ],
+  "unfinished": [
+    {
+      "id": "w700483115",
+      "why": "Marina 106 / Franck Muller Aeternitas Tower in Dubai Marina is still under construction (planned 449.5 m).",
+      "source": "https://en.wikipedia.org/wiki/Marina_106",
+      "checked": "2026-12-25"
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "inikitin",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/green-planet.sculta",
+      "used": "Shape of The Green Planet"
+    }
+  ]
+}

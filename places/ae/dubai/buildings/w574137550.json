@@ -1,0 +1,239 @@
+{
+  "id": "w574137550",
+  "name": "Ciel Dubai Marina",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 377,
+      "source": "https://en.wikipedia.org/wiki/Ciel_Dubai_Marina",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/574137550",
+    "https://en.wikipedia.org/wiki/Ciel_Dubai_Marina"
+  ],
+  "notes": "Footprint follows OpenStreetMap; height (377 m), 82 floors and 2025 completion are published. Sculpted tapering silver-glass blades and upper open-eye crown cutout are simplified geometric sections.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.087439,
+          55.144322
+        ],
+        [
+          25.087481,
+          55.144387
+        ],
+        [
+          25.087589,
+          55.144787
+        ],
+        [
+          25.087632,
+          55.144929
+        ],
+        [
+          25.087634,
+          55.145012
+        ],
+        [
+          25.087595,
+          55.145085
+        ],
+        [
+          25.087521,
+          55.145112
+        ],
+        [
+          25.087457,
+          55.145091
+        ],
+        [
+          25.087396,
+          55.145025
+        ],
+        [
+          25.087111,
+          55.144668
+        ],
+        [
+          25.087095,
+          55.144605
+        ],
+        [
+          25.087104,
+          55.14454
+        ],
+        [
+          25.087144,
+          55.144488
+        ],
+        [
+          25.087291,
+          55.144332
+        ],
+        [
+          25.087367,
+          55.14431
+        ]
+      ],
+      "top": 24,
+      "wall": "#cfc8bc",
+      "roofColor": "#c2bbb0",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.087131,
+          55.144517
+        ],
+        [
+          25.087356,
+          55.145058
+        ],
+        [
+          25.08765,
+          55.144909
+        ],
+        [
+          25.087425,
+          55.144368
+        ]
+      ],
+      "base": 24,
+      "top": 180,
+      "wall": "#9db5c6",
+      "roofColor": "#c2cad0",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.087162,
+          55.144544
+        ],
+        [
+          25.087357,
+          55.145013
+        ],
+        [
+          25.087618,
+          55.144881
+        ],
+        [
+          25.087424,
+          55.144412
+        ]
+      ],
+      "base": 180,
+      "top": 280,
+      "wall": "#a6bccb",
+      "roofColor": "#c8cfd4",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.087202,
+          55.144568
+        ],
+        [
+          25.087366,
+          55.144965
+        ],
+        [
+          25.087579,
+          55.144858
+        ],
+        [
+          25.087414,
+          55.144461
+        ]
+      ],
+      "base": 280,
+      "top": 312,
+      "wall": "#b4c5d1",
+      "roofColor": "#cdd3d8",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.087226,
+          55.144578
+        ],
+        [
+          25.087259,
+          55.144659
+        ],
+        [
+          25.087439,
+          55.144568
+        ],
+        [
+          25.087405,
+          55.144487
+        ]
+      ],
+      "base": 312,
+      "top": 356,
+      "wall": "#bfc9d1",
+      "roofColor": "#d0d5d9",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.087342,
+          55.144857
+        ],
+        [
+          25.087375,
+          55.144939
+        ],
+        [
+          25.087555,
+          55.144848
+        ],
+        [
+          25.087521,
+          55.144767
+        ]
+      ],
+      "base": 312,
+      "top": 356,
+      "wall": "#bfc9d1",
+      "roofColor": "#d0d5d9",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.087241,
+          55.144592
+        ],
+        [
+          25.087376,
+          55.144916
+        ],
+        [
+          25.087539,
+          55.144834
+        ],
+        [
+          25.087405,
+          55.144509
+        ]
+      ],
+      "base": 356,
+      "top": 377,
+      "roof": "dome",
+      "roofHeight": 11,
+      "wall": "#ccd3d8",
+      "roofColor": "#d5dade",
+      "windows": "none"
+    }
+  ]
+}

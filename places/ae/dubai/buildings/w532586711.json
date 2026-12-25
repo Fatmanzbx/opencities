@@ -1,0 +1,112 @@
+{
+  "id": "w532586711",
+  "name": "The Beach JBR — South Promenade Pavilion",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/532586711",
+    "https://www.thebeach.ae/en",
+    "https://commons.wikimedia.org/wiki/File:Ferris_Wheel_Ain_Dubai_in_Dubai_01.jpg"
+  ],
+  "notes": "Beachfront pavilion along The Beach at JBR facing Bluewaters Island across Bluewaters Wharf Link; coastal plaster, timber shade overhangs, and heights estimated from Wikimedia Commons photos.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.074645,
+          55.130531
+        ],
+        [
+          25.07426,
+          55.130168
+        ],
+        [
+          25.074163,
+          55.130295
+        ],
+        [
+          25.074548,
+          55.130658
+        ]
+      ],
+      "top": 0.65,
+      "wall": "#e6e1d7",
+      "roofColor": "#dfd9ce",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074634,
+          55.130532
+        ],
+        [
+          25.074261,
+          55.130181
+        ],
+        [
+          25.074174,
+          55.130294
+        ],
+        [
+          25.074547,
+          55.130645
+        ]
+      ],
+      "base": 0.65,
+      "top": 5.8999999999999995,
+      "wall": "#556a7a",
+      "roofColor": "#e6e1d7",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.074655,
+          55.130531
+        ],
+        [
+          25.07426,
+          55.130157
+        ],
+        [
+          25.074153,
+          55.130295
+        ],
+        [
+          25.074548,
+          55.130669
+        ]
+      ],
+      "base": 5.8999999999999995,
+      "top": 6.45,
+      "wall": "#b6936e",
+      "roofColor": "#c29f79",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074648,
+          55.130531
+        ],
+        [
+          25.07426,
+          55.130165
+        ],
+        [
+          25.07416,
+          55.130295
+        ],
+        [
+          25.074548,
+          55.130661
+        ]
+      ],
+      "base": 6.45,
+      "top": 6.8,
+      "wall": "#ece8df",
+      "roofColor": "#e3ded4",
+      "windows": "none"
+    }
+  ]
+}

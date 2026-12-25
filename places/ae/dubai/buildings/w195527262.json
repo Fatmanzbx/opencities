@@ -1,0 +1,120 @@
+{
+  "id": "w195527262",
+  "name": "The Marina Torch",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 352,
+      "source": "https://en.wikipedia.org/wiki/The_Marina_Torch",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/195527262",
+    "https://en.wikipedia.org/wiki/The_Marina_Torch"
+  ],
+  "notes": "Podium and shaft follow OpenStreetMap; height (352 m) and 86 floors are published. Stepped torch crown and daylight glass colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.088333,
+          55.147454
+        ],
+        [
+          25.087872,
+          55.147037
+        ],
+        [
+          25.087589,
+          55.147418
+        ],
+        [
+          25.088051,
+          55.147835
+        ]
+      ],
+      "top": 18,
+      "wall": "#d5cebf",
+      "roofColor": "#c8c1b4",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          25.087982,
+          55.147698
+        ],
+        [
+          25.087706,
+          55.147447
+        ],
+        [
+          25.087929,
+          55.147149
+        ],
+        [
+          25.088205,
+          55.1474
+        ]
+      ],
+      "base": 18,
+      "top": 318,
+      "wall": "#9db4c4",
+      "roofColor": "#c5cacd",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.087977,
+          55.147643
+        ],
+        [
+          25.087756,
+          55.147442
+        ],
+        [
+          25.087934,
+          55.147204
+        ],
+        [
+          25.088155,
+          55.147405
+        ]
+      ],
+      "base": 318,
+      "top": 336,
+      "wall": "#b6c4ce",
+      "roofColor": "#cdd2d6",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.087969,
+          55.147566
+        ],
+        [
+          25.087826,
+          55.147436
+        ],
+        [
+          25.087942,
+          55.147281
+        ],
+        [
+          25.088085,
+          55.147411
+        ]
+      ],
+      "base": 336,
+      "top": 352,
+      "roof": "pointed",
+      "roofHeight": 12,
+      "wall": "#cfd5d9",
+      "roofColor": "#d5dade",
+      "windows": "none"
+    }
+  ]
+}

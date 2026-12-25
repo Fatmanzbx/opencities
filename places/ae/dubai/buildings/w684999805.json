@@ -1,0 +1,112 @@
+{
+  "id": "w684999805",
+  "name": "Abo Ali Restaurant & Cafe — The Beach",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/684999805",
+    "https://www.thebeach.ae/en",
+    "https://commons.wikimedia.org/wiki/File:Ferris_Wheel_Ain_Dubai_in_Dubai_01.jpg"
+  ],
+  "notes": "Beachfront pavilion along The Beach at JBR facing Bluewaters Island across Bluewaters Wharf Link; coastal plaster, timber shade overhangs, and heights estimated from Wikimedia Commons photos.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.074812,
+          55.130553
+        ],
+        [
+          25.074696,
+          55.130705
+        ],
+        [
+          25.074923,
+          55.130916
+        ],
+        [
+          25.075038,
+          55.130764
+        ]
+      ],
+      "top": 0.65,
+      "wall": "#e6e1d7",
+      "roofColor": "#dfd9ce",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074813,
+          55.130566
+        ],
+        [
+          25.074707,
+          55.130704
+        ],
+        [
+          25.074922,
+          55.130903
+        ],
+        [
+          25.075027,
+          55.130765
+        ]
+      ],
+      "base": 0.65,
+      "top": 5.5,
+      "wall": "#556a7a",
+      "roofColor": "#e6e1d7",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.074812,
+          55.130542
+        ],
+        [
+          25.074686,
+          55.130706
+        ],
+        [
+          25.074923,
+          55.130927
+        ],
+        [
+          25.075048,
+          55.130763
+        ]
+      ],
+      "base": 5.5,
+      "top": 6.050000000000001,
+      "wall": "#b6936e",
+      "roofColor": "#c29f79",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074812,
+          55.13055
+        ],
+        [
+          25.074693,
+          55.130705
+        ],
+        [
+          25.074923,
+          55.130919
+        ],
+        [
+          25.075041,
+          55.130764
+        ]
+      ],
+      "base": 6.050000000000001,
+      "top": 6.4,
+      "wall": "#ece8df",
+      "roofColor": "#e3ded4",
+      "windows": "none"
+    }
+  ]
+}
