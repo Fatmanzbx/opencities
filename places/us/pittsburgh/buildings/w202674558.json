@@ -1,0 +1,24 @@
+{
+ "id": "w202674558",
+ "name": "Star Lofts Pittsburgh",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/202674558",
+  "https://www.usgs.gov/3d-elevation-program"
+ ],
+ "notes": "The map gives it 23 floors, but the 2019 USGS laser scan shows one flat roof at 36 m, over this outline and the rest of the building around it. The color is estimated.",
+ "sections": [
+  {
+   "outline": [
+    [40.4436685, -79.9999682],
+    [40.4436505, -80.0000331],
+    [40.4435742, -80.0000036],
+    [40.443417, -79.9999328],
+    [40.4434349, -79.9998679]
+   ],
+   "top": 36,
+   "wall": "#a5705a",
+   "windows": "separate"
+  }
+ ]
+}
