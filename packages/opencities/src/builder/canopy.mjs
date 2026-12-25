@@ -40,12 +40,12 @@ export async function canopyFor([lat0, lon0], half, boxes, { country = "us", yea
     const c = (x / 2 + half) / size, r = (y / 2 + half) / size, tile = tiles.get(Math.floor(r) * across + Math.floor(c));
     return Boolean(tile?.[Math.floor((1 - (r % 1)) * TILE - 1e-6) * TILE + Math.floor((c % 1) * TILE)]);
   };
-  if (country === "fr") {
+  if (country !== "us") {
     // Already one seamless picture, in the order infrared, red and green.
     await Promise.all([0, 1, 2].map(async () => {
       for (let t; (t = wanted.shift()); ) {
         const [i, j] = t, x = i * size - half, y = j * size - half;
-        const { data, info } = await sharp(await getBytes(PHOTOS.fr.at([lon0 + x / kx, lat0 + y / METERS, lon0 + (x + size) / kx, lat0 + (y + size) / METERS], TILE, { year, infrared: true }), { timeout: 60_000 })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+        const { data, info } = await sharp(await getBytes(PHOTOS[country].at([lon0 + x / kx, lat0 + y / METERS, lon0 + (x + size) / kx, lat0 + (y + size) / METERS], TILE, { year, infrared: true }), { timeout: 60_000 })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
         if (info.width !== TILE || info.channels !== 3) throw new Error("The infrared photo came back in another form.");
         tiles.set(j * across + i, treetops(data, TILE));
       }

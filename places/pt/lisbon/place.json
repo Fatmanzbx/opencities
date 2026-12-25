@@ -1,0 +1,158 @@
+{
+  "id": "pt/lisbon",
+  "name": "Lisbon",
+  "region": null,
+  "country": "Portugal",
+  "names": {
+    "zh": {
+      "name": "里斯本",
+      "region": null
+    },
+    "es": {
+      "name": "Lisboa",
+      "region": null
+    },
+    "fr": {
+      "name": "Lisbonne",
+      "region": null
+    },
+    "ja": {
+      "name": "リスボン",
+      "region": null
+    },
+    "de": {
+      "name": "Lissabon",
+      "region": null
+    },
+    "pt": {
+      "name": "Lisboa",
+      "region": null
+    },
+    "it": {
+      "name": "Lisbona",
+      "region": null
+    },
+    "ko": {
+      "name": "리스본",
+      "region": null
+    },
+    "hi": {
+      "name": "लिस्बन",
+      "region": null
+    },
+    "pl": {
+      "name": "Lizbona",
+      "region": null
+    },
+    "ru": {
+      "name": "Лиссабон",
+      "region": null
+    },
+    "he": {
+      "name": "ליסבון",
+      "region": null
+    },
+    "fi": {
+      "name": "Lissabon",
+      "region": null
+    },
+    "ar": {
+      "name": "لشبونة",
+      "region": null
+    },
+    "id": {
+      "name": "Lisboa",
+      "region": null
+    },
+    "tr": {
+      "name": "Lizbon",
+      "region": null
+    },
+    "vi": {
+      "name": "Lisboa",
+      "region": null
+    },
+    "ne": {
+      "name": "Lisboa",
+      "region": null
+    }
+  },
+  "kind": "city",
+  "center": [
+    38.709,
+    -9.169
+  ],
+  "reach": 5500,
+  "population": 545923,
+  "populationSource": "https://www.openstreetmap.org/relation/5400890",
+  "qualifies": "Lisbon has about 545,923 people.",
+  "osm": "relation/5400890",
+  "wikidata": "Q597",
+  "style": "portugal",
+  "maintainers": [
+    "kovashikawa"
+  ],
+  "photos": [
+    1100,
+    2530,
+    5775
+  ],
+  "counts": {
+    "mapped": 57395,
+    "drawn": 26000,
+    "recorded": 5097,
+    "floors": 4581,
+    "guessed": 16322,
+    "sections": 1852,
+    "bridges": 1526,
+    "trees": 74297,
+    "mappedTrees": 14297,
+    "canopy": 163677
+  },
+  "relief": 172,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      38.7098,
+      -9.136
+    ],
+    "facing": 8,
+    "distance": 1500,
+    "rise": 0.3
+  },
+  "walk": {
+    "at": [
+      38.7072,
+      -9.1365
+    ],
+    "facing": 0
+  },
+  "landmarks": [
+    {"id":"w24341353","name":"Torre de Belém","names":{"zh":"贝伦塔","es":"Torre de Belém","fr":"Tour de Belém","ja":"ベレンの塔","de":"Torre de Belém","pt":"Torre de Belém","it":"Torre di Belém","ko":"벨렝탑","hi":"बेलेम मीनार","pl":"Torre de Belém","ru":"Торри-ди-Белен","he":"מגדל בלן","fi":"Belémin torni","ar":"برج بيليم","id":"Menara Belém","tr":"Belém Kulesi","vi":"Tháp Belém"}},
+    {"id":"r3258300","name":"Mosteiro dos Jerónimos","also":["r11318514"],"wikidata":"Q272781","names":{"zh":"热罗尼莫斯修道院","es":"Monasterio de los Jerónimos de Belém","fr":"Monastère des Hiéronymites","ja":"ジェロニモス修道院","de":"Mosteiro dos Jerónimos","pt":"Mosteiro dos Jerónimos","it":"Monastero dos Jerónimos","ko":"제로니무스 수도원","hi":"जेरोनीमोस मठ","pl":"Klasztor Hieronimitów","ru":"Жеронимуш","he":"מנזר ז'רונימוש","fi":"Hieronymuksen luostari","ar":"دير جيرونيموس","id":"Biara Jerónimos","tr":"Jerónimos Manastırı","vi":"Tu viện Jerónimos"}},
+    {"id":"w87891338","name":"Cristo Rei","names":{"zh":"里斯本大耶穌像","es":"Santuario de Cristo Rey","fr":"Sanctuaire du Christ-Roi","ja":"クリスト＝レイ像","de":"Cristo-Rei","pt":"Santuário Nacional de Cristo Rei","it":"Cristo-Rei","pl":"Sanktuarium Chrystusa Króla","ru":"Кришту Рей"}},
+    {"id":"w41683195","name":"Arco da Rua Augusta","names":{"zh":"奥古斯塔街","es":"Arco de la Rua Augusta","fr":"Arc de triomphe de la rue Augusta","ja":"アウグスタ通り","de":"Arco da Rua Augusta","pt":"Arco da Rua Augusta","it":"Arco da Rua Augusta","pl":"Arco da Rua Augusta","ru":"Триумфальная арка на руа Аугушта","tr":"Rua Augusta Takı"}},
+    {"id":"w115238861","name":"Elevador de Santa Justa","names":{"zh":"圣胡斯塔升降机","es":"Elevador de Santa Justa","fr":"Ascenseur de Santa Justa","ja":"サンタ・ジュスタのリフト","de":"Aufzug Santa Justa","pt":"Elevador de Santa Justa","it":"Elevador de Santa Justa","ko":"산타주스타 리프트","pl":"Elevador de Santa Justa","ru":"Элевадор-ди-Санта-Жушта","tr":"Elevador de Santa Justa"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Direção-Geral do Território, Ortofotos 25 cm, Portugal Continental, 2025",
+      "license": "CC BY 4.0",
+      "url": "https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/",
+      "used": "Aerial photos, and where trees stand in parks"
+    }
+  ]
+}
