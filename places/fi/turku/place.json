@@ -1,0 +1,131 @@
+{
+  "id": "fi/turku",
+  "name": "Turku",
+  "region": "Southwest Finland",
+  "country": "Finland",
+  "names": {
+    "zh": {
+      "name": "图尔库",
+      "region": "西南芬兰区"
+    },
+    "es": {
+      "name": "Turku",
+      "region": "Finlandia Propia"
+    },
+    "fr": {
+      "name": "Turku",
+      "region": "Finlande-Propre"
+    },
+    "ja": {
+      "name": "トゥルク",
+      "region": "Varsinais-Suomi"
+    },
+    "de": {
+      "name": "Turku",
+      "region": "Eigentliches Finnland"
+    },
+    "pt": {
+      "name": "Turku",
+      "region": "Finlândia Própria"
+    },
+    "it": {
+      "name": "Turku",
+      "region": "Finlandia sud-occidentale"
+    },
+    "ko": {
+      "name": "투르쿠",
+      "region": "Varsinais-Suomi"
+    },
+    "hi": {
+      "name": "टुरकु",
+      "region": "Varsinais-Suomi"
+    }
+  },
+  "kind": "city",
+  "center": [
+    60.4475,
+    22.26
+  ],
+  "reach": 4000,
+  "population": 209809,
+  "populationSource": "https://www.openstreetmap.org/relation/399906",
+  "qualifies": "Turku has about 209,809 people.",
+  "osm": "relation/399906",
+  "wikidata": "Q38511",
+  "style": "turku",
+  "maintainers": [
+    "akx"
+  ],
+  "photos": [
+    800,
+    1840,
+    4200
+  ],
+  "counts": {
+    "mapped": 21533,
+    "drawn": 21533,
+    "recorded": 167,
+    "floors": 6471,
+    "guessed": 14895,
+    "sections": 7752,
+    "bridges": 235,
+    "trees": 43048,
+    "mappedTrees": 25653,
+    "measured": 18424,
+    "notMeasured": 2740
+  },
+  "relief": 47,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "City of Turku, true orthophoto 2022 (Turun ilmakuva 2022)",
+      "license": "CC BY 4.0",
+      "url": "https://avoindata.suomi.fi/data/en_GB/dataset/turun-ilmakuva-2022",
+      "used": "Aerial photos"
+    },
+    {
+      "name": "City of Turku, 3D laser scan 2021 (Turun kaupungin kaupunkitietomalli)",
+      "license": "CC BY 4.0",
+      "url": "https://avoindata.suomi.fi/data/en_GB/dataset/turun-kaupungin-kaupunkitietomalli",
+      "used": "Building heights, ground heights and trees from the 2021 laser scan"
+    }
+  ],
+  "view": {
+    "at": [
+      60.4518,
+      22.2762
+    ],
+    "facing": 52,
+    "distance": 430,
+    "rise": 0.26
+  },
+  "walk": {
+    "at": [
+      60.45075,
+      22.27455
+    ],
+    "facing": 47
+  },
+  "landmarks": [
+    {"id":"w437169589","name":"Turku Cathedral","names":{"zh":"图尔库主教座堂","es":"Catedral de Turku","fr":"Cathédrale de Turku","ja":"トゥルク大聖堂","de":"Dom von Turku","pt":"Catedral de Turku","it":"Cattedrale di Turku","ko":"투르쿠 대성당","hi":"तुर्कू गिरजाघर"}},
+    {"id":"r11290149","name":"Turku Castle","wikidata":"Q136893","names":{"zh":"图尔库城堡","es":"Castillo de Turku","fr":"Château de Turku","ja":"トゥルク城","de":"Burg Turku","pt":"Castelo de Turku","it":"Castello di Turku","ko":"투르쿠성"}},
+    {"id":"w178299341","name":"Suomen Joutsen","names":{"fr":"Suomen Joutsen","de":"Suomen Joutsen"}},
+    {"id":"w26491362","name":"Turku Art Museum","names":{"zh":"图尔库艺术博物馆","es":"Museo de Arte de Turku","fr":"Musée d'art de Turku","ja":"トゥルク美術館","de":"Kunstmuseum Turku"}},
+    {"id":"w9166246","name":"Turku Market Hall","names":{"fr":"Halle du marché de Turku"}}
+  ],
+  "measured": "2026-12-25",
+  "heights": "Measured by the 2021 laser scan where possible, otherwise from OpenStreetMap or estimated"
+}

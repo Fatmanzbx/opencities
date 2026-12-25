@@ -18,7 +18,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm install` | Set up. Needs Node 22 or later |
 | `npm run dev` | Open the site at http://localhost:3517. Run it again after changing files in `places/` |
 | `npm run new -- "Portland, Maine"` | Build a place from open map data |
-| `npm run measure -- places/us/boston` | Replace estimated heights with a public laser scan. US only, and right after `npm run new` |
+| `npm run measure -- places/us/boston` | Replace estimated heights with a public laser scan. In the US and Turku, and right after `npm run new` |
 | `npm run roads -- places/us/boston` | Read a place's roads again, with overpasses and interchanges at the right heights. `npm run new` already does this |
 | `npm run landmark -- places/us/boston model.glb` | Put your own 3D model on the map, with full detail up close. See "Add a 3D model of a landmark" |
 | `npm run street -- places/us/boston` | Read a place's shops and introductions again. `npm run new` already does this |
@@ -104,7 +104,7 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 - A building can have up to 2,000 sections and about 45,000 triangles. `npm run check` names one that goes over, and a 3D model can hold more: see "Add a 3D model of a landmark".
 - Above about 5,000 triangles, the full shape loads only within about 600 meters. From farther away people see a simple version with the same height, outline and colors, and its small pieces joined together. It may look different, and that is fine.
 - Every section must stay within 15 meters of the building's outline on the map.
-- **Finding heights:** public laser scans are the best source for the height of each wing and tower. In the US, `npm run measure` reads the USGS 3D Elevation Program for every building at once. Many cities elsewhere publish their own.
+- **Finding heights:** public laser scans are the best source for the height of each wing and tower. In the US, `npm run measure` reads the USGS 3D Elevation Program for every building at once, and in Turku the city's own scan. Many cities elsewhere publish their own, and `builder/turku.mjs` shows how to add one.
 - **See it up close:** with the site running, `node site/scripts/shots.mjs pictures us/chicago/w123456` takes a picture from four sides. It needs a browser, as described under "Improve the look".
 
 ## Add a famous bridge

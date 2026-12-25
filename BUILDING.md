@@ -8,7 +8,7 @@ What we have learned so far about building cities, towns and national parks, and
 
 1. **Build the base** with `npm run new`. It brings outlines, streets, water, parks, trees, ground heights and, in most of the US, aerial photos.
 2. **Read the summary it prints.** It says how many heights were recorded, worked out from floors, or estimated. In Hanover, 1,402 of 1,437 were estimated, so a skyline can look believable and still be wrong.
-3. **Measure it.** In the US, `npm run measure -- places/us/<place>` reads a public laser scan and corrects building heights, the ground, trees and raised roads. Boston's scan took about two and a half minutes to read the first time, and is kept for later runs.
+3. **Measure it.** In the US and Turku, `npm run measure -- places/us/<place>` reads a public laser scan and corrects building heights, the ground, trees and raised roads. Boston's scan took about two and a half minutes to read the first time, and is kept for later runs.
 4. **Pick a style** that matches the local materials. Color does more than detail to make a place feel like itself.
 5. **Set the opening view** on the landmark people know best.
 6. **Fix the skyline first.** The tallest and best-known buildings matter more than a hundred ordinary ones.
@@ -41,6 +41,13 @@ What we have learned so far about building cities, towns and national parks, and
 - **Use the city's own file.** New York publishes a roof height for every building, and `builder/records.mjs` uses it where the map has none. It supplied Citigroup Center, 383 Madison Avenue and others that would have been guesses. Add your city there if it publishes heights that anyone may use.
 - **Japan has PLATEAU,** the government's open 3D models of more than 200 cities. `builder/plateau.mjs` reads its building heights, which gave Tokyo 273,000 heights the map lacked. The map doesn't record PLATEAU's building numbers, so buildings are matched by where they stand. A shop at the foot of a tower can lie inside the tower's outline and pick up its height, so an outline counts only for a building that fills a good part of it.
 - **Rio de Janeiro publishes three layers** under CC BY 4.0: building outlines with heights, bare ground from a 2019 laser scan, and aerial photos in which buildings don't lean. `builder/rio.mjs` reads them. The buildings are from 2013, so check anything newer.
+- **Turku publishes its own laser scan and photos** under CC BY 4.0, and `builder/turku.mjs` reads them. To add another city's scan, copy it: list the files around a point, turn the file's own grid into meters from the center, and say what the class numbers mean.
+  - **Read the numbers before you trust them.** Turku marks bridge decks with 10, which other scans use for rails.
+  - **Whole files are big.** Each is 500 m on a side and 100 to 150 MB, so a map 8 km across reads about 40 GB, two files at a time for each worker. It took about 40 minutes the first time, and the small grids it makes are kept.
+  - **A scan can stop partway up a steep spire.** At Mikaelinkirkko there are no points above 44 m, where the walls are still upright, so the scan can't give its height.
+  - **A photo can end inside the map.** The sharp 2022 photo leaves the corners nearly black, not empty. `missing` finds them in blocks, and the 2023 photo fills them after its colors are matched where both cover the same ground.
+- **Read the notes on the map's own sections.** Three pieces of Turku Castle say in OpenStreetMap that they were made from Google's pictures. Those can't be used here, so the castle has its own `buildings/<map id>.json`, measured from the scan.
+- **When the free map service is busy,** a downloaded extract can stand in for it after `npm run new` too: add `--extract file.osm.pbf` to `npm run measure`, `roads` or `street`. `measure` saves the heights before it reads the roads again, so if only that last step fails, run `npm run roads`.
 - **The map can miss whole neighborhoods.** OpenStreetMap had about 69,000 buildings in Rio, and the city's file had about 100,000 more houses, over a quarter of them in favelas. Without them, those hillsides looked like empty forest. `unmapped` finds them, and they are joined into blocks, because they have no map id.
 - **In a city of towers, mappers record the towers first.** In Hong Kong, the usual height learned from recorded buildings made houses and park pavilions as tall as flats. With `towers` in `LOCAL` (`builder/sections.mjs`), a building without a height is compared only with its own kind and size, an unknown kind gets the lower quarter, and a small building in a park gets one floor. `LOCAL` also holds the height of a floor in homes: 3.2 m in Hong Kong, from 259 residential towers with both numbers, against 3.4 m elsewhere.
 - **Hong Kong's official heights aren't used yet.** The Lands Department publishes about 42,000, with a 5 m ground grid and 3D models. Its [terms](https://portal.csdi.gov.hk/csdi-webpage/doc/TNC) allow copying and sharing with credit, but don't mention changed versions or sharing under another license such as the ODbL, so we need its permission first. Until then, about 40% of the buildings drawn there are estimates.
@@ -323,10 +330,10 @@ Watch the drive from behind the car as well. The scenery can change hands before
 
 | Limit | Ideas |
 | --- | --- |
-| `npm run measure` reads only US scans | Add other countries' public scans to `builder/scan.mjs`, or their official heights to `builder/records.mjs` |
+| `npm run measure` reads only US scans and Turku's | Add other public scans to `OWN` in `builder/scan.mjs`, as `builder/turku.mjs` does, or their official heights to `builder/records.mjs` |
 | Buildings newer than the scan keep their map height, which can be wrong | Official records, or a newer scan |
 | Window patterns, and most wall colors, are typical and not real | Read them from openly licensed photos, and record which ones are real |
-| Aerial photos cover only the lower 48 US states, France, Rio de Janeiro, Milford Sound and Mount Fuji, with satellite photos around Everest | Add a country to `PHOTOS` in `builder/ground.mjs` |
+| Aerial photos cover only the lower 48 US states, France, Rio de Janeiro, Turku, Milford Sound and Mount Fuji, with satellite photos around Everest | Add a country to `PHOTOS` in `builder/ground.mjs` |
 | Ground heights are 20 to 32 m apart, and outside US parks and Milford Sound cliffs look soft. Arches, caves and overhangs can't be drawn | Finer ground near famous spots, separate models for them, and other countries' elevation surveys |
 | Outside the US, bridge road heights are estimated from the water they cross and a typical slope | Read them from other countries' scans |
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
