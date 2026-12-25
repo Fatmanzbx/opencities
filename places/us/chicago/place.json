@@ -50,11 +50,11 @@
     "named": 2411
   },
   "landmarks": [
-    {"id":"w380868216","name":"Willis Tower"},
-    {"id":"r1870546","name":"Art Institute of Chicago"},
-    {"id":"w150407241","name":"Tribune Tower"},
-    {"id":"w130147025","name":"Chicago Water Tower"},
-    {"id":"w24825537","name":"Field Museum"}
+    {"id":"w380868216","name":"Willis Tower","names":{"zh":"威利斯大厦","es":"Willis Tower","fr":"Willis Tower","ja":"ウィリス・タワー","de":"Willis Tower","pt":"Willis Tower","it":"Willis Tower","ko":"윌리스 타워","hi":"विलिस टावर"}},
+    {"id":"r1870546","name":"Art Institute of Chicago","names":{"zh":"芝加哥艺术博物馆","es":"Instituto de Arte de Chicago","fr":"Art Institute of Chicago","ja":"シカゴ美術館","de":"Art Institute of Chicago","pt":"Art Institute of Chicago","it":"Art Institute of Chicago","ko":"시카고 미술관"}},
+    {"id":"w150407241","name":"Tribune Tower","names":{"zh":"论坛报大厦","es":"Tribune Tower","fr":"Tribune Tower","ja":"トリビューンタワー","de":"Tribune Tower","it":"Tribune Tower","ko":"트리뷴 타워"}},
+    {"id":"w130147025","name":"Chicago Water Tower","names":{"zh":"芝加哥水塔","es":"Torre del Agua de Chicago","fr":"Chicago Water Tower","ja":"シカゴ・ウォーター・タワー","de":"Chicago Water Tower","it":"Chicago Water Tower","ko":"시카고 워터 타워"}},
+    {"id":"w24825537","name":"Field Museum","names":{"zh":"菲尔德自然史博物馆","es":"Museo Field de Historia Natural","fr":"Musée Field","ja":"フィールド自然史博物館","de":"Field Museum of Natural History","pt":"Field Museum","it":"Field Museum","ko":"필드 자연사 박물관"}}
   ],
   "sources": [
     {

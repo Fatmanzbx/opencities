@@ -31,3 +31,12 @@ test("A sight's own spot is published with it", () => {
   const [l] = placeLandmarks({ landmarks: [five[4]], center: [45, 7] }, { buildings: [], parts: [] }, { n5: { at: [45.1, 7.1] } });
   assert.deepEqual(l.at, [45.1, 7.1]);
 });
+test("A landmark that isn't a building brings its own blocks", () => {
+  const block = { ends: [[1, 1], [1, 1.01]], width: 30, low: 40, high: 50 }, bridge = (shape) => five.with(0, { id: "w1", name: "Bridge", shape });
+  assert.deepEqual(check(bridge([block])), []);
+  for (const bad of [[], {}, [{ ...block, width: 0 }], [{ ...block, high: 30 }], [{ ...block, ends: [[1, 1], [1, 1]] }], [{ ...block, ends: [[1, 1]] }], [{ ...block, color: "red" }], [null]]) assert.match(check(bridge(bad))[0], /needs a "shape"/, JSON.stringify(bad));
+});
+test("A bridge's pin stands in the middle of its first block", () => {
+  const [l] = placeLandmarks({ landmarks: [{ id: "w1", name: "Bridge", shape: [{ ends: [[45, 7], [45.02, 7.04]], width: 30, low: 40, high: 50 }] }], center: [45, 7] }, { buildings: [], parts: [] });
+  assert.deepEqual(l.at, [45.01, 7.02]);
+});

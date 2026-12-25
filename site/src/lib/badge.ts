@@ -1,22 +1,21 @@
 import { join } from "node:path";
 import sharp from "sharp";
-import type { Landmark } from "opencities/engine";
 import { type Listed, NAME, placeIn } from "./brand";
 import { EDGE, file, INK, LOGO, PAPER, picture, SIZE, u } from "./certificate";
 import { type Language, LANGUAGES, textIn } from "./language";
-import { allPlaces } from "./places";
+import { allPlaces, landmarksOf } from "./places";
 import { landmarkIn, readBadge } from "./tour";
 
-export type Badge = { place: Listed; language: Language; landmarks: string[]; title: string; five: string; told: string };
+export type Badge = { place: Listed; language: Language; landmarks: string[]; title: string; five: string; told: string; /** Asks whoever opens it to find all five. */ dare: string };
 
 /** The badge at an address such as `us/boston` or `ja/jp/tokyo`. It says nothing about who earned it. */
 export async function findBadge(path: string[]): Promise<Badge | null> {
   const at = readBadge(path, Object.keys(LANGUAGES)), place = at && (await allPlaces()).find((p) => p.id === at.id);
   if (!at || !place) return null;
   const language = at.language as Language, { t } = textIn((await import(`../i18n/${language}.json`)).default, language), shown = placeIn(place, language);
-  const { landmarks } = JSON.parse(String(await file("public/places", place.id, "place.json"))) as { landmarks?: Landmark[] };
-  if (!landmarks?.length) return null;
-  return { place: shown, language, landmarks: landmarks.map((l) => landmarkIn(l, language)), title: t("tour.toured", { place: shown.name }), five: t("tour.five"), told: t("tour.told", { place: shown.name }) };
+  const landmarks = await landmarksOf(place.id);
+  if (!landmarks.length) return null;
+  return { place: shown, language, landmarks: landmarks.map((l) => landmarkIn(l, language)), title: t("tour.toured", { place: shown.name }), five: t("tour.five"), told: t("tour.told", { place: shown.name }), dare: t("tour.dare", { place: shown.name }) };
 }
 
 const near = (...path: string[]) => join(/*turbopackIgnore: true*/ process.cwd(), ...path);

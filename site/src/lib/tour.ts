@@ -1,7 +1,7 @@
 import type { Landmark } from "opencities/engine";
 
 /** What someone has visited, by place and landmark. It stays in their browser and is never sent anywhere. */
-export type Progress = Record<string, { seen: Record<string, { /** They were in the air when they clicked it. */ flew?: true }>; /** The celebration already happened. */ done?: true }>;
+export type Progress = Record<string, { seen: Record<string, { /** They were in the air when they clicked it. */ flew?: true }>; /** The celebration already happened. */ done?: true; /** They set off on the tour, which is counted once. */ begun?: true }>;
 export const TOUR = "opencities-tour";
 type Stop = Pick<Landmark, "id" | "also">;
 
@@ -19,7 +19,7 @@ export function visit(p: Progress, place: string, stops: Stop[], id: string, fle
   if (!stop) return null;
   const was = p[place]?.seen[stop.id], seen = { ...p[place]?.seen, [stop.id]: was?.flew || flew ? { flew: true as const } : {} };
   const all = stops.every((s) => seen[s.id]), finished = all && !p[place]?.done;
-  return { stop: stop.id, fresh: !was, stamped: flew && !was?.flew, finished, progress: { ...p, [place]: { seen, ...((all || p[place]?.done) && { done: true as const }) } } satisfies Progress };
+  return { stop: stop.id, fresh: !was, stamped: flew && !was?.flew, finished, progress: { ...p, [place]: { seen, ...((all || p[place]?.done) && { done: true as const }), begun: true as const } } satisfies Progress };
 }
 
 type Store = Pick<Storage, "getItem" | "setItem">;
@@ -29,12 +29,13 @@ export function parse(text: string | null): Progress {
   let all: unknown;
   try { all = JSON.parse(text ?? "{}"); } catch { return {}; }
   if (!real(all)) return {};
-  return Object.fromEntries(Object.entries(all).flatMap(([place, p]) => (real(p) && real(p.seen) ? [[place, { seen: Object.fromEntries(Object.entries(p.seen).map(([id, s]) => [id, real(s) && s.flew ? { flew: true as const } : {}])), ...(p.done ? { done: true as const } : {}) }]] : [])));
+  return Object.fromEntries(Object.entries(all).flatMap(([place, p]) => (real(p) && real(p.seen) ? [[place, { seen: Object.fromEntries(Object.entries(p.seen).map(([id, s]) => [id, real(s) && s.flew ? { flew: true as const } : {}])), ...(p.done ? { done: true as const } : {}), ...(p.begun ? { begun: true as const } : {}) }]] : [])));
 }
 /** Keeps progress in the browser, or only until the page closes when storage is blocked. */
 export function keeper(store: () => Store) {
   let now: Progress = {}, text: string | null | undefined;
   const listeners = new Set<() => void>();
+  const save = (to: Progress) => { now = to; try { const t = JSON.stringify(now); store().setItem(TOUR, t); text = t; } catch { /* storage is blocked or full */ } listeners.forEach((f) => f()); };
   const read = () => { try { const t = store().getItem(TOUR); if (t !== text) { text = t; now = parse(t); } } catch { /* storage is blocked */ } return now; };
   return {
     read,
@@ -45,10 +46,15 @@ export function keeper(store: () => Store) {
     visit(place: string, stops: Stop[], id: string, flew: boolean) {
       const got = visit(read(), place, stops, id, flew);
       if (!got || !(got.fresh || got.stamped || got.finished)) return got;
-      now = got.progress;
-      try { const t = JSON.stringify(now); store().setItem(TOUR, t); text = t; } catch { /* storage is blocked or full */ }
-      listeners.forEach((f) => f());
+      save(got.progress);
       return got;
+    },
+    /** Someone sets off on a tour. True only the first time in each place. */
+    begin(place: string) {
+      const p = read();
+      if (p[place]?.begun) return false;
+      save({ ...p, [place]: { ...p[place], seen: p[place]?.seen ?? {}, begun: true } });
+      return true;
     },
   };
 }

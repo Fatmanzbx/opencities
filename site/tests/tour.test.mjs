@@ -55,3 +55,12 @@ test("The address of a badge gives its place and language back", () => {
   for (const l of ["en", "ja"]) assert.deepEqual(readBadge(badgeOf(l, "jp/tokyo").page.split("/").slice(2), ["en", "ja"]), { language: l, id: "jp/tokyo" });
   for (const bad of ["en/jp/tokyo", "xx/jp/tokyo", "tokyo", "a/b/c/d"]) assert.equal(readBadge(bad.split("/"), ["en", "ja"]), null, bad);
 });
+test("Setting off is counted once in each place, and a visit counts as setting off", () => {
+  const store = box(), k = keeper(() => store);
+  assert.deepEqual([k.begin("x/y"), k.begin("x/y"), k.begin("x/z")], [true, false, true]);
+  k.visit("x/y", STOPS, "a", false);
+  assert.deepEqual(seenOf(keeper(() => store).read(), "x/y", STOPS), ["a"]);
+  const empty = box(), other = keeper(() => empty);
+  other.visit("x/y", STOPS, "a", false);
+  assert.equal(other.begin("x/y"), false);
+});

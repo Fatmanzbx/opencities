@@ -13,9 +13,9 @@ import { Search } from "./search";
 import { addressIn, readAddress } from "@/lib/language";
 import { usePlaces, useText, useWhere } from "./text";
 import { Handle, type Height, HEIGHTS } from "./sheet";
-import { badgeOf, landmarkIn, seenOf } from "@/lib/tour";
+import { badgeOf, landmarkIn, nextOf, seenOf } from "@/lib/tour";
 import { type Burst, Confetti } from "./confetti";
-import { progress, TourButton, TourCard, TourNext, useProgress } from "./tour";
+import { Cheer, progress, TourButton, TourCard, TourNext, useProgress } from "./tour";
 import { Walk, WalkButton } from "./walk";
 import { type Sky, TimeOfDay, Weather } from "./weather";
 
@@ -26,7 +26,7 @@ const Celebrate = dynamic(() => import("./celebrate").then((m) => m.Celebrate), 
 export type Page = "contribute" | "use" | "explore";
 export type To = { page?: Page; building?: string; /** Goes on from the last page instead of adding one to go back to. */ replace?: boolean };
 
-export function Home({ places: all, id, page, building, onGo }: { places: Listed[]; id: string; page?: Page; building?: string; onGo: (id: string, to?: To) => void }) {
+export function Home({ places: all, id, page, building, touring, onGo }: { places: Listed[]; id: string; page?: Page; building?: string; /** A link asked for the tour, so its list is open. */ touring?: boolean; onGo: (id: string, to?: To) => void }) {
   const { t, language } = useText(), { where } = useWhere(), said = useRef("");
   const places = usePlaces(all);
   const [picked, setPicked] = useState<Picked | null>(null), exploring = page === "explore", world = page === "contribute", away = exploring || world, panel = page === "contribute" ? "add" : page === "use" ? "use" : picked ? "picked" : "home";
@@ -131,7 +131,7 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   }, []);
   // The tour of the city on the screen, which can be the next one someone roamed into.
   const [tour, setTour] = useState<{ id: string; stops?: Landmark[] }>({ id }), [aim, setAim] = useState<string | null>(null), aimNow = useRef(aim), flying = useRef(false), told = useProgress();
-  const [burst, setBurst] = useState<Burst | null>(null), [cheer, setCheer] = useState<string | null>(null), [party, setParty] = useState<{ id: string; fresh: boolean } | null>(null), pressed = useRef<[number, number] | null>(null);
+  const [burst, setBurst] = useState<Burst | null>(null), [cheer, setCheer] = useState<{ text: string; half: boolean; next?: Landmark } | null>(null), [party, setParty] = useState<{ id: string; fresh: boolean } | null>(null), pressed = useRef<[number, number] | null>(null);
   aimNow.current = aim;
   const pin = useCallback((c: CityView, to: string | null) => { const stops = c.place.landmarks ?? []; c.tour(stops.map((s) => ({ ...s, name: landmarkIn(s, language) })), seenOf(progress.read(), c.place.id, stops), to); }, [language]);
   const pinNow = useRef(pin);
@@ -139,23 +139,25 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   useEffect(() => { if (city.current) pin(city.current, aim); }, [pin, aim, told]);
   // Where the last press was, so the paper flies from the landmark.
   useEffect(() => { const note = (e: PointerEvent) => { pressed.current = [e.clientX, e.clientY]; }, key = () => { pressed.current = null; }; addEventListener("pointerdown", note, true); addEventListener("keydown", key, true); return () => { removeEventListener("pointerdown", note, true); removeEventListener("keydown", key, true); }; }, []);
-  useEffect(() => { if (!cheer) return; const t = setTimeout(() => setCheer(null), 3500); return () => clearTimeout(t); }, [cheer]);
+  useEffect(() => { if (!cheer) return; const t = setTimeout(() => setCheer(null), cheer.next ? 8000 : 3500); return () => clearTimeout(t); }, [cheer]);
   /** Checks off a landmark the moment someone clicks it. What Exa finds about it can come later. */
   const visited = useRef((_: string) => {});
   visited.current = (b) => {
-    const at = city.current?.place, got = at?.landmarks && progress.visit(at.id, at.landmarks, b, flying.current);
+    const at = city.current?.place, begun = at && progress.read()[at.id]?.begun, got = at?.landmarks && progress.visit(at.id, at.landmarks, b, flying.current);
     if (!at || !got) return;
     if (aimNow.current === got.stop) setAim(null);
     if (!got.fresh && !got.stamped) return;
     const box = document.body.getBoundingClientRect(), [x, y] = pressed.current ?? [box.width / 2, box.height / 2], stop = at.landmarks!.find((s) => s.id === got.stop)!;
-    setBurst((was) => ({ n: (was?.n ?? 0) + 1, x, y }));
-    setCheer(got.fresh ? t("tour.checked", { name: landmarkIn(stop, language) }) : t("tour.flew"));
-    if (got.fresh) track("landmark visited", { place: at.id });
+    const count = seenOf(got.progress, at.id, at.landmarks).length, half = got.fresh && count === 3;
+    setBurst((was) => ({ n: (was?.n ?? 0) + 1, x, y, more: half }));
+    setCheer({ text: got.fresh ? t("tour.checked", { name: landmarkIn(stop, language) }) : t("tour.flew"), half, next: nextOf(got.progress, at.id, at.landmarks!, stop.id) });
+    if (!begun) track("tour started", { place: at.id });
+    if (got.fresh) track("landmark visited", { place: at.id, number: String(count) });
     // The first burst finishes before the big one starts.
     if (got.finished) { track("tour finished", { place: at.id }); new Image().src = badgeOf(language, at.id).image; setTimeout(() => setParty({ id: at.id, fresh: true }), 1100); }
   };
   /** Shows a stop, or points the way while someone roams. */
-  const lead = useCallback((stop: Landmark) => { setAim(stop.id); city.current?.show(stop); if (matchMedia("(max-width: 1023px)").matches) setHeight("closed"); }, []);
+  const lead = useCallback((stop: Landmark) => { const at = city.current?.place.id; if (at && progress.begin(at)) track("tour started", { place: at }); setCheer(null); if (strolling.current) city.current?.select(null); setAim(stop.id); city.current?.show(stop); if (matchMedia("(max-width: 1023px)").matches) setHeight("closed"); }, []);
   /** What a map tells the page, for as long as it is the one on the screen. */
   const listen = useCallback((node: HTMLElement): Partial<Options> => ({
     onTileError: (failed) => { if (layer.current?.node === node) setLoad((l) => ({ ...l, tileError: failed })); },
@@ -282,7 +284,7 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
             )}
             {panel === "add" && <ContributePanel subject={subject} places={places} />}
             {panel === "use" && <UsePanel place={place} />}
-            {panel === "picked" && picked && <PickedPanel picked={picked} place={place}>{picked.type !== "business" && <TourNext place={tour.id} stops={tour.stops} id={picked.id} onAim={(s) => { if (walk === "walk") city.current?.select(null); lead(s); }} onBadge={() => setParty({ id: tour.id, fresh: false })} />}</PickedPanel>}
+            {panel === "picked" && picked && <PickedPanel picked={picked} place={place}>{picked.type !== "business" && <TourNext place={tour.id} stops={tour.stops} id={picked.id} onAim={lead} onBadge={() => setParty({ id: tour.id, fresh: false })} />}</PickedPanel>}
             {panel === "home" && <Footer />}
           </div>
         </main>
@@ -309,9 +311,9 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
             <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>
             <svg className="shrink-0 max-lg:size-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
           </button>
-          {state === "ready" && !world && <TourButton city={city} roaming={walk === "walk"} place={tour.id} stops={tour.stops} aim={aim} onAim={lead} onBadge={() => setParty({ id: tour.id, fresh: false })} />}
+          {state === "ready" && !world && <TourButton key={tour.id} opened={touring} city={city} roaming={walk === "walk"} place={tour.id} stops={tour.stops} aim={aim} onAim={lead} onBadge={() => setParty({ id: tour.id, fresh: false })} />}
           {aim && walk !== "walk" && !cheer && tour.stops && <p role="status" className="pointer-events-none absolute inset-x-3 bottom-10 z-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("tour.click", { name: landmarkIn(tour.stops.find((s) => s.id === aim)!, language) })}</p>}
-          {cheer && <p role="status" className="pointer-events-none absolute inset-x-3 top-[18%] z-30 mx-auto flex w-fit items-center gap-2 rounded-full bg-[#1d6b4c] px-4 py-2 text-center font-semibold text-white shadow-lg"><span aria-hidden>✓</span>{cheer}</p>}
+          {cheer && <Cheer {...cheer} onNext={lead} />}
           <div className={`absolute top-3 right-3 glass grid rounded-lg [&>button:first-child]:rounded-t-lg ${more ? "short:grid-cols-2" : ""}`}>
             <Tool name={t(full ? "tool.leave" : "tool.full")} d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} onClick={() => fill(!full)} />
             {walk !== "walk" && <>

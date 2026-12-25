@@ -2,18 +2,18 @@
 import { useEffect, useRef } from "react";
 
 const COLORS = ["#f3c56b", "#0b5cad", "#1d6b4c", "#e4572e", "#7fb2dc", "#ffffff"];
-export type Burst = { /** A new number starts a new burst. */ n: number; x: number; y: number; big?: boolean };
+export type Burst = { /** A new number starts a new burst. */ n: number; x: number; y: number; big?: boolean; /** A little more, for the third of five. */ more?: boolean };
 export const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Paper thrown from a spot on the screen, for about a second, or three when a tour is finished. */
 export function Confetti({ burst }: { burst: Burst }) {
-  const canvas = useRef<HTMLCanvasElement>(null), { n, x, y, big } = burst;
+  const canvas = useRef<HTMLCanvasElement>(null), { n, x, y, big, more } = burst;
   useEffect(() => {
     const c = canvas.current, to = c?.getContext("2d");
     if (!c || !to || still()) return;
-    const k = Math.min(2, devicePixelRatio), w = innerWidth, h = innerHeight, LONG = big ? 3 : 1.1, sources = big ? [[w * 0.1, h * 0.75, -1.15], [w * 0.9, h * 0.75, -2]] : [[x, y, -Math.PI / 2]];
+    const k = Math.min(2, devicePixelRatio), w = innerWidth, h = innerHeight, LONG = big ? 3 : more ? 1.6 : 1.1, sources = big ? [[w * 0.1, h * 0.75, -1.15], [w * 0.9, h * 0.75, -2]] : [[x, y, -Math.PI / 2]];
     c.width = w * k; c.height = h * k;
-    const bits = sources.flatMap(([x, y, way]) => Array.from({ length: big ? 90 : 60 }, (_, i) => {
+    const bits = sources.flatMap(([x, y, way]) => Array.from({ length: big ? 90 : more ? 110 : 60 }, (_, i) => {
       const a = way + (Math.random() - 0.5) * (big ? 1.1 : 2.6), v = (big ? 650 : 260) + Math.random() * (big ? 650 : 380);
       return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, spin: Math.random() * 6, rate: 4 + Math.random() * 10, size: 6 + Math.random() * 6, color: COLORS[i % COLORS.length] };
     }));
@@ -38,6 +38,6 @@ export function Confetti({ burst }: { burst: Burst }) {
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [n, x, y, big]);
+  }, [n, x, y, big, more]);
   return <canvas ref={canvas} aria-hidden data-confetti={n} className="pointer-events-none fixed inset-0 z-[70] size-full" />;
 }

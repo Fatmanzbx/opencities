@@ -55,11 +55,11 @@
     "named": 1425
   },
   "landmarks": [
-    {"id":"w66418809","name":"United States Capitol"},
-    {"id":"r19761182","name":"White House"},
-    {"id":"w398769543","name":"Lincoln Memorial"},
-    {"id":"w766761337","name":"Washington Monument"},
-    {"id":"r1029374","name":"Library of Congress"}
+    {"id":"w66418809","name":"United States Capitol","names":{"zh":"美国国会大厦","es":"Capitolio de los Estados Unidos","fr":"Capitole des États-Unis","ja":"アメリカ合衆国議会議事堂","de":"Kapitol der Vereinigten Staaten","pt":"Capitólio dos Estados Unidos","it":"Campidoglio degli Stati Uniti","ko":"미국 국회의사당"}},
+    {"id":"r19761182","name":"White House","names":{"zh":"白宫","es":"Casa Blanca","fr":"Maison-Blanche","ja":"ホワイトハウス","de":"Weißes Haus","pt":"Casa Branca","it":"Casa Bianca","ko":"백악관","hi":"वाइट हाउस"}},
+    {"id":"w398769543","name":"Lincoln Memorial","names":{"zh":"林肯纪念堂","es":"Monumento a Lincoln","fr":"Lincoln Memorial","ja":"リンカーン記念館","de":"Lincoln Memorial","pt":"Lincoln Memorial","it":"Lincoln Memorial","ko":"링컨 기념관"}},
+    {"id":"w766761337","name":"Washington Monument","names":{"zh":"华盛顿纪念碑","es":"Monumento a Washington","fr":"Washington Monument","ja":"ワシントン記念塔","de":"Washington Monument","pt":"Monumento a Washington","it":"Monumento a Washington","ko":"워싱턴 기념탑"}},
+    {"id":"r1029374","name":"Library of Congress","names":{"zh":"美国国会图书馆","es":"Biblioteca del Congreso","fr":"Bibliothèque du Congrès","ja":"アメリカ議会図書館","de":"Library of Congress","pt":"Biblioteca do Congresso","it":"Biblioteca del Congresso","ko":"미국 의회도서관","hi":"लाइब्रेरी ऑफ़ कांग्रेस"}}
   ],
   "sources": [
     {

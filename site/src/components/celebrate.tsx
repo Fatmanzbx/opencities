@@ -5,6 +5,7 @@ import { track } from "@/lib/analytics";
 import { badgeOf } from "@/lib/tour";
 import { Confetti } from "./confetti";
 import { ShareCertificate } from "./share";
+import { PassportLink } from "./take";
 import { useText } from "./text";
 
 /** All five visited: the badge, with ways to share it. `party` throws the paper, and is off when someone only comes back to it. */
@@ -35,6 +36,7 @@ export function Celebrate({ place, party, onClose, onExplore }: { place: Listed;
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={image} alt={t("tour.toured", { place: place.name })} width={1200} height={630} className="h-auto w-full rounded-lg bg-[#faf7f0] shadow-[0_1px_2px_rgb(0_0_0/.12),0_18px_50px_-12px_rgb(0_0_0/.35)]" />
         <ShareCertificate page={`${SITE}${page}`} image={image} title={t("tour.toured", { place: place.name })} text={t("tour.told", { place: place.name })} onShare={() => track("badge shared", { place: place.id })}>
+          <PassportLink />
           <button onClick={onExplore} className="flex min-h-14 items-center justify-center rounded-lg bg-[#f3c56b] px-5 font-semibold text-black hover:brightness-105 max-sm:col-span-2">{t("explore")}</button>
         </ShareCertificate>
       </div>

@@ -52,7 +52,7 @@ export function pick(ray: THREE.Ray, solids: Solid[], ground?: Ground): Solid | 
   const hit = new THREE.Vector3(), { origin: o, direction: d } = ray;
   for (const s of solids) {
     if (!ray.intersectBox(s.box, hit)) continue;
-    if (s.open && o.y > s.low && o.y < s.high && within(s.ring, o.x, -o.z)) continue;
+    if (s.open && o.y > s.low && o.y < s.high && holds(s.ring, o.x, -o.z)) continue;
     let t = Infinity;
     s.ring.forEach((a, i) => {
       const b = s.ring[(i + 1) % s.ring.length], ex = b.x - a.x, ez = -b.y + a.y, det = d.x * ez - d.z * ex;
@@ -62,7 +62,7 @@ export function pick(ray: THREE.Ray, solids: Solid[], ground?: Ground): Solid | 
     });
     if (d.y < 0) {
       const k = (s.high - o.y) / d.y, x = o.x + d.x * k, y = -(o.z + d.z * k);
-      if (k > 0 && within(s.ring, x, y)) t = Math.min(t, k);
+      if (k > 0 && holds(s.ring, x, y)) t = Math.min(t, k);
     }
     if (t < near) [near, best] = [t, s];
   }
