@@ -1,4 +1,4 @@
-// Everything the building panel says beyond facts.json: the address, how old it is, its official record and website, and what is inside. Architects, styles and kinds of protection are left out on purpose: they needed names in every language.
+// Everything the building panel says beyond facts.json: the address, opening hours, official record and website, and what is inside. Exa tells the rest live, in the visitor's language, so nothing here needs translating.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLOSED } from "../sources.mjs";
@@ -25,7 +25,6 @@ export function fromMap(t) {
     address: street && t["addr:housenumber"] && !(HOME.test(t.building ?? "") && !t.name) ? `${t["addr:housenumber"].replaceAll(";", ", ")} ${street}` : undefined,
     hours: t.opening_hours, entry: t.fee === "no" ? "free" : t.fee === "yes" ? "ticket" : undefined,
     record: /^\d{7}$/.test(listed ?? "") ? `https://historicengland.org.uk/listing/the-list/list-entry/${listed}` : /^\d{8}$/.test(us ?? "") ? `https://npgallery.nps.gov/AssetDetail/NRIS/${us}` : undefined,
-    material: t["building:material"] && /^[a-z_]+$/.test(t["building:material"]) && t["building:material"] !== "yes" ? t["building:material"].replaceAll("_", " ") : undefined,
   });
 }
 
@@ -34,27 +33,13 @@ const best = (claims, p) => {
   const all = (claims[p] ?? []).filter((c) => c.rank !== "deprecated" && c.mainsnak.datavalue && !c.qualifiers?.P582), top = all.filter((c) => c.rank === "preferred");
   return (top.length ? top : all).map((c) => c.mainsnak.datavalue.value);
 };
-/** Kinds of entries whose founding date is when the building went up. For a museum or a church it is often when the institution began, so theirs isn't used:
- * building, structure, skyscraper, high-rise, tower block, office, apartment, hotel and theater buildings, house, terrace and tower. */
-const BUILT = new Set(["Q41176", "Q811979", "Q11303", "Q18142", "Q1021645", "Q13402009", "Q63099748", "Q24354", "Q3947", "Q18814858", "Q12518"]);
 /** What Wikidata says about a building. */
 export function fromWikidata({ claims }) {
   const record = best(claims, "P1216")[0], us = best(claims, "P649")[0];
-  const kinds = best(claims, "P31").map((v) => v.id).filter(Boolean).slice(0, 9), began = kinds.length && kinds.every((k) => BUILT.has(k)) ? best(claims, "P571").filter((d) => d.precision >= 9 && d.time[0] === "+") : [], years = [...new Set(began.map((d) => String(Number(d.time.slice(1, 5)))))];
   return tidy({
-    year: years.length === 1 ? years[0] : undefined,
     website: web(best(claims, "P856")[0]),
     record: /^\d{7}$/.test(record ?? "") ? `https://historicengland.org.uk/listing/the-list/list-entry/${record}` : /^\d{8}$/.test(us ?? "") ? `https://npgallery.nps.gov/AssetDetail/NRIS/${us}` : undefined,
   });
-}
-
-const INSTITUTION = /^(museum|arts_centre|gallery|university|college|school|hospital|library)$/;
-/** Whether the map's year is probably not when the building went up: it is the year an institution was founded, or is far from every year Wikidata gives. */
-export function doubts(year, use, { claims }) {
-  const mine = Number(year?.match(/^\d{4}/)?.[0]), theirs = ["P571", "P1619"].flatMap((p) => best(claims, p)).filter((d) => d.precision >= 9 && d.time[0] === "+").map((d) => Number(d.time.slice(1, 5)));
-  if (!mine || !theirs.length) return false;
-  const building = (claims.P31 ?? []).every((c) => BUILT.has(c.mainsnak.datavalue?.value.id));
-  return (!building && INSTITUTION.test(use ?? "") && theirs.includes(mine)) || theirs.every((y) => Math.abs(y - mine) > 25);
 }
 
 /** Writes `about.json`. `extract` is a downloaded map, which saves asking the free service for a big city. */
@@ -73,10 +58,10 @@ export async function addAbout(folder, say, { extract } = {}) {
     }
   }
   const linked = await linkedTo(place, scene, facts);
-  for (const [id, e] of linked) { const w = fromWikidata(e); if (doubts(facts[id].year, facts[id].use, e)) { delete w.year; w.doubt = true; } add(id, { ...w, ...(buildings[id]?.record && { record: buildings[id].record }) }); }
+  for (const [id, e] of linked) { const w = fromWikidata(e); add(id, { ...w, ...(buildings[id]?.record && { record: buildings[id].record }) }); }
   save(folder, { read: new Date().toISOString().slice(0, 10), buildings, areas: await areasFor(place, scene, facts, buildings) });
   const has = (k) => Object.values(buildings).filter((b) => b[k]).length;
-  say(`Building panel: ${has("address")} addresses, ${has("year")} years, ${has("record")} official records, ${has("hours")} with opening hours.`);
+  say(`Building panel: ${has("address")} addresses, ${has("record")} official records, ${has("hours")} with opening hours.`);
 }
 
 /** Adds the languages a place doesn't have yet, and changes nothing else about it. For when the site learns a new language. */
