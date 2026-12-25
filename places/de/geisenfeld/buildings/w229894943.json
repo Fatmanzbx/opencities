@@ -1,0 +1,77 @@
+{
+  "id": "w229894943",
+  "name": "Water Tower",
+  "by": "Soachkatzl",
+  "facts": {
+    "height": {
+      "value": 45.5,
+      "source": "https://download1.bayernwolke.de/a/lod2/citygml/690_5394.gml",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://download1.bayernwolke.de/a/lod2/citygml/690_5394.gml",
+    "https://geodaten.bayern.de/denkmal_static_data/externe_denkmalliste/pdf/denkmalliste_merge_186122.pdf"
+  ],
+  "notes": "The state's 3D model gives 45.5 m to the tip of the roof. OpenStreetMap and the town's 2024 building plan say 54 m, and don't say what that includes. The model has no gallery, so it is left out, although the list of monuments names one. Colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          48.6825157,
+          11.6058675
+        ],
+        [
+          48.6824788,
+          11.605858
+        ],
+        [
+          48.6824438,
+          11.6058784
+        ],
+        [
+          48.6824195,
+          11.6059219
+        ],
+        [
+          48.6824133,
+          11.6059777
+        ],
+        [
+          48.6824258,
+          11.6060294
+        ],
+        [
+          48.6824564,
+          11.6060661
+        ],
+        [
+          48.6824919,
+          11.606077
+        ],
+        [
+          48.6825273,
+          11.606058
+        ],
+        [
+          48.6825511,
+          11.6060151
+        ],
+        [
+          48.6825579,
+          11.6059566
+        ],
+        [
+          48.6825453,
+          11.6059042
+        ]
+      ],
+      "top": 45.5,
+      "roof": "pointed",
+      "roofHeight": 1.7,
+      "wall": "#d8d2c4",
+      "roofColor": "#9c4f38",
+      "windows": "none"
+    }
+  ]
+}

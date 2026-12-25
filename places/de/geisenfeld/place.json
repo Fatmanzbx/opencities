@@ -1,0 +1,146 @@
+{
+  "id": "de/geisenfeld",
+  "name": "Geisenfeld",
+  "region": "Bavaria",
+  "country": "Germany",
+  "names": {
+    "zh": {
+      "name": "Geisenfeld",
+      "region": "巴伐利亚"
+    },
+    "es": {
+      "name": "Geisenfeld",
+      "region": "Baviera"
+    },
+    "fr": {
+      "name": "Geisenfeld",
+      "region": "Bavière"
+    },
+    "ja": {
+      "name": "Geisenfeld",
+      "region": "バイエルン州"
+    },
+    "de": {
+      "name": "Geisenfeld",
+      "region": "Bayern"
+    },
+    "pt": {
+      "name": "Geisenfeld",
+      "region": "Baviera"
+    },
+    "it": {
+      "name": "Geisenfeld",
+      "region": "Baviera"
+    },
+    "ko": {
+      "name": "Geisenfeld",
+      "region": "바이에른"
+    },
+    "hi": {
+      "name": "Geisenfeld",
+      "region": "बायर्न"
+    },
+    "pl": {
+      "name": "Geisenfeld",
+      "region": "Bawaria"
+    },
+    "ru": {
+      "name": "Geisenfeld",
+      "region": "Бавария"
+    },
+    "he": {
+      "name": "Geisenfeld",
+      "region": "בוואריה"
+    },
+    "fi": {
+      "name": "Geisenfeld",
+      "region": "Baijeri"
+    },
+    "ar": {
+      "name": "Geisenfeld",
+      "region": "بفاريا"
+    },
+    "id": {
+      "name": "Geisenfeld",
+      "region": "Bayern"
+    },
+    "tr": {
+      "name": "Geisenfeld",
+      "region": "Bavyera"
+    },
+    "vi": {
+      "name": "Geisenfeld",
+      "region": "Bayern"
+    },
+    "ne": {
+      "name": "Geisenfeld",
+      "region": "Bayern"
+    }
+  },
+  "kind": "city",
+  "center": [
+    48.68421,
+    11.6134
+  ],
+  "reach": 1800,
+  "population": 9704,
+  "populationSource": "https://www.openstreetmap.org/relation/380977",
+  "qualifies": "Geisenfeld has about 9,704 people.",
+  "osm": "relation/380977",
+  "wikidata": "Q259795",
+  "style": "hallertau",
+  "maintainers": [
+    "Soachkatzl"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 4546,
+    "drawn": 4546,
+    "recorded": 4287,
+    "floors": 1,
+    "guessed": 258,
+    "sections": 4544,
+    "bridges": 0,
+    "trees": 8967,
+    "mappedTrees": 164
+  },
+  "relief": 31,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      48.6835712,
+      11.6135443
+    ],
+    "facing": 60,
+    "distance": 230,
+    "rise": 0.3
+  },
+  "landmarks": [
+    {"id":"w97873070","name":"St. Emmeram","wikidata":"Q82551942","names":{"es":"St. Emmeram","fr":"St. Emmeram","de":"St. Emmeram","it":"Chiesa di Sant'Emmerano"}},
+    {"id":"w229894993","name":"Old Town Hall","names":{"de":"Altes Rathaus"}},
+    {"id":"w370141375","name":"Geisenfeld Abbey","wikidata":"Q1332626","names":{"de":"Kloster Geisenfeld","tr":"Geisenfeld Manastırı"}},
+    {"id":"w229894943","name":"Water Tower","names":{"de":"Wasserturm"}},
+    {"id":"w183474450","name":"St. Ulrich, Ainau","wikidata":"Q2323390","names":{"de":"St. Ulrich","hi":"सेंट उलरिख"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Bayerische Vermessungsverwaltung, www.geodaten.bayern.de, 3D building models LoD2, edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=lod2",
+      "used": "Heights of buildings that the map has no height for, and the shapes of roofs, with typical colors"
+    }
+  ]
+}

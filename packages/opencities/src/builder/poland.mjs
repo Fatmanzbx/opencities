@@ -17,16 +17,16 @@ export function doubtful(tags, m, flown = 2023) {
 /** The address that the survey office's own map gives for a county, by its official number. The first two digits are its province. */
 const fileOf = (county) => `https://opendata.geoportal.gov.pl/InneDane/Budynki3D/LOD1/2024/${county.slice(0, 2)}/${county}.zip`;
 
-/** Poland's own grid (EPSG:2180), in meters east and north, as [longitude, latitude]. A transverse Mercator around 19° east on the GRS 80 ellipsoid. */
-export function fromGrid(east, north) {
-  const F = 1 / 298.257222101, N = F / (2 - F), A = (6378137 / (1 + N)) * (1 + N ** 2 / 4 + N ** 4 / 64), K = 0.9993, deg = 180 / Math.PI;
-  const x = (north + 5300000) / (K * A), y = (east - 500000) / (K * A);
+/** Poland's own grid (EPSG:2180), in meters east and north, as [longitude, latitude]. A transverse Mercator around 19° east on the GRS 80 ellipsoid. `zone` is for another grid of this kind: its middle meridian, its scale there, and what it adds to the meters north. */
+export function fromGrid(east, north, { lon: middle, scale: K, south } = { lon: 19, scale: 0.9993, south: 5300000 }) {
+  const F = 1 / 298.257222101, N = F / (2 - F), A = (6378137 / (1 + N)) * (1 + N ** 2 / 4 + N ** 4 / 64), deg = 180 / Math.PI;
+  const x = (north + south) / (K * A), y = (east - 500000) / (K * A);
   const back = [N / 2 - (2 * N ** 2) / 3 + (37 * N ** 3) / 96, N ** 2 / 48 + N ** 3 / 15, (17 * N ** 3) / 480], up = [2 * N - (2 * N ** 2) / 3 - 2 * N ** 3, (7 * N ** 2) / 3 - (8 * N ** 3) / 5, (56 * N ** 3) / 15];
   let u = x, v = y;
   back.forEach((b, i) => { const j = 2 * (i + 1); u -= b * Math.sin(j * x) * Math.cosh(j * y); v -= b * Math.cos(j * x) * Math.sinh(j * y); });
   const w = Math.asin(Math.sin(u) / Math.cosh(v));
   const lat = up.reduce((s, d, i) => s + d * Math.sin(2 * (i + 1) * w), w), lon = Math.atan2(Math.sinh(v), Math.cos(u));
-  return [19 + lon * deg, lat * deg].map((d) => Math.round(d * 1e7) / 1e7);
+  return [middle + lon * deg, lat * deg].map((d) => Math.round(d * 1e7) / 1e7);
 }
 
 /** Every building in one file: its height in meters above the lowest ground it touches, its outline, and the year of the laser scan. */

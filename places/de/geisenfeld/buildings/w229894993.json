@@ -1,0 +1,45 @@
+{
+  "id": "w229894993",
+  "name": "Old Town Hall",
+  "by": "Soachkatzl",
+  "facts": {
+    "height": {
+      "value": 18.8,
+      "source": "https://download1.bayernwolke.de/a/lod2/citygml/692_5394.gml",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://download1.bayernwolke.de/a/lod2/citygml/692_5394.gml",
+    "https://geodaten.bayern.de/denkmal_static_data/externe_denkmalliste/pdf/denkmalliste_merge_186122.pdf"
+  ],
+  "notes": "Walls and the steep roof follow the state's 3D model. The small ridge turret isn't in it, so it is left out. Colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          48.6841317,
+          11.6130054
+        ],
+        [
+          48.6841811,
+          11.6131538
+        ],
+        [
+          48.6843833,
+          11.6130136
+        ],
+        [
+          48.6843392,
+          11.6128653
+        ]
+      ],
+      "top": 18.8,
+      "roof": "gable",
+      "roofHeight": 8.6,
+      "wall": "#ead9b0",
+      "roofColor": "#9c4f38",
+      "windows": "separate"
+    }
+  ]
+}

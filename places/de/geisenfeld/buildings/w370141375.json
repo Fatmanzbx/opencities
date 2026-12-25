@@ -1,0 +1,149 @@
+{
+  "id": "w370141375",
+  "name": "Geisenfeld Abbey",
+  "by": "Soachkatzl",
+  "facts": {
+    "height": {
+      "value": 21.3,
+      "source": "https://download1.bayernwolke.de/a/lod2/citygml/692_5394.gml",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://download1.bayernwolke.de/a/lod2/citygml/692_5394.gml",
+    "https://geodaten.bayern.de/denkmal_static_data/externe_denkmalliste/pdf/denkmalliste_merge_186122.pdf"
+  ],
+  "notes": "The wings and the former prison tower follow the state's 3D model. Hipped ends are drawn as gables. Colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          48.6829478,
+          11.6133306
+        ],
+        [
+          48.6829397,
+          11.6134939
+        ],
+        [
+          48.6831813,
+          11.6135225
+        ],
+        [
+          48.6831885,
+          11.6133442
+        ]
+      ],
+      "top": 21.3,
+      "roof": "gable",
+      "roofHeight": 8.5,
+      "wall": "#efe9da",
+      "roofColor": "#9c4f38",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          48.6830609,
+          11.6135143
+        ],
+        [
+          48.6830358,
+          11.6139456
+        ],
+        [
+          48.683149,
+          11.6139565
+        ],
+        [
+          48.6831813,
+          11.6135293
+        ]
+      ],
+      "top": 21.3,
+      "roof": "gable",
+      "roofHeight": 8.6,
+      "wall": "#efe9da",
+      "roofColor": "#9c4f38",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          48.6831283,
+          11.6137728
+        ],
+        [
+          48.6831193,
+          11.6139565
+        ],
+        [
+          48.6834284,
+          11.6139974
+        ],
+        [
+          48.6834382,
+          11.6138137
+        ]
+      ],
+      "top": 21.3,
+      "roof": "gable",
+      "roofHeight": 8.6,
+      "wall": "#efe9da",
+      "roofColor": "#9c4f38",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          48.6830322,
+          11.6139456
+        ],
+        [
+          48.6830286,
+          11.6140355
+        ],
+        [
+          48.68306,
+          11.6140382
+        ],
+        [
+          48.6830627,
+          11.6139484
+        ]
+      ],
+      "top": 14.2,
+      "roof": "gable",
+      "roofHeight": 1.2,
+      "wall": "#efe9da",
+      "roofColor": "#9c4f38",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          48.6830277,
+          11.6140382
+        ],
+        [
+          48.6830241,
+          11.614098
+        ],
+        [
+          48.6830663,
+          11.6141021
+        ],
+        [
+          48.6830699,
+          11.6140395
+        ]
+      ],
+      "top": 15.7,
+      "roof": "pointed",
+      "roofHeight": 2.9,
+      "wall": "#efe9da",
+      "roofColor": "#9c4f38",
+      "windows": "none"
+    }
+  ]
+}
