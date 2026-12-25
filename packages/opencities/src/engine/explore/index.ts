@@ -51,7 +51,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
   const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number) { const a = things.push(p, radius, tall), b = walls.push(p, radius, tall); return a || b; } };
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();
   let yaw = start.facing, pitch = 0.12, turn = 0, away = 4.6, rising = 0, air = false, soaring = false, above = 0, close = 0, jumps = 0, from = 0, speed = 1, sideways = 0, forward = 0;
-  /** `pack` is on from the moment someone asks to hover until they land or ask again. `carry` is on while they have flying gear with them, on the ground too. */
+  /** `pack` is on from the first jump, or from when someone asks to hover, until they land or turn it off. `carry` is on while they have flying gear with them, on the ground too. */
   /** `high` is on from well above the ground until landing. `diving` is on while someone asks to come down. */
   let high = false, diving = false;
   /** The speed while hovering. It starts from how fast someone was already going, and changes gently. */
@@ -149,6 +149,8 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     if (!air) { from = at.y; jumps = 0; }
     jumps++;
     diving = false;
+    // The first jump turns hovering on, so nobody drops back down at the top. Turned off in the air, it stays off until the next first jump.
+    if (jumps === 1 && !pack) { pack = true; say(); }
     rising = speed = launch(at.y - from, jumps, ceilingOf(highest, from));
     air = true;
     if (driving) car!.jump(jumps > 1 ? 1 : 0);
@@ -258,7 +260,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     speed: () => swift,
     /** A thumb stick, from -1 to 1 each way. */
     push(x: number, y: number) { sideways = x; forward = y; },
-    /** Again and again without landing, on the way up, falling or hovering. */
+    /** Again and again without landing, on the way up, falling or hovering. The first one turns hovering on. */
     jump,
     /** Starts or stops hovering. From the ground it jumps first, and it lasts until landing. */
     hover() { hover(!pack); },
