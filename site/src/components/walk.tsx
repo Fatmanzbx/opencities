@@ -79,7 +79,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
       const watch = (w: NonNullable<Walker>) => w.watch((now) => { setDriving(now.driving); setHovering(now.hovering); setHigh(now.high); setDiving(now.diving); });
       watch(walker);
       // Without the list, roaming stays in this city.
-      void fetch("/places/regions.json").then((r) => (r.ok ? r.json() : [])).catch(() => []).then((areas: Region[]) => {
+      void fetch("/places/regions.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((areas: Region[]) => {
         const view = city.current, here = layer.current;
         if (me.current === walker) setAreas(areas);
         if (!view || !here || me.current !== walker || !areas.some((a) => a.id === areaId)) return;

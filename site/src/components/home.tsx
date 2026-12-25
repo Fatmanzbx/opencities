@@ -86,9 +86,48 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   const [seen, setSeen] = useState(!away);
   if (!away && !seen) setSeen(true);
 
+  const listenNow = useRef<(node: HTMLElement) => Partial<Options>>(() => ({})), dressNow = useRef<(c: CityView) => void>(() => {}), strolling = useRef(false);
+  /** The map of the city next door, while it opens behind the one on the screen. */
+  const ahead = useRef<{ id: string; stop: () => void } | null>(null), crossNow = useRef<(to: Region, shown: Shown) => void>(() => {});
+  /** Someone moved the view into the next city. Both maps already draw both cities, so the change can't be seen. */
+  const enter = useCallback((node: HTMLElement, to: { id: string; name: string; center: [number, number]; reach: number; link?: boolean } | null) => {
+    ahead.current?.stop();
+    if (!to || layer.current?.node !== node || !city.current) return;
+    const from = city.current, holder = document.createElement("div"), { goal } = from.gaze();
+    holder.style.cssText = "position:absolute;inset:0;opacity:0;pointer-events:none";
+    holder.inert = true;
+    box.current!.prepend(holder);
+    let over = false, remove = () => {};
+    const stop = () => { if (over) return; over = true; if (ahead.current === mine) ahead.current = null; remove(); holder.remove(); }, mine = { id: to.id, stop };
+    ahead.current = mine;
+    remove = mountCity(holder, {
+      ...listenNow.current(holder), place: to.id, base: "/places", label: said.current, onError: stop,
+      camera: { at: goal.at, facing: (-goal.angle * 180) / Math.PI, rise: goal.rise, distance: goal.distance },
+      onReady: (view) => void (async () => {
+        dressNow.current(view);
+        // It waits until the city they came from is in the new map too.
+        const began = performance.now();
+        await new Promise((r) => setTimeout(r, 300));
+        while (!over && !view.joined() && performance.now() - began < 12_000) await new Promise((r) => setTimeout(r, 100));
+        // Changing maps under a finger would end the drag.
+        while (!over && from.dragging()) await new Promise((r) => setTimeout(r, 30));
+        if (over || layer.current?.node !== node || strolling.current) return stop();
+        over = true;
+        ahead.current = null;
+        view.adopt(from.gaze());
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const old = layer.current;
+        holder.inert = false;
+        holder.style.cssText = "position:absolute;inset:0;z-index:1";
+        crossNow.current(to, { node: holder, view, remove } as unknown as Shown);
+        setTimeout(() => { old.remove(); old.node.remove(); holder.style.zIndex = ""; }, 60);
+      })(),
+    });
+  }, []);
   /** What a map tells the page, for as long as it is the one on the screen. */
   const listen = useCallback((node: HTMLElement): Partial<Options> => ({
     onTileError: (failed) => { if (layer.current?.node === node) setLoad((l) => ({ ...l, tileError: failed })); },
+    onEdge: (to) => enter(node, to),
     onPick: (p) => {
       // Buildings between two cities belong to neither, so they have no page.
       if (layer.current?.node !== node || (p && areaNow.current?.link)) return;
@@ -98,12 +137,12 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
       had.current = Boolean(p);
       if (p) reveal();
     },
-  }), [reveal]);
+  }), [reveal, enter]);
   const dress = useCallback((c: CityView) => { if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); }, []);
 
   useEffect(() => {
     if (!seen) return;
-    const close = () => { if (passed.current !== null) return; city.current = null; layer.current?.remove(); layer.current?.node.remove(); layer.current = null; };
+    const close = () => { if (passed.current !== null) return; ahead.current?.stop(); city.current = null; layer.current?.remove(); layer.current?.node.remove(); layer.current = null; };
     // The map of this city is already here, because someone roamed into it.
     if (passed.current === id) { passed.current = null; return close; }
     setLoad({ id, state: "loading", tileError: false });
@@ -132,6 +171,8 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
     setLoad({ id: to.id, state: "ready", tileError: false });
     changed.current(to.id, { replace: true });
   }, []);
+  crossNow.current = cross; listenNow.current = listen; dressNow.current = dress; strolling.current = walk === "walk";
+  useEffect(() => { if (walk === "walk") ahead.current?.stop(); }, [walk]);
   // Between two cities there is no map to come back to, so leaving opens the last city again.
   useEffect(() => { if (walk !== "walk" && areaNow.current?.link) { setArea(null); setAttempt((n) => n + 1); } }, [walk]);
   // The name of the next city shows for a moment, like a new region in a game.
