@@ -59,6 +59,18 @@
     "ar": {
       "name": "تل أبيب",
       "region": "منطقة تل أبيب"
+    },
+    "id": {
+      "name": "Tel Aviv",
+      "region": "Distrik Tel Aviv"
+    },
+    "tr": {
+      "name": "Tel Aviv",
+      "region": "Tel Aviv Bölgesi"
+    },
+    "vi": {
+      "name": "Tel Aviv",
+      "region": "Quận Tel Aviv"
     }
   },
   "kind": "city",
@@ -117,47 +129,63 @@
       ],
       "wikidata": "Q555350",
       "names": {
-        "he": "מרכז עזריאלי",
-        "ru": "Центр Азриэли",
-        "ar": "مركز عزرائيلي",
+        "zh": "阿茲列里中心",
         "es": "Centro Azrieli",
         "fr": "Centre Azrieli",
+        "ja": "アズリエリセンター",
+        "de": "Azrieli Center",
         "pt": "Centro Azrieli",
         "it": "Centro Azrieli",
-        "pl": "Centrum Azrieli"
+        "ko": "아즈리엘리 센터",
+        "pl": "Centrum Azrieli",
+        "ru": "Центр Азриэли",
+        "he": "מרכז עזריאלי",
+        "ar": "مركز عزرائيلي",
+        "id": "Azrieli Center",
+        "tr": "Azrieli Merkezi",
+        "vi": "Trung tâm Azrieli"
       }
     },
     {
       "id": "w640627236",
       "name": "Jaffa Clock Tower",
       "names": {
-        "he": "מגדל השעון ביפו",
-        "ru": "Часовая башня в Яффе",
-        "ar": "برج الساعة في يافا",
+        "zh": "雅法钟楼",
         "es": "Torre del Reloj de Jaffa",
         "fr": "Tour de l'horloge de Jaffa",
+        "ja": "ヤッファ時計塔",
         "de": "Uhrturm von Jaffa",
         "pt": "Torre do Relógio de Jafa",
         "it": "Torre dell'Orologio di Giaffa",
         "pl": "Wieża zegarowa w Jafie",
-        "zh": "雅法钟楼",
-        "ja": "ヤッファ時計塔"
+        "ru": "Часовая башня в Яффе",
+        "he": "מגדל השעון ביפו",
+        "ar": "برج الساعة في يافا",
+        "tr": "Yafa Saat Kulesi",
+        "id": "Menara Jam Jaffa",
+        "vi": "Tháp đồng hồ Jaffa"
       }
     },
     {
       "id": "w149522836",
       "name": "Habima Theatre",
       "names": {
-        "he": "תיאטרון הבימה",
-        "ru": "Театр «Габима»",
-        "ar": "مسرح هبيما",
+        "zh": "哈比马剧院",
         "es": "Teatro Habima",
         "fr": "Théâtre Habima",
+        "ja": "ハビマー",
         "de": "Habima-Theater",
         "pt": "Teatro Habima",
         "it": "Teatro Habima",
+        "ko": "하비마 극장",
         "pl": "Teatr Habima",
-        "fi": "Habima-teatteri"
+        "ru": "Театр «Габима»",
+        "he": "תיאטרון הבימה",
+        "fi": "Habima-teatteri",
+        "ar": "مسرح هبيما",
+        "tr": "Habima Tiyatrosu",
+        "id": "Teater Habima",
+        "vi": "Nhà hát Habima"
       }
     },
     {
@@ -165,33 +193,40 @@
       "name": "Tel Aviv City Hall",
       "wikidata": "Q2904108",
       "names": {
-        "he": "בניין עיריית תל אביב-יפו",
-        "ru": "Мэрия Тель-Авива",
-        "ar": "بلدية تل أبيب",
+        "zh": "特拉维夫市政厅",
         "es": "Ayuntamiento de Tel Aviv",
         "fr": "Hôtel de ville de Tel Aviv",
+        "ja": "テルアビブ市庁舎",
         "de": "Rathaus von Tel Aviv",
         "pt": "Câmara Municipal de Tel Aviv",
         "it": "Municipio di Tel Aviv",
         "pl": "Ratusz w Tel Awiwie",
+        "ru": "Мэрия Тель-Авива",
+        "he": "בניין עיריית תל אביב-יפו",
         "fi": "Tel Avivin kaupungintalo",
-        "zh": "特拉维夫市政厅",
-        "ja": "テルアビブ市庁舎"
+        "ar": "بلدية تل أبيب",
+        "id": "Balai Kota Tel Aviv",
+        "tr": "Tel Aviv Belediye Binası",
+        "vi": "Tòa thị chính Tel Aviv"
       }
     },
     {
       "id": "w90837257",
       "name": "Shalom Meir Tower",
       "names": {
-        "he": "מגדל שלום מאיר",
-        "ru": "Башня Шалом Меир",
-        "ar": "برج شالوم مئير",
+        "zh": "沙洛姆大厦",
         "es": "Torre Shalom Meir",
         "fr": "Tour Shalom Meir",
         "de": "Schalom-Meir-Turm",
         "pt": "Torre Shalom Meir",
         "it": "Torre Shalom Meir",
-        "pl": "Wieża Szalom Meir"
+        "pl": "Wieża Szalom Meir",
+        "ru": "Башня Шалом Меир",
+        "he": "מגדל שלום מאיר",
+        "ar": "برج شالوم مئير",
+        "tr": "Shalom Meir Kulesi",
+        "id": "Menara Shalom Meir",
+        "vi": "Tháp Shalom Meir"
       }
     }
   ],
