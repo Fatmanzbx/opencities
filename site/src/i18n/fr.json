@@ -162,6 +162,8 @@
   "music.next": "Morceau suivant",
   "panel.open": "Ouvrir le panneau",
   "panel.close": "Fermer le panneau",
+  "panel.expand": "Développer",
+  "panel.collapse": "Réduire",
   "panel.width": "Largeur du panneau",
   "panel.drag": "Glissez pour changer la largeur",
   "paste": "Collez ceci dans Claude Code, Codex, Antigravity, Grok Build ou tout autre agent de code.",

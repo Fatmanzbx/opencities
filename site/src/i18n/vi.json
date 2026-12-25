@@ -162,6 +162,8 @@
   "music.next": "Bài tiếp theo",
   "panel.open": "Mở bảng",
   "panel.close": "Đóng bảng",
+  "panel.expand": "Mở rộng",
+  "panel.collapse": "Thu gọn",
   "panel.width": "Độ rộng của bảng",
   "panel.drag": "Kéo để đổi độ rộng",
   "paste": "Dán nội dung này vào Claude Code, Codex, Antigravity, Grok Build hoặc bất kỳ trợ lý lập trình nào.",

@@ -162,6 +162,8 @@
   "music.next": "Следующая песня",
   "panel.open": "Открыть панель",
   "panel.close": "Закрыть панель",
+  "panel.expand": "Развернуть",
+  "panel.collapse": "Свернуть",
   "panel.width": "Ширина панели",
   "panel.drag": "Перетащите, чтобы изменить ширину",
   "paste": "Вставьте это в Claude Code, Codex, Antigravity, Grok Build или другого ИИ-агента для программирования.",

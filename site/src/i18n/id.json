@@ -162,6 +162,8 @@
   "music.next": "Lagu berikutnya",
   "panel.open": "Buka panel",
   "panel.close": "Tutup panel",
+  "panel.expand": "Perluas",
+  "panel.collapse": "Ciutkan",
   "panel.width": "Lebar panel",
   "panel.drag": "Seret untuk mengubah lebar",
   "paste": "Tempelkan ini ke Claude Code, Codex, Antigravity, Grok Build, atau agen coding lainnya.",

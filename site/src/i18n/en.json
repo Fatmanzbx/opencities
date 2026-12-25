@@ -162,6 +162,8 @@
   "music.next": "Next song",
   "panel.open": "Open the panel",
   "panel.close": "Close the panel",
+  "panel.expand": "Expand",
+  "panel.collapse": "Collapse",
   "panel.width": "Panel width",
   "panel.drag": "Drag to change the width",
   "paste": "Paste this into Claude Code, Codex, Antigravity, Grok Build or any coding agent.",

@@ -162,6 +162,8 @@
   "music.next": "השיר הבא",
   "panel.open": "פתיחת הלוח",
   "panel.close": "סגירת הלוח",
+  "panel.expand": "הרחבה",
+  "panel.collapse": "כיווץ",
   "panel.width": "רוחב הלוח",
   "panel.drag": "גררו כדי לשנות את הרוחב",
   "paste": "הדביקו את זה ב־Claude Code, ב־Codex, ב־Antigravity, ב־Grok Build או בכל סוכן תכנות אחר.",

@@ -162,6 +162,8 @@
   "music.next": "次の曲",
   "panel.open": "パネルを開く",
   "panel.close": "パネルを閉じる",
+  "panel.expand": "開く",
+  "panel.collapse": "閉じる",
   "panel.width": "パネルの幅",
   "panel.drag": "ドラッグして幅を変更",
   "paste": "Claude Code、Codex、Antigravity、Grok Build など、お使いのコーディングエージェントに貼り付けてください。",

@@ -162,6 +162,8 @@
   "music.next": "Następny utwór",
   "panel.open": "Otwórz panel",
   "panel.close": "Zamknij panel",
+  "panel.expand": "Rozwiń",
+  "panel.collapse": "Zwiń",
   "panel.width": "Szerokość panelu",
   "panel.drag": "Przeciągnij, aby zmienić szerokość",
   "paste": "Wklej to do Claude Code, Codex, Antigravity, Grok Build lub innego agenta do programowania.",

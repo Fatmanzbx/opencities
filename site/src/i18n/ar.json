@@ -162,6 +162,8 @@
   "music.next": "الأغنية التالية",
   "panel.open": "فتح اللوحة",
   "panel.close": "إغلاق اللوحة",
+  "panel.expand": "توسيع",
+  "panel.collapse": "طي",
   "panel.width": "عرض اللوحة",
   "panel.drag": "اسحب لتغيير العرض",
   "paste": "الصق هذا في Claude Code أو Codex أو Antigravity أو Grok Build أو أي وكيل برمجة آخر.",

@@ -162,6 +162,8 @@
   "music.next": "अगला गाना",
   "panel.open": "पैनल खोलें",
   "panel.close": "पैनल बंद करें",
+  "panel.expand": "बड़ा करें",
+  "panel.collapse": "छोटा करें",
   "panel.width": "पैनल की चौड़ाई",
   "panel.drag": "चौड़ाई बदलने के लिए खींचें",
   "paste": "इसे Claude Code, Codex, Antigravity, Grok Build या किसी भी कोडिंग एजेंट में पेस्ट करें।",

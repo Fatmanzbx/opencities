@@ -162,6 +162,8 @@
   "music.next": "Seuraava kappale",
   "panel.open": "Avaa paneeli",
   "panel.close": "Sulje paneeli",
+  "panel.expand": "Laajenna",
+  "panel.collapse": "Pienennä",
   "panel.width": "Paneelin leveys",
   "panel.drag": "Muuta leveyttä vetämällä",
   "paste": "Liitä tämä Claude Codeen, Codexiin, Antigravityyn, Grok Buildiin tai muuhun koodausagenttiin.",

@@ -162,6 +162,8 @@
   "music.next": "다음 곡",
   "panel.open": "패널 열기",
   "panel.close": "패널 닫기",
+  "panel.expand": "펼치기",
+  "panel.collapse": "접기",
   "panel.width": "패널 너비",
   "panel.drag": "드래그해서 너비 조절",
   "paste": "Claude Code, Codex, Antigravity, Grok Build 등 원하는 코딩 에이전트에 붙여 넣으세요.",

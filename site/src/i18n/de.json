@@ -162,6 +162,8 @@
   "music.next": "Nächstes Lied",
   "panel.open": "Seitenleiste öffnen",
   "panel.close": "Seitenleiste schließen",
+  "panel.expand": "Ausklappen",
+  "panel.collapse": "Einklappen",
   "panel.width": "Breite der Seitenleiste",
   "panel.drag": "Ziehen, um die Breite zu ändern",
   "paste": "Füge das in Claude Code, Codex, Antigravity, Grok Build oder einen anderen Coding-Agenten ein.",
