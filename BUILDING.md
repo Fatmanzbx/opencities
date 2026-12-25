@@ -188,6 +188,31 @@ Roads carry on too. Someone on a bridge stays on the same deck, even where the t
 
 For a larger region, keep the cities independently usable. The [Bay crossing example](examples/bay/EXPANDING.md) uses overlapping areas, one geographic camera and at most one neighbor beside the active place. Run `node site/scripts/prepare.mjs --bay` for an isolated preview. A missing detail square retries individually there. A missing area leaves the last usable map on screen. Test the return trip and a dropped connection before extending the route. Check bridge supports for duplicate building outlines and keep aerial coverage consistent across both seams. For a drive, keep one car simulation outside both maps and convert road heights to the same reference. Test a missing destination while the network is otherwise healthy. The connector map may extend beyond its road, so check both edges before advancing.
 
+#### When people can't get from one city to the next
+
+In December 2026, nobody could drag the map from Philadelphia to Camden, though every automatic test passed. This is what went wrong, so it doesn't happen again.
+
+| What people saw | Root cause | What we changed |
+| --- | --- | --- |
+| The map ended at Philadelphia's east edge, with no Camden across the river | Only roaming joined the cities. The ordinary map still held one city, and its camera stopped at the edge | `engine/beside.ts` draws the neighbors in the same picture. A small map of who owns each spot makes every spot belong to one city, so nothing is drawn twice |
+| On the live site, a returning visitor had no Camden label and flew into empty gray | Browsers could keep `regions.json` and `place.json` for an hour, and use an old copy for a day after that. An old copy most likely hid the new neighbor | Both files are now checked for a newer version on every visit, by the header in `next.config.ts` and by `cache: "no-cache"` where they are read |
+| The blue name of the next city, and spots past the edge of the small map, did nothing when clicked | They were drawn, but nothing listened for the click | Both now go there |
+| The view sometimes jumped back after crossing | The map changed in the middle of a drag, so letting go counted as a click on the new one | The change waits until the drag ends, and a release without a press is ignored |
+| The name changed 600 m too early | The middle of the overlap decided, not the border | The real border in `border.json` decides |
+
+**Why the tests missed it:** they started on the bridge, with someone already roaming, in an empty browser. Real visitors start on the ordinary map, and some have been here before.
+
+**When you add a neighbor, or change how maps join:**
+
+1. Let the two maps overlap by at least a kilometer around the border, and run `npm run neighbors`.
+2. With the site running, run `node site/scripts/check-regions.mjs`. Add a "drag the map" line for the new pair. Each trip must start where a visitor does and use real clicks and drags.
+3. Try it by hand both ways: drag the ordinary map across, then roam across.
+4. Try the live site in a browser that visited before the change, not only in a new one.
+5. When someone says it doesn't work, first do exactly what they did, in their browser if you can. Ask whether they were on the ordinary map or roaming.
+6. Never let browsers keep a file for long if it lists other files or places. Only files named after their content, such as those in `squares/`, can be kept for good.
+
+**Still open:** the water changes shade a little at a border, because the cities use different aerial photos. While someone crosses, both maps are open twice for a moment, which hasn't been tried on a real phone.
+
 #### What loads
 
 - **Buildings.** The site applies edits before cutting squares. The checker still sees the original outlines. The viewer ranks visible squares, looks ahead and can keep six nearby squares for a turn back. Street mode puts nearby walls and raised roads first, including those behind the player. It waits for safe footing and nearby trunks before moving into a new area. If a jump on the small map fails, the player stays in place. Retry repeats the jump. On reconnect, the viewer retries missing building and scenery downloads without repeating a jump or changing the selection.
