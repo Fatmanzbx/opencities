@@ -51,7 +51,7 @@ const say = (...m) => console.log(...m);
 async function create(query) {
   const { fameOf, FURTHEST, lookUp, namesOf, qualifies, reachOf, slug, spot } = await import("../src/builder/places.mjs");
   const { buildScene, collegesIn, halfOf, leaveOut, mostFor, parksIn, readMap } = await import("../src/builder/scene.mjs");
-  const { beyondFor, endsAtBorder, hillsFor, photosAt, photosFor, stepFor } = await import("../src/builder/ground.mjs");
+  const { beyondFor, endsAtBorder, hillsFor, photoKey, photosAt, photosFor, stepFor } = await import("../src/builder/ground.mjs");
   const { elevationOf } = await import("../src/builder/elevation.mjs");
   const { tallSpots, wideWater } = await import("../src/builder/bare.mjs");
   const { insideOf } = await import("../src/builder/geo.mjs");
@@ -117,7 +117,7 @@ async function create(query) {
   const same = old?.photos && old.reach === reach && String(old.center) === String(center) && old.photoYear === photo.year && JSON.stringify(old.photoSpots ?? {}) === JSON.stringify(spots) && ["near", "mid", "far", ...(beyond && !endsAtBorder(aerial) ? ["beyond"] : [])].every((n) => existsSync(join(folder, `${n}.webp`)));
   const within = (rings) => { const all = (rings ?? []).map((r) => { const ring = Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]]), xs = ring.map((q) => q[0]), ys = ring.map((q) => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), insideOf(ring)]; }); return (q) => all.some(([a, b, c, d, on]) => q[0] >= a && q[1] >= b && q[0] <= c && q[1] <= d && on(q)); }, onLand = within(scene.land), wooded = within(scene.green);
   let photos = same ? old.photos : null;
-  if (!same && aerial) photos = await photosFor(center, reach, folder, { ...photo, beyond, onLand, wooded }).catch((e) => (say(`No aerial photo: ${e.message}`), null));
+  if (!same && aerial) photos = await photosFor(center, reach, folder, { ...photo, country: photoKey(place.code, center), beyond, onLand, wooded }).catch((e) => (say(`No aerial photo: ${e.message}`), null));
   const names = old?.names ?? (await namesOf(place.osm).catch(() => null));
   const today = new Date().toISOString().slice(0, 10);
   const about = {

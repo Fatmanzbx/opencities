@@ -4,7 +4,7 @@ import { checkNamed, checkSights, checkWild } from "../src/check.mjs";
 import { labelled, match } from "../src/builder/sights.mjs";
 import { downhill, dropOn, fallsFrom, streamThrough } from "../src/builder/falls.mjs";
 import { inside, insideOf } from "../src/builder/geo.mjs";
-import { believable, PHOTOS, photosAt, raisePeaks, stepsOf, toneOf } from "../src/builder/ground.mjs";
+import { believable, endsAtBorder, photoKey, PHOTOS, photosAt, raisePeaks, stepsOf, toneOf } from "../src/builder/ground.mjs";
 import { fromTiles, sharpen } from "../src/builder/japan.mjs";
 import sharp from "sharp";
 import { buildScene, nearRoads, tooSteep } from "../src/builder/scene.mjs";
@@ -163,6 +163,15 @@ test("satellite photos cover Everest, not Kathmandu, and keep the light on the s
   assert.equal(photosAt("np", [27.988, 86.925]), PHOTOS.np);
   assert.equal(photosAt("np", [27.71, 85.32]), null);
   assert.ok(PHOTOS.np.snowy && !PHOTOS.np.box && PHOTOS.np.at([86.8, 27.9, 87, 28.1], 512).length === 2);
+});
+
+test("the Grand Canyon has its own photo, and the rest of the US keeps the survey's", () => {
+  assert.equal(photosAt("us", [36.1, -112.1235]), PHOTOS.canyon);
+  for (const spot of [[37.737, -119.603], [39.9526, -75.1652], [36.1, -111.9]]) assert.equal(photosAt("us", spot), PHOTOS.us);
+  assert.equal(photoKey("us", [39.9526, -75.1652]), "us");
+  assert.equal(photosAt("mx", [36.1, -112.1235]), null);
+  // It keeps its own light, and treetops are still read from the survey's infrared.
+  assert.ok(PHOTOS.canyon.snowy && PHOTOS.canyon.leaves && !endsAtBorder(PHOTOS.canyon));
 });
 
 test("every style has at least the six wall and three roof colors the viewer draws with", () => {
