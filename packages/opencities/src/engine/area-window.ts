@@ -1,5 +1,5 @@
 type Position = [lat: number, lon: number];
-type Area = { id: string; center: Position; reach: number };
+export type Area = { id: string; center: Position; reach: number };
 type Resident<T> = { id: string; value: T };
 type Pending = { id: string; controller: AbortController };
 
@@ -15,8 +15,10 @@ function inside({ center: [lat, lon], reach }: Area, at: Position) {
 }
 
 /** Retain the last usable area and one warm or loading neighbor. */
-export function createAreaWindow<T>({ areas, load, release, change }: {
+export function createAreaWindow<T>({ areas, first = null, load, release, change }: {
   areas: Area[];
+  /** An area that is already open. */
+  first?: { id: string; value: T } | null;
   load: (id: string, signal: AbortSignal) => Promise<T>;
   release: (value: T, id: string) => void;
   change: () => void;
@@ -24,7 +26,7 @@ export function createAreaWindow<T>({ areas, load, release, change }: {
   const byId = new Map(areas.map((area) => [area.id, area])), failures = new Set<string>();
   const releases: Resident<T>[] = [];
   let at: Position | undefined, ahead: Position | undefined;
-  let active: Resident<T> | null = null, warm: Resident<T> | null = null, pending: Pending | null = null;
+  let active: Resident<T> | null = first, warm: Resident<T> | null = null, pending: Pending | null = null;
   let wanted: string | null = null, disposed = false, running = false, again = false;
 
   const loaded = () => [...(active ? [active] : []), ...(warm ? [warm] : [])];

@@ -32,6 +32,9 @@ const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
 /** What someone is doing, for the buttons on the screen. */
 export type Doing = { driving: boolean; hovering: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean };
 
+/** Everything about someone on the move, so another map can take over in the middle of a step. */
+export type Passing = { x: number; y: number; z: number; held: string[]; way: Way; coat: PaintName } & Record<"yaw" | "pitch" | "turn" | "away" | "rising" | "above" | "close" | "jumps" | "from" | "speed" | "sideways" | "forward" | "pace" | "onward" | "ahead", number> & Record<"air" | "soaring" | "high" | "diving" | "pack", boolean>;
+
 /** Someone in the city, on foot or on something to ride, seen from behind. */
 export async function explorer({ city, renderer, solids, decks, green, roads, reach, highest, shops: file, spot, left, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name, renderer, city.light);
@@ -48,7 +51,7 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
   let pace = 0;
   /** How long someone has been going forward, which builds up speed. */
   let onward = 0;
-  let pack = false, carry = false, driving = false, car: Ride | null = null, ride: RideName | null = null, coat: PaintName = "red", asked = 0, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
+  let pack = false, carry = false, driving = false, car: Ride | null = null, ride: RideName | null = null, coat: PaintName = "red", now: Way = "walk", asked = 0, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
   const drive = driveOf(world), say = () => tell({ driving, hovering: pack, high, diving });
   const closed = () => gone || cancelled();
   const ready = () => !closed() && (!street || street.ready(at.x, at.z));
@@ -169,13 +172,30 @@ export async function explorer({ city, renderer, solids, decks, green, roads, re
           city.scene.add(car.group, car.jets);
         }
         carry = false;
+        now = way;
         mount(true);
       } else {
         mount(false);
+        now = way;
         carry = isGear(way);
         avatar.wear(isGear(way) ? way : "jetpack");
         if (!carry) hover(false);
       }
+    },
+    /** What they are doing right now, for the next map. */
+    pass: (): Passing => ({ x: at.x, y: at.y, z: at.z, held: [...held], way: now, coat, yaw, pitch, turn, away, rising, above, close, jumps, from, speed, sideways, forward, pace, onward, ahead: drive.along(turn), air, soaring, high, diving, pack }),
+    /** Goes on from where someone was in another map, without losing speed. They should already be on the same ride. */
+    take(p: Passing) {
+      moving++;
+      refresh(p.x, p.z);
+      at.set(p.x, p.air ? p.y : Math.max(p.y, world.ground(p.x, p.z)), p.z);
+      held.clear();
+      for (const k of p.held) held.add(k);
+      ({ yaw, pitch, turn, away, rising, above, close, jumps, from, speed, sideways, forward, pace, onward, air, soaring, high, diving, pack } = p);
+      drive.set(p.ahead, turn);
+      // The two maps can differ a little, and nobody may arrive inside a wall.
+      if (driving) drive.settle(at, turn); else world.push(at, RADIUS, TALL);
+      say();
     },
     /** Tells someone each time driving or hovering starts or stops. */
     watch(f: (d: Doing) => void) { tell = f; },

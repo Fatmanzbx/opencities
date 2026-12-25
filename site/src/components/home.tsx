@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { type CityView, mountCity, type Picked, type Time } from "opencities/engine";
+import { type CityView, mountCity, type Options, type Picked, type Region, type Shown, type Time } from "opencities/engine";
 import { Music } from "./music";
 import { NearButton, type OnNear, remember } from "./near";
 import { type Listed } from "@/lib/brand";
@@ -19,7 +19,7 @@ const Explore = dynamic(() => import("./explore").then((m) => m.Explore), { ssr:
 const World = dynamic(() => import("./world").then((m) => m.World), { ssr: false });
 /** Pages with their own address, so people can share them. */
 export type Page = "contribute" | "use" | "explore";
-export type To = { page?: Page; building?: string };
+export type To = { page?: Page; building?: string; /** Goes on from the last page instead of adding one to go back to. */ replace?: boolean };
 
 export function Home({ places: all, id, page, building, onGo }: { places: Listed[]; id: string; page?: Page; building?: string; onGo: (id: string, to?: To) => void }) {
   const { t } = useText(), { where } = useWhere(), said = useRef("");
@@ -52,7 +52,14 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   const stroll = (to: "walk" | null) => { if (to) { wasFull.current = full; setFull(true); } else if (walk === "walk") setFull(wasFull.current); setWalk(to); };
   const strollNow = useRef(stroll);
   strollNow.current = stroll;
-  useEffect(() => strollNow.current(null), [id]);
+  /** The map on the screen. Roaming into the next city changes it without opening anything again. */
+  const layer = useRef<{ node: HTMLElement; remove: () => void } | null>(null), passed = useRef<string | null>(null), idNow = useRef(id);
+  idNow.current = id;
+  /** The area someone roamed into, when it isn't the city in the address. */
+  const [area, setArea] = useState<Region | null>(null), areaNow = useRef(area);
+  areaNow.current = area;
+  const [roamed, setRoamed] = useState(0);
+  useEffect(() => { if (passed.current === null) { setRoamed((n) => n + 1); strollNow.current(null); } }, [id]);
   // Choosing a building closes Contribute or Use, which is no reason to stop walking.
   useEffect(() => { if (page) strollNow.current(null); }, [page]);
 
@@ -78,26 +85,62 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   const [seen, setSeen] = useState(!away);
   if (!away && !seen) setSeen(true);
 
+  /** What a map tells the page, for as long as it is the one on the screen. */
+  const listen = useCallback((node: HTMLElement): Partial<Options> => ({
+    onTileError: (failed) => { if (layer.current?.node === node) setLoad((l) => ({ ...l, tileError: failed })); },
+    onPick: (p) => {
+      // Buildings between two cities belong to neither, so they have no page.
+      if (layer.current?.node !== node || (p && areaNow.current?.link)) return;
+      setPicked(p);
+      // Clicking empty ground changes the page only if it closes a building.
+      if (p || had.current) changed.current(idNow.current, { building: p && p.type !== "business" ? p.id : undefined });
+      had.current = Boolean(p);
+      if (p) reveal();
+    },
+  }), [reveal]);
+  const dress = useCallback((c: CityView) => { if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); }, []);
+
   useEffect(() => {
     if (!seen) return;
-    let active = true;
+    const close = () => { if (passed.current !== null) return; city.current = null; layer.current?.remove(); layer.current?.node.remove(); layer.current = null; };
+    // The map of this city is already here, because someone roamed into it.
+    if (passed.current === id) { passed.current = null; return close; }
     setLoad({ id, state: "loading", tileError: false });
-    const remove = mountCity(box.current!, {
-      place: id, base: "/places", label: said.current,
-      onReady: (c) => { if (!active) return; city.current = c; setLoad((l) => ({ ...l, state: "ready" })); if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
-      onError: (e) => { if (active) setLoad({ id, state: /3D/.test(e.message) ? "no3d" : "failed", tileError: false }); },
-      onTileError: (failed) => { if (active) setLoad((l) => ({ ...l, tileError: failed })); },
-      onPick: (p) => {
-        if (!active) return;
-        setPicked(p);
-        // Clicking empty ground changes the page only if it closes a building.
-        if (p || had.current) changed.current(id, { building: p && p.type !== "business" ? p.id : undefined });
-        had.current = Boolean(p);
-        if (p) reveal();
-      },
+    setArea(null);
+    const node = document.createElement("div");
+    node.style.cssText = "position:absolute;inset:0";
+    box.current!.append(node);
+    const mine = () => layer.current?.node === node;
+    layer.current = { node, remove: () => {} };
+    layer.current.remove = mountCity(node, {
+      ...listen(node), place: id, base: "/places", label: said.current,
+      onReady: (c) => { if (!mine()) return; city.current = c; setLoad((l) => ({ ...l, state: "ready" })); dress(c); if (wanted.current) { c.select(wanted.current); wanted.current = undefined; } },
+      onError: (e) => { if (mine()) setLoad({ id, state: /3D/.test(e.message) ? "no3d" : "failed", tileError: false }); },
     });
-    return () => { active = false; city.current = null; remove(); };
-  }, [id, seen, reveal, attempt]);
+    return close;
+  }, [id, seen, listen, dress, attempt]);
+
+  /** Someone roamed out of one map and into the next. */
+  const cross = useCallback((to: Region, shown: Shown) => {
+    layer.current = shown;
+    city.current = shown.view;
+    setPicked(null); had.current = false;
+    setArea(to);
+    if (to.link || to.id === idNow.current) return;
+    passed.current = to.id;
+    setLoad({ id: to.id, state: "ready", tileError: false });
+    changed.current(to.id, { replace: true });
+  }, []);
+  // Between two cities there is no map to come back to, so leaving opens the last city again.
+  useEffect(() => { if (walk !== "walk" && areaNow.current?.link) { setArea(null); setAttempt((n) => n + 1); } }, [walk]);
+  // The name of the next city shows for a moment, like a new region in a game.
+  const [arrived, setArrived] = useState<string | null>(null);
+  useEffect(() => {
+    if (!area || walk !== "walk") return setArrived(null);
+    setArrived(places.find((p) => p.id === area.id)?.name ?? area.name);
+    const t = setTimeout(() => setArrived(null), 3500);
+    return () => clearTimeout(t);
+  }, [area, walk, places]);
 
   /** Opens a page, or the city itself. */
   const show = useCallback((to?: Page) => { city.current?.select(null); side.current?.scrollTo(0, 0); onGo(id, { page: to }); }, [id, onGo]);
@@ -167,8 +210,9 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
         <div className={`relative bg-[#0a0a0a] max-lg:absolute max-lg:inset-x-0 max-lg:top-0 max-lg:bottom-(--map) lg:flex-1 ${rising ? "max-lg:[transition:bottom_0s_.25s]" : ""} ${away ? "invisible" : ""}`}>
           {world && <World places={places} current={place} onPick={go} />}
           {/* Hidden while a globe shows, so only one 3D view runs at a time. */}
-          <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0"} />
-          {walk && <Walk key={id} city={city} ready={state === "ready"} step={walk} reading={reading} onClose={() => city.current?.select(null)} onStep={stroll} />}
+          <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0 isolate"} />
+          {arrived && <p role="status" className="pointer-events-none absolute inset-x-3 top-[22%] z-20 mx-auto w-fit glass rounded-lg px-6 py-3 text-center text-3xl font-semibold tracking-tight max-lg:top-[30%] max-lg:px-4 max-lg:py-2 max-lg:text-lg">{arrived}</p>}
+          {walk && <Walk key={roamed} area={area?.id ?? id} box={box} layer={layer} listen={listen} dress={dress} onCross={cross} city={city} ready={state === "ready"} step={walk} reading={reading} onClose={() => city.current?.select(null)} onStep={stroll} />}
           {note && !walk && <p role="status" className="pointer-events-none absolute inset-x-3 bottom-10 z-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{note.place ? t("near.found", { place: note.place }) : t("near.failed")}</p>}
           {hint === "shown" && !note && !tileError && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
           {state !== "ready" && <div className="pointer-events-none absolute inset-x-6 top-1/2 grid justify-items-center gap-2 text-center text-white">

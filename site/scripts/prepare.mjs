@@ -20,7 +20,9 @@ const bay = [
   ["us/oakland", join(from, "us/oakland")],
 ];
 const dirs = (path) => readdirSync(path, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-const source = preview ? bay : dirs(from).flatMap((country) => dirs(join(from, country)).map((name) => [`${country}/${name}`, join(from, country, name)]));
+/** Areas that join two places, so people can roam from one to the other. They load like a place, but nobody can open or search for them. */
+const LINKS = [["connector/bay-bridge", join(example, "bridge")]], isLink = (id) => LINKS.some(([link]) => link === id);
+const source = preview ? bay : [...dirs(from).flatMap((country) => dirs(join(from, country)).map((name) => [`${country}/${name}`, join(from, country, name)])), ...LINKS];
 const route = preview ? json(join(example, "route.json")) : null, areas = [];
 if (preview) for (const file of [join(example, "index.html"), join(example, "trip.mjs"), join(example, "drive.html"), join(example, "drive.mjs"), ...bay.map(([, folder]) => join(folder, "place.json"))]) {
   if (!existsSync(file)) throw new Error(`Missing Bay preview input: ${file}`);
@@ -73,6 +75,8 @@ for (const [id, folder] of source) {
   mkdirSync(join(target, "about"), { recursive: true });
   piecesOf(folder).forEach((p, i) => writeFileSync(join(target, "about", `${i}.json`), JSON.stringify(p)));
   if (preview) { areas.push({ id, center: place.center, reach: place.reach, name: place.name, spots: spots.length }); continue; }
+  areas.push({ id, name: place.name, names: place.names, center: place.center, reach: place.reach, ...(isLink(id) && { link: true }) });
+  if (isLink(id)) continue;
   for (const who of place.maintainers ?? []) credit(who, place.id, "added");
   for (const kind of ["buildings", "bridges", "businesses"]) for (const x of read(kind)) {
     const p = credit(x.by, place.id, kind), sections = x.sections?.length ?? 0;
@@ -87,6 +91,8 @@ const first = ["us/new-york", "us/chicago", "us/san-francisco", "us/washington",
 if (!preview) {
   list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   writeFileSync(join(to, "index.json"), JSON.stringify(list));
+  // Where every map is and how far it reaches, so roaming can go on into the next one.
+  writeFileSync(join(to, "regions.json"), JSON.stringify(areas));
   writeFileSync(join(to, "credits.json"), JSON.stringify(Object.values(credits)));
   writeFileSync(join(to, "works.json"), JSON.stringify(works));
 }

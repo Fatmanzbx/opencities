@@ -13,7 +13,7 @@ import { pick, shell, type Solid, solidsOf } from "./pick.ts";
 import { drivesLeft } from "./traffic.ts";
 import { STYLES } from "./styles.ts";
 import { streetDemand, streetKeys, streetReady, STREET_MARGIN } from "./explore/street-stream.ts";
-import type { explorer, StreetLoading } from "./explore/index.ts";
+import type { explorer, Passing, StreetLoading } from "./explore/index.ts";
 import type { ShopFile } from "./explore/shops.ts";
 import type { SmallMap } from "./explore/map.ts";
 import { highestOf } from "./hills.ts";
@@ -533,11 +533,11 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     close?.step(renderer, camera);
     renderer.render(city.scene, camera);
     placeTags();
-    if ((!still || person) && visible && !frame && !gone()) frame = requestAnimationFrame(draw);
+    if ((!still || person) && visible && !resting && !frame && !gone()) frame = requestAnimationFrame(draw);
   };
   /** Nothing is drawn until the first view is whole. */
-  let opened = false;
-  const wake = () => { if (!opened || !visible || gone() || frame) return; before = performance.now(); frame = requestAnimationFrame(draw); };
+  let opened = false, resting = false;
+  const wake = () => { if (!opened || resting || !visible || gone() || frame) return; before = performance.now(); frame = requestAnimationFrame(draw); };
   const nudge = () => { limit(); if (still) wake(); };
 
   const squareByKey = new Map(streaming ? spots!.map((spot) => [spot.key, spot]) : []), demand = prepareDemand(streaming ? spots! : [], data.hills && streaming ? data.hills : undefined);
@@ -1071,6 +1071,24 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
           go();
         },
       });
+    },
+    /** Stops drawing while another map is shown on top, and starts again. The last picture stays. */
+    rest(on: boolean) {
+      if (resting === on) return;
+      resting = on;
+      if (on) { cancelAnimationFrame(frame); frame = 0; } else wake();
+    },
+    /** The person as another map needs them: where they are on Earth, and everything they are doing. */
+    pass(): (Omit<Passing, "x" | "z"> & { at: [lat: number, lon: number] }) | null {
+      if (!person || gone()) return null;
+      const { x, z, ...rest } = person.pass(), low = data.hills?.low ?? 0;
+      return { ...rest, y: rest.y + low, from: rest.from + low, at: [place.center[0] - z / 111320, place.center[1] + x / (111320 * Math.cos((place.center[0] * Math.PI) / 180))] };
+    },
+    /** Puts the person already waiting in this map exactly where they were in another one. */
+    take({ at, ...rest }: Omit<Passing, "x" | "z"> & { at: [lat: number, lon: number] }) {
+      const [x, y] = flat(at), low = data.hills?.low ?? 0;
+      person?.take({ ...rest, x: x / 2, z: -y / 2, y: rest.y - low, from: rest.from - low });
+      wake();
     },
     /** Goes back to the map, above where the person was. */
     leave() {

@@ -182,6 +182,8 @@ Philadelphia alone opts in. The same viewer and preparation step work for other 
 
 #### Connecting two places
 
+**Roaming goes on into the next place.** Someone who walks, drives or flies out of one map continues in the next, like a new region in a game. `regions.ts` works out the neighbors from each place's `center` and `reach`, so a new place that touches or overlaps another connects with nothing to set up. The next map loads hidden from 1,500 m before the change, then rests, and at most two are open. Someone who gets there first waits at the edge. Two places with a gap need an area between them, listed in `LINKS` in `site/scripts/prepare.mjs`, as the Bay Bridge is between San Francisco and Oakland. With the site running, `node site/scripts/check-regions.mjs` crosses the bay both ways. Heights pass between maps as meters above the sea, so set `hills.low` if a map counts from anything else.
+
 For a larger region, keep the cities independently usable. The [Bay crossing example](examples/bay/EXPANDING.md) uses overlapping areas, one geographic camera and at most one neighbor beside the active place. Run `node site/scripts/prepare.mjs --bay` for an isolated preview. A missing detail square retries individually there. A missing area leaves the last usable map on screen. Test the return trip and a dropped connection before extending the route. Check bridge supports for duplicate building outlines and keep aerial coverage consistent across both seams. For a drive, keep one car simulation outside both maps and convert road heights to the same reference. Test a missing destination while the network is otherwise healthy. The connector map may extend beyond its road, so check both edges before advancing.
 
 #### What loads

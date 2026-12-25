@@ -1,7 +1,7 @@
 "use client";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { isGear, isRide, type PaintName, PAINTS, type Way, WAYS } from "opencities/engine";
-import type { CityView, ShopCard } from "opencities/engine";
+import { type CityView, type Options, type Region, regions, type ShopCard, type Shown } from "opencities/engine";
 import type { Key } from "@/lib/language";
 import { Hours, useOpen } from "./hours";
 import { useText } from "./text";
@@ -42,21 +42,25 @@ export const WalkButton = ({ place, onClick }: { place: string; onClick: () => v
 };
 
 /** Choosing a person and an outfit, then walking around the city as them. */
-export function Walk({ city, ready, step, reading, onClose, onStep }: { city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; /** A building's details are open beside the city. */ reading: boolean; onClose: () => void; onStep: (to: "walk" | null) => void }) {
+export function Walk({ area: areaId, box, layer, listen, dress, onCross, city, ready, step, reading, onClose, onStep }: { /** The map someone is in now. */ area: string; /** What the maps are stacked in, and the one on the screen. */ box: RefObject<HTMLDivElement | null>; layer: RefObject<{ node: HTMLElement; remove: () => void } | null>; listen: (node: HTMLElement) => Partial<Options>; dress: (view: CityView) => void; onCross: (to: Region, shown: Shown) => void; city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; /** A building's details are open beside the city. */ reading: boolean; onClose: () => void; onStep: (to: "walk" | null) => void }) {
   const { t } = useText(), [person, setPerson] = useState("a"), [outfit, setOutfit] = useState<Outfit>("hoodie"), [state, setState] = useState<"idle" | "loading" | "failed">("idle"), [help, setHelp] = useState(true);
-  const [way, setWay] = useState<Way>("walk"), [coat, setCoat] = useState<PaintName>("red"), latest = useRef(0);
+  const [way, setWay] = useState<Way>("walk"), [coat, setCoat] = useState<PaintName>("red"), latest = useRef(0), wish = useRef({ way, coat });
+  wish.current = { way, coat };
   const [driving, setDriving] = useState(false), [hovering, setHovering] = useState(false), [high, setHigh] = useState(false), [diving, setDiving] = useState(false), [car, setCar] = useState<"idle" | "loading" | "failed">("idle");
   const [big, setBig] = useState(false), bigNow = useRef(big);
   /** The list of ways to get around is open. */
   const [tray, setTray] = useState(false), trayNow = useRef(tray);
   const [shop, setShop] = useState<ShopCard | null>(null), shopNow = useRef(shop);
   bigNow.current = big; trayNow.current = tray; shopNow.current = shop;
+  /** Watches for the next city, and the map to leave when the roaming ends. */
+  const next = useRef<ReturnType<typeof regions> | null>(null), left = useRef<(view: CityView) => void>(() => {});
   const me = useRef<Walker | null>(null), area = useRef<HTMLDivElement>(null), first = useRef<HTMLButtonElement>(null), done = useRef(onStep), readingNow = useRef(reading), closing = useRef(onClose);
   done.current = onStep; readingNow.current = reading; closing.current = onClose;
   useEffect(() => {
     try { const [p, o] = (localStorage.getItem(KEY) ?? "").split("+"); if (PEOPLE.includes(p)) setPerson(p); setOutfit(OUTFITS.find((x) => x === o) ?? "hoodie"); } catch { /* storage is blocked */ }
-    const held = city.current;
-    return () => { me.current = null; held?.leave(); };
+    let held = city.current;
+    left.current = (view) => { held = view; };
+    return () => { me.current = null; next.current?.dispose(); next.current = null; held?.leave(); };
   }, [city]);
 
   useEffect(() => { if (ready && step === "pick") first.current?.focus({ preventScroll: true }); }, [ready, step]);
@@ -70,7 +74,22 @@ export function Walk({ city, ready, step, reading, onClose, onStep }: { city: Re
       if (!walker) return setState("failed");
       me.current = walker;
       setWay("walk"); setTray(false); setCar("idle");
-      walker.watch((now) => { setDriving(now.driving); setHovering(now.hovering); setHigh(now.high); setDiving(now.diving); });
+      const watch = (w: NonNullable<Walker>) => w.watch((now) => { setDriving(now.driving); setHovering(now.hovering); setHigh(now.high); setDiving(now.diving); });
+      watch(walker);
+      // Without the list, roaming stays in this city.
+      void fetch("/places/regions.json").then((r) => (r.ok ? r.json() : [])).catch(() => []).then((areas: Region[]) => {
+        const view = city.current, here = layer.current;
+        if (!view || !here || me.current !== walker || !areas.some((a) => a.id === areaId)) return;
+        next.current = regions({
+          areas, first: { id: areaId, node: here.node, view, walker, remove: here.remove }, holder: box.current!, base: "/places", folder: FOLDER, avatar: a, car: CAR,
+          options: (_, node) => listen(node), prepare: dress,
+          onCross: (to, shown) => { left.current(shown.view); me.current = shown.walker; watch(shown.walker); setShop(null); onCross(to, shown);
+            // Something else was chosen in the moment of crossing.
+            const got = shown.view.pass(), { way: w, coat: c } = wish.current;
+            if (got && (got.way !== w || (w === "coupe" && got.coat !== c))) void shown.walker.use(w, c, CAR).catch(() => {});
+          },
+        });
+      });
       done.current("walk");
     } catch { setState("failed"); }
   };
@@ -149,7 +168,7 @@ export function Walk({ city, ready, step, reading, onClose, onStep }: { city: Re
       <button onClick={() => onStep(null)} className="absolute top-3 left-3 min-h-11 glass rounded-lg px-4 text-[15px] font-medium">← {t("walk.leave")}</button>
       {help && !shop && <p role="note" className="pointer-events-none absolute inset-x-3 top-3 mx-auto w-fit max-w-[calc(100%-30rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t(driving ? (way === "coupe" ? "walk.keys.drive" : "walk.keys.ride") : "walk.keys")}</p>}
       {help && !big && !shop && <p role="note" className="pointer-events-none absolute inset-x-6 top-52 mx-auto hidden w-fit landscape:top-3 landscape:max-w-[calc(100%-25rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t(driving ? (way === "coupe" ? "walk.touch.drive" : "walk.touch.ride") : "walk.touch")}</p>}
-      <SmallMap city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
+      <SmallMap key={areaId} city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
       {shop && !big && <Shop key={shop.id} shop={shop} onClose={() => { setShop(null); area.current?.focus({ preventScroll: true }); }} />}
       {!big && <Stick onMove={(x, y) => me.current?.push(x, y)} />}
       {!big && <div role="group" aria-label={t("walk.moves")} className="absolute right-3 bottom-12 flex gap-2 pointer-coarse:right-4 pointer-coarse:bottom-14 pointer-coarse:grid pointer-coarse:grid-cols-2">
