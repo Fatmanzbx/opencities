@@ -7,6 +7,7 @@ import { area, inside, project } from "./builder/geo.mjs";
 import { MIN_PEOPLE } from "./builder/places.mjs";
 import { LANGUAGES } from "./builder/languages.mjs";
 import { NORTHMOST } from "./engine/grid.ts";
+import { EDGES } from "./engine/pit.ts";
 import { CLOSED } from "./sources.mjs";
 import { adviseOn, baseOf, before, changedSince, checkContribution, citesWiki, OWNERS } from "./changed.mjs";
 
@@ -297,6 +298,21 @@ export function checkJoins(place, scene) {
   return bad;
 }
 
+/** Squares and stairs below the street, in place.json. */
+export function checkPits(pits, { center, reach }) {
+  if (!Array.isArray(pits)) return ["\"pits\" must be a list"];
+  const bad = [], { to } = project(center), near = (p) => spot(p) && to({ lat: p[0], lon: p[1] }).every((v) => Math.abs(v) / 2 < reach);
+  pits.forEach((p, i) => {
+    const say = (m) => bad.push(`pit ${p?.name ?? i + 1} ${m}`);
+    if (!text(p?.name, 80)) say("needs a \"name\"");
+    if (!Array.isArray(p?.edge) || p.edge.length < 3 || !p.edge.every((c) => c?.length === 2 && near(c))) say("needs an \"edge\" of three or more [latitude, longitude] corners on the map");
+    if (!p?.floor?.length || !p.floor.every((f) => f?.length > 2 && f.every((c) => c?.length === 3 && near(c.slice(0, 2)) && Number.isFinite(c[2])))) say("needs a \"floor\" of flat pieces, each with three or more [latitude, longitude, meters above the sea] corners");
+  });
+  const corners = pits.reduce((n, p) => n + (p?.edge?.length ?? 0), 0);
+  if (corners > EDGES) bad.push(`the edges of all pits have ${corners} corners, over the limit of ${EDGES}`);
+  return bad;
+}
+
 export function checkPlace(folder) {
   const bad = [], say = (where, m) => bad.push(`${where}: ${m}`), read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8"));
   let place, scene, size = 0;
@@ -323,6 +339,7 @@ export function checkPlace(folder) {
   if (scene.banks?.some((i) => !Number.isInteger(i) || !(scene.decks?.[i]?.[0] >= 2))) say("scene.json", "\"banks\" must be places in the list of \"decks\". Run \"npm run roads\" again");
   if (scene.posts?.some((p) => p.length !== 5 || !p.every(Number.isFinite))) say("scene.json", "each of \"posts\" needs five numbers. Run \"npm run roads\" again");
   for (const m of checkJoins(place, scene)) say("place.json", m);
+  if (place.pits) { if (!scene.hills) say("place.json", "has \"pits\", which need a map with hills"); else for (const m of checkPits(place.pits, { center: place.center, reach: scene.reach })) say("place.json", m); }
   for (const m of checkWild(scene)) say("scene.json", m);
   const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) }, drawn = new Set(about.outlines.keys()), shapes = (Array.isArray(place.landmarks) ? place.landmarks : []).filter((l) => l?.shape && !checkBlocks(l.shape));
   // A bridge isn't a building, but its facts are kept like one's.

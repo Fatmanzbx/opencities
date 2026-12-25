@@ -1,0 +1,32 @@
+# The Green Planet, City Walk Dubai. Local metres: x east, y north, z up.
+# Made with Sculta (https://github.com/wrong-nebula/sculta). Export it as a GLB file, then add it to the map:
+# npm run landmark -- places/ae/dubai green-planet.glb --building w495448048 --name "The Green Planet"
+# A pale perforated cuboid peeled open by a diagonal wedge around a blue glass drum.
+pale = (0.84, 0.835, 0.805)
+pale_warm = (0.79, 0.76, 0.69)
+alloy = (0.63, 0.67, 0.69)
+glassblue = (0.24, 0.45, 0.54)
+
+drum = cyl(13.05, 14.78, segs=64, z0=0.30)
+  | mat("glass", color=glassblue, metallic=0.28, roughness=0.16)
+foot = box(30.0, 30.0, 0.34, z0=0.0)
+  | mat("concrete", color=(0.67, 0.65, 0.61), roughness=0.82)
+back = box(30.0, 2.65, 14.68, z0=0.32) | move(0, 13.675, 0)
+  | mat("concrete", color=pale, roughness=0.76)
+left = box(2.65, 30.0, 14.68, z0=0.32) | move(-13.675, 0, 0)
+  | mat("concrete", color=pale, roughness=0.76)
+right = box(2.65, 30.0, 14.68, z0=0.32) | move(13.675, 0, 0)
+  | mat("concrete", color=pale, roughness=0.76)
+# Facade wedge: tall at the left, descending diagonally to the right-hand foot.
+front = extrude2d([(-14.975, 0.33), (14.975, 0.33), (-14.975, 15.16)], -15.0, -12.25, plane="xz")
+  | mat("concrete", color=pale, roughness=0.76)
+soffit = box(28.8, 28.8, 0.25, z0=15.035)
+  | mat("stone", color=pale_warm, roughness=0.72)
+roof = box(30.0, 30.0, 0.82, z0=15.18)
+  | mat("concrete", color=pale, roughness=0.74)
+rim = box(30.35, 30.35, 0.22, z0=15.79)
+  | mat("metal", color=alloy, metallic=0.55, roughness=0.32)
+# Slim stainless pressure rings around the curved glazing.
+ring1 = cyl(13.18, 0.20, segs=64, z0=4.05) | mat("metal", color=alloy, metallic=0.62, roughness=0.3)
+ring2 = cyl(13.18, 0.20, segs=64, z0=7.85) | mat("metal", color=alloy, metallic=0.62, roughness=0.3)
+ring3 = cyl(13.18, 0.20, segs=64, z0=11.65) | mat("metal", color=alloy, metallic=0.62, roughness=0.3)

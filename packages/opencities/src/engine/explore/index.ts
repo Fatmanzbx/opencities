@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Pit } from "../pit.ts";
 import { CLEARANCE, type Tunnel, tunnelAt, tunnelLevel, WALL_HALF } from "../tunnel.ts";
 import { addTraveler } from "../beside.ts";
 import type { buildCity } from "../build.ts";
@@ -28,7 +29,7 @@ export type StreetLoading = {
   solids(x: number, z: number): Solid[];
   placed(): void;
 };
-type Setting = { tunnels?: Tunnel[]; street?: StreetLoading; cancelled?: () => boolean; city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** The highest ground on the map, in meters. */ highest: number; /** People drive on the left here. */ left: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
+type Setting = { tunnels?: Tunnel[]; pits?: Pit[]; street?: StreetLoading; cancelled?: () => boolean; city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** The highest ground on the map, in meters. */ highest: number; /** People drive on the left here. */ left: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
 /** Where someone starts, in the scene's meters. */
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean; /** How far they look down at first. */ rise?: number; /** Starts hovering in the air at this height, instead of on the ground. */ high?: number };
 /** Where a flight to a landmark goes: first to a spot with a clear view of it, then toward its middle, `cx` and `cz`, until `left` meters are gone. `cy` is the height of its middle. `over` is the height that clears the buildings on the way, and `peak` the hills. */
@@ -43,10 +44,10 @@ export type Doing = { driving: boolean; hovering: boolean; /** Well above the gr
 export type Passing = { x: number; y: number; z: number; held: string[]; way: Way; coat: PaintName; /** Which raised road they are on, counted from the lowest, and how many are there. */ deck: { level: number; of: number } | null } & Record<"yaw" | "pitch" | "turn" | "away" | "rising" | "above" | "close" | "jumps" | "from" | "speed" | "sideways" | "forward" | "pace" | "onward" | "ahead", number> & Record<"air" | "soaring" | "high" | "diving" | "pack", boolean>;
 
 /** Someone in the city, on foot or on something to ride, seen from behind. */
-export async function explorer({ tunnels = [], city, renderer, solids, decks, green, roads, reach, highest, shops: file, spot, left, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
+export async function explorer({ tunnels = [], pits, city, renderer, solids, decks, green, roads, reach, highest, shops: file, spot, left, street, cancelled = () => false }: Setting, folder: string, name: string, start: Start) {
   const avatar = await loadAvatar(folder, name, renderer, city.light);
   if (cancelled()) { avatar.dispose(); return null; }
-  const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
+  const walls = worldOf(solids, city.ground, decks, roofsNear(street ? [] : city.pieces()), tunnels, pits), streetsNow = city.streets(), net = roadsOf(streetsNow), things = thingsOf(city.ground, net);
   /** Buildings, and also trees, posts and cars. */
   const world = { ...walls, push(p: { x: number; y: number; z: number }, radius: number, tall: number) { const a = things.push(p, radius, tall), b = walls.push(p, radius, tall); return a || b; } };
   const at = new THREE.Vector3(start.x, 0, start.z), held = new Set<string>(), eye = new THREE.Vector3(), aim = new THREE.Vector3(), ray = new THREE.Ray();

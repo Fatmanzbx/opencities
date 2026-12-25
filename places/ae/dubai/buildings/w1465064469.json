@@ -1,0 +1,237 @@
+{
+  "id": "w1465064469",
+  "name": "The Pavilion at The Beach",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1465064469",
+    "https://www.thebeach.ae/en",
+    "https://commons.wikimedia.org/wiki/File:Ferris_Wheel_Ain_Dubai_in_Dubai_01.jpg"
+  ],
+  "notes": "Beachfront pavilion along The Beach at JBR facing Bluewaters Island across Bluewaters Wharf Link; coastal plaster, timber shade overhangs, and heights estimated from Wikimedia Commons photos.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.07462,
+          55.129924
+        ],
+        [
+          25.075102,
+          55.130399
+        ],
+        [
+          25.07528,
+          55.130181
+        ],
+        [
+          25.074799,
+          55.129706
+        ]
+      ],
+      "top": 0.7,
+      "wall": "#e5e0d6",
+      "roofColor": "#dfd9ce",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074634,
+          55.129924
+        ],
+        [
+          25.075102,
+          55.130385
+        ],
+        [
+          25.075266,
+          55.130181
+        ],
+        [
+          25.074799,
+          55.12972
+        ]
+      ],
+      "base": 0.7,
+      "top": 4.5,
+      "wall": "#546878",
+      "roofColor": "#e6e1d7",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.074611,
+          55.129925
+        ],
+        [
+          25.075103,
+          55.130409
+        ],
+        [
+          25.075288,
+          55.13018
+        ],
+        [
+          25.074798,
+          55.129696
+        ]
+      ],
+      "base": 4.1,
+      "top": 4.6,
+      "wall": "#b4916c",
+      "roofColor": "#c29e78",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074631,
+          55.129924
+        ],
+        [
+          25.075102,
+          55.130388
+        ],
+        [
+          25.075269,
+          55.130181
+        ],
+        [
+          25.074799,
+          55.129717
+        ]
+      ],
+      "base": 4.6,
+      "top": 8.45,
+      "wall": "#ebe7de",
+      "roofColor": "#e2ddd4",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          25.074617,
+          55.129925
+        ],
+        [
+          25.075103,
+          55.130403
+        ],
+        [
+          25.075283,
+          55.13018
+        ],
+        [
+          25.074798,
+          55.129702
+        ]
+      ],
+      "base": 8.45,
+      "top": 9.2,
+      "wall": "#e9e5dc",
+      "roofColor": "#dfd9ce",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074801,
+          55.129974
+        ],
+        [
+          25.075038,
+          55.130207
+        ],
+        [
+          25.075099,
+          55.130131
+        ],
+        [
+          25.074862,
+          55.129898
+        ]
+      ],
+      "base": 9.149999999999999,
+      "top": 9.6,
+      "wall": "#b89571",
+      "roofColor": "#c3a17c",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074856,
+          55.13002
+        ],
+        [
+          25.074862,
+          55.130026
+        ],
+        [
+          25.074917,
+          55.129959
+        ],
+        [
+          25.074911,
+          55.129953
+        ]
+      ],
+      "base": 11.1,
+      "top": 11.5,
+      "wall": "#a88562",
+      "roofColor": "#b89572",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.07492,
+          55.130083
+        ],
+        [
+          25.074926,
+          55.130089
+        ],
+        [
+          25.074981,
+          55.130022
+        ],
+        [
+          25.074974,
+          55.130016
+        ]
+      ],
+      "base": 11.1,
+      "top": 11.5,
+      "wall": "#a88562",
+      "roofColor": "#b89572",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074984,
+          55.130146
+        ],
+        [
+          25.07499,
+          55.130152
+        ],
+        [
+          25.075044,
+          55.130085
+        ],
+        [
+          25.075038,
+          55.130079
+        ]
+      ],
+      "base": 11.1,
+      "top": 11.5,
+      "wall": "#a88562",
+      "roofColor": "#b89572",
+      "windows": "none"
+    }
+  ]
+}

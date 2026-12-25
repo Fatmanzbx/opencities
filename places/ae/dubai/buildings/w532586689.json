@@ -1,0 +1,137 @@
+{
+  "id": "w532586689",
+  "name": "The Beach Promenade Arcade North",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/532586689",
+    "https://www.thebeach.ae/en",
+    "https://commons.wikimedia.org/wiki/File:The_Walk,_JBR.jpg"
+  ],
+  "notes": "Two-story coastal retail and dining arcade facing The Beach at JBR with cedar overhang and roof skylight.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.077793,
+          55.133384
+        ],
+        [
+          25.077593,
+          55.133189
+        ],
+        [
+          25.077419,
+          55.13341
+        ],
+        [
+          25.077655,
+          55.133645
+        ]
+      ],
+      "top": 0.65,
+      "wall": "#e3ddd2",
+      "roofColor": "#ddd6ca",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.07778,
+          55.133386
+        ],
+        [
+          25.077594,
+          55.133205
+        ],
+        [
+          25.077433,
+          55.133409
+        ],
+        [
+          25.077653,
+          55.133627
+        ]
+      ],
+      "base": 0.65,
+      "top": 6.9,
+      "wall": "#4d6475",
+      "roofColor": "#e6e1d7",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.077792,
+          55.133384
+        ],
+        [
+          25.077593,
+          55.13319
+        ],
+        [
+          25.077419,
+          55.13341
+        ],
+        [
+          25.077655,
+          55.133644
+        ]
+      ],
+      "base": 3.4,
+      "top": 3.9,
+      "wall": "#b38e68",
+      "roofColor": "#bd9872",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077796,
+          55.133383
+        ],
+        [
+          25.077592,
+          55.133185
+        ],
+        [
+          25.077416,
+          55.133411
+        ],
+        [
+          25.077656,
+          55.133649
+        ]
+      ],
+      "base": 6.9,
+      "top": 8,
+      "wall": "#eeeae2",
+      "roofColor": "#e6e1d8",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.077541,
+          55.133395
+        ],
+        [
+          25.077634,
+          55.133487
+        ],
+        [
+          25.077689,
+          55.133419
+        ],
+        [
+          25.077596,
+          55.133327
+        ]
+      ],
+      "base": 7.9,
+      "top": 9.2,
+      "wall": "#6c899e",
+      "roofColor": "#7896ab",
+      "windows": "glass"
+    }
+  ]
+}

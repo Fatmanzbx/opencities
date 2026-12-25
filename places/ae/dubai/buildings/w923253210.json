@@ -1,0 +1,99 @@
+{
+  "id": "w923253210",
+  "name": "Park Heights 2 Tower 1",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 80,
+      "source": "https://www.openstreetmap.org/way/923253210",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/923253210"
+  ],
+  "notes": "Footprint, 80 m height and 19 floors follow OpenStreetMap; contemporary Dubai Hills glass and pale limestone colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.113654,
+          55.246984
+        ],
+        [
+          25.113337,
+          55.247115
+        ],
+        [
+          25.113312,
+          55.247043
+        ],
+        [
+          25.112965,
+          55.247186
+        ],
+        [
+          25.112908,
+          55.247018
+        ],
+        [
+          25.113422,
+          55.246807
+        ],
+        [
+          25.11345,
+          55.246892
+        ],
+        [
+          25.113602,
+          55.246829
+        ]
+      ],
+      "top": 12,
+      "wall": "#d7d0c2",
+      "roofColor": "#c9c2b5",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          25.113654,
+          55.246984
+        ],
+        [
+          25.113337,
+          55.247115
+        ],
+        [
+          25.113312,
+          55.247043
+        ],
+        [
+          25.112965,
+          55.247186
+        ],
+        [
+          25.112908,
+          55.247018
+        ],
+        [
+          25.113422,
+          55.246807
+        ],
+        [
+          25.11345,
+          55.246892
+        ],
+        [
+          25.113602,
+          55.246829
+        ]
+      ],
+      "base": 12,
+      "top": 80,
+      "wall": "#a8bac6",
+      "roofColor": "#c8cdd0",
+      "windows": "glass"
+    }
+  ]
+}

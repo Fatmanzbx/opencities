@@ -43,21 +43,29 @@ export async function withSite(cwd, place, use, { reuse } = {}) {
   } finally { stop(); process.off("SIGINT", quit); process.off("SIGTERM", quit); }
 }
 
-/** The opening view and each landmark, one after another in one browser. */
-export async function pictures(site, place, landmarks, out) {
+/** The opening view and each landmark, one after another in one browser. `around` adds one from behind, and one from high above in case neighbors stand in the way. */
+export async function pictures(site, place, landmarks, out, { opening = true, around = false } = {}) {
   const { chromium } = await import("playwright-core"), made = [];
   mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({ channel: process.env.CHANNEL, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
   try {
     const page = await (await browser.newContext({ viewport: { width: 1200, height: 750 } })).newPage();
-    for (const [i, l] of [{ name: "Opening view" }, ...landmarks].entries()) {
+    for (const [i, l] of [...(opening ? [{ name: "Opening view" }] : []), ...landmarks].entries()) {
       const file = `${i}.jpg`;
       try {
         await page.goto(`${site}/${place}${l.id ? `?building=${encodeURIComponent(l.id)}` : ""}`);
         await page.getByRole("status").first().waitFor({ state: "detached", timeout: 40_000 });
         await wait(4500);
         await page.screenshot({ path: join(out, file), type: "jpeg", quality: 80 });
-        made.push({ name: l.name, file });
+        const more = [], press = async (key, times) => { for (let k = 0; k < times; k++) await page.getByLabel(/^3D map of/).press(`Shift+${key}`); };
+        if (around) for (const side of ["back", "above"]) {
+          // Straight down is where the view stops, so a few steps back from there.
+          if (side === "back") await press("ArrowRight", 20); else { await press("ArrowUp", 20); await press("ArrowDown", 3); }
+          await wait(1800);
+          more.push(`${i}-${side}.jpg`);
+          await page.screenshot({ path: join(out, more.at(-1)), type: "jpeg", quality: 80 });
+        }
+        made.push({ name: l.name, file, more });
       } catch (e) { made.push({ name: l.name, problem: e.message.split("\n")[0] }); }
     }
   } finally { await browser.close(); }

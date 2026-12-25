@@ -1,0 +1,111 @@
+{
+  "id": "r18521342",
+  "name": "Amwaj & The Beach Pedestrian Bridge",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/relation/18521342",
+    "https://en.wikipedia.org/wiki/The_Walk,_Dubai"
+  ],
+  "notes": "Elevated glazed pedestrian overpass linking JBR Plaza Level across The Walk to the beachfront promenade with clear roadway height underneath.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.074134,
+          55.130617
+        ],
+        [
+          25.074287,
+          55.130442
+        ],
+        [
+          25.074143,
+          55.130299
+        ],
+        [
+          25.074181,
+          55.130244
+        ],
+        [
+          25.074126,
+          55.13019
+        ],
+        [
+          25.073933,
+          55.130431
+        ]
+      ],
+      "base": 6,
+      "top": 7,
+      "wall": "#e2d4bc",
+      "roofColor": "#dcd0b8",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.074134,
+          55.130611
+        ],
+        [
+          25.074281,
+          55.130442
+        ],
+        [
+          25.074138,
+          55.1303
+        ],
+        [
+          25.074176,
+          55.130245
+        ],
+        [
+          25.074126,
+          55.130196
+        ],
+        [
+          25.073939,
+          55.130431
+        ]
+      ],
+      "base": 7,
+      "top": 9.8,
+      "wall": "#567285",
+      "roofColor": "#e5dcd0",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.074134,
+          55.130622
+        ],
+        [
+          25.074292,
+          55.130442
+        ],
+        [
+          25.074147,
+          55.130299
+        ],
+        [
+          25.074185,
+          55.130244
+        ],
+        [
+          25.074126,
+          55.130185
+        ],
+        [
+          25.073929,
+          55.130431
+        ]
+      ],
+      "base": 9.8,
+      "top": 10.5,
+      "wall": "#eae1d1",
+      "roofColor": "#e3d9c8",
+      "windows": "none"
+    }
+  ]
+}

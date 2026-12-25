@@ -1,0 +1,128 @@
+{
+  "id": "w393391114",
+  "name": "Emirates Office Tower",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 355,
+      "source": "https://en.wikipedia.org/wiki/Emirates_Office_Tower",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/393391114",
+    "https://en.wikipedia.org/wiki/Emirates_Office_Tower"
+  ],
+  "notes": "Triangular outline follows OpenStreetMap; total height (355 m) and roof height (311 m) are published. The roof slope height, spire taper and silver-glass colors are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.217452,
+          55.282101
+        ],
+        [
+          25.217861,
+          55.28239
+        ],
+        [
+          25.217431,
+          55.282637
+        ]
+      ],
+      "top": 245,
+      "wall": "#c2c9ce",
+      "roofColor": "#b8c0c5",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.217452,
+          55.282101
+        ],
+        [
+          25.217861,
+          55.28239
+        ],
+        [
+          25.217431,
+          55.282637
+        ]
+      ],
+      "base": 245,
+      "top": 311,
+      "roof": "slope",
+      "roofHeight": 66,
+      "slopeToward": 302,
+      "wall": "#c8cfd4",
+      "roofColor": "#bcc4c9",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.217434,
+          55.282562
+        ],
+        [
+          25.217491,
+          55.282602
+        ],
+        [
+          25.217431,
+          55.282637
+        ]
+      ],
+      "base": 295,
+      "top": 325,
+      "wall": "#d0d5d9",
+      "roofColor": "#d0d5d9",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.217433,
+          55.282594
+        ],
+        [
+          25.217465,
+          55.282617
+        ],
+        [
+          25.217431,
+          55.282637
+        ]
+      ],
+      "base": 325,
+      "top": 342,
+      "wall": "#d6dbe0",
+      "roofColor": "#d6dbe0",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.217432,
+          55.282616
+        ],
+        [
+          25.217448,
+          55.282627
+        ],
+        [
+          25.217431,
+          55.282637
+        ]
+      ],
+      "base": 342,
+      "top": 355,
+      "roof": "pointed",
+      "roofHeight": 8,
+      "wall": "#dce0e4",
+      "roofColor": "#dce0e4",
+      "windows": "none"
+    }
+  ]
+}

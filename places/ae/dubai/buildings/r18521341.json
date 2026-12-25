@@ -1,0 +1,87 @@
+{
+  "id": "r18521341",
+  "name": "Rimal & The Beach Pedestrian Bridge",
+  "by": "inikitin",
+  "shapeSources": [
+    "https://www.openstreetmap.org/relation/18521341",
+    "https://en.wikipedia.org/wiki/The_Walk,_Dubai"
+  ],
+  "notes": "Elevated glazed pedestrian overpass linking JBR Plaza Level across The Walk to the beachfront promenade with clear roadway height underneath.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.075904,
+          55.131786
+        ],
+        [
+          25.07571,
+          55.131607
+        ],
+        [
+          25.075434,
+          55.131972
+        ],
+        [
+          25.075628,
+          55.132151
+        ]
+      ],
+      "base": 6,
+      "top": 7,
+      "wall": "#e2d4bc",
+      "roofColor": "#dcd0b8",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          25.075898,
+          55.131787
+        ],
+        [
+          25.075711,
+          55.131613
+        ],
+        [
+          25.07544,
+          55.131971
+        ],
+        [
+          25.075627,
+          55.132145
+        ]
+      ],
+      "base": 7,
+      "top": 9.8,
+      "wall": "#567285",
+      "roofColor": "#e5dcd0",
+      "windows": "glass"
+    },
+    {
+      "outline": [
+        [
+          25.075908,
+          55.131786
+        ],
+        [
+          25.07571,
+          55.131602
+        ],
+        [
+          25.07543,
+          55.131972
+        ],
+        [
+          25.075628,
+          55.132156
+        ]
+      ],
+      "base": 9.8,
+      "top": 10.5,
+      "wall": "#eae1d1",
+      "roofColor": "#e3d9c8",
+      "windows": "none"
+    }
+  ]
+}

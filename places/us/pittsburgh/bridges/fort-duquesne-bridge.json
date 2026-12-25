@@ -1,0 +1,52 @@
+{
+  "id": "fort-duquesne-bridge",
+  "name": "Fort Duquesne Bridge",
+  "by": "trxphxle",
+  "type": "arch",
+  "deck": 26,
+  "width": 19,
+  "color": "#d3b24a",
+  "towerColor": "#a39a8a",
+  "legThickness": 1.7,
+  "towerWidth": 19,
+  "arch": {
+    "top": 46.4,
+    "foot": 24.2,
+    "thick": 1.7,
+    "endThick": 1.7,
+    "apart": 19,
+    "panels": 10
+  },
+  "towers": [
+    {
+      "at": [
+        40.443674,
+        -80.008994
+      ],
+      "top": 26.2
+    },
+    {
+      "at": [
+        40.444799,
+        -80.009357
+      ],
+      "top": 26.2
+    }
+  ],
+  "ends": [
+    [
+      40.443674,
+      -80.008994
+    ],
+    [
+      40.444799,
+      -80.009357
+    ]
+  ],
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/642309564",
+    "https://www.usgs.gov/3d-elevation-program",
+    "https://en.wikipedia.org/wiki/Fort_Duquesne_Bridge"
+  ],
+  "notes": "The arch's line, crown, width and ends are measured from the 2019 USGS laser scan. Heights count from the map's lowest ground, 1.6 m under the river. The two ribs are really hollow boxes. Their thickness, the piers' size and the colors are estimated from openly licensed photos."
+}

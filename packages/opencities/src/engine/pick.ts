@@ -29,9 +29,9 @@ export function solidsOf(data: SceneData, ground: Ground, all = false): Solid[] 
     // People walk along the road of a bridge, through its towers.
     if (all ? m.open : !m.id) continue;
     const sum = [0, 0, 0], points: THREE.Vector2[] = [];
-    let high = 0;
-    for (let i = 0; i < m.corners.length; i += 3) { for (const j of [0, 1, 2]) sum[j] += m.corners[i + j]; points.push(new THREE.Vector2(sum[0] / 10, sum[2] / 10)); high = Math.max(high, sum[1] / 10); }
-    add(m.id ?? 0, hull(points), m.foot / 10, high, true);
+    let high = 0, low = m.foot / 10;
+    for (let i = 0; i < m.corners.length; i += 3) { for (const j of [0, 1, 2]) sum[j] += m.corners[i + j]; points.push(new THREE.Vector2(sum[0] / 10, sum[2] / 10)); high = Math.max(high, sum[1] / 10); low = Math.min(low, sum[1] / 10); }
+    add(m.id ?? 0, hull(points), low, high, true);
   }
   return out;
 }

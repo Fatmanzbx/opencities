@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FURTHEST, qualifies, reachOf, slug } from "../src/builder/places.mjs";
 import { stepFor } from "../src/builder/ground.mjs";
-import { halfOf } from "../src/builder/scene.mjs";
+import { buildScene, halfOf, includeCompleted } from "../src/builder/scene.mjs";
 import { clip, join, landFrom } from "../src/builder/shapes.mjs";
 import { area, project, tidy } from "../src/builder/geo.mjs";
 import { treetops } from "../src/builder/canopy.mjs";
@@ -140,4 +140,37 @@ test("the widest map keeps its trees in place and its ground light, and smaller 
   assert.ok((2 * halfOf(FURTHEST)) / stepFor(halfOf(FURTHEST), 20) <= 840);
   assert.equal(stepFor(halfOf(8000), 20), 20);
   assert.equal(stepFor(halfOf(12000), 32), 32);
+});
+
+test("large outdoor swimming pools become water, while indoor or tiny ones stay out", () => {
+  const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]].map(([x, y]) => { const [lat, lon] = at(x, y); return { lat, lon }; });
+  const { scene } = buildScene({
+    center,
+    reach: 1000,
+    kind: "city",
+    map: {
+      buildings: [],
+      parts: [],
+      ground: [
+        { type: "way", id: 1, tags: { leisure: "swimming_pool" }, geometry: rect(0, 0, 40, 20) }, // 20x10 = 200 m² -> kept
+        { type: "way", id: 2, tags: { leisure: "swimming_pool", location: "indoor" }, geometry: rect(80, 0, 130, 40) }, // indoor -> skipped
+        { type: "way", id: 3, tags: { leisure: "swimming_pool" }, geometry: rect(160, 0, 180, 16) }, // 10x8 = 80 m² -> skipped
+      ],
+    },
+  });
+  assert.equal(scene.water.length, 1);
+  assert.equal(scene.green.length, 0);
+});
+
+test("confirmed completions replace stale construction tags only for the listed buildings", () => {
+  const listed = { type: "way", id: 1, tags: { building: "construction", construction: "apartments", height: "60" } };
+  const listedBuilding = { type: "way", id: 2, tags: { building: "construction", construction: "hospital" } };
+  const elsewhere = { type: "way", id: 3, tags: { building: "construction", construction: "apartments" } };
+  const finished = { type: "way", id: 4, tags: { building: "apartments", height: "32" } };
+  const map = { buildings: [listed, listedBuilding, elsewhere, finished] };
+  includeCompleted(map, ["w1", "w2", "w4"]);
+  assert.deepEqual(listed.tags, { building: "apartments", height: "60" });
+  assert.deepEqual(listedBuilding.tags, { building: "hospital" });
+  assert.equal(elsewhere.tags.building, "construction");
+  assert.deepEqual(finished.tags, { building: "apartments", height: "32" });
 });
