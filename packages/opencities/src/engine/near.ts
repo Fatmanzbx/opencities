@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { aside } from "./aside.ts";
 import type { Part } from "./parts.ts";
 import { nearFragment, nearVertex } from "./near-shaders.ts";
 
@@ -140,7 +141,7 @@ export function nearby(spots: Spot[], folder: string, host: Host, wake: () => vo
     const before = renderer.getRenderTarget();
     renderer.setRenderTarget(s.shadow);
     renderer.clear();
-    renderer.render(only, camera);
+    aside(renderer, () => renderer.render(only, camera));
     renderer.setRenderTarget(before);
     plain.dispose();
     s.mesh.material.uniforms.uOwnView.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);

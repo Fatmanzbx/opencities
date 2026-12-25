@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { aside } from "./aside.ts";
 import type { Ground } from "./hills.ts";
 import { sceneryStream, type Scenery } from "./scenery.ts";
 import { treeVariation } from "./scenery-format.mjs";
@@ -101,7 +102,7 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, f
     const before = renderer.getRenderTarget();
     renderer.setRenderTarget(target);
     renderer.clear();
-    renderer.render(only, camera);
+    aside(renderer, () => renderer.render(only, camera));
     renderer.setRenderTarget(before);
     plain.dispose();
     uniforms[mapName].value = target.depthTexture;
@@ -227,13 +228,15 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, f
       if (photos && loaded) ready.value += (1 - ready.value) * step;
       if (grown) trees.value += (1 - trees.value) * step;
     },
-    follow(eye: THREE.Vector3, target = eye, distance = 0) {
+    /** `worn` is for a headset, which draws everything twice: trees turn simple closer by, because they are most of what a street draws. */
+    follow(eye: THREE.Vector3, target = eye, distance = 0, worn = 0) {
+      const [full, most, shade] = worn ? [180, worn * 0.6, 450] : small ? [700, 3000, 1500] : [1300, 5200, 3000];
       streaming?.follow(eye, target, distance);
       for (const c of cells) {
-        const away = eye.distanceTo(c.middle), close = away < (small ? 700 : 1300);
+        const away = eye.distanceTo(c.middle), close = away < full;
         c.near.visible = close;
-        c.far.visible = !close && away < (small ? 3000 : 5200);
-        c.shadow.visible = away < (small ? 1500 : 3000);
+        c.far.visible = !close && away < most;
+        c.shadow.visible = away < shade;
       }
     },
     dispose() {
