@@ -1,0 +1,33 @@
+{
+ "id": "w199053254",
+ "name": "Grand Canyon Community Library",
+ "by": "trxphxle",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/199053254"
+ ],
+ "notes": "The map has no height, and a typical one for its size, 10 m, was too tall. The 2019 USGS laser scan shows the middle of its roof 6.4 m above the ground beside it. The outline is the map's, and the roof is drawn flat.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.0558345,
+     -112.1342065
+    ],
+    [
+     36.0555875,
+     -112.1342343
+    ],
+    [
+     36.055574,
+     -112.134112
+    ],
+    [
+     36.0558255,
+     -112.1340786
+    ]
+   ],
+   "top": 6.4
+  }
+ ]
+}
