@@ -174,3 +174,37 @@ test("a thousand synthetic neighbors reuse two slots and release every area", as
   window.dispose();
   assert.equal(live.size, 0);
 });
+
+test("a preferred approach sets the crossing in both directions while nearby streets stay in the city", async () => {
+  const bridge = { ...map("bridge", 1000), preferred: [at(100, -30), at(500, -30), at(700, 170), at(700, 240), at(490, 30), at(100, 30)] };
+  const { window, loads, finish } = fixture([map("city", 0), bridge]);
+  window.update(at(0));
+  await finish("city");
+  window.update(at(80), at(130));
+  await finish("bridge");
+  assert.equal(window.current().id, "city");
+  window.update(at(120, 60));
+  assert.equal(window.current().id, "city");
+  window.update(at(120));
+  assert.equal(window.current().id, "bridge");
+  window.update(at(99.5));
+  assert.equal(window.current().id, "bridge");
+  window.update(at(98));
+  assert.equal(window.current().id, "city");
+  window.update(at(99.5));
+  assert.equal(window.current().id, "city");
+  window.update(at(600, 110));
+  assert.equal(window.current().id, "bridge");
+  assert.deepEqual(loads.map(({ id }) => id), ["city", "bridge"]);
+});
+
+test("a preferred outline never extends the map's coverage", async () => {
+  const bridge = { ...map("bridge", 2000), preferred: [at(-100, -100), at(500, -100), at(500, 100), at(-100, 100)] };
+  const { window, finish, loads } = fixture([map("city", 0), bridge]);
+  window.update(at(0));
+  await finish("city");
+  window.update(at(50), at(80));
+  await flush();
+  assert.equal(window.current().id, "city");
+  assert.deepEqual(loads.map(({ id }) => id), ["city"]);
+});
