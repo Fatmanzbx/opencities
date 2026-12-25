@@ -69,9 +69,9 @@
   "landmarks": [
     {"id":"w32965412","name":"Statue of Liberty"},
     {"id":"w34633854","name":"Empire State Building"},
+    {"id":"w375157262","name":"Brooklyn Bridge","wikidata":"Q125006","shape":[{"ends":[[40.70727,-73.99833],[40.7041,-73.99435]],"width":32,"low":34,"high":52},{"ends":[[40.70915,-74.00069],[40.70727,-73.99833]],"width":32,"low":26,"high":50},{"ends":[[40.7041,-73.99435],[40.70206,-73.99166]],"width":32,"low":26,"high":50},{"ends":[[40.707335,-73.998412],[40.707205,-73.998248]],"width":36,"low":0,"high":84},{"ends":[[40.704165,-73.994432],[40.704035,-73.994268]],"width":36,"low":0,"high":84}]},
     {"id":"w42500770","name":"Chrysler Building"},
-    {"id":"w713565776","name":"One World Trade Center"},
-    {"id":"w265947358","name":"Grand Central Terminal"}
+    {"id":"w713565776","name":"One World Trade Center"}
   ],
   "sources": [
     {

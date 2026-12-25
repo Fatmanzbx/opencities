@@ -83,7 +83,7 @@
     {"id":"w40086417","name":"Liberty Bell Center"},
     {"id":"r4720912","name":"Philadelphia City Hall"},
     {"id":"w28533972","name":"Philadelphia Museum of Art"},
-    {"id":"r19277077","name":"Eastern State Penitentiary"}
+    {"id":"r19277077","name":"Eastern State Penitentiary","wikidata":"Q489417"}
   ],
   "sources": [
     {

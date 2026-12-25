@@ -38,8 +38,9 @@ export async function nameLandmarks(folder, say) {
   say(`${folder}: ${lacking.length ? "landmarks named" : "landmarks needed nothing new"}.${without.length ? ` No Wikidata entry for ${without.join(", ")}. Add "wikidata" to name them in other languages.` : ""}`);
 }
 
+const middleOf = (block) => block && [0, 1].map((i) => Math.round((block.ends[0][i] + block.ends[1][i]) * 5e5) / 1e6);
 /** Where each landmark stands, for the published copy of `place.json`. */
 export function placeLandmarks({ landmarks, center }, scene, sights = {}) {
   const at = standing(scene), wide = 111320 * Math.cos((center[0] * Math.PI) / 180), round = (n) => Math.round(n * 1e6) / 1e6;
-  return landmarks?.map((l) => { const s = sights[l.id]?.at, p = at.get(l.id); return { ...l, ...(s ? { at: s } : p && { at: [round(center[0] + p[1] / 111320), round(center[1] + p[0] / wide)] }) }; });
+  return landmarks?.map((l) => { const s = sights[l.id]?.at ?? middleOf(l.shape?.[0]), p = at.get(l.id); return { ...l, ...(s ? { at: s } : p && { at: [round(center[0] + p[1] / 111320), round(center[1] + p[0] / wide)] }) }; });
 }

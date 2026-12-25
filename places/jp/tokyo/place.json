@@ -92,9 +92,9 @@
   },
   "landmarks": [
     {"id":"r4247312","name":"Tokyo Tower"},
-    {"id":"w288269147","name":"Tokyo Skytree"},
-    {"id":"w91008673","name":"Sensō-ji","also":["w573271561","w173154849","w173154770","w675582837"]},
-    {"id":"r4856156","name":"Tokyo Station"},
+    {"id":"w288269147","name":"Tokyo Skytree","wikidata":"Q57965"},
+    {"id":"w91008673","name":"Sensō-ji","also":["w573271561","w173154849","w173154770","w675582837"],"wikidata":"Q615183"},
+    {"id":"r4856156","name":"Tokyo Station","wikidata":"Q283196"},
     {"id":"w617560918","name":"Shibuya Scramble Square"}
   ],
   "sources": [

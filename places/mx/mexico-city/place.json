@@ -75,7 +75,7 @@
     {"id":"w157051087","name":"Palacio de Bellas Artes"},
     {"id":"w862852010","name":"Catedral Metropolitana"},
     {"id":"w1423783282","name":"Templo Mayor"},
-    {"id":"w1095452896","name":"Torre Latinoamericana"},
+    {"id":"w1095452896","name":"Torre Latinoamericana","wikidata":"Q947870"},
     {"id":"r17314437","name":"Castillo de Chapultepec"}
   ],
   "sources": [

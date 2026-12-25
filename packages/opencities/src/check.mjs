@@ -178,7 +178,9 @@ export function checkAbout({ license, read, names, buildings, areas, stories }) 
 const SPOTS = ["camp", "icefall"];
 /** `named` in `place.json` lists more spots to name in a park, most important first. */
 export const checkNamed = (named) => (Array.isArray(named) ? named : [{}]).filter((n) => !/^n\d+$/.test(n.id ?? "") || !SPOTS.includes(n.kind) || !text(n.name, 60)).map((n) => `"named" ${n.id ?? ""} needs an OpenStreetMap node as "id", a "name", and a "kind": ${SPOTS.join(" or ")}`);
-const LANDMARK = ["id", "name", "names", "also", "wikidata"];
+const LANDMARK = ["id", "name", "names", "also", "wikidata", "shape"], BLOCK = ["ends", "width", "low", "high"];
+/** The blocks that make a landmark clickable when the map has no building for it, such as a bridge. */
+const checkBlocks = (shape) => (Array.isArray(shape) && shape.length > 0 && shape.length <= 20 && shape.every((b) => b && Object.keys(b).every((k) => BLOCK.includes(k)) && Array.isArray(b.ends) && b.ends.length === 2 && b.ends.every(spot) && String(b.ends[0]) !== String(b.ends[1]) && b.width > 0 && b.width <= 300 && b.low >= -20 && b.high > b.low && b.high <= 900) ? null : "needs a \"shape\" of 1 to 20 blocks, each with two \"ends\", a \"width\", and \"low\" and \"high\" in meters above the sea");
 /** `landmarks` in `place.json` is the place's tour: its five best-known landmarks. `known` holds every id people can click. */
 export function checkLandmarks(landmarks, known) {
   if (!Array.isArray(landmarks) || landmarks.length !== 5) return ["\"landmarks\" must list the place's top five landmarks for its tour. See \"List its five landmarks\" in AGENTS.md"];
@@ -188,6 +190,7 @@ export function checkLandmarks(landmarks, known) {
     if (!text(l?.name, 60)) say("needs a \"name\" of at most 60 letters");
     for (const k of Object.keys(l ?? {})) if (!LANDMARK.includes(k)) say(`has "${k}", which isn't a field we use`);
     if (l?.also !== undefined && !Array.isArray(l.also)) say("needs a list of map ids in \"also\"");
+    if (l?.shape !== undefined && checkBlocks(l.shape)) say(checkBlocks(l.shape));
     if (l?.wikidata !== undefined && !/^Q\d+$/.test(l.wikidata)) say("needs a \"wikidata\" such as Q243");
     for (const [k, n] of Object.entries(l?.names ?? {})) if (!LANGUAGES.includes(k) || !text(n, 80)) say(`has a name in "${k}" that can't be used`);
     for (const id of ids) {
@@ -301,12 +304,14 @@ export function checkPlace(folder) {
   if (scene.banks?.some((i) => !Number.isInteger(i) || !(scene.decks?.[i]?.[0] >= 2))) say("scene.json", "\"banks\" must be places in the list of \"decks\". Run \"npm run roads\" again");
   if (scene.posts?.some((p) => p.length !== 5 || !p.every(Number.isFinite))) say("scene.json", "each of \"posts\" needs five numbers. Run \"npm run roads\" again");
   for (const m of checkWild(scene)) say("scene.json", m);
-  const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) };
+  const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) }, drawn = new Set(about.outlines.keys()), shapes = (Array.isArray(place.landmarks) ? place.landmarks : []).filter((l) => l?.shape && !checkBlocks(l.shape));
+  // A bridge isn't a building, but its facts are kept like one's.
+  for (const l of shapes) { if (drawn.has(l.id)) say("place.json", `landmark ${l.name} is already a building on this map, so it needs no "shape"`); else about.outlines.set(l.id, []); if (!read("facts.json")[l.id]?.name) say("facts.json", `needs an entry with the "name" of ${l.name}, ${l.id}, because it has a "shape"`); }
   for (const [f, test] of [["street.json", checkStreet], ["about.json", checkAbout], ["sights.json", checkSights], ["border.json", checkBorder]]) if (existsSync(join(folder, f))) try { for (const m of test(read(f), about).slice(0, 20)) say(f, m); } catch (e) { say(f, `can't be read: ${e.message}`); }
   const shaped = existsSync(join(folder, "buildings")) ? readdirSync(join(folder, "buildings")).filter((f) => f.endsWith(".json")).flatMap((f) => { try { const b = read(`buildings/${f}`); return b.sections?.length ? [b.id] : []; } catch { return []; } }) : [];
   let sights = [];
   try { sights = Object.keys(read("sights.json").sights); } catch { /* a city has none */ }
-  const known = new Set([...(scene.buildings ?? []).map((b) => b[0]), ...(scene.parts ?? []).map((p) => p[9]), ...(scene.models ?? []).map((m) => m.id), ...shaped, ...sights].filter(Boolean));
+  const known = new Set([...(scene.buildings ?? []).map((b) => b[0]), ...(scene.parts ?? []).map((p) => p[9]), ...(scene.models ?? []).map((m) => m.id), ...shaped, ...sights, ...shapes.map((l) => l.id)].filter(Boolean));
   for (const m of checkLandmarks(place.landmarks, known)) say("place.json", m);
   let edits = 0;
   for (const [kind, test] of [["buildings", checkBuilding], ["businesses", checkBusiness], ["bridges", checkBridge], ["models", checkModel]]) {

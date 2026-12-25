@@ -105,9 +105,9 @@
   },
   "landmarks": [
     {"id":"n873531353","name":"Summit of Mount Fuji"},
-    {"id":"w242668128","name":"Chureito Pagoda"},
+    {"id":"w242668128","name":"Chureito Pagoda","names":{"zh":"忠灵塔","ja":"忠霊塔"}},
     {"id":"n3703211251","name":"Shiraito Falls"},
-    {"id":"w715815249","name":"Okumiya, the summit shrine"},
+    {"id":"w715815249","name":"Okumiya, the summit shrine","names":{"zh":"富士山本宫浅间大社奥宫","ja":"富士山本宮浅間大社 奥宮","ko":"후지산 본궁 센겐타이샤 오쿠미야"}},
     {"id":"r17259559","name":"Fujisan World Heritage Center"}
   ],
   "sources": [

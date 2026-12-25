@@ -56,10 +56,10 @@
   },
   "landmarks": [
     {"id":"w552953211","name":"Western Spirit: Scottsdale's Museum of the West"},
-    {"id":"w780722018","name":"OdySea Aquarium"},
+    {"id":"w780722018","name":"OdySea Aquarium","wikidata":"Q23013752"},
     {"id":"w304187717","name":"Butterfly Wonderland"},
-    {"id":"w474542991","name":"Scottsdale Stadium"},
-    {"id":"w156290533","name":"Scottsdale Center for the Performing Arts"}
+    {"id":"w474542991","name":"Scottsdale Stadium","wikidata":"Q7438198"},
+    {"id":"w156290533","name":"Scottsdale Center for the Performing Arts","wikidata":"Q124983860"}
   ],
   "sources": [
     {

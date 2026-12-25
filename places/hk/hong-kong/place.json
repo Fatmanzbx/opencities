@@ -91,7 +91,7 @@
   "landmarks": [
     {"id":"w25604760","name":"Bank of China Tower"},
     {"id":"w25590249","name":"International Commerce Centre"},
-    {"id":"w25589595","name":"Two International Finance Centre"},
+    {"id":"w25589595","name":"Two International Finance Centre","wikidata":"Q14226100"},
     {"id":"w143716612","name":"Peak Tower"},
     {"id":"w37664321","name":"Tsim Sha Tsui Clock Tower"}
   ],

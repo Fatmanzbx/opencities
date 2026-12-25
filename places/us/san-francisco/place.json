@@ -55,11 +55,11 @@
     "named": 1550
   },
   "landmarks": [
+    {"id":"w537838948","name":"Golden Gate Bridge","also":["w1330586852","w1330832666"],"wikidata":"Q44440","shape":[{"ends":[[37.81401,-122.47794],[37.82549,-122.47926]],"width":32,"low":68,"high":90},{"ends":[[37.8099,-122.47742],[37.81401,-122.47794]],"width":32,"low":56,"high":80},{"ends":[[37.82549,-122.47926],[37.8299,-122.4797]],"width":32,"low":60,"high":80},{"ends":[[37.813921,-122.47793],[37.814099,-122.47795]],"width":46,"low":0,"high":228},{"ends":[[37.825401,-122.47925],[37.825579,-122.47927]],"width":46,"low":0,"high":228}]},
+    {"id":"r20197830","name":"Alcatraz Island","wikidata":"Q131354"},
     {"id":"w24222973","name":"Transamerica Pyramid"},
     {"id":"w28824850","name":"Coit Tower"},
-    {"id":"w288371295","name":"Palace of Fine Arts"},
-    {"id":"w558731934","name":"Ferry Building"},
-    {"id":"r7261820","name":"San Francisco City Hall"}
+    {"id":"w288371295","name":"Palace of Fine Arts"}
   ],
   "sources": [
     {

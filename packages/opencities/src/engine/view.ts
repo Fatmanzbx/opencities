@@ -9,7 +9,7 @@ import { stream, type Mounted } from "./tiles.ts";
 import { bringIn, cut, listed, turnOf, type Rows, type Spot, type Squares } from "./squares.ts";
 import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Landmark, type Place, type Sight } from "./data.ts";
 import type { Time } from "./light.ts";
-import { pick, shell, type Solid, solidsOf } from "./pick.ts";
+import { blocksOf, pick, shell, holds, type Solid, solidsOf } from "./pick.ts";
 import { type Car, drivesLeft } from "./traffic.ts";
 import { STYLES } from "./styles.ts";
 import { streetDemand, streetKeys, streetReady, STREET_MARGIN } from "./explore/street-stream.ts";
@@ -261,12 +261,12 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     return mapSolids;
   };
   const flat = flatten(place.center), here: Rows[] = [], solidIn = (rows: Rows, all = false) => solidsOf({ ...data, ...listed(rows) }, city.ground, all);
-  const known: Solid[] = [];
+  const blocks = blocksOf(place.landmarks, flat), known: Solid[] = [...blocks];
   let counted = 0, every: Solid[] | null = null;
   /** What can be tapped so far. Worked out when someone taps. */
   const solids = () => {
     while (counted < here.length) known.push(...solidIn(here[counted++]));
-    return streaming ? Array.from(held.values()).flatMap((square) => (square.solids ??= solidIn(square.rows))) : known;
+    return streaming ? [...blocks, ...Array.from(held.values()).flatMap((square) => (square.solids ??= solidIn(square.rows)))] : known;
   };
   /** Street taps need unnamed walls too. Only a whole map can keep the same walls forever. */
   const walls = streaming ? mapWalls : () => (every ??= here.flatMap((rows) => solidIn(rows, true)));
@@ -297,7 +297,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   glow.renderOrder = 22;
   glow.visible = false;
   city.scene.add(glow);
-  type Tag = { node: HTMLElement; at: THREE.Vector3; /** A stop on the tour, by its number. */ pin?: string; /** A peak or a waterfall, named from this many meters away unless a hill is in front. */ from?: number; fame?: number; /** The page behind it. */ sight?: string; /** Down in a valley or on a slope, not up on a summit. */ low?: boolean };
+  type Tag = { node: HTMLElement; at: THREE.Vector3; /** A stop on the tour, by its number. */ pin?: string; /** The moving ring around the stop someone is on the way to. */ ring?: Animation; /** A peak or a waterfall, named from this many meters away unless a hill is in front. */ from?: number; fame?: number; /** The page behind it. */ sight?: string; /** Down in a valley or on a slope, not up on a summit. */ low?: boolean };
   const tags: Tag[] = [], tagAt = (text: string, at: THREE.Vector3, color: string, tap?: () => void) => {
     const node = document.createElement(tap ? "button" : "span");
     node.textContent = text;
@@ -431,11 +431,18 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         pins.set(m.id, tag);
       }
       const mine = s ? [] : solids().filter((o) => o.id === m.id);
-      if (mine.length) tag.at.y = Math.max(...mine.map((o) => o.high)) + 10;
+      // A bridge's towers stand far from its middle, so only the part under the pin counts.
+      const under = m.shape ? mine.filter((o) => holds(o.ring, tag!.at.x, -tag!.at.z)) : mine;
+      if (mine.length) tag.at.y = Math.max(...(under.length ? under : mine).map((o) => o.high)) + 10;
       const seen = seenMarks.has(m.id), near = Boolean(s) || aimed === m.id;
       tag.node.textContent = near ? `${seen ? "✓" : i + 1} ${m.name}` : seen ? "✓" : String(i + 1);
       tag.node.setAttribute("aria-label", seen ? `${said} ✓` : said);
       Object.assign(tag.node.style, { background: seen ? "#1d6b4c" : "#f3c56b", color: seen ? "#fff" : "#102638", padding: near ? "0 10px" : "0" });
+      // The stop someone is on the way to asks to be clicked: its ring grows and fades, or stays still for people who prefer less motion.
+      const calls = aimed === m.id;
+      if (calls === Boolean(tag.ring)) return;
+      tag.ring?.cancel();
+      tag.ring = calls ? tag.node.animate(still ? [{ boxShadow: "0 0 0 5px rgba(243,197,107,.75)" }, { boxShadow: "0 0 0 5px rgba(243,197,107,.75)" }] : [{ boxShadow: "0 0 0 0 rgba(243,197,107,.95)" }, { boxShadow: "0 0 0 20px rgba(243,197,107,0)" }], { duration: 1300, iterations: Infinity, easing: "ease-out" }) : undefined;
     });
   };
   const businessTags = new Map<Business, Tag>();
@@ -1072,7 +1079,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       select(null);
       const [x, y] = flat(at), distance = s ? (s.kind === "peak" ? 2500 : s.kind === "fall" ? Math.min(2600, Math.max(900, (s.height ?? 0) * 3.2)) : 3200) : 0, mine = solids().filter((o) => o.id === stop.id);
       const size = mine.length ? mine.reduce((o, m) => o.union(m.box), new THREE.Box3()).getSize(new THREE.Vector3()).length() : 200;
-      Object.assign(goal, { x: x / 2, z: -y / 2, distance: distance || Math.min(1300, Math.max(260, size * 2.4)), ...(s && { angle: facing(x / 2, -y / 2, distance), rise: s.kind === "peak" ? 0.08 : s.kind === "fall" ? 0.16 : 0.4 }) });
+      Object.assign(goal, { x: x / 2, z: -y / 2, distance: distance || Math.min(stop.shape ? 2400 : 1300, Math.max(260, size * (stop.shape ? 1.5 : 2.4))), ...(s && { angle: facing(x / 2, -y / 2, distance), rise: s.kind === "peak" ? 0.08 : s.kind === "fall" ? 0.16 : 0.4 }) });
       nudge();
     },
     /** How far a spot is from the person roaming, in meters, and how far to turn for it, in degrees clockwise. */

@@ -47,11 +47,11 @@
   "relief": 125,
   "built": "2026-12-24",
   "landmarks": [
-    {"id":"w295888783","name":"Baker Memorial Library"},
-    {"id":"w48784540","name":"Dartmouth Hall"},
+    {"id":"w295888783","name":"Baker Memorial Library","wikidata":"Q4849183"},
+    {"id":"w48784540","name":"Dartmouth Hall","wikidata":"Q105669850"},
     {"id":"w262924499","name":"Hopkins Center for the Arts"},
     {"id":"w837183231","name":"Hood Museum of Art"},
-    {"id":"w48465838","name":"Rollins Chapel"}
+    {"id":"w48465838","name":"Rollins Chapel","wikidata":"Q105718771"}
   ],
   "sources": [
     {
