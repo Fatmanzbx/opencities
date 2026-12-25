@@ -157,6 +157,7 @@
   "music": "Music",
   "music.on": "Turn music on",
   "music.off": "Turn music off",
+  "music.next": "Next song",
   "panel.open": "Open the panel",
   "panel.close": "Close the panel",
   "panel.width": "Panel width",

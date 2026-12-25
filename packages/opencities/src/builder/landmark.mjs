@@ -45,7 +45,7 @@ export async function addLandmark(folder, file, o, say = () => {}) {
     by = [-(first.low[0] + first.high[0]) / 2, -first.low[1], -(first.low[2] + first.high[2]) / 2];
   }
   const s = moved(turned, { by }), box = boxOf(s.position), size = [0, 1, 2].map((j) => box.high[j] - box.low[j]);
-  const { corners, faces } = await lightShape(s), model = { id, name: o.name, building: o.building, by: o.by, at: at.map((n) => Math.round(n * 1e6) / 1e6), source: o.source, license: o.license, near: true, ...(o.partly && { partly: true }), replaces: o.replaces ?? [], notes: o.notes ?? "Shape from the author's own 3D model, simplified for this map.", corners, faces };
+  const { corners, faces } = await lightShape(s), model = { id, name: o.name, building: o.building, by: o.by, at: at.map((n) => Math.round(n * 1e6) / 1e6), source: o.source, license: o.license, near: true, ...(o.partly && { partly: true }), replaces: o.replaces ?? [], ...(o.road && { road: o.road }), notes: o.notes ?? "Shape from the author's own 3D model, simplified for this map.", corners, faces };
   const bad = checkModel(model, `${id}.json`, { center: place.center, reach: scene.reach, outlines });
   if (bad.length) throw new Error(bad.join("\n"));
   const { full, small, faces: count } = await packNear(s, pictures);

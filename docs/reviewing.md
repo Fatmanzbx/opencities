@@ -69,7 +69,7 @@ Music is optional for contributors, so never ask for it or hold a merge for it. 
 - [ ] If there is none, or it doesn't fit, make one with Higgsfield, about 120 seconds long. Choose a style the place is known for, with a tempo, meter and instruments that no other place has
 - [ ] Set it to -22 LUFS, as AAC in stereo at 44.1 kHz and 112 kbps, like the others
 - [ ] Check the file: about 2 minutes, the right loudness, and no long silence. Don't wait for approval
-- [ ] Put the file in the music store as `music/places/<country>-<place>.m4a`, never in this repository
+- [ ] Put the file in the music store as `music/places/<country>-<place>.m4a`, never in this repository. To replace a tune, add a number to the name, such as `us-scottsdale-2.m4a`, and set it in `VERSIONS` in `site/src/lib/music.ts`, because browsers keep the old file for a year
 - [ ] Add the place to `THEMES` in `site/src/lib/music.ts`, and play it on the live site
 - [ ] If a contributor made it, credit them, and add its terms to "Not included: the music" in [DATA-LICENSE.md](../DATA-LICENSE.md)
 
@@ -100,3 +100,4 @@ Add to this list when a review teaches you something.
 - **Bariloche (#28):** the Museo de la Patagonia is a wing of the Centro Cívico, so arriving at one landmark checked off both. Keep the five at least a few hundred meters apart, and list the wings under `also`. A hilltop landmark can also hide behind a neighbor with a guessed height, so give the neighbor its real shape too.
 - **Turku (#31):** the city's own laser scan made the heights excellent, so the weak spot was what a scan can't show: a museum ship without its three masts. When a landmark is a ship, a wheel or a crane, look for its published measurements and an old side view. Check each photo too, because the first "Suomen Joutsen" on Wikimedia Commons is a playground with the same name.
 - **Tel Aviv and Kfar Saba (#24, #25):** the Azrieli Center, the first stop of the tour, stood on a false hill of 112 m that no check caught. Look at the ground around the tallest towers, and set `bare` in `builder/records.mjs` if it swells. A rebuild with `npm run new` resets names and heights in `facts.json`, and `npm run languages` replaces landmark names, so compare both with the version before. When one person opens two places, put the second on top of the first and check them once.
+- **Itahari (#38):** the Chowk monument stood 17 m from its roundabout, with cars driving through it, because OpenStreetMap's point for a junction isn't its middle. Compare a monument's spot with the roundabout around it. OpenStreetMap had also named private homes after the people who live there. Look through the names in `facts.json`, and leave those out, with their addresses in `about.json`.
