@@ -1,5 +1,6 @@
 // Building heights and trees that cities publish themselves. Heights are used only for buildings whose height the map doesn't have.
 import { AUSTRALIA, australiaGround } from "./australia.mjs";
+import { addRoofs, bavariaHouses } from "./bavaria.mjs";
 import { addFrance } from "./france.mjs";
 import { boxOf, inside, METERS, middle } from "./geo.mjs";
 import { GEDTM, townGround } from "./gedtm.mjs";
@@ -64,7 +65,7 @@ export const CITIES = [
   },
   {
     // Rio de Janeiro without Niterói, which is another city across the bay. `mountains` draws finer ground, bare rock and the hills past the map's edge.
-    box: [-23.09, -43.8, -22.74, -43.09], outlines: rioPieces, ground: rioGround, sections: setbacks, houses: unmapped, mountains: true,
+    box: [-23.09, -43.8, -22.74, -43.09], outlines: rioPieces, ground: rioGround, sections: (pieces) => setbacks(pieces), houses: unmapped, mountains: true,
     source: { name: "Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro, edited by OpenCities", license: "CC BY 4.0", url: "https://www.arcgis.com/home/item.html?id=124f1607b57d4292af5c0dfc2ff8572c", used: "Bare ground (2019), heights and setbacks of buildings (2013), and houses that the map doesn't have" },
   },
   {
@@ -100,6 +101,11 @@ export const CITIES = [
   {
     box: [52.09, 20.85, 52.37, 21.28], bare: 40, outlines: (box, say) => polandBlocks(["1465"], box, say), doubt: doubtful, middle: true,
     source: { name: "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD1 2024, edited by OpenCities", license: "Free for any use, with the source named", url: "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/", used: "Heights of buildings that the map has no height for, from a 2023 laser scan" },
+  },
+  // Geisenfeld. Bavaria's survey office measured nearly every house in the state, so a wider box is all another Bavarian town needs.
+  {
+    box: [48.62, 11.5, 48.75, 11.73], outlines: bavariaHouses, sections: addRoofs,
+    source: { name: "Bayerische Vermessungsverwaltung, www.geodaten.bayern.de, 3D building models LoD2, edited by OpenCities", license: "CC BY 4.0", url: "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=lod2", used: "Heights of buildings that the map has no height for, and the shapes of roofs, with typical colors" },
   },
   // Rome inside its ring road. The heights stop at the gutter, so `roof` puts a typical one on top, and the panel never shows the total.
   {
