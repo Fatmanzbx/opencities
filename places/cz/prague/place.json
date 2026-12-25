@@ -104,11 +104,11 @@
     "recorded": 41684,
     "floors": 1139,
     "guessed": 1377,
-    "sections": 26219,
+    "sections": 26221,
     "bridges": 1185,
     "trees": 100000,
     "mappedTrees": 137088,
-    "canopy": 526048
+    "canopy": 526044
   },
   "relief": 178,
   "built": "2026-12-25",
