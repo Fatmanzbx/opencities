@@ -4,7 +4,7 @@ import Link from "next/link";
 import { LanguagePicker } from "./language";
 import { useText } from "./text";
 import { addressIn } from "@/lib/language";
-import { NAME, REPO } from "@/lib/brand";
+import { REPO } from "@/lib/brand";
 
 export const Header = ({ middle }: { middle?: React.ReactNode }) => {
   const { t, language } = useText();
@@ -12,7 +12,7 @@ export const Header = ({ middle }: { middle?: React.ReactNode }) => {
   <header className="flex h-16 shrink-0 items-center gap-4 max-sm:gap-2 border-b border-line bg-page px-4 sm:px-5">
     <Link href={addressIn(language, "/")} className="flex shrink-0 items-center gap-2.5">
       <Image src="/brand/logo.png" alt="" width={36} height={36} priority unoptimized />
-      <span className="text-xl font-semibold tracking-tight">{NAME}</span>
+      <span className="text-xl font-semibold tracking-tight">{t("name")}</span>
     </Link>
     {middle}
     <div className="ml-auto flex shrink-0 items-center gap-2.5 max-sm:gap-2">

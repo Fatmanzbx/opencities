@@ -18,7 +18,7 @@ export function pageMeta(url: string, title: string, description: string): Metad
 /** The same for the home page, a page or a place in another language. */
 export async function metaIn(language: Language, rest: string, at?: Listed): Promise<Metadata> {
   const words: Words = (await import(`../i18n/${language}.json`)).default, page = PAGES.find((p) => `/${p}` === rest), place = at && placeIn(at, language);
-  const name = place?.name ?? (page && words[page as Key]), title = name ? `${name} | ${NAME}` : `${NAME}: ${words.tagline}`, description = words.tagline;
-  const images = [place?.picture ? { ...PICTURE, url: `/places/${place.id}/preview.jpg`, alt: place.name } : { ...PICTURE, ...(language !== "en" && { url: `/share/${language}.jpg` }), alt: `${NAME}: ${words.tagline}` }];
-  return { title: { absolute: title }, description, alternates: inEvery(rest, language), openGraph: { title, description, url: addressIn(language, rest), siteName: NAME, type: "website", images }, twitter: { card: "summary_large_image", title, description, images } };
+  const name = place?.name ?? (page && words[page as Key]), title = name ? `${name} | ${words.name}` : `${words.name}: ${words.tagline}`, description = words.tagline;
+  const images = [place?.picture ? { ...PICTURE, url: `/places/${place.id}/preview.jpg`, alt: place.name } : { ...PICTURE, ...(language !== "en" && { url: `/share/${language}.jpg` }), alt: `${words.name}: ${words.tagline}` }];
+  return { title: { absolute: title }, description, alternates: inEvery(rest, language), openGraph: { title, description, url: addressIn(language, rest), siteName: words.name, type: "website", images }, twitter: { card: "summary_large_image", title, description, images } };
 }
