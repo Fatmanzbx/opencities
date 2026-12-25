@@ -20,11 +20,12 @@ const map = () => ({ buildings: [block(1, 0, 0, 20), block(2, 30, 0, 10), block(
 const build = (models) => buildScene({ center, reach: 1000, kind: "city", map: map(), models });
 
 test("contributed models are checked", () => {
-  const about = { center, reach: 1000, outlines: new Map([["w1", []]]) }, check = (change) => checkModel({ ...model, ...change }, "old-hall.json", about).join("; ");
+  const about = { center, reach: 1000, outlines: new Map([["w1", []], ["n7", []]]) }, check = (change) => checkModel({ ...model, ...change }, "old-hall.json", about).join("; ");
   assert.equal(check({}), "");
   assert.match(check({ license: "All rights reserved" }), /license/);
   assert.match(check({ source: "https://maps.google.com/x" }), /can't be maps\.google\.com/);
   assert.match(check({ building: "w9" }), /map id on this map/);
+  assert.equal(check({ building: "n7" }), "", "a landmark the map counts as a node, not a building");
   assert.match(check({ at: at(5000, 0) }), /outside this map/);
   assert.match(check({ notes: undefined }), /notes/);
   assert.match(check({ faces: [["#cdc3b1", "stone", 0, 1, 9]] }), /in threes/);
