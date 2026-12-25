@@ -5,7 +5,7 @@ import { nowIn, openNow, readHours } from "opencities/hours";
 import { type About, aboutBuilding } from "@/lib/about";
 import { type Listed, SITE } from "@/lib/brand";
 import { T, useText } from "./text";
-import { type Key, unitsOf } from "@/lib/language";
+import { type Key, localeOf, unitsOf } from "@/lib/language";
 import { contributePrompt, usePrompt } from "@/lib/prompts";
 import WORDS from "@/i18n/en.json";
 import { Copy, Share } from "./copy";
@@ -71,7 +71,7 @@ const Known = ({ rows }: { rows: Row[] }) => {
 function Wild({ picked: { id, sight: s }, place }: { picked: Extract<Picked, { type: "sight" }>; place: Listed }) {
   const text = useText(), { t, language } = text, [about, setAbout] = useState<About | null>(null), found = useFound(place.id, id, Boolean(about));
   useEffect(() => { let here = true; void aboutBuilding(place.id, id).then((a) => { if (here) setAbout(a); }); return () => { here = false; }; }, [place.id, id]);
-  const meters = (n: number) => `${new Intl.NumberFormat(language).format(n)} ${unitsOf(language)[0]}`, site = web(about?.website);
+  const meters = (n: number) => `${new Intl.NumberFormat(localeOf(language)).format(n)} ${unitsOf(language)[0]}`, site = web(about?.website);
   const rows: Row[] = [...(s.height ? [{ k: "height", v: meters(s.height) }] : []), ...(s.elevation ? [{ k: "elevation", v: meters(s.elevation) }] : [])];
   return (
     <>

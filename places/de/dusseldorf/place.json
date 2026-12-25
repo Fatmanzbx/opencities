@@ -71,6 +71,9 @@
     "vi": {
       "name": "Düsseldorf",
       "region": "Nordrhein-Westfalen"
+    },
+    "ne": {
+      "name": "Dusseldorf"
     }
   },
   "kind": "city",

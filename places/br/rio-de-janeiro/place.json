@@ -71,6 +71,10 @@
     "vi": {
       "name": "Rio de Janeiro",
       "region": "Rio de Janeiro"
+    },
+    "ne": {
+      "name": "रियो दी जेनेरियो",
+      "region": "Rio de Janeiro"
     }
   },
   "kind": "city",

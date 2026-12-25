@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { roundedDown, stepsTo } from "@/lib/explorers";
+import { localeOf } from "@/lib/language";
 import { still } from "./confetti";
 import { useText } from "./text";
 
@@ -22,7 +23,7 @@ export function Explorers() {
     return () => seen.disconnect();
   }, [people]);
   if (people === null) return null;
-  const number = new Intl.NumberFormat(language), says = number.format(people), digits = Array.from({ length: 10 }, (_, n) => number.format(n));
+  const number = new Intl.NumberFormat(localeOf(language)), says = number.format(people), digits = Array.from({ length: 10 }, (_, n) => number.format(n));
   let place = 0;
   return (
     <div ref={board} className="relative flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg bg-[#f8dfc6] px-3 py-1.5 text-black">

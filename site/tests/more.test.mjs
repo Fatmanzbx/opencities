@@ -16,6 +16,14 @@ test("every number has to be in the source, however it is written", () => {
   assert.equal(one("It was finished in 1924.", "Big Ben, London, was finished in 1859."), undefined);
   assert.equal(one("It has 33 steps.", "London: Big Ben has 334 steps."), undefined);
 });
+test("numbers in Nepali, Hindi and Arabic digits are checked too", () => {
+  const says = (surprise, language, page = "London: Big Ben, of 13,700 kg, was finished in 1859.") => checked(reply({ surprise }, page), { ...asked, language }).surprise;
+  assert.ok(says("यो १८५९ मा बन्यो र १३,७०० किलोको छ।", "ne"));
+  assert.equal(says("यो १९२४ मा बन्यो।", "ne"), undefined);
+  assert.ok(says("اكتمل عام ١٨٥٩ ووزنه ١٣٬٧٠٠ كغ.", "ar"));
+  assert.equal(says("اكتمل عام ١٩٢٤.", "ar"), undefined);
+  assert.ok(says("It was finished in 1859.", "en", "लन्डन, London: Big Ben १८५९ मा बन्यो।"));
+});
 test("without an address, the source has to name a street nearby", () => {
   const diamond = { name: "Irene Diamond Building", near: ["West 65th Street", "Broadway"], city: "New York, NY", language: "en" }, says = (page) => checked(reply({ surprise: "It has a glass studio." }, page), diamond).surprise;
   assert.ok(says("Juilliard's Irene Diamond Building, on W. 65th St, was enlarged."));
@@ -74,7 +82,7 @@ test("a name alone doesn't tell one small block from another", () => {
 });
 test("an answer in the wrong language is dropped", () => {
   const says = (about, language) => checked(reply({ about }, "London: Big Ben."), { ...asked, language }).about;
-  for (const language of ["ja", "ko", "hi", "zh", "de", "pl", "ru", "he", "fi", "ar", "id", "tr", "vi"]) assert.equal(says("This is the clock tower of the palace and its bell.", language), undefined);
+  for (const language of ["ja", "ko", "hi", "zh", "de", "pl", "ru", "he", "fi", "ar", "id", "tr", "vi", "ne"]) assert.equal(says("This is the clock tower of the palace and its bell.", language), undefined);
   assert.ok(says("Das ist der Uhrturm des Palastes.", "de"));
 });
 

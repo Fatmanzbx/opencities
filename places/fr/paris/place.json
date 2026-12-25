@@ -71,6 +71,10 @@
     "vi": {
       "name": "Paris",
       "region": "Île-de-France"
+    },
+    "ne": {
+      "name": "पेरिस",
+      "region": "Île-de-France"
     }
   },
   "kind": "city",
@@ -111,9 +115,9 @@
   "built": "2026-12-24",
   "added": "2026-12-24",
   "landmarks": [
-    {"id":"w5013364","name":"Eiffel Tower","names":{"zh":"埃菲尔铁塔","es":"Torre Eiffel","fr":"Tour Eiffel","ja":"エッフェル塔","de":"Eiffelturm","pt":"Torre Eiffel","it":"Torre Eiffel","ko":"에펠탑","hi":"एफ़िल टावर","pl":"Wieża Eiffla","ru":"Эйфелева башня","he":"מגדל אייפל","fi":"Eiffel-torni","ar":"برج إيفل","id":"Menara Eiffel","tr":"Eyfel Kulesi","vi":"Tháp Eiffel"}},
+    {"id":"w5013364","name":"Eiffel Tower","names":{"zh":"埃菲尔铁塔","es":"Torre Eiffel","fr":"Tour Eiffel","ja":"エッフェル塔","de":"Eiffelturm","pt":"Torre Eiffel","it":"Torre Eiffel","ko":"에펠탑","hi":"एफ़िल टावर","pl":"Wieża Eiffla","ru":"Эйфелева башня","he":"מגדל אייפל","fi":"Eiffel-torni","ar":"برج إيفل","id":"Menara Eiffel","tr":"Eyfel Kulesi","vi":"Tháp Eiffel","ne":"इफेल टावर"}},
     {"id":"r3262297","name":"Louvre Palace","also":["w375076234"],"names":{"zh":"卢浮宫","es":"Palacio del Louvre","fr":"Palais du Louvre","ja":"ルーヴル宮殿","de":"Palais du Louvre","pt":"Palácio do Louvre","it":"Palazzo del Louvre","ko":"루브르 궁전","hi":"लूव्र महल","pl":"Luwr","ru":"Луврский дворец","he":"ארמון הלובר","fi":"Louvren palatsi","ar":"قصر اللوفر","id":"Istana Louvre","tr":"Louvre Sarayı","vi":"Cung điện Louvre"}},
-    {"id":"w201611261","name":"Notre-Dame","names":{"zh":"巴黎圣母院","es":"Catedral de Notre-Dame de París","fr":"Cathédrale Notre-Dame de Paris","ja":"ノートルダム大聖堂","de":"Notre-Dame de Paris","pt":"Catedral de Notre-Dame de Paris","it":"Cattedrale di Notre-Dame","ko":"노트르담 대성당","hi":"नोत्र-दाम द पारी","pl":"Katedra Notre-Dame w Paryżu","ru":"Собор Парижской Богоматери","he":"נוטרדאם","fi":"Notre Dame","ar":"كاتدرائية سيدة باريس","id":"Notre Dame de Paris","tr":"Notre Dame Katedrali","vi":"Nhà thờ Đức Bà Paris"}},
+    {"id":"w201611261","name":"Notre-Dame","names":{"zh":"巴黎圣母院","es":"Catedral de Notre-Dame de París","fr":"Cathédrale Notre-Dame de Paris","ja":"ノートルダム大聖堂","de":"Notre-Dame de Paris","pt":"Catedral de Notre-Dame de Paris","it":"Cattedrale di Notre-Dame","ko":"노트르담 대성당","hi":"नोत्र-दाम द पारी","pl":"Katedra Notre-Dame w Paryżu","ru":"Собор Парижской Богоматери","he":"נוטרדאם","fi":"Notre Dame","ar":"كاتدرائية سيدة باريس","id":"Notre Dame de Paris","tr":"Notre Dame Katedrali","vi":"Nhà thờ Đức Bà Paris","ne":"नोत्र दाम"}},
     {"id":"w226413508","name":"Arc de Triomphe","names":{"zh":"凯旋门","es":"Arco de Triunfo de París","fr":"Arc de triomphe de l'Étoile","ja":"エトワール凱旋門","de":"Triumphbogen","pt":"Arco do Triunfo","it":"Arco di Trionfo","ko":"에투알 개선문","hi":"आर्क द ट्रिम्फ","pl":"Łuk Triumfalny w Paryżu","ru":"Триумфальная арка","he":"שער הניצחון בפריז","fi":"Riemukaari","ar":"قوس النصر","id":"Arc de triomphe de l'Étoile","tr":"Zafer Takı","vi":"Khải Hoàn Môn"}},
     {"id":"w23762981","name":"Sacré-Cœur","names":{"zh":"圣心堂","es":"Basílica del Sacré Cœur de Montmartre","fr":"Basilique du Sacré-Cœur de Montmartre","ja":"サクレ・クール寺院","de":"Sacré-Cœur de Montmartre","pt":"Basílica de Sacré Cœur","it":"Basilica del Sacro Cuore","ko":"사크레쾨르 대성당","hi":"साक्रे-कोर","pl":"Bazylika Sacré-Cœur","ru":"Базилика Сакре-Кёр","he":"בזיליקת הלב הקדוש","fi":"Sacré-Coeur","ar":"كنيسة الساكري كور في مونمارتر","id":"Basilika Sacré Cœur","tr":"Sacré-Cœur Bazilikası","vi":"Vương cung thánh đường Sacré-Cœur"}}
   ],

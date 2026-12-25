@@ -2,7 +2,7 @@
 import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { CityView, Landmark } from "opencities/engine";
-import { addressIn, unitsOf } from "@/lib/language";
+import { addressIn, localeOf, unitsOf } from "@/lib/language";
 import { keeper, landmarkIn, nextOf, type Progress, seenOf, stopOf } from "@/lib/tour";
 import { useText } from "./text";
 
@@ -72,7 +72,7 @@ export function TourButton({ city, roaming, onAgain, ...props }: Shared & { city
       if (!way) return setFar(null);
       if (arrow.current) arrow.current.style.transform = `rotate(${way.turn}deg)`;
       const [m, km] = unitsOf(language);
-      setFar(way.meters < 1000 ? `${Math.max(10, Math.round(way.meters / 10) * 10)} ${m}` : `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(way.meters / 1000)} ${km}`);
+      setFar(way.meters < 1000 ? `${Math.max(10, Math.round(way.meters / 10) * 10)} ${m}` : `${new Intl.NumberFormat(localeOf(language), { maximumFractionDigits: 1 }).format(way.meters / 1000)} ${km}`);
     };
     look();
     const every = setInterval(look, 150);

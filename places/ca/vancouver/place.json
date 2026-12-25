@@ -20,7 +20,8 @@
     "ar": {"name": "فانكوفر", "region": "كولومبيا البريطانية"},
     "id": {"name": "Vancouver", "region": "British Columbia"},
     "tr": {"name": "Vancouver", "region": "Britanya Kolumbiyası"},
-    "vi": {"name": "Vancouver", "region": "British Columbia"}
+    "vi": {"name": "Vancouver", "region": "British Columbia"},
+    "ne": {"name": "भ्यानकुभर", "region": "British Columbia"}
   },
   "kind": "city",
   "added": "2026-12-23",
