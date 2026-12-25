@@ -1,0 +1,84 @@
+{
+  "id": "w82995057",
+  "name": "Al-Qishla",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 9.5,
+      "source": "https://whc.unesco.org/en/tentativelists/5880/",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/82995057",
+    "https://whc.unesco.org/en/tentativelists/5880/",
+    "https://commons.wikimedia.org/wiki/File:Qishla_Building_1.jpg"
+  ],
+  "notes": "Two-story 1869 Ottoman brick barracks wing along the Tigris (described as two floors on UNESCO Tentative List 5880), modeled at an estimated 9.5 m instead of the map's 49.5 m guessed height.",
+  "sections": [
+    {
+      "outline": [
+        [
+          33.339893,
+          44.387346
+        ],
+        [
+          33.339782,
+          44.387448
+        ],
+        [
+          33.339847,
+          44.387543
+        ],
+        [
+          33.339972,
+          44.387729
+        ],
+        [
+          33.340122,
+          44.387952
+        ],
+        [
+          33.340393,
+          44.387694
+        ],
+        [
+          33.341477,
+          44.386667
+        ],
+        [
+          33.341407,
+          44.386598
+        ],
+        [
+          33.341391,
+          44.386626
+        ],
+        [
+          33.341324,
+          44.386558
+        ],
+        [
+          33.341107,
+          44.386764
+        ],
+        [
+          33.340677,
+          44.387173
+        ],
+        [
+          33.340253,
+          44.387576
+        ],
+        [
+          33.340127,
+          44.387695
+        ]
+      ],
+      "top": 9.5,
+      "wall": "#caa978",
+      "roofColor": "#b59870",
+      "windows": "separate"
+    }
+  ]
+}
