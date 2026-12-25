@@ -26,6 +26,9 @@ const Celebrate = dynamic(() => import("./celebrate").then((m) => m.Celebrate), 
 export type Page = "contribute" | "use" | "explore";
 export type To = { page?: Page; building?: string; /** Goes on from the last page instead of adding one to go back to. */ replace?: boolean };
 
+/** Whether the panel is beside the map. On phones it covers the map, so there it stays closed during a flight. */
+const beside = () => matchMedia("(min-width: 64rem)").matches;
+
 export function Home({ places: all, id, page, building, touring, onGo }: { places: Listed[]; id: string; page?: Page; building?: string; /** A link asked for the tour, so it starts right away. */ touring?: boolean; onGo: (id: string, to?: To) => void }) {
   const { t, language } = useText(), { where } = useWhere(), said = useRef("");
   const places = usePlaces(all);
@@ -35,7 +38,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   const [load, setLoad] = useState<{ id: string; state: "loading" | "ready" | "failed" | "no3d"; tileError: boolean }>({ id, state: "loading", tileError: false });
   const [attempt, setAttempt] = useState(0);
   const retry = () => { setLoad({ id, state: "loading", tileError: false }); setAttempt((n) => n + 1); };
-  const box = useRef<HTMLDivElement>(null), side = useRef<HTMLDivElement>(null), city = useRef<CityView | null>(null), wanted = useRef(building), changed = useRef(onGo), had = useRef(false);
+  const box = useRef<HTMLDivElement>(null), side = useRef<HTMLDivElement>(null), city = useRef<CityView | null>(null), wanted = useRef(building), changed = useRef(onGo), /** The id of the page that is open, empty for a business. */ had = useRef<string | null>(null);
   const [full, setFull] = useState(false), [height, setHeight] = useState<Height>("open"), [rising, setRising] = useState(false), [width, setWidth] = useState(WIDTH), [open, setOpen] = useState(true);
   // The weather and time of day stay the same from one city to the next.
   const [sky, setSky] = useState<Sky>(null), skyNow = useRef<Sky>(null);
@@ -49,10 +52,12 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   // Walking fills the page, and leaving goes back to the map as it was.
   const [stop, setStop] = useState<Landmark | null>(null), [walk, setWalk] = useState<"pick" | "walk" | null>(null), wasFull = useRef(false);
   // While someone walks, the panel shows only when they choose a building.
-  const reading = walk === "walk" && panel === "picked", sided = !full || reading;
+  const reading = walk === "walk" && panel === "picked";
+  // A flight to a landmark keeps the panel beside the map, so the map doesn't change size at every stop. This holds it until the landmark's page is there.
+  const [boarding, setBoarding] = useState(false), sided = !full || reading || (walk === "walk" && boarding);
   const place = places.find((p) => p.id === id)!;
   said.current = t("map.label", { place: place.name });
-  const stroll = (to: "walk" | null) => { if (!to) { setStop(null); setAim(null); setCheer(null); } if (to) { track("roam started", { place: id }); wasFull.current = full; setFull(true); } else if (walk === "walk") setFull(wasFull.current); setWalk(to); };
+  const stroll = (to: "walk" | null) => { if (!to) { setStop(null); setAim(null); setCheer(null); setBoarding(false); } if (to) { track("roam started", { place: id }); wasFull.current = full; setFull(true); } else if (walk === "walk") setFull(wasFull.current); setWalk(to); };
   const strollNow = useRef(stroll);
   strollNow.current = stroll;
   /** The map on the screen. Roaming into the next city changes it without opening anything again. */
@@ -82,7 +87,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     return () => { document.removeEventListener("fullscreenchange", left); removeEventListener("keydown", key); };
   }, [full, walk]);
   changed.current = onGo;
-  const reveal = useCallback(() => { side.current?.scrollTo(0, 0); setHeight((h) => (h === "closed" ? "open" : h)); setOpen(true); }, []);
+  const reveal = useCallback((same = false) => { if (!same) side.current?.scrollTo(0, 0); setHeight((h) => (h === "closed" ? "open" : h)); setOpen(true); }, []);
   useEffect(() => { if (page === "contribute" || page === "use") reveal(); }, [page, reveal]);
   // The globe on Contribute needs the panel beside it.
   useEffect(() => { if (world) setFull(false); }, [world]);
@@ -164,14 +169,14 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     return () => clearInterval(look);
   }, [walk]);
   /** Flies to a stop, and opens its page there. Any control takes over, and then the arrow still points the way. */
-  const auto = useRef(0), fly = useCallback(async (stop: Landmark) => { const c = city.current, turn = ++auto.current; if (await c?.fly(stop) && turn === auto.current && city.current === c) { setAim(null); c!.open(stop); } }, []);
+  const auto = useRef(0), fly = useCallback(async (stop: Landmark) => { const c = city.current, turn = ++auto.current, there = await c?.fly(stop); if (turn !== auto.current) return; setBoarding(false); if (there && city.current === c) { setAim(null); c!.open(stop); } }, []);
   /** Goes to a stop of the tour. From the map, it starts someone roaming near it. */
-  const lead = useCallback((stop: Landmark) => { const at = city.current?.place.id; if (at && progress.begin(at)) track("tour started", { place: at }); setCheer(null); setAim(stop.id); city.current?.select(null); if (strolling.current) void fly(stop); else { setStop(stop); setWalk("pick"); } }, [fly]);
+  const lead = useCallback((stop: Landmark) => { const at = city.current?.place.id; if (at && progress.begin(at)) track("tour started", { place: at }); setCheer(null); setAim(stop.id); if (strolling.current && beside()) city.current?.open(stop); else city.current?.select(null); if (strolling.current) void fly(stop); else { setBoarding(beside()); setStop(stop); setWalk("pick"); } }, [fly]);
   /** Someone went back to the map, so clicks there leave them on it. */
   const settled = useRef(false);
   const leadNow = useRef(lead), begins = useRef(stop);
   leadNow.current = lead; begins.current = stop;
-  useEffect(() => { if (walk !== "walk" || !begins.current) return; const s = begins.current, go = setTimeout(() => void fly(s), 900); return () => clearTimeout(go); }, [walk, fly]);
+  useEffect(() => { if (walk !== "walk" || !begins.current) return; const s = begins.current; if (beside()) city.current?.open(s); const go = setTimeout(() => void fly(s), 900); return () => clearTimeout(go); }, [walk, fly]);
   /** A friend's badge led here, so the tour starts once the city is ready. */
   const asked = useRef(touring);
   useEffect(() => { if (!asked.current || load.state !== "ready" || !tour.stops) return; asked.current = false; const next = nextOf(progress.read(), tour.id, tour.stops); if (next) lead(next); }, [load.state, tour, lead]);
@@ -184,11 +189,14 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     onPick: (p) => {
       // Buildings between two cities belong to neither, so they have no page.
       if (layer.current?.node !== node || (p && areaNow.current?.link)) return;
+      // Landing opens the page that has been there since takeoff, so it stays where someone scrolled it.
+      const same = Boolean(p) && p!.type !== "business" && p!.id === had.current;
       setPicked(p);
+      if (p) setBoarding(false);
       // Clicking empty ground changes the page only if it closes a building.
-      if (p || had.current) changed.current(idNow.current, { building: p && p.type !== "business" ? p.id : undefined });
-      had.current = Boolean(p);
-      if (p) reveal();
+      if (p || had.current !== null) changed.current(idNow.current, { building: p && p.type !== "business" ? p.id : undefined });
+      had.current = p ? (p.type === "business" ? "" : p.id) : null;
+      if (p) reveal(same);
     },
   }), [reveal, enter]);
   const dress = useCallback((c: CityView) => { c.weather(skyNow.current); c.time(timeNow.current); pinNow.current(c, null); }, []);
@@ -218,7 +226,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     layer.current = shown;
     city.current = shown.view;
     setTour({ id: shown.view.place.id, stops: shown.view.place.landmarks }); setAim(null);
-    setPicked(null); had.current = false;
+    setPicked(null); had.current = null;
     setArea(to);
     if (to.link || to.id === idNow.current) return;
     passed.current = to.id;
@@ -246,7 +254,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   const show = useCallback((to?: Page) => { city.current?.select(null); side.current?.scrollTo(0, 0); onGo(id, { page: to }); }, [id, onGo]);
   const go = useCallback((p: Listed) => {
     if (p.id === id) return show();
-    setPicked(null); had.current = false;
+    setPicked(null); had.current = null;
     onGo(p.id);
   }, [id, onGo, show]);
   // The visitor asked for the closest city. It becomes their default once it is on screen.
@@ -279,7 +287,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
         </>} />
       )}
       <div className="relative flex min-h-0 flex-1 flex-row rtl:flex-row-reverse" style={{ "--side": `${width}px`, "--panel": HEIGHTS[height], "--map": full ? "0px" : HEIGHTS[height === "tall" ? "open" : height] } as React.CSSProperties}>
-        <div hidden={!sided} className={`z-10 flex-col bg-page max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:h-(--panel) max-lg:border-t max-lg:border-line max-lg:transition-[height] max-lg:duration-250 motion-reduce:transition-none lg:w-(--side) lg:flex-none lg:border-r lg:border-line ${!sided ? "" : open || reading ? "flex" : "flex lg:hidden"}`}>
+        <div hidden={!sided} inert={boarding && walk === "walk" && !reading} className={`z-10 flex-col bg-page max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:h-(--panel) max-lg:border-t max-lg:border-line max-lg:transition-[height] max-lg:duration-250 motion-reduce:transition-none lg:w-(--side) lg:flex-none lg:border-r lg:border-line ${!sided ? "" : open || reading ? "flex" : "flex lg:hidden"}`}>
         <Handle title={panel === "home" ? t("tagline") : panel === "picked" ? (picked?.type === "business" ? picked.business.name : picked?.type === "sight" ? picked.sight.name : picked?.edit?.name ?? picked?.facts.name ?? t("unnamed")) : panel === "add" ? t("contribute") : t("use")} height={height} onHeight={settle} />
         <main ref={side} className={`min-h-0 flex-1 overflow-y-auto ${height === "closed" ? "max-lg:invisible" : ""} px-4 pt-1 pb-4 [scrollbar-width:thin] sm:px-5 sm:pb-5 lg:pt-5`}>
           <div className="@container mx-auto grid max-w-xl gap-4 max-sm:gap-3">

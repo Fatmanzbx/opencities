@@ -2,7 +2,16 @@
 
 For maintainers and their AI agents. This is the order that worked, so a review takes one pass. The rules themselves are in "The rules for every new place" in [AGENTS.md](../AGENTS.md), and this page never repeats their limits.
 
-Main moves quickly, so a pull request often follows older rules than today's. If the work is good, bring it up to date yourself and tell the contributor what you changed. Don't send it back for something you can fix in a few minutes.
+Every pull request is merged under the newest rules. Main moves quickly, so if the work is good, bring it up to date yourself and tell the contributor what you changed. Don't send it back for something you can fix in a few minutes.
+
+## Start with one command
+
+`npm run review -- 31` does steps 1 and 2 below: it makes a worktree in `../opencities-pr-31`, merges the newest main, runs every check, measures the speed, takes a picture of each landmark, and writes one report in `.cache/review/31/`. It never pushes, merges or comments.
+
+- **Data lane:** the pull request changes only places and documents. Read the report, compare the heights with their sources, take the tour, and merge.
+- **Code lane:** it changes something that can run. The command stops before running anything and lists the files. Read them, then run it again with the `--read` it prints. If the code would be useful without the place, suggest a pull request of its own next time.
+
+**Simple shapes are fine.** Don't model a landmark yourself or hold a merge because one is still a plain block. Fix a shape only when the map shows something wrong, such as a tower floating in the air. Suggest the rest as the contributor's next pull request.
 
 ## Checklist
 
@@ -30,7 +39,7 @@ Copy this into your notes for each review.
 **4. Check the shapes and heights**
 
 - [ ] No facts are filled in ahead of time. Years, architects, styles and stories come from Exa, as "What a building's page says" in [AGENTS.md](../AGENTS.md) explains. Remove them from the pull request, and say why. A fact that corrects a mistake Exa made can stay
-- [ ] Search with Exa, and prefer the best source over Wikipedia. See "Sources" below
+- [ ] Search with Exa. Wikipedia and Wikidata are no source, and `npm run check` refuses them in new work. See "Sources" below
 - [ ] Open each source and find the number on the page
 - [ ] A height says what it includes: the roof, the spire or the antenna
 - [ ] Recent towers are finished
@@ -53,7 +62,9 @@ Copy this into your notes for each review.
 
 **7. Give it a tune**
 
-Music is optional for contributors, so never ask for it or hold a merge for it. Until a place has its own tune, it plays the shared tracks. **Put the tune live as part of the review, without asking William first.** Then tell him the style and send him the file, so he can ask for another.
+Do this after the merge, for several places at once if more are waiting.
+
+Music is optional for contributors, so never ask for it or hold a merge for it. Until a place has its own tune, it plays the shared tracks. **Put the tune live without asking William first.** Then tell him the style and send him the file, so he can ask for another.
 
 - [ ] If the contributor suggested one, check it against "Suggest a tune" in [AGENTS.md](../AGENTS.md), above all the rights, and listen to all of it
 - [ ] If there is none, or it doesn't fit, make one with Higgsfield, about 120 seconds long. Choose a style the place is known for, with a tempo, meter and instruments that no other place has
@@ -65,7 +76,7 @@ Music is optional for contributors, so never ask for it or hold a merge for it. 
 
 ## Sources
 
-Use Exa to find a better page than Wikipedia or Wikidata. Both are fine for finding out what to look for, and as a last resort when nothing else has the fact. The same goes for copies of Wikipedia. `npm run languages` still reads names from Wikidata, so check a landmark's local name with Exa. Look in this order:
+Use Exa to find a better page than Wikipedia or Wikidata. Both are fine for finding out what to look for, but never cite them. If nothing else has the number, leave it out. The same goes for copies of Wikipedia. `npm run languages` still reads names from Wikidata, so check a landmark's local name with Exa. Look in this order:
 
 1. The building's own site, its owner, developer or architect
 2. The city, or the country's heritage register, such as zabytek.pl in Poland
@@ -73,6 +84,10 @@ Use Exa to find a better page than Wikipedia or Wikidata. Both are fine for find
 4. Engineers, builders and the trade press
 
 In Warsaw this replaced every Wikipedia link on 12 buildings, and showed that one tower was finished in 2025, not 2026.
+
+## Changing a rule
+
+A new rule counts for every open pull request at once. So add its check to `npm run check` in the same commit, with a message that says how to fix it, and bring the places already on the map up to date with a command, not by hand.
 
 ## What slowed us down
 

@@ -833,7 +833,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     else nextFocus.set(goal.x, look.y, goal.z);
     const { ranked, warm } = demandFor(demand, camera, look, nextFocus, city.far.value * 1.25);
     if (!person && !landing && !ride) { buildingStream.update(ranked, warm); return; }
-    const who = ride ?? (person && { x: person.at.x, z: person.at.z, facing: person.facing() });
+    const who = ride ?? (person && { x: person.at.x, z: person.at.z, facing: person.facing(), speed: person.speed() });
     const near = streetDemand(demand, who, landing);
     const always = new Set(near.map((s) => s.key));
     buildingStream.update([...near, ...ranked.filter((s) => !always.has(s.key))], warm);

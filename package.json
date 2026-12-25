@@ -17,6 +17,8 @@
     "elevation": "node packages/opencities/bin/opencities.mjs elevation",
     "neighbors": "node site/scripts/check-neighbors.mjs",
     "tiles": "node site/scripts/tiles.mjs",
+    "ready": "node site/scripts/ready.mjs",
+    "review": "node site/scripts/review.mjs",
     "check": "node packages/opencities/bin/opencities.mjs check",
     "speed": "node site/scripts/speed.mjs",
     "dev": "npm run dev -w site",

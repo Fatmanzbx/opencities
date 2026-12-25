@@ -13,7 +13,7 @@ import { roofsNear } from "./roofs.ts";
 import { driveOf } from "./drive.ts";
 import { ceilingOf, diveOf, FALL, hoverOf, launch } from "./jump.ts";
 import { postsOf } from "./posts.ts";
-import { FLYING, heldFor, ON_FOOT, rushOf } from "./rush.ts";
+import { FLYING, heldFor, ON_FOOT, rushOf, gearOf } from "./rush.ts";
 import { roadsOf } from "./roads.ts";
 import { type ShopFile, shopsOf } from "./shops.ts";
 import { thingsOf } from "./things.ts";
@@ -55,6 +55,8 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
   let pace = 0;
   /** How long someone has been going forward, which builds up speed. */
   let onward = 0;
+  /** How fast they really get ahead, in meters per second, so the map can load far enough in front of them. */
+  let swift = 0;
   let pack = false, carry = false, driving = false, car: Ride | null = null, ride: RideName | null = null, coat: PaintName = "red", now: Way = "walk", asked = 0, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
   const drive = driveOf(world), say = () => tell({ driving, hovering: pack, high, diving });
   const closed = () => gone || cancelled();
@@ -217,6 +219,8 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     async soar(to: { x: number; z: number; high: number; facing: number }) { if (!await go(to.x, to.z, true)) return false; aloft(to.high, to.facing); return true; },
     /** Where the person looks: 0 is north, and it grows toward the west. */
     facing: () => yaw,
+    /** How fast they really move over the ground, in meters per second. */
+    speed: () => swift,
     /** A thumb stick, from -1 to 1 each way. */
     push(x: number, y: number) { sideways = x; forward = y; },
     /** Again and again without landing, on the way up, falling or hovering. */
@@ -290,7 +294,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     look(dx: number, dy: number) { alone = HAND; yaw -= dx * 0.005; pitch = Math.max(-0.5, Math.min(1.2, pitch + dy * 0.004)); },
     /** Moves the person one step, and puts the camera behind them. */
     step(dt: number, camera: THREE.PerspectiveCamera) {
-      const safe = ready(), before = at.y;
+      const safe = ready(), before = at.y, { x: wasX, z: wasZ } = at;
       if (safe) refresh(at.x, at.z);
       // Only traffic that could be reached in this step.
       things.drive(city.cars.filter((c) => Math.abs(c.x - at.x) < 14 && Math.abs(c.z - at.z) < 14));
@@ -307,7 +311,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
       } else if (safe && dt > 0) {
         // A ride that a wall has stopped builds up its speed again.
         onward = heldFor(driving && !hovering && drive.along(turn) < 5 ? Math.min(onward, 0.5) : onward, ahead > 0.5, dt);
-        const rush = rushOf(onward), run = fast * (1 + (ON_FOOT - 1) * rush);
+        const rush = rushOf(onward), gear = gearOf(onward), run = fast * (1 + (ON_FOOT - 1) * rush) * gear;
         if (going) {
           const way = Math.atan2(-Math.sin(yaw) * ahead + Math.cos(yaw) * side, -Math.cos(yaw) * ahead - Math.sin(yaw) * side), off = Math.atan2(Math.sin(way - turn), Math.cos(way - turn));
           turn += off * Math.min(1, dt * 12);
@@ -317,13 +321,13 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
           at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
         }
         const boost = driving && !hovering && !diving && held.has("fast") && ahead > 0;
-        if (driving && !hovering) turn = drive.step(at, turn, dt, { gas: Math.max(-1, Math.min(1, ahead)), steer: Math.max(-1, Math.min(1, side)), boost, air, rush });
+        if (driving && !hovering) turn = drive.step(at, turn, dt, { gas: Math.max(-1, Math.min(1, ahead)), steer: Math.max(-1, Math.min(1, side)), boost, air, rush, gear });
         if (hovering && !soaring) pace = driving ? drive.along(turn) : Math.hypot(ahead, side) > 0.15 ? run : 0;
         soaring = hovering;
         if (hovering) {
           // Left and right turn, forward flies, and with neither it stays where it is.
           const { ahead: to, sink } = hoverOf(Math.max(-1, Math.min(1, ahead)));
-          pace += (to * (1 + (FLYING - 1) * rush) - pace) * Math.min(1, dt * 2.5);
+          pace += (to * (1 + (FLYING - 1) * rush) * gearOf(onward, true) - pace) * Math.min(1, dt * 2.5);
           yaw -= side * 1.1 * dt;
           const off = yaw + Math.PI - turn, n = Math.max(1, Math.ceil((Math.abs(pace) * dt) / 0.25));
           turn += Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, dt * 6);
@@ -368,6 +372,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
         if (driving) poseCar(0, drive.floor(at, turn), hovering, false, drive.wheel);
         poseAvatar(0);
       }
+      if (dt > 0) swift += (Math.min(1000, Math.hypot(at.x - wasX, at.z - wasZ) / dt) - swift) * Math.min(1, dt * 4);
       streets.follow(at.x, at.z);
       posts.follow(at.x, at.z, dt);
       shops?.follow(renderer, at.x, at.z, street ? contact : undefined);
