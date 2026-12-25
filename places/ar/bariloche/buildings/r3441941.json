@@ -1,0 +1,118 @@
+{
+  "id": "r3441941",
+  "name": "Centro Cívico, police station",
+  "by": "psytechvr",
+  "facts": {},
+  "shapeSources": [
+    "https://www.openstreetmap.org/relation/3441941",
+    "https://commons.wikimedia.org/wiki/File:Bariloche_Centro_Civico.jpg",
+    "https://commons.wikimedia.org/wiki/File:Centro_C%C3%ADvico_y_Puerto_San_Carlos_en_Bariloche.jpg"
+  ],
+  "notes": "Built around a courtyard. Heights and the split into wings are estimated from two photos, inside the map's outline. No published height was found. Drawn as simple pieces on purpose.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -41.1334812,
+          -71.3111119
+        ],
+        [
+          -41.1334923,
+          -71.3109984
+        ],
+        [
+          -41.1332313,
+          -71.3109533
+        ],
+        [
+          -41.1332202,
+          -71.3110669
+        ]
+      ],
+      "top": 10,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 4.5
+    },
+    {
+      "outline": [
+        [
+          -41.1333026,
+          -71.3109656
+        ],
+        [
+          -41.1333153,
+          -71.3108355
+        ],
+        [
+          -41.1332449,
+          -71.3108234
+        ],
+        [
+          -41.1332322,
+          -71.3109535
+        ]
+      ],
+      "top": 10,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 4
+    },
+    {
+      "outline": [
+        [
+          -41.1334923,
+          -71.3109984
+        ],
+        [
+          -41.133505,
+          -71.3108682
+        ],
+        [
+          -41.1334249,
+          -71.3108544
+        ],
+        [
+          -41.1334121,
+          -71.3109845
+        ]
+      ],
+      "top": 10,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 4
+    },
+    {
+      "outline": [
+        [
+          -41.1335077,
+          -71.3108687
+        ],
+        [
+          -41.1335214,
+          -71.3107291
+        ],
+        [
+          -41.1332613,
+          -71.3106843
+        ],
+        [
+          -41.1332476,
+          -71.3108239
+        ]
+      ],
+      "top": 10.5,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 5
+    }
+  ]
+}
