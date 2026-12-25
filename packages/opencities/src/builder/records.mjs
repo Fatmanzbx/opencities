@@ -4,6 +4,7 @@ import { addFrance } from "./france.mjs";
 import { boxOf, inside, METERS, middle } from "./geo.mjs";
 import { GEDTM, townGround } from "./gedtm.mjs";
 import { COUNTRY, MILFORD, milfordGround, milfordRoofs, SCAN } from "./newzealand.mjs";
+import { DBGT, lazioGround, lazioTrees, lazioVolumes, newer, roofOver, tiers, tooTall } from "./lazio.mjs";
 import { getJson } from "./net.mjs";
 import { overturePieces } from "./overture.mjs";
 import { plateau, plateauGround } from "./plateau.mjs";
@@ -100,6 +101,12 @@ export const CITIES = [
     box: [52.09, 20.85, 52.37, 21.28], bare: 40, outlines: (box, say) => polandBlocks(["1465"], box, say), doubt: doubtful, middle: true,
     source: { name: "Główny Urząd Geodezji i Kartografii (GUGiK), 3D building models LoD1 2024, edited by OpenCities", license: "Free for any use, with the source named", url: "https://www.geoportal.gov.pl/pl/dane/inne-dane/modele-3d-budynkow/", used: "Heights of buildings that the map has no height for, from a 2023 laser scan" },
   },
+  // Rome inside its ring road. The heights stop at the gutter, so `roof` puts a typical one on top, and the panel never shows the total.
+  {
+    box: [41.81, 12.36, 41.99, 12.65], outlines: (box, say) => lazioVolumes([374], box, say), sections: tiers, doubt: newer, wrong: tooTall, roof: roofOver, ground: (box, say) => lazioGround([374], box, say),
+    source: { ...DBGT, used: "Ground heights, heights of buildings that the map has no height for, up to the gutter, and the tiers of tall ones" },
+    trees: { source: { ...DBGT, used: "Positions of trees. Their heights are typical, not recorded" }, read: (box) => lazioTrees([374], box) },
+  },
   // Tel Aviv, Kfar Saba and the cities between them. The world's heights put a false hill of 112 m under the Azrieli Center, on a coast that is nearly flat.
   { box: [31.98, 34.7, 32.26, 35.0], bare: 40 },
   // Honolulu climbs from the beach into the Koʻolau Range, which goes on past the map's edge. The map lacks most houses in neighborhoods such as Kaimukī.
@@ -166,7 +173,7 @@ export function towers(tags, line, m) {
 }
 
 /** Adds the city's height to buildings without one. Returns the city's credit line, or null if nothing was added. */
-export async function addRecords(buildings, center, box, country, say) {
+export async function addRecords(buildings, center, box, country, say, drawn = []) {
   if (country === "fr") return addFrance(buildings, center, box);
   const city = cityAt(center);
   if (!city) return null;
@@ -176,11 +183,13 @@ export async function addRecords(buildings, center, box, country, say) {
     const pieces = await city.outlines(box, say), heightAt = heightsFrom(pieces.filter((q) => q.m)), differ = [];
     let added = 0;
     for (const b of buildings) {
-      const line = lineOf(b), m = line.length > 3 ? heightAt(line) : null, said = parseFloat(b.tags?.height);
+      const line = lineOf(b), m = line.length > 3 ? heightAt(line) : null; let said = parseFloat(b.tags?.height);
       if (!m || towers(b.tags, line, m)) continue;
-      if (!(said > 0)) { if (city.doubt?.(b.tags, m)) continue; b.tags.height = m.toFixed(1); if (city.middle) b.middle = true; added++; } else if (Math.abs(said - m) > Math.max(15, m * 0.3)) differ.push([Math.abs(said - m), `${b.type[0]}${b.id} ${b.tags["name:en"] ?? b.tags.name ?? ""} (map ${said} m, city ${m} m)`]);
+      // A height that can't be right makes way for the city's, or for the floors where those are the better guide.
+      if (said > 0 && city.wrong?.(b.tags, said, m)) { delete b.tags.height; said = NaN; }
+      if (!(said > 0)) { if (city.doubt?.(b.tags, m)) continue; if (city.roof) { b.official = city.roof(b.tags, line, m); added++; continue; } b.tags.height = m.toFixed(1); if (city.middle) b.middle = true; added++; } else if (Math.abs(said - m) > Math.max(15, m * 0.3)) differ.push([Math.abs(said - m), `${b.type[0]}${b.id} ${b.tags["name:en"] ?? b.tags.name ?? ""} (map ${said} m, city ${m} m)`]);
     }
-    const extra = { sections: city.sections?.(pieces) ?? [], houses: city.houses?.(pieces, buildings.map(lineOf).filter((l) => l.length > 3)) ?? [] };
+    const extra = { sections: city.sections?.(pieces, buildings, drawn) ?? [], houses: city.houses?.(pieces, buildings.map(lineOf).filter((l) => l.length > 3)) ?? [] };
     return added || extra.houses.length ? { added, source: city.source, ...extra, differ: differ.sort((a, b) => b[0] - a[0]).map(([, d]) => d) } : null;
   }
   if (!city.read) return null;

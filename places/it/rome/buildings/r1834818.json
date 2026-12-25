@@ -1,0 +1,19 @@
+{
+  "id": "r1834818",
+  "name": "Colosseum",
+  "by": "armandParser",
+  "facts": {
+    "height": {
+      "value": 48,
+      "source": "https://en.wikipedia.org/wiki/Colosseum",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/relation/1834818",
+    "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg",
+    "https://commons.wikimedia.org/wiki/File:Rome_(IT),_Kolosseum_--_2013_--_3400.jpg",
+    "https://commons.wikimedia.org/wiki/File:Colosseum_exterior,_inner_and_outer_wall_AvL.jpg"
+  ],
+  "notes": "The two rings follow the map's outline, and the surviving outer wall stands where the map shows it. The heights of the floors, the inner wall (36 m on the map), the seats and the buttresses at both ends, and all colors, are estimated from the photos. Every bay has the same width. The walls under the arena are only suggested."
+}
