@@ -63,6 +63,8 @@ async function begin(place, at, facing, { phone, car, block, ground, regionList 
   return { page, look, until, picture, end, gate };
 }
 const PHILADELPHIA = [39.954976, -75.1464078], EAST = 102.994616;
+// On foot the trip to the river border can take almost 40 seconds.
+const WALK_TO_CAMDEN = 60;
 const BRIDGE = /Bay Bridge/, trips = {
   async "fly from San Francisco to Oakland"() {
     const t = await begin("us/san-francisco", [37.7985, -122.3975], 82), { history } = await t.look();
@@ -102,7 +104,7 @@ const BRIDGE = /Bay Bridge/, trips = {
     const t = await begin("us/philadelphia", PHILADELPHIA, EAST, { ground: true, regionList: (route) => (++requests === 1 ? route.fulfill({ status: 503 }) : route.continue()) });
     const { page } = t, { history } = await t.look();
     await page.keyboard.down("KeyW");
-    const arrived = await t.until("arrived in Camden after retrying the list", (n) => /^Camden$/.test(n.said), 35);
+    const arrived = await t.until("arrived in Camden after retrying the list", (n) => /^Camden$/.test(n.said), WALK_TO_CAMDEN);
     await page.keyboard.up("KeyW");
     assert.equal(arrived.history, history, "crossing added a page to go back to");
     assert.equal(requests, 2, "the failed region list got one successful retry");
@@ -115,7 +117,7 @@ const BRIDGE = /Bay Bridge/, trips = {
     const t = await begin("us/philadelphia", PHILADELPHIA, EAST, { ground: true });
     const { page } = t;
     await page.keyboard.down("KeyW");
-    await t.until("arrived in Camden", (n) => n.path.endsWith("/us/camden") && /^Camden$/.test(n.said), 35);
+    await t.until("arrived in Camden", (n) => n.path.endsWith("/us/camden") && /^Camden$/.test(n.said), WALK_TO_CAMDEN);
     await page.keyboard.up("KeyW");
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Roam around Camden" }).click();
