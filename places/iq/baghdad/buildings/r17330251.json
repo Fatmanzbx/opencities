@@ -1,0 +1,13 @@
+{
+  "id": "r17330251",
+  "name": "Abbasid Palace",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 11.5,
+      "source": "https://www.sawt-alqalam.com/content.php?id=4778&print=",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "Late-12th-century public-domain Abbasid brick courtyard palace along the Tigris. Detailed 3D geometry with two-story pointed-arch arcades, vaulted muqarnas iwan, and circular courtyard fountain is provided as a Blender landmark model."
+}

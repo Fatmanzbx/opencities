@@ -1,0 +1,70 @@
+{
+  "id": "w951275232",
+  "name": "Baghdad International Fair Akad Hall",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 12,
+      "source": "https://www.openstreetmap.org/way/951275232",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/951275232",
+    "https://commons.wikimedia.org/wiki/File:Baghdad_International_Fair.jpg"
+  ],
+  "notes": "Exhibition pavilion inside Baghdad International Fairgrounds shaped with light architectural cladding and pitched/vaulted expo roof.",
+  "sections": [
+    {
+      "outline": [
+        [
+          33.311532,
+          44.360354
+        ],
+        [
+          33.311739,
+          44.36051
+        ],
+        [
+          33.311973,
+          44.36008
+        ],
+        [
+          33.311761,
+          44.359919
+        ]
+      ],
+      "top": 9.5,
+      "wall": "#d4d0c8",
+      "roofColor": "#c8c6c0",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          33.311541,
+          44.360348
+        ],
+        [
+          33.311739,
+          44.360498
+        ],
+        [
+          33.311964,
+          44.360085
+        ],
+        [
+          33.311761,
+          44.359931
+        ]
+      ],
+      "bottom": 9.5,
+      "top": 12,
+      "roof": "gable",
+      "roofHeight": 2.5,
+      "wall": "#8b3332",
+      "roofColor": "#dce0e4",
+      "windows": "none"
+    }
+  ]
+}
