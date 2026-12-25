@@ -1,0 +1,176 @@
+{
+  "id": "cz/prague",
+  "name": "Prague",
+  "region": null,
+  "country": "Czechia",
+  "names": {
+    "zh": {
+      "name": "布拉格",
+      "region": null
+    },
+    "es": {
+      "name": "Praga",
+      "region": null
+    },
+    "fr": {
+      "name": "Prague",
+      "region": null
+    },
+    "ja": {
+      "name": "プラハ",
+      "region": null
+    },
+    "de": {
+      "name": "Prag",
+      "region": null
+    },
+    "pt": {
+      "name": "Praga",
+      "region": null
+    },
+    "it": {
+      "name": "Praga",
+      "region": null
+    },
+    "ko": {
+      "name": "프라하",
+      "region": null
+    },
+    "hi": {
+      "name": "प्राग",
+      "region": null
+    },
+    "pl": {
+      "name": "Praga",
+      "region": null
+    },
+    "ru": {
+      "name": "Прага",
+      "region": null
+    },
+    "he": {
+      "name": "פראג",
+      "region": null
+    },
+    "fi": {
+      "name": "Praha",
+      "region": null
+    },
+    "ar": {
+      "name": "براغ",
+      "region": null
+    },
+    "id": {
+      "name": "Praha",
+      "region": null
+    },
+    "tr": {
+      "name": "Prag",
+      "region": null
+    },
+    "vi": {
+      "name": "Praha",
+      "region": null
+    },
+    "ne": {
+      "name": "प्राग",
+      "region": null
+    }
+  },
+  "kind": "city",
+  "center": [
+    50.0865,
+    14.416
+  ],
+  "reach": 6000,
+  "population": 1397880,
+  "populationSource": "https://www.openstreetmap.org/relation/435514",
+  "qualifies": "Prague has about 1,397,880 people.",
+  "osm": "relation/435514",
+  "wikidata": "Q1085",
+  "style": "prague",
+  "maintainers": [
+    "armandParser"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "most": 44200,
+  "counts": {
+    "mapped": 77322,
+    "drawn": 44200,
+    "recorded": 41684,
+    "floors": 1139,
+    "guessed": 1377,
+    "sections": 26221,
+    "bridges": 1185,
+    "trees": 100000,
+    "mappedTrees": 137088,
+    "canopy": 526044
+  },
+  "relief": 178,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      50.0868,
+      14.4098
+    ],
+    "facing": 300,
+    "distance": 620,
+    "rise": 0.22
+  },
+  "landmarks": [
+    {"id":"w1568419039","name":"St. Vitus Cathedral","names":{"zh":"圣维特主教座堂","es":"Catedral de San Vito","fr":"Cathédrale Saint-Guy de Prague","ja":"聖ヴィート大聖堂","de":"Veitsdom","pt":"Catedral de São Vito","it":"Cattedrale di San Vito","ko":"성 비투스 대성당","pl":"Katedra świętego Wita","ru":"Собор Святого Вита","he":"קתדרלת ויטוס הקדוש","fi":"Pyhän Vituksen katedraali","ar":"كاتدرائية القديس فيتوس","id":"Katedral Santo Vitus","tr":"Aziz Vitus Katedrali","vi":"Nhà thờ chính tòa Thánh Vitus"}},
+    {"id":"w119016167","name":"Charles Bridge","wikidata":"Q204871","names":{"zh":"查理大桥","es":"Puente Carlos","fr":"Pont Charles","ja":"カレル橋","de":"Karlsbrücke","pt":"Ponte Carlos","it":"Ponte Carlo","ko":"카를교","hi":"Charles bridge","pl":"Most Karola w Pradze","ru":"Карлов мост","he":"גשר קארל","fi":"Kaarlensilta","ar":"جسر كارل","id":"Jembatan Charles","tr":"Karl Köprüsü","vi":"Cầu Karl"}},
+    {"id":"w255771323","name":"Old Town Hall","names":{"zh":"布拉格老市政厅","es":"Ayuntamiento de la ciudad vieja de Praga","fr":"Ancien hôtel de ville de Prague","de":"Altstädter Rathaus","it":"Municipio della Città Vecchia di Praga","ko":"구 시청사","pl":"Ratusz staromiejski w Pradze","ru":"Староместская ратуша","he":"בית העירייה הישן","fi":"Prahan Vanhankaupungin raatihuone"}},
+    {"id":"r3366506","name":"National Museum","wikidata":"Q43755714","names":{"de":"Hauptgebäude des Prager Nationalmuseums"}},
+    {"id":"w457404360","name":"Žižkov Television Tower","wikidata":"Q1413217","names":{"zh":"茲科夫電視塔","es":"Torre de Televisión de Žižkov","fr":"Tour de télévision de Žižkov","ja":"ジシュコフ・テレビ塔","de":"Prager Fernsehturm","pt":"Torre de Televisão Žižkov","it":"Žižkov Television Tower","ko":"지슈코프 텔레비전 타워","pl":"Wieża telewizyjna Žižkov","ru":"Телевизионная башня","he":"מגדל הטלוויזיה ז'יז'קוב","fi":"Žižkovin TV-torni","ar":"شيشكوف برج","id":"Menara Televisi Žižkov","tr":"Žižkov Televizyon Kulesi"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Institut plánování a rozvoje hlavního města Prahy (IPR Praha), edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://geoportalpraha.cz/en/data-and-services/open-data",
+      "used": "Bare ground, heights, shapes and colors of roofs, and towers that the map has no sections for"
+    },
+    {
+      "name": "Institut plánování a rozvoje hlavního města Prahy (IPR Praha), edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://geoportalpraha.cz/en/data-and-services/open-data",
+      "used": "Positions of trees. Their heights are typical, not recorded"
+    },
+    {
+      "name": "Institut plánování a rozvoje hlavního města Prahy (IPR Praha), edited by OpenCities",
+      "license": "CC-BY-4.0",
+      "url": "https://geoportalpraha.cz/data-a-sluzby/7e6316e95cfe4f36ae06bbfb687bf34b",
+      "used": "Shape of St. Vitus Cathedral"
+    },
+    {
+      "name": "Institut plánování a rozvoje hlavního města Prahy (IPR Praha), edited by OpenCities",
+      "license": "CC-BY-4.0",
+      "url": "https://geoportalpraha.cz/data-a-sluzby/ae7594eb61f347a39b97315a02445e21",
+      "used": "Shape of Charles Bridge"
+    },
+    {
+      "name": "Institut plánování a rozvoje hlavního města Prahy (IPR Praha), orthophoto of June 8, 2024",
+      "license": "CC BY 4.0",
+      "url": "https://geoportalpraha.cz/en/data-and-services/open-data",
+      "used": "Aerial photos, and where trees stand in parks"
+    }
+  ]
+}

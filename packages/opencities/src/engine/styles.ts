@@ -37,6 +37,8 @@ export const STYLES: Record<string, Look> = {
   pittsburgh: { walls: ["#8a4f3f", "#a26a50", "#c2a882", "#b5aea2", "#7a5a4b", "#8f979b"], roofs: ["#8f8e8b", "#76777a", "#b1afa9"], ground: "#9d9a8e", road: "#646569", green: "#5b7545", tiles: ["#66676a", "#575a5e", "#7a655a", "#6d5148"], wild: "#54693f", glass: 0.35 },
   // White, cream and pastel plaster under red and brown clay tiles, in the hop country north of Munich.
   hallertau: { walls: ["#efeae0", "#e6dcc4", "#e9dfca", "#dccaa6", "#f0ede6", "#d9cbb8", "#d6d3c9"], roofs: ["#a5a29b", "#8b8985", "#bab6ae"], ground: "#959c78", road: "#636467", green: "#5f7d42", tiles: ["#a0523c", "#8a4836", "#b0634a", "#7a4a3c", "#6b5a52"], wild: "#6a7d4c", glass: 0.15 },
+  // Cream, ocher and pale pastel plaster with gray panel concrete farther out, under steep clay roofs. The roof colors were measured in the city's own photo.
+  prague: { walls: ["#e0d2b4", "#d8c193", "#e6dcc8", "#d3b99a", "#cfc8b8", "#dfc9b0"], roofs: ["#9b9a96", "#83858a", "#b5b2ab"], ground: "#a09a8f", road: "#67676a", green: "#5f7a46", tiles: ["#a65f45", "#94553f", "#b56b4e", "#7d4a3a"], glass: 0.35, photo: 0.45 },
   washington: { walls: ["#8e5344", "#a56c57", "#cdc3b1", "#b6aca0", "#a5a29c", "#7b8d98"], roofs: ["#bbb9b4", "#908e8b", "#d3d1cc"], ground: "#a5a198", road: "#66666a", green: "#637a48" },
   "san-francisco": { walls: ["#e4dccf", "#d6c6ad", "#c7cdcc", "#d3b7a1", "#b5a491", "#ece6dc"], roofs: ["#aaa59d", "#8d8984", "#cbc6be"], ground: "#a19d96", road: "#67676b", green: "#647b4c" },
   // Gray-blue glass, pale concrete and old red brick, under dark firs.

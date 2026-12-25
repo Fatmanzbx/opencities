@@ -10,6 +10,7 @@ import { getJson } from "./net.mjs";
 import { overturePieces } from "./overture.mjs";
 import { plateau, plateauGround } from "./plateau.mjs";
 import { doubtful, polandBlocks } from "./poland.mjs";
+import { IPR, PRAGUE, pragueGround, pragueRoofs, pragueTrees } from "./prague.mjs";
 import { rioGround, rioPieces, setbacks, unmapped } from "./rio.mjs";
 
 /** Each entry covers a box of [south, west, north, east], and gives heights in meters by the city's own building number, which the map records in `tag`. */
@@ -107,6 +108,12 @@ export const CITIES = [
     box: [48.62, 11.5, 48.75, 11.73], outlines: bavariaHouses, sections: addRoofs,
     source: { name: "Bayerische Vermessungsverwaltung, www.geodaten.bayern.de, 3D building models LoD2, edited by OpenCities", license: "CC BY 4.0", url: "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=lod2", used: "Heights of buildings that the map has no height for, and the shapes of roofs, with typical colors" },
   },
+  // Prague. Every roof's gutter, ridge and color are measured, so roofs are drawn as they stand.
+  {
+    box: PRAGUE, ground: pragueGround, whole: true, roofs: pragueRoofs,
+    source: { ...IPR, used: "Bare ground, heights, shapes and colors of roofs, and towers that the map has no sections for" },
+    trees: { source: { ...IPR, used: "Positions of trees. Their heights are typical, not recorded" }, read: pragueTrees },
+  },
   // Rome inside its ring road. The heights stop at the gutter, so `roof` puts a typical one on top, and the panel never shows the total.
   {
     box: [41.81, 12.36, 41.99, 12.65], outlines: (box, say) => lazioVolumes([374], box, say), sections: tiers, doubt: newer, wrong: tooTall, roof: roofOver, ground: (box, say) => lazioGround([374], box, say),
@@ -184,7 +191,7 @@ export async function addRecords(buildings, center, box, country, say, drawn = [
   const city = cityAt(center);
   if (!city) return null;
   // Heights measured inside each outline on the map.
-  if (city.roofs) return { added: await city.roofs(buildings, box), source: city.source };
+  if (city.roofs) { const got = await city.roofs(buildings, box, { center, drawn, say }); return { ...(typeof got === "number" ? { added: got } : got), source: city.source }; }
   if (city.outlines) {
     const pieces = await city.outlines(box, say), heightAt = heightsFrom(pieces.filter((q) => q.m)), differ = [];
     let added = 0;
