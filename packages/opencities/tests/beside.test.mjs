@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { drawerOf, ownerOf } from "../src/engine/beside.ts";
+import { closest, drawerOf, ownerOf } from "../src/engine/beside.ts";
 
 const west = { id: "west", center: [0, 0], reach: 3000, border: [[[-1, -1], [1, -1], [1, 0.02], [-1, 0.02]]] };
 const east = { id: "east", center: [0, 0.04], reach: 3000, border: [[[-1, 0.02], [1, 0.02], [1, 1], [-1, 1]]] };
@@ -32,4 +32,34 @@ test("a joining road draws its preferred stretch inside a city's border, and the
     assert.equal(drawn(0.03), "link");
     assert.equal(drawn(0.06), "east", "past the end of the link's map");
   }
+});
+
+test("the closest neighbors in view are drawn, however many a place has", () => {
+  const none = Array(6).fill(false);
+  assert.deepEqual(closest([900, 100, null, 500, 300, 700], none), { wanted: [1, 4, 3], leave: [] });
+  assert.deepEqual(closest(Array(6).fill(null), none), { wanted: [], leave: [] });
+});
+
+test("a neighbor stays until a closer one needs its place", () => {
+  // Nothing new is in view, so nothing leaves.
+  assert.deepEqual(closest([null, null, null, null], [true, true, true, false]).leave, []);
+  // There is room for one more.
+  assert.deepEqual(closest([null, null, null, 200], [true, true, false, false]), { wanted: [3], leave: [] });
+  // The one that is out of view goes first, and then the farthest.
+  assert.deepEqual(closest([600, null, 100, 200], [true, true, true, false]), { wanted: [2, 0, 3], leave: [1] });
+  assert.deepEqual(closest([1500, 50, 100, 200], [true, true, true, false]), { wanted: [1, 2, 3], leave: [0] });
+});
+
+test("two neighbors at almost the same distance don't take turns", () => {
+  assert.deepEqual(closest([500, 100, 100, 400], [true, true, true, false]), { wanted: [1, 2, 0], leave: [] });
+});
+
+test("the check says when more maps are close to a spot than are drawn", async () => {
+  const { crowd, DRAWN } = await import("../../../site/scripts/check-neighbors.mjs"), { MOST } = await import("../src/engine/beside.ts");
+  assert.equal(DRAWN, MOST);
+  const home = { center: [0, 0], reach: 3000 }, by = (id, x, y) => ({ id, center: [y / 111320, x / 111320], reach: 3000 });
+  assert.deepEqual(crowd(home, [by("east", 5000, 0)]).near, ["east"]);
+  // Far apart on two sides of a wide map, they are never close to the same spot.
+  assert.equal(crowd({ center: [0, 0], reach: 9000 }, [by("east", 11000, 0), by("west", -11000, 0)]).near.length, 1);
+  assert.equal(crowd(home, [by("n", 0, 5000), by("e", 5000, 0), by("ne", 5000, 5000), by("s", 0, -5000), by("w", -5000, 0)]).near.length, 5);
 });

@@ -68,6 +68,20 @@ export function compare(a, b) {
   return { ground: middle(ground), bridges: bridges.length >= 10 ? middle(bridges) : null, roads: both >= 20 ? roads / both : null };
 }
 
+/** The viewer draws the three closest neighbors at once (`MOST` in engine/beside.ts), from up to about this far away in an ordinary view. */
+export const DRAWN = 3, SEEN = 3000;
+/** The most neighbors that can be close to one spot of a map, and where. More than `DRAWN` means the farthest may be left out there. */
+export function crowd({ center: [lat, lon], reach }, others) {
+  const w = wide(lat), boxes = others.map(({ id, center, reach: r }) => ({ id, x: (center[1] - lon) * w, y: (center[0] - lat) * METERS, r }));
+  let most = { near: [], at: [lat, lon] };
+  for (let i = 0; i <= SPOTS; i++) for (let j = 0; j <= SPOTS; j++) {
+    const x = (i / SPOTS - 0.5) * 2 * reach, y = (j / SPOTS - 0.5) * 2 * reach;
+    const near = boxes.map((b) => ({ id: b.id, away: Math.max(0, Math.hypot(Math.max(0, Math.abs(x - b.x) - b.r), Math.max(0, Math.abs(y - b.y) - b.r))) })).filter((b) => b.away < SEEN);
+    if (near.length > most.near.length) most = { near: near.sort((a, b) => a.away - b.away).map((b) => b.id), at: [lat + y / METERS, lon + x / w] };
+  }
+  return most;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../.."), only = process.argv[2]?.replace(/^places\/|\/$/g, ""), json = (f) => JSON.parse(readFileSync(f, "utf8"));
   const dirs = (p) => readdirSync(p, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
@@ -87,6 +101,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const known = bad.length === 1 && bridges > LIMITS.bridges && bridges <= KNOWN[name]?.bridges ? KNOWN[name].why : null;
     console.log(`${bad.length ? (known ? "!" : "✗") : "✓"} ${name}: ground ${ground?.toFixed(1) ?? "-"} m apart, bridges ${bridges?.toFixed(1) ?? "none shared"}${bridges === null ? "" : " m apart"}, wide roads ${roads === null ? "none shared" : `${Math.round(roads * 100)}% on both`}${bad.length ? `. ${known ? `Known: ${known}` : bad.join(", ")}` : ""}`);
     if (bad.length && !known) process.exitCode = 1;
+  }
+  for (const m of maps) {
+    if (only && m.id !== only) continue;
+    const { near, at } = crowd(m.place, maps.filter((o) => o !== m && touch(m, o)).map((o) => ({ id: o.id, center: o.place.center, reach: o.place.reach })));
+    if (near.length > DRAWN) console.log(`! ${m.id}: ${near.length} neighbors are close to ${at.map((n) => n.toFixed(4)).join(", ")}, and the map draws ${DRAWN} at once. ${near.slice(DRAWN).join(" and ")} may be left out there until someone comes closer.`);
   }
   console.log(pairs ? `${pairs} pairs of neighbors.` : "No neighbors overlap here.");
 }
