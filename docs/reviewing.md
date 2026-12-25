@@ -85,7 +85,7 @@ Don't repeat what the command already did:
 | Speed | The one run in the report. If it is over a limit, run it again when the computer is less busy, three runs at most, and without London |
 | Checks before the push | Skip them if they passed on a `main` from the last hour and the newest `main` merges without conflicts. GitHub runs them again on `main` |
 | Names of private people | Act on one you notice. Don't search the files for them. The command finds phone numbers and email addresses |
-| Tunes | Skip them for now, because the Higgsfield credits ran out. See step 7 |
+| Tunes | No new ones before January 17, 2027. See step 7 |
 
 Never skip these: reading code before it runs, the automatic checks, and one look at the pictures.
 
@@ -133,7 +133,7 @@ A few minutes at most. The report lists them all.
 
 **7. Give it a tune**
 
-**Skip this step for now.** The Higgsfield credits ran out on December 25, 2026, so don't make new tunes. A place without one plays the shared tracks. Only a tune that a contributor made can still go in. When there are credits again and William says so, remove this note and make tunes for the places that `THEMES` in `site/src/lib/music.ts` doesn't list.
+**No new music before January 17, 2027.** The Higgsfield credits ran out on December 25, 2026, and should renew around that day. Skip this step until then. A place without one plays the shared tracks. Only a tune that a contributor made can still go in. From January 17, check that the credits are back, then remove this note and make tunes for the places that `THEMES` in `site/src/lib/music.ts` doesn't list.
 
 Do this after the merge, for several places at once if more are waiting.
 
