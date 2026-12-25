@@ -6,6 +6,9 @@ const open = [{ key: "Access-Control-Allow-Origin", value: "*" }];
 
 const CREDITS = ["./public/places/index.json", "./public/places/credits.json", "./public/places/works.json"];
 
+/** GitHub usernames that changed, from the old one to the new one. */
+const RENAMED = { Fatmanzbx: "zhou-boxuan" };
+
 const config: NextConfig = {
   devIndicators: false,
   // Contributors' GitHub pictures come through this site, so visitors never contact GitHub.
@@ -34,6 +37,8 @@ const config: NextConfig = {
       ...["/opencities.js", "/viewer/:file", "/drive/:file"].map((source) => ({ source, headers: [...open, { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] })),
     ];
   },
+  // Contributors who changed their GitHub username, so links they already shared still work.
+  redirects: async () => Object.entries(RENAMED).flatMap(([was, now]) => [["/contributors/", "/:rest*"], ["/certificates/", ".jpg"], ["/certificates/", "/:rest*"]].map(([page, rest]) => ({ source: `${page}${was}${rest}`, destination: `${page}${now}${rest}`, permanent: true }))),
   // The music and avatars are kept outside the repository, because their licenses don't let others reuse them.
   rewrites: async () => ["/music/:path*", "/avatars/:path*"].map((source) => ({ source, destination: `https://3aab9avraqevzutu.public.blob.vercel-storage.com${source}` })),
   turbopack: { root: join(import.meta.dirname, ".."), rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
