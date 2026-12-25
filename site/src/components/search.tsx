@@ -33,7 +33,7 @@ export function Search({ places, place, buildings, sights, onPlace, onBuilding, 
   const show = open && rows.length > 0;
 
   return (
-    <div className={`relative ${className}`} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+    <div className={`ph-no-capture relative ${className}`} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
       <svg className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
       <input
         ref={input} type="text" role="combobox" aria-expanded={show} aria-controls={list} aria-activedescendant={show ? `${list}-${at}` : undefined} aria-label={t("search.all")} autoComplete="off" spellCheck={false}

@@ -73,7 +73,7 @@ export function Explore({ places, current, onPick, onNear, onAdd, onClose }: { p
 export const Missing = ({ name, onAdd }: { name: string; onAdd: (name: string) => void }) => {
   const { t } = useText(), title = name.replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase());
   return (
-  <button onClick={() => onAdd(title)} className="mb-3 flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-[#0b5cad] px-5 py-2.5 text-left font-semibold text-white hover:brightness-110">
+  <button onClick={() => onAdd(title)} className="ph-no-capture mb-3 flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-[#0b5cad] px-5 py-2.5 text-left font-semibold text-white hover:brightness-110">
     <span className="min-w-0 truncate text-lg first-letter:uppercase">{t("search.add", { name: title })}</span>
     <span className="shrink-0">{t("search.build")}</span>
   </button>

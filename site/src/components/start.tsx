@@ -2,6 +2,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect } from "react";
 import type { Listed } from "@/lib/brand";
+import { track } from "@/lib/analytics";
 import { addressIn, PAGES, readAddress } from "@/lib/language";
 import { Home, type To } from "./home";
 import { useNear } from "./near";
@@ -21,5 +22,7 @@ export function Start({ places }: { places: Listed[] }) {
   }, [places, id, page, language, plain]);
   // "/" is a different city for others, so the address says which one this is and can be shared.
   useEffect(() => { if (path === "" && !plain) history.replaceState(null, "", addressIn(language, `/${first}`)); }, [path, plain, first, language]);
-  return <Home places={places} id={id} page={page} building={building && /^[nwr]\d+$/.test(building) ? building : undefined} onGo={go} />;
+  const opened = building && /^[nwr]\d+$/.test(building) ? building : undefined;
+  useEffect(() => { if (opened) track("building opened", { place: id, building: opened }); }, [id, opened]);
+  return <Home places={places} id={id} page={page} building={opened} onGo={go} />;
 }

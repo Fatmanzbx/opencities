@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { type CityView, mountCity, type Options, type Picked, type Region, type Shown, type Time } from "opencities/engine";
 import { Music } from "./music";
 import { NearButton, type OnNear, remember } from "./near";
+import { track } from "@/lib/analytics";
 import { type Listed } from "@/lib/brand";
 import { Divider, WIDTH } from "./divider";
 import { Footer, Header } from "./header";
@@ -48,7 +49,7 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   const reading = walk === "walk" && panel === "picked", sided = !full || reading;
   const place = places.find((p) => p.id === id)!;
   said.current = t("map.label", { place: place.name });
-  const stroll = (to: "walk" | null) => { if (to) { wasFull.current = full; setFull(true); } else if (walk === "walk") setFull(wasFull.current); setWalk(to); };
+  const stroll = (to: "walk" | null) => { if (to) { track("roam started", { place: id }); wasFull.current = full; setFull(true); } else if (walk === "walk") setFull(wasFull.current); setWalk(to); };
   const strollNow = useRef(stroll);
   strollNow.current = stroll;
   /** The map on the screen. Roaming into the next city changes it without opening anything again. */
