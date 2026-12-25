@@ -68,7 +68,7 @@ Don't repeat what the command already did:
 | Speed | The one run in the report. If it is over a limit, run it again when the computer is less busy, three runs at most, and without London |
 | Checks before the push | Skip them if they passed on a `main` from the last hour and the newest `main` merges without conflicts. GitHub runs them again on `main` |
 | Names of private people | Act on one you notice. Don't search the files for them |
-| Tunes | Make them for several places at once |
+| Tunes | Skip them for now, because the Higgsfield credits ran out. See step 7 |
 
 Never skip these: reading code before it runs, the automatic checks, and one look at the pictures.
 
@@ -115,6 +115,8 @@ A few minutes at most. The report lists them all.
 - [ ] Follow "After a merge" in [AGENTS.md](../AGENTS.md): check the live site, thank the contributor and clean up. Thank them as soon as the live page and their certificate work. The check on `main` takes about 3 minutes and repeats what already passed, so look at it last, before you clean up
 
 **7. Give it a tune**
+
+**Skip this step for now.** The Higgsfield credits ran out on December 25, 2026, so don't make new tunes. A place without one plays the shared tracks. Only a tune that a contributor made can still go in. When there are credits again and William says so, remove this note and make tunes for the places that `THEMES` in `site/src/lib/music.ts` doesn't list.
 
 Do this after the merge, for several places at once if more are waiting.
 
