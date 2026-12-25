@@ -86,7 +86,7 @@ export function Globe(props: Props) {
     const goal = { lat: Math.max(-60, Math.min(60, start[0] - 6)), lon: start[1], far: 4.4 }, cam = { ...goal, lon: goal.lon - (still ? 0 : 70), far: still ? goal.far : 6.5 };
     const labels = Array.from({ length: 14 }, () => { const n = document.createElement("span"); n.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;border-radius:8px;padding:3px 9px;font-weight:500;font-size:14px;visibility:hidden"; el.append(n); return n; });
     let width = 1, height = 1, frame = 0, before = performance.now(), touched = 0;
-    const size = new ResizeObserver(() => { width = Math.max(1, el.clientWidth); height = Math.max(1, el.clientHeight); renderer.setSize(width, height, false); camera.aspect = width / height; camera.fov = width < height ? 32 / Math.max(0.62, camera.aspect) : 32; camera.updateProjectionMatrix(); renderer.render(scene, camera); /* resizing clears the picture */ });
+    const size = new ResizeObserver(() => { width = Math.max(1, el.clientWidth); height = Math.max(1, el.clientHeight); renderer.setSize(width, height, false); camera.aspect = width / height; camera.fov = width < height ? 32 / Math.max(0.5, camera.aspect) : 32; camera.updateProjectionMatrix(); renderer.render(scene, camera); /* resizing clears the picture */ });
     size.observe(el);
     const flat = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), m = new THREE.Matrix4(), q = new THREE.Quaternion(), color = new THREE.Color();
     /** Where a place is on screen, or null behind the globe. */
