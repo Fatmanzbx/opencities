@@ -7,8 +7,8 @@ export type Region = Area & { name: string; /** Where someone starts who picks t
 type Walker = NonNullable<Awaited<ReturnType<CityView["explore"]>>>;
 export type Shown = { node: HTMLElement; view: CityView; walker: Walker; remove: () => void };
 
-/** The next map starts loading this far ahead, about ten seconds at the car's top speed. */
-const AHEAD = 1500;
+/** The next map starts loading this far ahead, or as far as someone goes in `SOON` seconds. Any farther could skip a small map in between. */
+const AHEAD = 1500, SOON = 8, FARTHEST = 4000;
 const EVERY = 100, DEADLINE = 45_000, AGAIN = 8000;
 
 /** Someone who roams out of one map goes on in the next, like a new region in a game. At most two maps are open at once. */
@@ -141,8 +141,8 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
     }
     last = { at: now.at, time };
     // Standing still, nothing new loads.
-    const speed = Math.hypot(...going);
-    window.update(now.at, speed > 2 ? [lat + (going[0] / speed) * (AHEAD / 111320), lon + (going[1] / speed) * (AHEAD / wide)] : undefined);
+    const speed = Math.hypot(...going), ahead = Math.min(FARTHEST, Math.max(AHEAD, speed * SOON));
+    window.update(now.at, speed > 2 ? [lat + (going[0] / speed) * (ahead / 111320), lon + (going[1] / speed) * (ahead / wide)] : undefined);
     void swap();
     if (window.status().failed && time - tried > AGAIN) { tried = time; window.retry(); }
   }, EVERY);
