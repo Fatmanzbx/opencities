@@ -22,7 +22,7 @@ const near = (...path: string[]) => join(/*turbopackIgnore: true*/ process.cwd()
 const noto = (folder: string, name: string) => near("..", `node_modules/@expo-google-fonts/noto-serif-${folder}/400Regular/${name}_400Regular.ttf`);
 /** Geist has no letters for these languages. */
 const OWN: Partial<Record<Language, [family: string, file: string]>> = {
-  zh: ["Noto Serif SC", noto("sc", "NotoSerifSC")], ja: ["Noto Serif JP", noto("jp", "NotoSerifJP")], ko: ["Noto Serif KR", noto("kr", "NotoSerifKR")], hi: ["Noto Serif Devanagari", noto("devanagari", "NotoSerifDevanagari")],
+  zh: ["Noto Serif SC", noto("sc", "NotoSerifSC")], ja: ["Noto Serif JP", noto("jp", "NotoSerifJP")], ko: ["Noto Serif KR", noto("kr", "NotoSerifKR")], hi: ["Noto Serif Devanagari", noto("devanagari", "NotoSerifDevanagari")], ne: ["Noto Serif Devanagari", noto("devanagari", "NotoSerifDevanagari")],
   ru: ["Noto Serif", near("..", "node_modules/@expo-google-fonts/noto-serif/400Regular/NotoSerif_400Regular.ttf")], he: ["Noto Serif Hebrew", noto("hebrew", "NotoSerifHebrew")],
   ar: ["Noto Naskh Arabic", near("..", "node_modules/@expo-google-fonts/noto-naskh-arabic/400Regular/NotoNaskhArabic_400Regular.ttf")],
 };

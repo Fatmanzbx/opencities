@@ -18,9 +18,10 @@
     "he": {"name": "ניו יורק", "region": "ניו יורק"},
     "fi": {"name": "New York", "region": "New York"},
     "ar": {"name": "نيويورك", "region": "نيو يورك"},
-    "id": { "name": "Kota New York", "region": "New York" },
-    "tr": { "name": "New York", "region": "New York" },
-    "vi": { "name": "Thành phố New York", "region": "New York" }
+    "id": {"name": "Kota New York", "region": "New York"},
+    "tr": {"name": "New York", "region": "New York"},
+    "vi": {"name": "Thành phố New York", "region": "New York"},
+    "ne": {"name": "न्युयोर्क सहर", "region": "New York"}
   },
   "kind": "city",
   "center": [
@@ -75,7 +76,7 @@
     "facing": 25
   },
   "landmarks": [
-    {"id":"w32965412","name":"Statue of Liberty","names":{"zh":"自由女神像","es":"Estatua de la Libertad","fr":"Statue de la Liberté","ja":"自由の女神像","de":"Freiheitsstatue","pt":"Estátua da Liberdade","it":"Statua della Libertà","ko":"자유의 여신상","hi":"स्टैचू ऑफ़ लिबर्टी","pl":"Statua Wolności","ru":"Статуя Свободы","he":"פסל החירות","fi":"Vapaudenpatsas","ar":"تمثال الحرية","id":"Patung Libertas","tr":"Özgürlük Heykeli","vi":"Tượng Nữ thần Tự do"}},
+    {"id":"w32965412","name":"Statue of Liberty","names":{"zh":"自由女神像","es":"Estatua de la Libertad","fr":"Statue de la Liberté","ja":"自由の女神像","de":"Freiheitsstatue","pt":"Estátua da Liberdade","it":"Statua della Libertà","ko":"자유의 여신상","hi":"स्टैचू ऑफ़ लिबर्टी","pl":"Statua Wolności","ru":"Статуя Свободы","he":"פסל החירות","fi":"Vapaudenpatsas","ar":"تمثال الحرية","id":"Patung Libertas","tr":"Özgürlük Heykeli","vi":"Tượng Nữ thần Tự do","ne":"स्ट्याच्यु अफ लिबर्टी"}},
     {"id":"w34633854","name":"Empire State Building","names":{"zh":"帝国大厦","es":"Empire State Building","fr":"Empire State Building","ja":"エンパイア・ステート・ビルディング","de":"Empire State Building","pt":"Empire State Building","it":"Empire State Building","ko":"엠파이어 스테이트 빌딩","hi":"एम्पायर स्टेट बिल्डिंग","pl":"Empire State Building","ru":"Эмпайр-стейт-билдинг","he":"בניין אמפייר סטייט","fi":"Empire State Building","ar":"مبنى إمباير ستيت","id":"Gedung Empire State","tr":"Empire State Binası","vi":"Tòa nhà Empire State"}},
     {"id":"w375157262","name":"Brooklyn Bridge","wikidata":"Q125006","shape":[{"ends":[[40.70727,-73.99833],[40.7041,-73.99435]],"width":32,"low":34,"high":52},{"ends":[[40.70915,-74.00069],[40.70727,-73.99833]],"width":32,"low":26,"high":50},{"ends":[[40.7041,-73.99435],[40.70206,-73.99166]],"width":32,"low":26,"high":50},{"ends":[[40.707335,-73.998412],[40.707205,-73.998248]],"width":36,"low":0,"high":84},{"ends":[[40.704165,-73.994432],[40.704035,-73.994268]],"width":36,"low":0,"high":84}],"names":{"zh":"布鲁克林大桥","es":"Puente de Brooklyn","fr":"Pont de Brooklyn","ja":"ブルックリン橋","de":"Brooklyn Bridge","pt":"Ponte do Brooklyn","it":"Ponte di Brooklyn","ko":"브루클린교","hi":"ब्रुकलिन ब्रिज","pl":"Most Brookliński","ru":"Бруклинский мост","he":"גשר ברוקלין","fi":"Brooklynin silta","ar":"جسر بروكلين","id":"Jembatan Brooklyn","tr":"Brooklyn Köprüsü","vi":"Cầu Brooklyn"}},
     {"id":"w42500770","name":"Chrysler Building","names":{"zh":"克莱斯勒大厦","es":"Edificio Chrysler","fr":"Chrysler Building","ja":"クライスラー・ビルディング","de":"Chrysler Building","pt":"Chrysler Building","it":"Chrysler Building","ko":"크라이슬러 빌딩","pl":"Chrysler Building","ru":"Крайслер-билдинг","he":"בניין קרייזלר","fi":"Chrysler Building","ar":"مبنى كرايسلر","id":"Chrysler Building","tr":"Chrysler Binası","vi":"Tòa nhà Chrysler"}},

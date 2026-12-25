@@ -71,6 +71,10 @@
     "vi": {
       "name": "Astana",
       "region": "Astana"
+    },
+    "ne": {
+      "name": "अस्ताना",
+      "region": "अस्ताना"
     }
   },
   "kind": "city",

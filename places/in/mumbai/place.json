@@ -71,6 +71,10 @@
     "vi": {
       "name": "Mumbai",
       "region": "Maharashtra"
+    },
+    "ne": {
+      "name": "मुम्बई",
+      "region": "Maharashtra"
     }
   },
   "kind": "city",
@@ -147,7 +151,7 @@
   ],
   "landmarks": [
     {"id":"w28845634","name":"Gateway of India","names":{"zh":"印度门","es":"Puerta de la India","fr":"Porte de l'Inde","ja":"インド門","de":"Gateway of India","pt":"Portal da Índia","it":"Porta dell'India","ko":"인도의 문","hi":"गेटवे ऑफ़ इंडिया","pl":"Brama Indii","ru":"Ворота в Индию","he":"השער להודו","ar":"بوابة الهند","id":"Gerbang India","vi":"Cổng Ấn Độ"}},
-    {"id":"w107441516","name":"Chhatrapati Shivaji Maharaj Terminus","wikidata":"Q235884","also":["w107441517"],"names":{"zh":"贾特拉帕蒂·希瓦吉·摩诃罗阇终点站","es":"Estación Chhatrapati Shivaji Maharaj","fr":"Gare Chhatrapati Shivaji Maharaj","ja":"チャトラパティ・シヴァージー・マハーラージ・ターミナス駅","de":"Chhatrapati Shivaji Maharaj Terminus","pt":"Estação Chhatrapati Shivaji Maharaj","it":"Stazione Chhatrapati Shivaji Maharaj","ko":"차트라파티 시바지 마하라지 터미너스역","hi":"छत्रपति शिवाजी महाराज टर्मिनस","pl":"Chhatrapati Shivaji Maharaj Terminus","ru":"Вокзал Чхатрапати-Шиваджи","he":"תחנת צ'האטראפאטי שיוואג'י","fi":"Chhatrapati Shivaji Maharaj Terminus","ar":"محطة قطار جاتراباتى شيواجى","tr":"Chhatrapati Shivaji Maharaj Terminus","vi":"Chhatrapati Shivaji Maharaj Terminus"}},
+    {"id":"w107441516","name":"Chhatrapati Shivaji Maharaj Terminus","wikidata":"Q235884","also":["w107441517"],"names":{"zh":"贾特拉帕蒂·希瓦吉·摩诃罗阇终点站","es":"Estación Chhatrapati Shivaji Maharaj","fr":"Gare Chhatrapati Shivaji Maharaj","ja":"チャトラパティ・シヴァージー・マハーラージ・ターミナス駅","de":"Chhatrapati Shivaji Maharaj Terminus","pt":"Estação Chhatrapati Shivaji Maharaj","it":"Stazione Chhatrapati Shivaji Maharaj","ko":"차트라파티 시바지 마하라지 터미너스역","hi":"छत्रपति शिवाजी महाराज टर्मिनस","pl":"Chhatrapati Shivaji Maharaj Terminus","ru":"Вокзал Чхатрапати-Шиваджи","he":"תחנת צ'האטראפאטי שיוואג'י","fi":"Chhatrapati Shivaji Maharaj Terminus","ar":"محطة قطار جاتراباتى شيواجى","tr":"Chhatrapati Shivaji Maharaj Terminus","vi":"Chhatrapati Shivaji Maharaj Terminus","ne":"छत्रपति शिवाजी महाराज टर्मिनस"}},
     {"id":"w970357483","name":"Haji Ali Dargah","wikidata":"Q542756","also":["w48741850","w384553865","w1349899600"],"names":{"zh":"哈吉阿里陵墓","es":"Haji Ali Dargah","fr":"Haji Ali Dargah","ja":"ハッジ・アリ廟","de":"Haji Ali Dargah","pt":"Haji Ali Dargah","it":"Haji Ali Dargah","ko":"하지 알리 다르가","hi":"हाजी अली दरगाह","ru":"Мечеть Хаджи Али","ar":"مسجد حاجي علي دراغا","id":"Masjid Haji Ali Dargah"}},
     {"id":"w206808196","name":"CSMVS Museum","names":{"zh":"贾特拉帕蒂·希瓦吉·摩诃罗阇博物馆","es":"Museo CSMVS","fr":"Musée CSMVS","ja":"CSMVS博物館","de":"CSMVS-Museum","pt":"Museu CSMVS","it":"Museo CSMVS","ko":"CSMVS 박물관","hi":"छत्रपति शिवाजी महाराज वास्तु संग्रहालय","ru":"Чхатрапати Шиваджи Махарадж Васту Санграхалая","he":"צ'אטראפאטי שיוואג'י מהרג'י וסטו סנגרהאלאיה"}},
     {"id":"w1466720480","name":"Rajabai Clock Tower","wikidata":"Q7285587","names":{"zh":"拉贾拜钟楼","es":"Torre del reloj Rajabai","fr":"Tour de l'horloge Rajabai","ja":"ラジャバイ時計塔","de":"Rajabai-Uhrturm","pt":"Torre do Relógio Rajabai","it":"Torre dell'orologio Rajabai","ko":"라자바이 시계탑","hi":"राजाबाई घंटाघर","he":"מגדל השעון ראג'באי","vi":"Tháp đồng hồ Rajabai"}}

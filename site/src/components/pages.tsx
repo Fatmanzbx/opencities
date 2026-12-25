@@ -1,4 +1,5 @@
 "use client";
+import { localeOf } from "@/lib/language";
 import { useText } from "./text";
 
 /** Seven buttons at most: the first page, the last, and the ones around the current. `null` is a gap. */
@@ -9,7 +10,7 @@ export function numbers(page: number, count: number): (number | null)[] {
 }
 
 export function Pages({ page, count, onPage }: { page: number; count: number; onPage: (page: number) => void }) {
-  const { t, language } = useText(), number = new Intl.NumberFormat(language);
+  const { t, language } = useText(), number = new Intl.NumberFormat(localeOf(language));
   if (count < 2) return null;
   const box = "grid size-11 place-items-center rounded-lg border font-medium max-sm:size-10";
   const turn = (to: number, words: string, arrow: string) => <button disabled={to < 0 || to >= count} onClick={() => onPage(to)} aria-label={words} title={words} className={`${box} border-line enabled:hover:border-ink disabled:opacity-35`}><span aria-hidden className="inline-block rtl:-scale-x-100">{arrow}</span></button>;

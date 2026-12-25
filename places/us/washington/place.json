@@ -18,9 +18,10 @@
     "he": {"name": "וושינגטון", "region": "District of Columbia"},
     "fi": {"name": "Washington", "region": "District of Columbia"},
     "ar": {"name": "واشينطون", "region": "District of Columbia"},
-    "id": { "name": "Washington, D.C.", "region": "Distrik Columbia" },
-    "tr": { "name": "Washington", "region": "Kolumbiya Bölgesi" },
-    "vi": { "name": "Washington, D.C.", "region": "Đặc khu Columbia" }
+    "id": {"name": "Washington, D.C.", "region": "Distrik Columbia"},
+    "tr": {"name": "Washington", "region": "Kolumbiya Bölgesi"},
+    "vi": {"name": "Washington, D.C.", "region": "Đặc khu Columbia"},
+    "ne": {"name": "वासिङ्टन", "region": "District of Columbia"}
   },
   "kind": "city",
   "center": [
@@ -64,8 +65,8 @@
     "named": 1425
   },
   "landmarks": [
-    {"id":"w66418809","name":"United States Capitol","names":{"zh":"美国国会大厦","es":"Capitolio de los Estados Unidos","fr":"Capitole des États-Unis","ja":"アメリカ合衆国議会議事堂","de":"Kapitol der Vereinigten Staaten","pt":"Capitólio dos Estados Unidos","it":"Campidoglio degli Stati Uniti","ko":"미국 국회의사당","pl":"Kapitol Stanów Zjednoczonych","ru":"Капитолий","he":"הקפיטול","fi":"Yhdysvaltain kongressitalo","ar":"مبنى الكونغرس الأمريكي","id":"Gedung Capitol","tr":"Amerikan Kongre Binası","vi":"Điện Capitol Hoa Kỳ"}},
-    {"id":"r19761182","name":"White House","names":{"zh":"白宫","es":"Casa Blanca","fr":"Maison-Blanche","ja":"ホワイトハウス","de":"Weißes Haus","pt":"Casa Branca","it":"Casa Bianca","ko":"백악관","hi":"वाइट हाउस","pl":"Biały Dom","ru":"Белый дом","he":"הבית הלבן","fi":"Valkoinen talo","ar":"البيت الأبيض","id":"Gedung Putih","tr":"Beyaz Saray","vi":"Nhà Trắng"}},
+    {"id":"w66418809","name":"United States Capitol","names":{"zh":"美国国会大厦","es":"Capitolio de los Estados Unidos","fr":"Capitole des États-Unis","ja":"アメリカ合衆国議会議事堂","de":"Kapitol der Vereinigten Staaten","pt":"Capitólio dos Estados Unidos","it":"Campidoglio degli Stati Uniti","ko":"미국 국회의사당","pl":"Kapitol Stanów Zjednoczonych","ru":"Капитолий","he":"הקפיטול","fi":"Yhdysvaltain kongressitalo","ar":"مبنى الكونغرس الأمريكي","id":"Gedung Capitol","tr":"Amerikan Kongre Binası","vi":"Điện Capitol Hoa Kỳ","ne":"अमेरिकी क्यापिटल"}},
+    {"id":"r19761182","name":"White House","names":{"zh":"白宫","es":"Casa Blanca","fr":"Maison-Blanche","ja":"ホワイトハウス","de":"Weißes Haus","pt":"Casa Branca","it":"Casa Bianca","ko":"백악관","hi":"वाइट हाउस","pl":"Biały Dom","ru":"Белый дом","he":"הבית הלבן","fi":"Valkoinen talo","ar":"البيت الأبيض","id":"Gedung Putih","tr":"Beyaz Saray","vi":"Nhà Trắng","ne":"ह्वाइट हाउस"}},
     {"id":"w398769543","name":"Lincoln Memorial","names":{"zh":"林肯纪念堂","es":"Monumento a Lincoln","fr":"Lincoln Memorial","ja":"リンカーン記念館","de":"Lincoln Memorial","pt":"Lincoln Memorial","it":"Lincoln Memorial","ko":"링컨 기념관","pl":"Pomnik Lincolna","ru":"Мемориал Линкольну","he":"אנדרטת לינקולן","fi":"Lincolnin muistomerkki","ar":"نصب لنكولن التذكاري","id":"Memorial Lincoln","tr":"Lincoln Anıtı","vi":"Nhà tưởng niệm Lincoln"}},
     {"id":"w766761337","name":"Washington Monument","names":{"zh":"华盛顿纪念碑","es":"Monumento a Washington","fr":"Washington Monument","ja":"ワシントン記念塔","de":"Washington Monument","pt":"Monumento a Washington","it":"Monumento a Washington","ko":"워싱턴 기념탑","pl":"Pomnik Waszyngtona","ru":"Монумент Вашингтону","he":"אנדרטת וושינגטון","fi":"Washington-monumentti","ar":"نصب واشنطن","id":"Monumen Washington","tr":"Washington Anıtı","vi":"Tượng đài Washington"}},
     {"id":"r1029374","name":"Library of Congress","names":{"zh":"美国国会图书馆","es":"Biblioteca del Congreso","fr":"Bibliothèque du Congrès","ja":"アメリカ議会図書館","de":"Library of Congress","pt":"Biblioteca do Congresso","it":"Biblioteca del Congresso","ko":"미국 의회도서관","hi":"लाइब्रेरी ऑफ़ कांग्रेस","ru":"Здание Томаса Джефферсона","id":"Gedung Thomas Jefferson","tr":"Thomas Jefferson Binası"}}

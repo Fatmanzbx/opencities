@@ -71,6 +71,9 @@
     "vi": {
       "name": "Warszawa",
       "region": "Mazowieckie"
+    },
+    "ne": {
+      "name": "वार्सा"
     }
   },
   "kind": "city",

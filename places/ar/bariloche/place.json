@@ -71,6 +71,10 @@
     "vi": {
       "name": "San Carlos de Bariloche",
       "region": "Río Negro"
+    },
+    "ne": {
+      "name": "Bariloche",
+      "region": "Río Negro"
     }
   },
   "kind": "city",

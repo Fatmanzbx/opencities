@@ -18,9 +18,10 @@
     "he": {"name": "לונדון", "region": "אנגליה"},
     "fi": {"name": "Lontoo", "region": "Englanti"},
     "ar": {"name": "لندن", "region": "إنجلترا"},
-    "id": { "name": "London", "region": "Inggris" },
-    "tr": { "name": "Londra", "region": "İngiltere" },
-    "vi": { "name": "Luân Đôn", "region": "Anh" }
+    "id": {"name": "London", "region": "Inggris"},
+    "tr": {"name": "Londra", "region": "İngiltere"},
+    "vi": {"name": "Luân Đôn", "region": "Anh"},
+    "ne": {"name": "लन्डन", "region": "England"}
   },
   "kind": "city",
   "center": [
@@ -67,7 +68,7 @@
     {"id":"w367652787","name":"Tower Bridge","wikidata":"Q83125","names":{"zh":"伦敦塔桥","es":"Puente de la Torre","fr":"Tower Bridge","ja":"タワーブリッジ","de":"Tower Bridge","pt":"Tower Bridge","it":"Tower Bridge","ko":"타워 브리지","hi":"टावर ब्रिज","pl":"Tower Bridge","ru":"Тауэрский мост","he":"גשר מצודת לונדון","fi":"Tower Bridge","ar":"جسر البرج","id":"Jembatan Menara","tr":"Tower Köprüsü","vi":"Cầu Tháp Luân Đôn"}},
     {"id":"w369135772","name":"Tower of London","names":{"zh":"伦敦塔","es":"Torre de Londres","fr":"Tour de Londres","ja":"ロンドン塔","de":"Tower of London","pt":"Torre de Londres","it":"Torre di Londra","ko":"런던 탑","hi":"लंदन टावर","pl":"Tower of London","ru":"Лондонский Тауэр","he":"מצודת לונדון","ar":"البرج الأبيض","tr":"Beyaz Kale"}},
     {"id":"w204068874","name":"London Eye","names":{"zh":"伦敦眼","es":"London Eye","fr":"London Eye","ja":"ロンドン・アイ","de":"London Eye","pt":"London Eye","it":"London Eye","ko":"런던 아이","pl":"London Eye","ru":"Лондонский глаз","he":"לונדון איי","fi":"London Eye","ar":"عين لندن","id":"Mata London","tr":"London Eye","vi":"Mắt Luân Đôn"}},
-    {"id":"r5208404","name":"Buckingham Palace","names":{"zh":"白金汉宫","es":"Palacio de Buckingham","fr":"Palais de Buckingham","ja":"バッキンガム宮殿","de":"Buckingham Palace","pt":"Palácio de Buckingham","it":"Buckingham Palace","ko":"버킹엄 궁전","hi":"बकिंघम पैलेस","pl":"Pałac Buckingham","ru":"Букингемский дворец","he":"ארמון בקינגהאם","fi":"Buckinghamin palatsi","ar":"قصر بكنغهام","id":"Istana Buckingham","tr":"Buckingham Sarayı","vi":"Cung điện Buckingham"}}
+    {"id":"r5208404","name":"Buckingham Palace","names":{"zh":"白金汉宫","es":"Palacio de Buckingham","fr":"Palais de Buckingham","ja":"バッキンガム宮殿","de":"Buckingham Palace","pt":"Palácio de Buckingham","it":"Buckingham Palace","ko":"버킹엄 궁전","hi":"बकिंघम पैलेस","pl":"Pałac Buckingham","ru":"Букингемский дворец","he":"ארמון בקינגהאם","fi":"Buckinghamin palatsi","ar":"قصر بكنغهام","id":"Istana Buckingham","tr":"Buckingham Sarayı","vi":"Cung điện Buckingham","ne":"बकिंघम प्यालेस"}}
   ],
   "sources": [
     {

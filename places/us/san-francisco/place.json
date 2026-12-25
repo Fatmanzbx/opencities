@@ -18,9 +18,10 @@
     "he": {"name": "סן פרנסיסקו", "region": "קליפורניה"},
     "fi": {"name": "San Francisco", "region": "Kalifornia"},
     "ar": {"name": "سان فرانسيسكو", "region": "كاليفورنيا"},
-    "id": { "name": "San Francisco", "region": "California" },
-    "tr": { "name": "San Francisco", "region": "Kaliforniya" },
-    "vi": { "name": "San Francisco", "region": "California" }
+    "id": {"name": "San Francisco", "region": "California"},
+    "tr": {"name": "San Francisco", "region": "Kaliforniya"},
+    "vi": {"name": "San Francisco", "region": "California"},
+    "ne": {"name": "सान फ्रान्सिस्को", "region": "क्यालिफोर्निया"}
   },
   "kind": "city",
   "center": [
@@ -64,7 +65,7 @@
     "named": 1550
   },
   "landmarks": [
-    {"id":"w537838948","name":"Golden Gate Bridge","also":["w1330586852","w1330832666"],"wikidata":"Q44440","shape":[{"ends":[[37.81401,-122.47794],[37.82549,-122.47926]],"width":32,"low":68,"high":90},{"ends":[[37.8099,-122.47742],[37.81401,-122.47794]],"width":32,"low":56,"high":80},{"ends":[[37.82549,-122.47926],[37.8299,-122.4797]],"width":32,"low":60,"high":80},{"ends":[[37.813921,-122.47793],[37.814099,-122.47795]],"width":46,"low":0,"high":228},{"ends":[[37.825401,-122.47925],[37.825579,-122.47927]],"width":46,"low":0,"high":228}],"names":{"zh":"金门大桥","es":"Puente Golden Gate","fr":"Pont du Golden Gate","ja":"ゴールデンゲートブリッジ","de":"Golden Gate Bridge","pt":"Ponte Golden Gate","it":"Golden Gate Bridge","ko":"골든게이트교","hi":"गोल्डन गेट सेतु","pl":"Most Golden Gate","ru":"Золотые Ворота","he":"גשר שער הזהב","fi":"Golden Gate Bridge","ar":"جسر البوابة الذهبية","id":"Jembatan Golden Gate","tr":"Golden Gate Köprüsü","vi":"Cầu Cổng Vàng"}},
+    {"id":"w537838948","name":"Golden Gate Bridge","also":["w1330586852","w1330832666"],"wikidata":"Q44440","shape":[{"ends":[[37.81401,-122.47794],[37.82549,-122.47926]],"width":32,"low":68,"high":90},{"ends":[[37.8099,-122.47742],[37.81401,-122.47794]],"width":32,"low":56,"high":80},{"ends":[[37.82549,-122.47926],[37.8299,-122.4797]],"width":32,"low":60,"high":80},{"ends":[[37.813921,-122.47793],[37.814099,-122.47795]],"width":46,"low":0,"high":228},{"ends":[[37.825401,-122.47925],[37.825579,-122.47927]],"width":46,"low":0,"high":228}],"names":{"zh":"金门大桥","es":"Puente Golden Gate","fr":"Pont du Golden Gate","ja":"ゴールデンゲートブリッジ","de":"Golden Gate Bridge","pt":"Ponte Golden Gate","it":"Golden Gate Bridge","ko":"골든게이트교","hi":"गोल्डन गेट सेतु","pl":"Most Golden Gate","ru":"Золотые Ворота","he":"גשר שער הזהב","fi":"Golden Gate Bridge","ar":"جسر البوابة الذهبية","id":"Jembatan Golden Gate","tr":"Golden Gate Köprüsü","vi":"Cầu Cổng Vàng","ne":"गोल्डेन गेट पुल"}},
     {"id":"r20197830","name":"Alcatraz Island","wikidata":"Q131354","names":{"zh":"阿尔卡特拉斯岛","es":"Isla de Alcatraz","fr":"Île d'Alcatraz","ja":"アルカトラズ島","de":"Alcatraz","pt":"Ilha de Alcatraz","it":"Alcatraz","ko":"알카트라즈섬","pl":"Alcatraz","ru":"Алькатрас","he":"אלקטרז","fi":"Alcatraz","ar":"جزيرة ألكتراز","id":"Pulau Alcatraz","tr":"Alcatraz Adası","vi":"Đảo Alcatraz"}},
     {"id":"w24222973","name":"Transamerica Pyramid","names":{"zh":"泛美金字塔","es":"Pirámide Transamérica","fr":"Transamerica Pyramid","ja":"トランスアメリカ・ピラミッド","de":"Transamerica Pyramid","pt":"Transamerica Pyramid","it":"Transamerica Pyramid","ko":"트랜스아메리카 피라미드","pl":"Transamerica Pyramid","ru":"Трансамерика","he":"פירמידת טרנסאמריקה","fi":"Transamerica Pyramid","ar":"ترانس-أمريكا بيراميد","id":"Transamerica Pyramid","tr":"Transamerica Piramidi"}},
     {"id":"w28824850","name":"Coit Tower","names":{"zh":"科伊特塔","es":"Coit Tower","fr":"Coit Tower","ja":"コイトタワー","de":"Coit Tower","pt":"Coit Tower","it":"Coit Tower","ko":"코이트 타워","pl":"Coit Tower","fi":"Coit Tower","ar":"برج ليليان كويت"}},

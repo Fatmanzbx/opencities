@@ -71,6 +71,10 @@
     "vi": {
       "name": "Oakland",
       "region": "California"
+    },
+    "ne": {
+      "name": "ओकल्याण्ड",
+      "region": "क्यालिफोर्निया"
     }
   },
   "kind": "city",
