@@ -39,3 +39,9 @@ html[data-wait] body { visibility: hidden; }
 button, summary, select { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; border-radius: 6px; }
 input, select { font: inherit; }
+/* The flaps of the board that counts explorers. */
+.flap-top { transform-origin: bottom; backface-visibility: hidden; animation: flap-top 70ms ease-in both; }
+.flap-bottom { transform-origin: top; backface-visibility: hidden; animation: flap-bottom 70ms 70ms ease-out both; }
+@keyframes flap-top { to { transform: rotateX(-90deg); } }
+@keyframes flap-bottom { from { transform: rotateX(90deg); } }
+@media (prefers-reduced-motion: reduce) { .flap-top { display: none; } .flap-bottom { animation: none; } }

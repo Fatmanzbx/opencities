@@ -16,7 +16,7 @@ Two rules come first:
 
 ## Add a city in seven steps
 
-1. **Claim it.** Check `places/`, the open pull requests and the issues, then open a "Suggest or claim a place" issue.
+1. **Claim it.** Check `places/`, the open pull requests and the issues, then open a "Suggest or claim a place" issue. The site shows it as being built within about 15 minutes. That lasts a week, and then for as long as your pull request is open.
 2. **Build it:** `npm run new -- "Portland, Maine"`. See "Add a place" for a big city, a park or a different center.
 3. **Set three things in `place.json`:** `maintainers` with your person's GitHub username, `view` on the best-known landmark, and `landmarks`, the five for the tour.
 4. **Improve two or three landmarks.** Simple shapes are fine, and anyone can add detail later.
@@ -77,6 +77,7 @@ Two rules come first:
 | `packages/opencities/src/builder` | Turns open map data into a place |
 | `packages/opencities/src/check.mjs` | The checks |
 | `site/` | opencities.dev (Next.js) |
+| `site/src/lib/claims.ts` | Reads which places people are building now from the open issues and pull requests, for the search and the list of places |
 | `site/src/i18n/` | Every word on the site, one file per language |
 | `site/src/lib/analytics.ts` | Counts visits to opencities.dev with PostHog, without cookies or recordings. It is off unless `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` and `NEXT_PUBLIC_POSTHOG_HOST` are set, so forks and local copies send nothing. Never send what a visitor types: put `ph-no-capture` on anything that shows it. If you change what is sent, change `privacy.posthog` in every language too. It also counts each browser once as a new explorer (`explorers.ts`, `privacy.count`), and the home page shows the total when `POSTHOG_READ_KEY` is set (`api/explorers`) |
 
@@ -195,7 +196,7 @@ So a city can have many detailed landmarks and still open quickly. `places/gb/lo
 - `at` is the model's own spot, as `[lat, lon]`.
 - `corners` holds `[east, up, north]` for each corner in whole decimeters from that spot. Each corner is written as the difference from the one before it.
 - `faces` is a list of `["#cdc3b1", "stone", 0, 1, 2, ...]`: a color, a kind (`plain`, `windows`, `glass`, `stone`, `bands`, or `lit`, which glows after dark), then three corner numbers for each triangle.
-- A bridge also needs `road`, with its `height` above the map's zero, its `width`, and the two `ends`, so the map's own road runs across it.
+- A bridge also needs `road`, with its `height` above the map's zero, its `width`, and the two `ends`, so the map's own road runs across it. If you measured the road, add `along`: its middle line from one side to the other, as `[lat, lon, height]` in meters above the map's zero. `npm run roads` and `npm run new` then lay the map's road on those heights, and leave out the map's own posts between the two `ends`, where the model has piers. The line may go on past the ends, over an approach that you measured too. Run `npm run roads` after adding it.
 - `source`, `license` and `notes` are required. The license must be an open one. Credit the project in `sources` in `place.json`, and keep its notice in `DATA-LICENSE.md`.
 - `near` is true when the model has a detailed version. One light model can be at most 600 KB.
 

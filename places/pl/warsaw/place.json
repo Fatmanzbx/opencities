@@ -149,13 +149,25 @@
       "name": "Główny Urząd Geodezji i Kartografii (GUGiK), surface model (NMPT), edited by OpenCities",
       "license": "Free for any use, with the source named",
       "url": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
-      "used": "Shapes of the Copernicus Science Centre, POLIN Museum, National Stadium, Złota 44, Palace of Culture and Science, Royal Castle, Palace on the Isle and St. John's Archcathedral"
+      "used": "Shapes of the Copernicus Science Centre, POLIN Museum, National Stadium, Złota 44, Palace of Culture and Science, Royal Castle, Palace on the Isle, St. John's Archcathedral and the ten bridges over the Vistula, with the heights of their roads. Heights of the marquees at the Saxon Palace site, the Wodozbiór and its mound, and the trees of the Saxon Garden"
+    },
+    {
+      "name": "Główny Urząd Geodezji i Kartografii (GUGiK), aerial photo of April 27, 2025, edited by OpenCities",
+      "license": "Free for any use, with the source named",
+      "url": "https://www.geoportal.gov.pl/pl/dane/ortofotomapa-orto/",
+      "used": "The two digs on Piłsudski Square where the Saxon Palace and Brühl Palace stood"
     },
     {
       "name": "pablo-mano",
       "license": "MIT",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/palace-of-culture.mjs",
       "used": "Shape of Palace of Culture and Science"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/saski.mjs",
+      "used": "Shapes of the Tomb of the Unknown Soldier, Piłsudski Square and its monuments, and the Saxon Garden, made from OpenStreetMap and GUGiK data"
     }
   ]
 }

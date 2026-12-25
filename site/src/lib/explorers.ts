@@ -23,3 +23,5 @@ export function totalFrom(answer: unknown) {
 }
 /** Rounded down to whole hundreds, because it is an estimate. Under a hundred there is nothing to say yet. */
 export const roundedDown = (total: unknown) => typeof total === "number" && total >= 100 ? Math.floor(total / 100) * 100 : null;
+/** The digits a flap turns through to reach its own. All but the first go around once more, so the board settles from left to right. */
+export const stepsTo = (from: number, to: number, place: number) => Array.from({ length: ((to - from + 10) % 10) + (place ? 10 : 0) }, (_, i) => (from + i + 1) % 10);

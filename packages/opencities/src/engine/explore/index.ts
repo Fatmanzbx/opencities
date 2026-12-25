@@ -19,6 +19,7 @@ import { type ShopFile, shopsOf } from "./shops.ts";
 import { thingsOf } from "./things.ts";
 import { streetNear } from "./street-near.ts";
 import { streetsOf } from "./streets.ts";
+import { PACE, type Roam, strideOf } from "./headset.ts";
 
 export type StreetLoading = {
   /** Prepare the whole neighborhood at a snapped destination before moving there. */
@@ -32,6 +33,8 @@ type Setting = { tunnels?: Tunnel[]; street?: StreetLoading; cancelled?: () => b
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean; /** How far they look down at first. */ rise?: number; /** Starts hovering in the air at this height, instead of on the ground. */ high?: number };
 /** Where a flight to a landmark goes: first to a spot with a clear view of it, then toward its middle, `cx` and `cz`, until `left` meters are gone. `cy` is the height of its middle. `over` is the height that clears the buildings on the way, and `peak` the hills. */
 export type Route = { x: number; z: number; high: number; cx: number; cz: number; cy: number; over: number; peak: number; left: number };
+/** Where someone with a headset can put themselves down. */
+export type Landing = { x: number; y: number; z: number };
 const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
 /** What someone is doing, for the buttons on the screen. */
 export type Doing = { driving: boolean; hovering: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean };
@@ -58,6 +61,8 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
   /** How fast they really get ahead, in meters per second, so the map can load far enough in front of them. */
   let swift = 0;
   let pack = false, carry = false, driving = false, car: Ride | null = null, ride: RideName | null = null, coat: PaintName = "red", now: Way = "walk", asked = 0, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
+  /** Someone with a headset, who sees through the person's own eyes. */
+  let roam: Roam | null = null;
   const drive = driveOf(world), say = () => tell({ driving, hovering: pack, high, diving });
   const closed = () => gone || cancelled();
   const ready = () => !closed() && (!street || street.ready(at.x, at.z));
@@ -139,7 +144,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     if (driving) drive.set(pace, turn);
   };
   const jump = () => {
-    if (!ready()) return;
+    if (roam || !ready()) return;
     finish(false);
     if (!air) { from = at.y; jumps = 0; }
     jumps++;
@@ -150,6 +155,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     else if (jumps > 1) avatar.flip();
   };
   const hover = (on: boolean) => {
+    if (roam) return;
     finish(false);
     if (on === pack || (on && !ready())) return;
     pack = on;
@@ -199,6 +205,34 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     const ground = (o: number) => world.floor(at.x + Math.sin(turn) * o, at.y, at.z + Math.cos(turn) * o), rise = ground(1.4) - ground(-1.4);
     car!.pose(dt, { x: at.x, y: at.y, z: at.z, heading: turn, speed: drive.along(turn), wheel: wheel, slope: Math.abs(rise) > 1.6 ? 0 : Math.atan(rise / 2.8), high: at.y - floor, air, hovering, boost, rising });
   };
+  /** One step with a headset: a calm pace, straight where they look, and up or down only when they ask. */
+  const tread = (dt: number, asks: Roam) => {
+    yaw = asks.facing; turn = yaw + Math.PI;
+    const [dx, dz] = strideOf(asks, pack, dt), n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.25));
+    asks.step[0] = asks.step[1] = 0;
+    for (let i = 0; i < n; i++) { at.x += dx / n; at.z += dz / n; world.push(at, RADIUS, TALL); }
+    at.x = Math.max(-reach, Math.min(reach, at.x)); at.z = Math.max(-reach, Math.min(reach, at.z));
+    const floor = world.floor(at.x, at.y, at.z), was = pack, wasHigh = high;
+    if (asks.lift > 0 && !pack) { pack = air = soaring = true; from = at.y; }
+    if (pack) {
+      rising = 0;
+      at.y = Math.min(Math.max(floor, at.y + asks.lift * (asks.fast ? PACE.climb : PACE.lift) * dt), highest + 1500);
+      if (asks.lift <= 0 && at.y <= floor + 0.01) pack = air = soaring = false;
+    } else if (air || at.y > floor + 0.7) {
+      air = true;
+      rising -= 9.8 * dt;
+      at.y = Math.max(floor, at.y + rising * dt);
+      if (at.y <= floor) { air = false; rising = 0; }
+    } else at.y += (floor - at.y) * Math.min(1, dt * 12);
+    // Under a hill, the roof of the tunnel stops them.
+    const bore = tunnels.length ? tunnelLevel(tunnels, at.x, at.y, at.z, 0) : null;
+    if (bore !== null && at.y > bore + CLEARANCE - TALL) at.y = bore + CLEARANCE - TALL;
+    high = pack && at.y - floor > 8;
+    if (pack !== was || high !== wasHigh) say();
+    // Cars see them too.
+    who.length = 0;
+    who.push({ x: at.x, y: at.y, z: at.z, r: RADIUS });
+  };
   const poseAvatar = (dt: number) => {
     if (driving && car!.seat) { car!.seat.getWorldPosition(avatar.group.position); car!.seat.getWorldQuaternion(avatar.group.quaternion); }
     else { avatar.group.position.copy(at); avatar.group.rotation.set(0, turn, 0); }
@@ -211,12 +245,13 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     resurface(next: Solid[]) { contact = next; walls.setSolids(next, roofsNear(city.pieces())); },
     /** Flies to a landmark by itself, on foot or on a ride, from the ground or the air. It gives true once there, and false if someone takes over. */
     fly(look: () => Route | null) {
+      if (roam) return Promise.resolve(false);
       finish(false);
       from = at.y; air = pack = soaring = high = true; diving = false; rising = jumps = onward = 0; speed = 1;
       return new Promise<boolean>((end) => { trip = { look, end, last: false, long: 0 }; say(); });
     },
     /** Goes to a spot in the air and hovers there. */
-    async soar(to: { x: number; z: number; high: number; facing: number }) { if (!await go(to.x, to.z, true)) return false; aloft(to.high, to.facing); return true; },
+    async soar(to: { x: number; z: number; high: number; facing: number }) { if (roam || !await go(to.x, to.z, true)) return false; aloft(to.high, to.facing); return true; },
     /** Where the person looks: 0 is north, and it grows toward the west. */
     facing: () => yaw,
     /** How fast they really move over the ground, in meters per second. */
@@ -228,10 +263,10 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     /** Starts or stops hovering. From the ground it jumps first, and it lasts until landing. */
     hover() { hover(!pack); },
     /** Comes down fast for as long as it is on, falling or hovering. It does nothing on the ground, so holding the key to run doesn't cut a jump short. */
-    dive(on: boolean) { if (on) finish(false); const to = on && air; if (to !== diving) { diving = to; say(); } },
+    dive(on: boolean) { if (roam) return; if (on) finish(false); const to = on && air; if (to !== diving) { diving = to; say(); } },
     /** Changes how someone gets around, right where they are: on foot, on something to ride, or with something to fly with. Nothing takes off by itself, and whoever is in the air stays there. A ride is loaded when it is chosen. If that fails, everything stays as it was. */
     async use(way: Way, paint: PaintName, url: string) {
-      if (closed()) return;
+      if (closed() || roam) return;
       finish(false);
       const turn = ++asked;
       if (isRide(way)) {
@@ -291,6 +326,38 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
       const r = caster.ray, o = r.origin, d = r.direction;
       return shops.under(r, (far) => { const wall = pick(r, world.between(o.x, o.z, o.x + d.x * far, o.z + d.z * far)); return Boolean(wall) && distanceTo(r, wall!) < far; });
     },
+    /** Hands the person to someone with a headset, or back to the keys. They go on foot, and whoever is in the air stays there. */
+    embody(asks: Roam | null) {
+      if (roam === asks) return;
+      finish(false);
+      held.clear();
+      sideways = forward = pace = onward = rising = 0; diving = false;
+      if (asks) { asked++; mount(false); now = "walk"; carry = false; avatar.hover(false, false, 0, 0, 0); }
+      else { pitch = 0.12; away = 1; }
+      roam = asks;
+      say();
+    },
+    /** Follows something thrown from a hand to where it lands. There is no spot when a wall is in the way, or nobody could stand there. */
+    throw(start: THREE.Vector3, way: THREE.Vector3): { line: THREE.Vector3[]; spot: Landing | null } {
+      const line: THREE.Vector3[] = [], p = start.clone(), v = way.clone().multiplyScalar(11);
+      for (let i = 0; i < 48; i++) {
+        const before = p.y;
+        p.addScaledVector(v, 0.05); v.y -= 9.8 * 0.05;
+        const floor = world.floor(p.x, before, p.z);
+        if (p.y <= floor) {
+          const spot = { x: p.x, y: floor, z: p.z };
+          world.push(spot, RADIUS, TALL);
+          const fits = Math.hypot(spot.x - p.x, spot.z - p.z) < 1 && Math.abs(spot.x) < reach && Math.abs(spot.z) < reach && (!street || street.ready(spot.x, spot.z));
+          line.push(new THREE.Vector3(spot.x, floor, spot.z));
+          return { line, spot: fits ? { ...spot, y: world.floor(spot.x, floor, spot.z) } : null };
+        }
+        if (walls.push({ x: p.x, y: p.y, z: p.z }, 0.05, 0.05)) break;
+        line.push(p.clone());
+      }
+      return { line, spot: null };
+    },
+    /** Puts someone with a headset down where they pointed. */
+    land(spot: Landing) { if (!ready()) return; at.set(spot.x, spot.y, spot.z); pack = air = soaring = high = false; rising = 0; say(); },
     look(dx: number, dy: number) { alone = HAND; yaw -= dx * 0.005; pitch = Math.max(-0.5, Math.min(1.2, pitch + dy * 0.004)); },
     /** Moves the person one step, and puts the camera behind them. */
     step(dt: number, camera: THREE.PerspectiveCamera) {
@@ -301,7 +368,8 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
       const ahead = Number(held.has("up")) - Number(held.has("down")) + forward, side = Number(held.has("right")) - Number(held.has("left")) + sideways, hovering = air && pack && rising < 3 && (soaring || at.y - world.floor(at.x, at.y, at.z) > 4), going = !hovering && !driving && Math.hypot(ahead, side) > 0.15, fast = (held.has("fast") && !diving) || Math.hypot(sideways, forward) > 0.92 ? RUN : WALK;
       let floor = at.y;
       if (trip && Math.hypot(ahead, side) > 0.15) finish(false);
-      if (trip && dt > 0) {
+      if (roam) { if (safe && dt > 0) tread(dt, roam); }
+      else if (trip && dt > 0) {
         glide(dt);
         floor = world.floor(at.x, at.y, at.z);
         avatar.hover(!driving, !driving, 0, Math.min(1, pace / 85), 1);
@@ -377,6 +445,10 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
       posts.follow(at.x, at.z, dt);
       shops?.follow(renderer, at.x, at.z, street ? contact : undefined);
       lens = camera;
+      if (roam) {
+        avatar.group.visible = false;
+        return aim.set(at.x, at.y + 1.5, at.z);
+      }
 
       aim.set(at.x, at.y + (driving ? 1.3 : 1.5), at.z);
       // High up, the camera moves back and looks down a little, to show the city.
