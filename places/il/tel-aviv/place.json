@@ -1,0 +1,104 @@
+{
+  "id": "il/tel-aviv",
+  "name": "Tel Aviv",
+  "region": "Tel Aviv District",
+  "country": "Israel",
+  "names": {
+    "zh": {
+      "name": "特拉维夫-雅法",
+      "region": "特拉维夫区"
+    },
+    "es": {
+      "name": "Tel-Aviv",
+      "region": "Distrito de Tel-Aviv"
+    },
+    "fr": {
+      "name": "Tel-Aviv",
+      "region": "District de Tel-Aviv"
+    },
+    "ja": {
+      "name": "テルアビブ",
+      "region": "テルアビブ地区"
+    },
+    "de": {
+      "name": "Tel-Aviv",
+      "region": "Bezirk Tel-Aviv"
+    },
+    "pt": {
+      "name": "Tel Aviv",
+      "region": "Distrito de Tel-Aviv"
+    },
+    "it": {
+      "name": "Tel Aviv-Giaffa",
+      "region": "Distretto di Tel-Aviv"
+    },
+    "ko": {
+      "name": "텔아비브",
+      "region": "텔아비브구"
+    },
+    "hi": {
+      "name": "तेल अविव",
+      "region": "तेल अवीव ज़िला"
+    }
+  },
+  "kind": "city",
+  "center": [
+    32.0853,
+    34.78181
+  ],
+  "reach": 6000,
+  "population": 438818,
+  "populationSource": "https://www.openstreetmap.org/relation/1382494",
+  "qualifies": "Tel Aviv has about 438,818 people.",
+  "osm": "relation/1382494",
+  "wikidata": "Q33935",
+  "style": "tel-aviv",
+  "view": {
+    "at": [
+      32.07462,
+      34.79187
+    ],
+    "facing": 295,
+    "distance": 1900,
+    "rise": 0.22
+  },
+  "walk": {
+    "at": [
+      32.0838,
+      34.7683
+    ],
+    "facing": 175
+  },
+  "maintainers": [
+    "Jamesberg86"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 46302,
+    "drawn": 26000,
+    "recorded": 428,
+    "floors": 3812,
+    "guessed": 21760,
+    "sections": 1517,
+    "bridges": 602,
+    "trees": 31348,
+    "mappedTrees": 934
+  },
+  "relief": 62,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ]
+}

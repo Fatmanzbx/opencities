@@ -1,0 +1,132 @@
+{
+  "id": "w90723265",
+  "name": "Azrieli Circular",
+  "by": "Jamesberg86",
+  "facts": {
+    "height": {
+      "value": 187,
+      "source": "https://en.wikipedia.org/wiki/Azrieli_Center",
+      "checked": "2026-12-25"
+    },
+    "floors": {
+      "value": 49,
+      "source": "https://en.wikipedia.org/wiki/Azrieli_Center",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": 1999,
+      "source": "https://en.wikipedia.org/wiki/Azrieli_Center",
+      "checked": "2026-12-25"
+    },
+    "architect": {
+      "value": "Eli Attia and Moore Yaski Sivan Architects",
+      "source": "https://en.wikipedia.org/wiki/Azrieli_Center",
+      "checked": "2026-12-25"
+    },
+    "address": {
+      "value": "132 Begin Road",
+      "source": "https://en.wikipedia.org/wiki/Azrieli_Center",
+      "checked": "2026-12-25"
+    },
+    "use": {
+      "value": "office",
+      "source": "https://en.wikipedia.org/wiki/Azrieli_Center",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://en.wikipedia.org/wiki/Azrieli_Center",
+    "https://www.openstreetmap.org/way/90723265"
+  ],
+  "notes": "One simple prism on the map outline, in the tower's plan shape (circle, triangle or square). The glass color and window bands are estimated; the outline is OpenStreetMap's. The year is when this tower was completed.",
+  "sections": [
+    {
+      "outline": [
+        [
+          32.0748032,
+          34.7916492
+        ],
+        [
+          32.0748122,
+          34.791575
+        ],
+        [
+          32.0747987,
+          34.7914954
+        ],
+        [
+          32.0747583,
+          34.7914318
+        ],
+        [
+          32.0747044,
+          34.7913788
+        ],
+        [
+          32.0746415,
+          34.7913576
+        ],
+        [
+          32.0745742,
+          34.7913629
+        ],
+        [
+          32.0745113,
+          34.7913947
+        ],
+        [
+          32.0744574,
+          34.791453
+        ],
+        [
+          32.0744304,
+          34.7915166
+        ],
+        [
+          32.0744215,
+          34.7915962
+        ],
+        [
+          32.0744349,
+          34.7916651
+        ],
+        [
+          32.0744619,
+          34.7917287
+        ],
+        [
+          32.0745068,
+          34.7917817
+        ],
+        [
+          32.0745652,
+          34.7918082
+        ],
+        [
+          32.0746236,
+          34.7918188
+        ],
+        [
+          32.0746865,
+          34.7918029
+        ],
+        [
+          32.0747404,
+          34.7917658
+        ],
+        [
+          32.0747808,
+          34.7917128
+        ],
+        [
+          32.0747853,
+          34.7916969
+        ]
+      ],
+      "top": 187,
+      "wall": "#8fa5b2",
+      "roofColor": "#7d939f",
+      "windows": "bands"
+    }
+  ]
+}
