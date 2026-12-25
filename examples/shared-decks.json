@@ -1,0 +1,22 @@
+[
+  {
+    "places": ["us/san-francisco", "connector/bay-bridge"],
+    "from": [37.7904605, -122.386105, 55.75],
+    "to": [37.79135, -122.38515, 57.65]
+  },
+  {
+    "places": ["us/san-francisco", "connector/bay-bridge"],
+    "from": [37.790483, -122.386134, 65.95],
+    "to": [37.791372, -122.385179, 68.05]
+  },
+  {
+    "places": ["us/oakland", "connector/bay-bridge"],
+    "from": [37.818374, -122.292571, 8],
+    "to": [37.818206, -122.292231, 6]
+  },
+  {
+    "places": ["us/oakland", "connector/bay-bridge"],
+    "from": [37.81845, -122.292521, 7.95],
+    "to": [37.818285, -122.292194, 5.82]
+  }
+]

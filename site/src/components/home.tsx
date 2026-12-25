@@ -138,7 +138,7 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
       if (p) reveal();
     },
   }), [reveal, enter]);
-  const dress = useCallback((c: CityView) => { if (skyNow.current) c.weather(skyNow.current); c.time(timeNow.current); }, []);
+  const dress = useCallback((c: CityView) => { c.weather(skyNow.current); c.time(timeNow.current); }, []);
 
   useEffect(() => {
     if (!seen) return;

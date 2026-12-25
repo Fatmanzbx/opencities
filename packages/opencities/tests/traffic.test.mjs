@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { signalsNear } from "../src/engine/explore/posts.ts";
 import { roadsOf } from "../src/engine/explore/roads.ts";
-import { drivesLeft, joined, lanesOf, lightAt, moveCars, ROUND, stopsOf } from "../src/engine/traffic.ts";
+import { copyTraffic, drivesLeft, joined, lanesOf, lightAt, moveCars, ROUND, stopsOf } from "../src/engine/traffic.ts";
 
 const car = (at, speed, total = 400) => ({ points: [], lengths: [total], total, at, speed, now: Math.abs(speed), route: 0 });
 test("pieces of a street become one, and side streets stay apart", () => {
@@ -35,4 +35,23 @@ test("crossings close together are one", () => assert.equal(stopsOf([{ at: 100, 
 test("London drives on the left, with its lights there too", () => {
   assert.ok(drivesLeft("gb/london") && !drivesLeft("us/boston") && !drivesLeft("ca/vancouver"));
   for (const s of signalsNear(roadsOf([[12, -400, 0, 400, 0], [12, 0, -400, 0, 400]]), 0, 0, 100, true)) assert.ok(s.x * Math.cos(s.turn) - s.z * Math.sin(s.turn) < 0);
+});
+
+test("another view of the same roads picks up every car, including a stopped one and one going back", () => {
+  const source = [{ ...car(175, 14), now: 0 }, { ...car(200, -10), now: 8 }];
+  const cars = [car(5, 14), car(25, -10)];
+  assert.ok(copyTraffic(cars, source));
+  assert.deepEqual(cars, source);
+  moveCars(cars, 0.1, null, []);
+  assert.ok(cars[0].at > 175 && cars[1].at < 200);
+  assert.equal(source[0].at, 175);
+  assert.equal(source[1].at, 200);
+});
+
+test("a different set of roads never receives half the traffic", () => {
+  const cars = [car(0, 14), { ...car(0, 12), points: [{ x: 0, y: 0 }, { x: 0, y: 400 }] }];
+  const source = [car(20, 14), { ...car(40, 12), points: [{ x: 0, y: 0 }, { x: 400, y: 0 }] }];
+  assert.equal(copyTraffic(cars, source.slice(0, 1)), false);
+  assert.equal(copyTraffic(cars, source), false);
+  assert.deepEqual(cars.map((c) => c.at), [0, 0]);
 });

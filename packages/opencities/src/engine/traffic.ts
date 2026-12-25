@@ -63,6 +63,19 @@ export function clearAhead(who: Body[], x: number, y: number, z: number, sin: nu
   return free;
 }
 
+/** Each build of the same city puts cars on the same routes in the same order.
+ * Check the roads before moving any car, in case the two views loaded different surveys. */
+export function copyTraffic(cars: Car[], previous: Car[]) {
+  if (cars.length !== previous.length) return false;
+  for (const [i, car] of cars.entries()) {
+    const old = previous[i];
+    if (old.route !== car.route || old.speed !== car.speed || old.total !== car.total || old.points.length !== car.points.length) return false;
+    if (car.points.some((p, j) => p.x !== old.points[j].x || p.y !== old.points[j].y || car.heights?.[j] !== old.heights?.[j])) return false;
+  }
+  cars.forEach((car, i) => { car.at = previous[i].at; car.now = previous[i].now; });
+  return true;
+}
+
 const FASTER = 3.5, BRAKE = 5, HARD = 9, SPACE = 6.5;
 /** Cars that go the same way on the same route, in order. */
 export function lanesOf(cars: Car[]) {

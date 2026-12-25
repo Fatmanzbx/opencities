@@ -63,3 +63,49 @@ test("the check says when more maps are close to a spot than are drawn", async (
   assert.equal(crowd({ center: [0, 0], reach: 9000 }, [by("east", 11000, 0), by("west", -11000, 0)]).near.length, 1);
   assert.equal(crowd(home, [by("n", 0, 5000), by("e", 5000, 0), by("ne", 5000, 5000), by("s", 0, -5000), by("w", -5000, 0)]).near.length, 5);
 });
+
+test("a border can cut scenery but never the traveler or a ride", async () => {
+  const { Scene, Group, Mesh } = await import("three");
+  const { besides, addTraveler } = await import("../src/engine/beside.ts");
+  const layer = besides({ place: { ...west, beside: [east] } });
+  const scene = new Scene(), car = new Group(), body = new Mesh(), road = new Mesh(), exhaust = new Mesh();
+  const original = body.material.onBeforeCompile;
+  car.add(body);
+  scene.add(road);
+  addTraveler(scene, car, exhaust);
+  layer.teach(scene);
+  assert.notEqual(road.material.onBeforeCompile, original);
+  assert.equal(body.material.onBeforeCompile, original);
+  assert.equal(exhaust.material.onBeforeCompile, original);
+  assert.equal(car.parent, scene);
+  layer.dispose();
+});
+
+test("roaming draws the same border samples and camera position from both maps", async () => {
+  const { maskGrid, neighborX } = await import("../src/engine/beside.ts");
+  const point = [43.01, -10.015], maps = [[43, -10], [43.02, -10.05]];
+  const wide = (lat) => 111320 * Math.cos(lat * Math.PI / 180);
+  const grids = maps.map(([lat, lon], i) => {
+    const x = (point[1] - lon) * wide(lat), z = (lat - point[0]) * 111320;
+    const [otherLat, otherLon] = maps[1 - i];
+    const offset = (otherLon - lon) * wide(lat);
+    const target = neighborX(x, offset, lat, otherLat);
+    assert.ok(Math.abs(target - (point[1] - otherLon) * wide(otherLat)) < 1e-8);
+    const { x0, z0, dx, dz, cols, rows } = maskGrid([lat, lon], [{ x: offset, z: 0, reach: i ? 5500 : 6400 }]);
+    assert.ok(cols * rows <= 512 * 512);
+    return [(x - x0) / dx, (z - z0) / dz];
+  });
+  for (const i of [0, 1]) {
+    const offset = grids[0][i] - grids[1][i];
+    assert.ok(Math.abs(offset - Math.round(offset)) < 1e-8);
+  }
+});
+
+test("very large overlaps stay within the texture budget, and invalid bounds cannot loop", async () => {
+  const { maskGrid } = await import("../src/engine/beside.ts");
+  const boxes = [{ x: 0, z: 0, reach: 90000 }];
+  const grid = maskGrid([-36.4, 174], boxes);
+  assert.ok(grid.cols * grid.rows <= 512 * 512);
+  assert.ok(grid.x0 <= -90000 && grid.x0 + grid.cols * grid.dx >= 90000);
+  assert.throws(() => maskGrid([0, 0], [{ x: 0, z: 0, reach: -1 }]), /bounds/);
+});

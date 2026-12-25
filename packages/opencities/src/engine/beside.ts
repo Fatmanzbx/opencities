@@ -6,6 +6,14 @@ import { bringIn, type Rows } from "./squares.ts";
 import { STYLES } from "./styles.ts";
 import { drivesLeft } from "./traffic.ts";
 
+// Only the active map has a traveler. Unlike scenery there is no second
+// copy to draw past the border while the next map is still opening.
+const traveling = new WeakSet<THREE.Object3D>();
+export function addTraveler(scene: THREE.Scene, ...parts: THREE.Object3D[]) {
+  for (const part of parts) part.traverse((o) => traveling.add(o));
+  scene.add(...parts);
+}
+
 /** A map right next to this one. */
 export type Neighbor = Area & { name: string };
 type City = Awaited<ReturnType<typeof buildCity>>;
@@ -42,8 +50,28 @@ export function closest(away: (number | null)[], here: boolean[], most = MOST) {
   const spare = here.flatMap((h, i) => (h && !wanted.includes(i) ? [i] : [])), room = most - wanted.filter((i) => !here[i]).length - here.filter(Boolean).length;
   return { wanted, leave: spare.sort((a, b) => (away[b] ?? Infinity) - (away[a] ?? Infinity) || 0).slice(0, Math.max(0, -room)) };
 }
-/** The mask holds one spot for every 40 meters or so, within these limits. */
-const FINE = 40, LEAST = 224, FULL = 512;
+/** Each map measures longitude at its own latitude. Line up the camera's
+ * target in both maps, preserving its distance and angle to the traveler. */
+export function neighborX(x: number, offset: number, here: number, there: number) {
+  return (x - offset) * Math.cos(there * Math.PI / 180) / Math.cos(here * Math.PI / 180);
+}
+
+/** Sample the border on lines of longitude and latitude shared by both views,
+ * about 40 meters apart. Keep the old texture budget on very large maps. */
+export function maskGrid([lat, lon]: [number, number], boxes: { x: number; z: number; reach: number }[]) {
+  const wide = 111320 * Math.cos(lat * Math.PI / 180);
+  const left = Math.min(...boxes.map((b) => b.x - b.reach)), right = Math.max(...boxes.map((b) => b.x + b.reach));
+  const top = Math.min(...boxes.map((b) => b.z - b.reach)), bottom = Math.max(...boxes.map((b) => b.z + b.reach));
+  if (!(left < right && top < bottom)) throw new Error("Invalid neighbor bounds");
+  for (let cells = 2500; cells >= 1; cells /= 2) {
+    const dx = wide / cells, dz = 111320 / cells;
+    const x0 = (Math.floor((lon + left / wide) * cells) - lon * cells) * dx;
+    const z0 = (Math.floor((top / 111320 - lat) * cells) + lat * cells) * dz;
+    const cols = Math.ceil((right - x0) / dx), rows = Math.ceil((bottom - z0) / dz);
+    if (cols * rows <= 512 * 512 && Math.max(cols, rows) <= 1024) return { x0, z0, dx, dz, cols, rows };
+  }
+  throw new Error("Invalid neighbor bounds");
+}
 const UNCUT = /* glsl */ `
   uniform sampler2D uCutMap; uniform vec4 uCutBox, uCutMine; uniform mat4 uCutView; uniform vec3 uCutEye; uniform vec2 uCutSize; uniform float uCutOn;
   void cutOut() {
@@ -51,8 +79,10 @@ const UNCUT = /* glsl */ `
     vec4 far = uCutView * vec4(gl_FragCoord.xy / uCutSize * 2.0 - 1.0, gl_FragCoord.z * 2.0 - 1.0, 1.0);
     vec2 at = (uCutEye.xz + far.xz / far.w - uCutBox.xy) / uCutBox.zw;
     vec3 who = at.x < 0.0 || at.y < 0.0 || at.x > 1.0 || at.y > 1.0 ? vec3(0.0) : texture2D(uCutMap, at).rgb;
-    // The first city goes on a few meters under the next one, so no gap shows between them.
-    if (uCutMine.a > 0.5 ? max(who.r, max(who.g, who.b)) > 0.85 : dot(who, uCutMine.rgb) <= 0.5) discard;
+    // Keep the 0.35-cell overlap that covers cracks. While roaming, give
+    // half to each map so the same roads and towers survive a handoff.
+    float overlap = uCutOn > 1.5 ? 0.175 : 0.0;
+    if (uCutMine.a > 0.5 ? max(who.r, max(who.g, who.b)) > 0.85 - overlap : dot(who, uCutMine.rgb) <= 0.5 - overlap) discard;
   }
 `;
 
@@ -74,11 +104,11 @@ export function besides({ place, low, renderer, base, get, rest, gone, eye, wake
   const wide = 111320 * Math.cos((place.center[0] * Math.PI) / 180), flat = flatten(place.center);
   const latLon = (x: number, z: number): [number, number] => [place.center[0] - z / 111320, place.center[1] + x / wide];
   const boxes = near.map((a) => { const [x, y] = flat(a.center); return { x: x / 2, z: -y / 2, reach: a.reach }; });
-  const x0 = Math.min(...boxes.map((b) => b.x - b.reach)), z0 = Math.min(...boxes.map((b) => b.z - b.reach)), x1 = Math.max(...boxes.map((b) => b.x + b.reach)), z1 = Math.max(...boxes.map((b) => b.z + b.reach));
-  const SIDE = Math.min(FULL, Math.max(LEAST, Math.ceil(Math.max(x1 - x0, z1 - z0) / FINE))), whose = new Uint8Array(SIDE * SIDE);
+  const { x0, z0, dx, dz, cols, rows } = maskGrid(place.center, boxes);
+  const whose = new Uint8Array(cols * rows);
   const owned = near.map(() => new THREE.Box3());
   const shared = {
-    uCutMap: { value: null as THREE.Texture | null }, uCutBox: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) },
+    uCutMap: { value: null as THREE.Texture | null }, uCutBox: { value: new THREE.Vector4(x0, z0, cols * dx, rows * dz) },
     uCutView: { value: new THREE.Matrix4() }, uCutEye: { value: new THREE.Vector3() }, uCutSize: { value: new THREE.Vector2(1, 1) }, uCutOn: { value: 0 },
   };
   type Open = { /** Which of the mask's colors is its own. */ slot: number; own: { value: THREE.Vector4 }; city: City; x: number; z: number; y: number; stop: () => void };
@@ -87,7 +117,7 @@ export function besides({ place, low, renderer, base, get, rest, gone, eye, wake
   /** Every surface learns to leave out what another city draws. */
   const teach = (scene: THREE.Scene, own: typeof mine) => scene.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
-    if (!m) return;
+    if (!m || traveling.has(o)) return;
     for (const material of [m].flat()) {
       if (seen.has(material)) continue;
       seen.add(material);
@@ -99,21 +129,21 @@ export function besides({ place, low, renderer, base, get, rest, gone, eye, wake
       material.needsUpdate = true;
     }
   });
-  let closed = false, ready = false, help = false, time: Parameters<City["setTime"]>[0] | null = null, weather: Parameters<City["setWeather"]>[0] = null;
+  let street = false, closed = false, ready = false, help = false, time: Parameters<City["setTime"]>[0] | null = null, weather: Parameters<City["setWeather"]>[0] = null;
   let calm = { key: "", since: 0 }, again: ReturnType<typeof setTimeout> | undefined;
   const over = () => closed || gone();
 
   /** Works out who draws what, a few rows at a time. */
   const map = (async () => {
     let since = performance.now();
-    for (let j = 0; j < SIDE; j++) {
-      for (let i = 0; i < SIDE; i++) {
-        const x = x0 + ((i + 0.5) / SIDE) * (x1 - x0), z = z0 + ((j + 0.5) / SIDE) * (z1 - z0), who = drawerOf(areas, latLon(x, z));
-        if (who) { whose[j * SIDE + i] = who; owned[who - 1].expandByPoint(new THREE.Vector3(x, 0, z)); }
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const x = x0 + (i + 0.5) * dx, z = z0 + (j + 0.5) * dz, who = drawerOf(areas, latLon(x, z));
+        if (who) { whose[j * cols + i] = who; owned[who - 1].expandByPoint(new THREE.Vector3(x, 0, z)); }
       }
       if (performance.now() - since > 6) { await rest(); if (over()) return; since = performance.now(); }
     }
-    const t = new THREE.DataTexture(new Uint8Array(SIDE * SIDE * 4), SIDE, SIDE);
+    const t = new THREE.DataTexture(new Uint8Array(cols * rows * 4), cols, rows);
     t.minFilter = t.magFilter = THREE.LinearFilter;
     t.needsUpdate = true;
     shared.uCutMap.value = t;
@@ -166,11 +196,15 @@ export function besides({ place, low, renderer, base, get, rest, gone, eye, wake
   const frustum = new THREE.Frustum(), view = new THREE.Matrix4(), shifted = new THREE.PerspectiveCamera(), turned = new THREE.Matrix4();
   const each = (f: (o: Open) => void) => { for (const o of open) if (o) f(o); };
   const close = (i: number) => { const o = open[i]; if (!o) return; o.stop(); o.city.dispose(); open[i] = null; };
-  const drop = () => open.forEach((_, i) => close(i));
+  const drop = (keep?: string) => open.forEach((_, i) => { if (near[i].id !== keep) close(i); });
 
   return {
     start: map,
     near,
+    traffic(id: string) { return open[near.findIndex((a) => a.id === id)]?.city.trafficState; },
+    resumeTraffic(id: string, previous: City["trafficState"]) {
+      open[near.findIndex((a) => a.id === id)]?.city.resumeTraffic(previous);
+    },
     /** The neighbor a spot belongs to, or null where it is this city's own. */
     owner(x: number, z: number) { const who = ownerOf(areas, latLon(x, z)); return who ? near[who - 1] : null; },
     /** How far a spot is inside what the neighbors cover, or null where this map ends. */
@@ -197,29 +231,33 @@ export function besides({ place, low, renderer, base, get, rest, gone, eye, wake
     /** Whether every neighbor in view is there. */
     settled: () => ready && !asked.some(Boolean),
     teach: (scene: THREE.Scene) => teach(scene, mine),
-    step(settle: number, dt: number) { each(({ city }) => { city.settle(settle); city.update(dt); }); },
+    step(settle: number, dt: number, roaming = false) {
+      street = roaming;
+      each(({ city }) => { city.close(street); city.settle(settle); city.update(dt); });
+    },
     /** Draws this city and the ones next to it. */
     render(scene: THREE.Scene, camera: THREE.PerspectiveCamera, look: THREE.Vector3, distance: number, far: number, scale: number) {
       teach(scene, mine);
-      if (!open.some(Boolean)) return renderer.render(scene, camera);
+      if (!ready || !open.some(Boolean)) return renderer.render(scene, camera);
       turned.extractRotation(camera.matrixWorld);
       shared.uCutView.value.multiplyMatrices(turned, camera.projectionMatrixInverse);
       shared.uCutEye.value.copy(camera.position);
       renderer.getDrawingBufferSize(shared.uCutSize.value);
       // A neighbor that is still on its way leaves its part to this city.
       mine.value.set(0, 0, 0, 1);
-      shared.uCutOn.value = 1;
+      shared.uCutOn.value = street ? 2 : 1;
       cutFor();
       renderer.render(scene, camera);
       renderer.autoClear = false;
-      open.forEach((o) => {
+      open.forEach((o, i) => {
         if (!o) return;
         teach(o.city.scene, o.own);
         o.city.far.value = far; o.city.scale.value = scale;
         shifted.copy(camera, false);
-        shifted.position.set(camera.position.x - o.x, camera.position.y - o.y, camera.position.z - o.z);
+        const x = neighborX(look.x, o.x, place.center[0], near[i].center[0]);
+        shifted.position.set(camera.position.x - look.x + x, camera.position.y - o.y, camera.position.z - o.z);
         shifted.updateMatrixWorld();
-        o.city.follow(shifted.position, new THREE.Vector3(look.x - o.x, look.y - o.y, look.z - o.z), distance);
+        o.city.follow(shifted.position, new THREE.Vector3(x, look.y - o.y, look.z - o.z), distance);
         renderer.clearStencil();
         renderer.render(o.city.scene, shifted);
       });
@@ -230,8 +268,12 @@ export function besides({ place, low, renderer, base, get, rest, gone, eye, wake
     setTime(t: Parameters<City["setTime"]>[0]) { time = t; each(({ city }) => city.setTime(t)); },
     setWeather(w: Parameters<City["setWeather"]>[0]) { weather = w; each(({ city }) => city.setWeather(w)); },
     restore() { each(({ city }) => city.restore(renderer, wake)); },
-    /** Lets the neighbors go, such as while this map rests under another one. */
-    drop,
+    /** Keep just the other side of the crossing warm, including the view looking back. */
+    park(keep?: string) {
+      drop(keep);
+      const i = near.findIndex((a) => a.id === keep);
+      if (i >= 0 && open.filter((o, k) => o || asked[k]).length < MOST) want(i);
+    },
     dispose() { closed = true; clearTimeout(again); drop(); shared.uCutMap.value?.dispose(); },
   };
 
