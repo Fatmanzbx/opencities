@@ -44,16 +44,18 @@ export function pitched(buildings: [id: string | 0, height: number, ...ring: num
 type Spot = readonly [x: number, y: number, up: number];
 
 /** Real setbacks, tapers, domes and spires, in their real colors where someone recorded them. */
-export function partGeometry(parts: Part[], known: (id: string | 0) => number, ground: Ground, glass?: number) {
+export function partGeometry(parts: Part[], known: (id: string | 0) => number, ground: Ground, glass?: number, beside: Part[] = []) {
   const all = cornersOf({ position: 3, normal: 3, aWall: 2, aBuild: 4, aPaint: 3 });
   const tops = new Map<number, number>();
-  for (const p of parts) tops.set(p[8], Math.max(tops.get(p[8]) ?? 0, p[0] / 2));
+  // `beside` holds the rest of the same buildings, when that is already drawn. They share its footing.
+  const whole = beside.length ? [...beside, ...parts] : parts;
+  for (const p of whole) tops.set(p[8], Math.max(tops.get(p[8]) ?? 0, p[0] / 2));
 
   // Sections of one building share its footing, or they would step apart on a slope.
   const outlines = new Map<number, THREE.Vector2[]>(), feet = new Map<number, ReturnType<typeof footing>>();
   // Contributed towers don't count, so adding one never moves the building.
-  for (const p of parts) if (p[8] < CONTRIBUTED || !p[1]) outlines.set(p[8], [...(outlines.get(p[8]) ?? []), ...pairs(p.slice(10) as number[])]);
-  for (const p of parts) if (!outlines.has(p[8])) outlines.set(p[8], pairs(p.slice(10) as number[]));
+  for (const p of whole) if (p[8] < CONTRIBUTED || !p[1]) outlines.set(p[8], [...(outlines.get(p[8]) ?? []), ...pairs(p.slice(10) as number[])]);
+  for (const p of whole) if (!outlines.has(p[8])) outlines.set(p[8], pairs(p.slice(10) as number[]));
   for (const [group, ring] of outlines) feet.set(group, footing(ground, ring));
 
   for (const [top2, base2, roof, rise2, turn, look, wallColor, roofColor, group, id, ...flat] of parts) {
@@ -63,7 +65,10 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
     const guess = facadeOf(tops.get(group)!, rollOf(group, 5), glass), likely = rise > 60 ? FACADE.piers : guess !== FACADE.glass ? guess : tops.get(group)! < 80 ? FACADE.punched : wallColor ? FACADE.piers : guess;
     const facade = LOOKS[look] ?? likely;
     const kind = known(id);
-    const about = [(group * 7.31) % 97, kind, facade, top];
+    // A single window pane is glass up to its top edge, and has its own lights after dark instead of sharing them with its whole floor.
+    const [x0, x1, y0, y1] = ring.reduce(([a, b, d, e], p) => [Math.min(a, p.x), Math.max(b, p.x), Math.min(d, p.y), Math.max(e, p.y)], [1e9, -1e9, 1e9, -1e9]);
+    const single = facade === FACADE.glass && Math.hypot(x1 - x0, y1 - y0) < 2.5 && top - base < 3.5;
+    const about = [(group * 7.31) % 97, kind, facade, single ? top + (top > 5.8 ? 1.2 : 0.3) : top];
     const rgb = (c: string) => (c ? new THREE.Color(c).toArray() : [-1, -1, -1]);
     const wallPaint = rgb(wallColor), roofPaint = roofColor ? rgb(roofColor) : roof ? wallPaint : [-1, -1, -1];
     const put = ([x, y, up]: Spot, n: number[], u: number, v: number, color: number[], back?: number) => {
@@ -146,7 +151,7 @@ export function partGeometry(parts: Part[], known: (id: string | 0) => number, g
       for (const t of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of t) put([ring[i].x, ring[i].y, deck], [0, 1, 0], 0, -1, roofPaint, ring.length);
     }
 
-    let bays = 0;
+    let bays = single ? Math.floor(Math.abs(x0 * 31 + y0 * 17)) % 97 : 0;
     outline.forEach((a, i) => {
       const b = outline[(i + 1) % outline.length], len = a.distanceTo(b);
       if (len < 0.01) return;

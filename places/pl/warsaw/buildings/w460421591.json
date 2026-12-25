@@ -1,0 +1,25 @@
+{
+  "id": "w460421591",
+  "name": "Old Town house 460421591",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 17.6,
+      "source": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMPT/GRID1/WCS/DigitalSurfaceModel?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=DSM_PL-EVRF2007-NH&CRS=EPSG:2180&BBOX=637050,488650,637600,489300&WIDTH=1100&HEIGHT=1300&FORMAT=image/x-aaigrid",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/460421591",
+    "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMPT/GRID1/WCS/DigitalSurfaceModel?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=DSM_PL-EVRF2007-NH&CRS=EPSG:2180&BBOX=637050,488650,637600,489300&WIDTH=1100&HEIGHT=1300&FORMAT=image/x-aaigrid"
+  ],
+  "notes": "Roof, chimneys and height follow the survey office's laser scan, 0.5 m grid. The height is the highest point above the street. Wall colors are typical of the street, not checked. Windows and doors are spaced evenly, not copied one by one.",
+  "sections": [
+    {"outline":[[52.2493972,21.0113896],[52.24939,21.0113999],[52.2494466,21.0115008],[52.24947,21.0114668],[52.2494232,21.0113901],[52.2494076,21.0114127]],"top":4.22,"roof":"slope","roofHeight":1.59,"slopeToward":135,"windows":"none","wall":"#d8c8b8","roofColor":"#a8553a"},
+    {"outline":[[52.2493692,21.0114292],[52.2494234,21.0115349],[52.2494466,21.0115008],[52.24939,21.0113999]],"top":4.27,"roof":"slope","roofHeight":3.79,"slopeToward":320,"windows":"none","wall":"#d8c8b8","roofColor":"#a8553a"},
+    {"outline":[[52.2494626,21.0114651],[52.2494546,21.0114521],[52.2494166,21.0115146],[52.2494246,21.0115275]],"base":12.03,"top":17.59,"windows":"none","wall":"#e6e2d8","roofColor":"#8d8880"},
+    {"outline":[[52.2494228,21.0114419],[52.2494149,21.011429],[52.2494038,21.0114472],[52.2494117,21.0114601]],"base":1.03,"top":3.72,"windows":"none","wall":"#e6e2d8","roofColor":"#8d8880"},
+    {"outline":[[52.2494021,21.0114083],[52.2493957,21.011398],[52.2493878,21.011411],[52.2493942,21.0114213]],"base":6.43,"top":10.43,"windows":"none","wall":"#e6e2d8","roofColor":"#8d8880"},
+    {"outline":[[52.2493926,21.0114187],[52.2493862,21.0114084],[52.2493736,21.0114292],[52.2493799,21.0114396]],"base":6.39,"top":10.39,"windows":"none","wall":"#e6e2d8","roofColor":"#8d8880"}
+  ]
+}
