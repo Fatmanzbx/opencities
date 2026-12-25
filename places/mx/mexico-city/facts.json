@@ -504,7 +504,7 @@
 "w862370554":{"name":"Edificio F","use":"school"},
 "w862370556":{"name":"Auditorio \"Juan Ruiz de Alarcón\"","use":"school"},
 "w862370557":{"name":"Edificio B","use":"school"},
-"w862420735":{"name":"Metropolitan Tabernacle","height":50,"floors":1},
+"w862420735":{"name":"Metropolitan Tabernacle","floors":1},
 "w862852010":{"name":"Catedral Metropolitana de la Ciudad de México","height":67,"floors":2,"use":"church","wikidata":"Q610961"},
 "w862932546":{"name":"Biblioteca \"Prof. José Castillo Farreras\"","use":"school"},
 "w862932547":{"name":"Edificio E","use":"school"},
