@@ -19,6 +19,8 @@
     "tiles": "node site/scripts/tiles.mjs",
     "ready": "node site/scripts/ready.mjs",
     "review": "node site/scripts/review.mjs",
+    "finish": "node site/scripts/finish.mjs",
+    "tune": "node site/scripts/tune.mjs",
     "check": "node packages/opencities/bin/opencities.mjs check",
     "speed": "node site/scripts/speed.mjs",
     "dev": "npm run dev -w site",

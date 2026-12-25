@@ -54,6 +54,8 @@ Two rules come first:
 | `npm run tiles -- us/philadelphia us/camden` | Cut places into the tiles of the shared map, for the test page at `/shared-map`. Only needed when you work on the shared map |
 | `npm run ready -- us/portland` | Do everything a new or changed place needs before its pull request, and write the description. The site may be running already, or it starts it |
 | `npm run review -- 31` | For maintainers: prepare the review of a pull request, or of every one that only changes buildings with `npm run review -- buildings`. See [docs/reviewing.md](docs/reviewing.md) |
+| `npm run finish -- 31` | For the owner: merge a reviewed pull request, push, check the live pages and clean up |
+| `npm run tune -- it/rome tune.mp3` | For the owner: check a place's tune, put it in the music store and add it to the list |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
