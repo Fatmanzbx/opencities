@@ -71,6 +71,10 @@
     "vi": {
       "name": "Seattle",
       "region": "Washington"
+    },
+    "ne": {
+      "name": "सियाटल",
+      "region": "Washington"
     }
   },
   "kind": "city",

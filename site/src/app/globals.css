@@ -25,15 +25,15 @@ h1, h2, .serif { font-family: var(--font-geist-serif-regular), serif; font-weigh
 }
 /* The page waits a moment for its language, so it never flashes English first. */
 html[data-wait] body { visibility: hidden; }
-/* Geist has no Chinese, Japanese, Korean, Hindi, Hebrew or Arabic letters, and its serif has no Russian ones. */
+/* Geist has no Chinese, Japanese, Korean, Hindi, Nepali, Hebrew or Arabic letters, and its serif has no Russian ones. */
 :root:lang(zh) { --cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC"; --cjk-serif: "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", "SimSun"; }
 :root:lang(ja) { --cjk: "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP"; --cjk-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Noto Serif CJK JP"; }
 :root:lang(ko) { --cjk: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR"; --cjk-serif: "AppleMyungjo", "Noto Serif KR", "Noto Serif CJK KR", "Batang"; word-break: keep-all; overflow-wrap: break-word; }
-:root:lang(hi) { --cjk: "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari"; --cjk-serif: "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari"; }
+:root:is(:lang(hi), :lang(ne)) { --cjk: "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari"; --cjk-serif: "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari"; }
 :root:lang(ru) { --cjk: "Arial"; --cjk-serif: "Noto Serif", "Georgia", "Times New Roman"; }
 :root:lang(he) { --cjk: "Arial Hebrew", "Segoe UI", "Noto Sans Hebrew", "Arial"; --cjk-serif: "Noto Serif Hebrew", "New Peninim MT", "Frank Ruehl CLM", "David", "Times New Roman"; }
 :root:lang(ar) { --cjk: "Geeza Pro", "Segoe UI", "Noto Sans Arabic", "Arial"; --cjk-serif: "Noto Naskh Arabic", "Al Nile", "Geeza Pro", "Traditional Arabic", "Times New Roman"; }
-:is(:root:lang(zh), :root:lang(ja), :root:lang(ko), :root:lang(hi), :root:lang(ru), :root:lang(he), :root:lang(ar)) { & body { font-family: var(--font-geist-sans), var(--cjk), sans-serif; } & :is(h1, h2, .serif) { font-family: var(--font-geist-serif-regular), var(--cjk-serif), serif; letter-spacing: 0; word-break: auto-phrase; } & .label { font-family: var(--font-geist-mono), var(--cjk), monospace; } }
+:is(:root:lang(zh), :root:lang(ja), :root:lang(ko), :root:lang(hi), :root:lang(ne), :root:lang(ru), :root:lang(he), :root:lang(ar)) { & body { font-family: var(--font-geist-sans), var(--cjk), sans-serif; } & :is(h1, h2, .serif) { font-family: var(--font-geist-serif-regular), var(--cjk-serif), serif; letter-spacing: 0; word-break: auto-phrase; } & .label { font-family: var(--font-geist-mono), var(--cjk), monospace; } }
 /* The monospaced face falls back to thin, widely spaced Hebrew and Arabic letters, so small labels use the ordinary one. */
 :root:is(:lang(he), :lang(ar)) :is(.label, kbd) { font-family: var(--font-geist-sans), var(--cjk), sans-serif; }
 button, summary, select { cursor: pointer; }

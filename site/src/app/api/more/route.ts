@@ -14,7 +14,7 @@ const DAILY = Number(process.env.EXA_DAILY ?? 2000), DAY = 86400;
 /** Raise it when the question or the checks change, so old answers aren't used. */
 const VERSION = 7;
 /** The language of a country, for what its people call a city. */
-const SPOKEN: Record<string, string> = { fr: "fr", jp: "ja", de: "de", it: "it", es: "es", mx: "es", ar: "es", br: "pt", kr: "ko", cn: "zh" };
+const SPOKEN: Record<string, string> = { fr: "fr", jp: "ja", de: "de", it: "it", es: "es", mx: "es", ar: "es", br: "pt", kr: "ko", cn: "zh", np: "ne" };
 /** What Wikidata calls a building today, in English and in the language of its country. */
 async function namesFor(id: string | undefined, country: string, had?: string) {
   if (!/^Q\d+$/.test(id ?? "")) return [];
@@ -38,11 +38,12 @@ export async function GET(request: Request) {
   if (!key) return no(503);
   const listed = (await read<Listed[]>("index.json")).find((p) => p.id === place);
   if (!listed) return no(404);
-  const wild = building[0] === "n", [facts, piece] = await Promise.all([wild ? read<{ sights: Record<string, Known> }>(`${place}/sights.json`).then((s) => s.sights, () => ({} as Record<string, Known>)) : read<Record<string, Known>>(`${place}/facts.json`), read<Record<string, About>>(`${place}/about/${pieceOf(building)}.json`)]);
-  const name = facts[building]?.name, { address, near, area } = piece[building] ?? {};
+  // A point is a park's sight, or one of a city's five landmarks, which are in facts.json like its buildings.
+  const point = building[0] === "n", [sights, facts, piece] = await Promise.all([point ? read<{ sights: Record<string, Known> }>(`${place}/sights.json`).then((s) => s.sights, () => ({} as Record<string, Known>)) : ({} as Record<string, Known>), read<Record<string, Known>>(`${place}/facts.json`), read<Record<string, About>>(`${place}/about/${pieceOf(building)}.json`)]);
+  const wild = sights[building], fact = wild ?? facts[building], name = fact?.name, { address, near, area } = piece[building] ?? {};
   if (!name && !address) return no(404);
   const answer = (found: Found) => Response.json(found, { headers: { "Cache-Control": `public, max-age=3600, s-maxage=${keep(found)}` } });
-  const country = place.slice(0, 2), about: Asked = { name, address, near, area, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), town: listed.names?.[SPOKEN[country]]?.name, language, known: Boolean(facts[building]?.wikidata || facts[building]?.website || piece[building]?.website), sight: wild ? facts[building]?.kind : undefined };
+  const country = place.slice(0, 2), about: Asked = { name, address, near, area, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), town: listed.names?.[SPOKEN[country]]?.name, language, known: Boolean(point || fact?.wikidata || fact?.website || piece[building]?.website), sight: wild?.kind };
   if (!canTell(about)) return answer({ inside: [] });
   // Places with two names, such as "Sagarmatha (Everest)", kept empty answers until December 24, 2026, so theirs start again with a "b".
   const kept = getCache({ namespace: "exa" }), id = `${VERSION}${listed.name.includes("(") ? "b" : ""}-${place}-${building}-${language}`, before = await kept.get(id).catch(() => null) as Found | null;
@@ -61,7 +62,7 @@ export async function GET(request: Request) {
     // Nothing yet, so it is asked once more, by its other names and in the language of the country.
     if (!said(found) && Date.now() - began < 12_000 && asked + 1 < DAILY) {
       await kept.set(day, asked + 2, { ttl: 2 * 86400 }).catch(() => {});
-      about.also = await namesFor(facts[building]?.wikidata, country, name);
+      about.also = await namesFor(fact?.wikidata, country, name);
       const reply = await ask(askAgain(about, country), 12_000).catch(() => null), second = reply && checked(reply, about);
       if (second && (said(second) || !found.inside.length)) found = second;
       if (!said(found)) console.info(`Nothing found for ${place} ${building}: ${reply?.results?.length ?? 0} pages, ${reply?.output?.content?.about ? "answered but not confirmed" : "no answer"}`);

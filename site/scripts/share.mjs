@@ -9,9 +9,9 @@ import { dirOf, OTHERS } from "../src/lib/language.ts";
 const at = (path) => new URL(path, import.meta.url), data = (path, type) => `data:${type};base64,${readFileSync(at(path)).toString("base64")}`;
 const picture = data("../src/app/opengraph-image.jpg", "image/jpeg"), geist = data("../assets/GeistSerif-Regular.ttf", "font/ttf");
 // The letters Geist lacks, and where a line may end in languages without spaces.
-const FONTS = { zh: "Noto Serif SC", ja: "Noto Serif JP", ko: "Noto Serif KR", hi: "Noto Serif Devanagari", ru: "Noto Serif", he: "Noto Serif Hebrew", ar: "Noto Naskh Arabic" };
+const FONTS = { zh: "Noto Serif SC", ja: "Noto Serif JP", ko: "Noto Serif KR", hi: "Noto Serif Devanagari", ne: "Noto Serif Devanagari", ru: "Noto Serif", he: "Noto Serif Hebrew", ar: "Noto Naskh Arabic" };
 // The letters of the name beside the logo, where it isn't OpenCities.
-const NAMES = { zh: "Noto Sans SC", ja: "Noto Sans JP", ko: "Noto Sans KR", hi: "Noto Sans Devanagari", ru: "Noto Sans", he: "Noto Sans Hebrew", ar: "Noto Sans Arabic" };
+const NAMES = { zh: "Noto Sans SC", ja: "Noto Sans JP", ko: "Noto Sans KR", hi: "Noto Sans Devanagari", ne: "Noto Sans Devanagari", ru: "Noto Sans", he: "Noto Sans Hebrew", ar: "Noto Sans Arabic" };
 const LINES = { zh: ["一起用 3D ", "建造我们的", "城市。"], ja: ["みんなで、", "街を3Dで", "つくろう。"] };
 
 mkdirSync(at("../public/share"), { recursive: true });

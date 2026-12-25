@@ -1,9 +1,10 @@
 import type { State, Week } from "opencities/hours";
+import { localeOf } from "@/lib/language";
 import { useText } from "./text";
 
 // January 1, 2024 was a Monday.
-const dayIn = (language: string, d: number) => new Intl.DateTimeFormat(language, { weekday: "long", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + d));
-const timeIn = (language: string, m: number) => new Intl.DateTimeFormat(language, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1, 0, m % 1440));
+const dayIn = (language: string, d: number) => new Intl.DateTimeFormat(localeOf(language), { weekday: "long", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + d));
+const timeIn = (language: string, m: number) => new Intl.DateTimeFormat(localeOf(language), { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1, 0, m % 1440));
 
 /** Whether somewhere is open now, in one short sentence. */
 export function useOpen() {

@@ -120,94 +120,11 @@
     "facing": 265
   },
   "landmarks": [
-    {
-      "id": "w232410368",
-      "name": "Sapir Center",
-      "names": {
-        "he": "מרכז ספיר",
-        "ru": "Центр Сапира",
-        "ar": "مركز سابير",
-        "es": "Centro Sapir",
-        "fr": "Centre Sapir",
-        "pt": "Centro Sapir",
-        "it": "Centro Sapir",
-        "pl": "Centrum Sapira",
-        "id": "Pusat Sapir",
-        "tr": "Sapir Merkezi",
-        "vi": "Trung tâm Sapir"
-      }
-    },
-    {
-      "id": "w395163551",
-      "name": "Great Synagogue",
-      "names": {
-        "he": "בית הכנסת הגדול",
-        "ru": "Большая синагога",
-        "ar": "الكنيس الكبير",
-        "es": "Gran Sinagoga",
-        "fr": "Grande synagogue",
-        "de": "Große Synagoge",
-        "pt": "Grande Sinagoga",
-        "it": "Grande Sinagoga",
-        "pl": "Wielka Synagoga",
-        "fi": "Suuri synagoga",
-        "zh": "大犹太会堂",
-        "ja": "大シナゴーグ",
-        "id": "Sinagoga Agung",
-        "tr": "Büyük Sinagog",
-        "vi": "Đại giáo đường Do Thái"
-      }
-    },
-    {
-      "id": "w236166342",
-      "name": "Meir Medical Center",
-      "also": [
-        "w236166343",
-        "w731562218",
-        "w866645638"
-      ],
-      "wikidata": "Q2918928",
-      "names": {
-        "es": "Centro Médico Meir",
-        "fr": "Centre médical Meir",
-        "pt": "Centro Médico Meir",
-        "it": "Centro medico Meir",
-        "hi": "मीर अस्पताल",
-        "pl": "Centrum Medyczne Meir",
-        "ru": "Медицинский центр «Меир»",
-        "he": "מרכז רפואי מאיר",
-        "ar": "مركز مئير الطبي",
-        "id": "Pusat Medis Meir",
-        "tr": "Meir Tıp Merkezi",
-        "vi": "Trung tâm Y tế Meir"
-      }
-    },
-    {
-      "id": "w395163483",
-      "name": "Amal Cinema",
-      "wikidata": "Q20502399",
-      "names": {
-        "es": "Cine Amal",
-        "fr": "Cinéma Amal",
-        "de": "Amal-Kino",
-        "pt": "Cinema Amal",
-        "it": "Cinema Amal",
-        "pl": "Kino Amal",
-        "ru": "Кинотеатр «Амаль»",
-        "he": "קולנוע עמל",
-        "ar": "سينما عمال",
-        "id": "Bioskop Amal",
-        "tr": "Amal Sineması",
-        "vi": "Rạp chiếu phim Amal"
-      }
-    },
-    {
-      "id": "r14151653",
-      "name": "G Mall",
-      "names": {
-        "he": "G כפר סבא"
-      }
-    }
+    {"id":"w232410368","name":"Sapir Center","names":{"he":"מרכז ספיר","ru":"Центр Сапира","ar":"مركز سابير","es":"Centro Sapir","fr":"Centre Sapir","pt":"Centro Sapir","it":"Centro Sapir","pl":"Centrum Sapira","id":"Pusat Sapir","tr":"Sapir Merkezi","vi":"Trung tâm Sapir"}},
+    {"id":"w395163551","name":"Great Synagogue","names":{"he":"בית הכנסת הגדול","ru":"Большая синагога","ar":"الكنيس الكبير","es":"Gran Sinagoga","fr":"Grande synagogue","de":"Große Synagoge","pt":"Grande Sinagoga","it":"Grande Sinagoga","pl":"Wielka Synagoga","fi":"Suuri synagoga","zh":"大犹太会堂","ja":"大シナゴーグ","id":"Sinagoga Agung","tr":"Büyük Sinagog","vi":"Đại giáo đường Do Thái"}},
+    {"id":"w236166342","name":"Meir Medical Center","also":["w236166343","w731562218","w866645638"],"wikidata":"Q2918928","names":{"es":"Centro Médico Meir","fr":"Centre médical Meir","pt":"Centro Médico Meir","it":"Centro medico Meir","hi":"मीर अस्पताल","pl":"Centrum Medyczne Meir","ru":"Медицинский центр «Меир»","he":"מרכז רפואי מאיר","ar":"مركز مئير الطبي","id":"Pusat Medis Meir","tr":"Meir Tıp Merkezi","vi":"Trung tâm Y tế Meir"}},
+    {"id":"w395163483","name":"Amal Cinema","wikidata":"Q20502399","names":{"es":"Cine Amal","fr":"Cinéma Amal","de":"Amal-Kino","pt":"Cinema Amal","it":"Cinema Amal","pl":"Kino Amal","ru":"Кинотеатр «Амаль»","he":"קולנוע עמל","ar":"سينما عمال","id":"Bioskop Amal","tr":"Amal Sineması","vi":"Rạp chiếu phim Amal"}},
+    {"id":"r14151653","name":"G Mall","names":{"he":"G כפר סבא"}}
   ],
   "sources": [
     {

@@ -1,13 +1,15 @@
 import en from "../i18n/en.json" with { type: "json" };
 
 /** Every language, in its own name. To add one, add its file to `src/i18n` and a line here and in `FILES`. */
-export const LANGUAGES = { en: "English", zh: "简体中文", es: "Español", fr: "Français", ja: "日本語", de: "Deutsch", pt: "Português (Brasil)", it: "Italiano", ko: "한국어", hi: "हिन्दी", pl: "Polski", ru: "Русский", he: "עברית", fi: "Suomi", ar: "العربية", id: "Bahasa Indonesia", tr: "Türkçe", vi: "Tiếng Việt" } as const;
+export const LANGUAGES = { en: "English", zh: "简体中文", es: "Español", fr: "Français", ja: "日本語", de: "Deutsch", pt: "Português (Brasil)", it: "Italiano", ko: "한국어", hi: "हिन्दी", pl: "Polski", ru: "Русский", he: "עברית", fi: "Suomi", ar: "العربية", id: "Bahasa Indonesia", tr: "Türkçe", vi: "Tiếng Việt", ne: "नेपाली" } as const;
 export type Language = keyof typeof LANGUAGES;
 /** Languages that read from right to left. */
 const RTL: readonly Language[] = ["he", "ar"];
 export const dirOf = (language: Language) => (RTL.includes(language) ? "rtl" : "ltr");
 /** Meters and kilometers, where they aren't written m and km. */
-const UNITS: Partial<Record<Language, [m: string, km: string]>> = { ru: ["м", "км"], he: ["מ׳", "ק״מ"], ar: ["م", "كم"] };
+const UNITS: Partial<Record<Language, [m: string, km: string]>> = { ru: ["м", "км"], he: ["מ׳", "ק״מ"], ar: ["م", "كم"], ne: ["मि", "किमी"] };
+/** What to ask the browser for when writing numbers, dates and countries. Chrome knows no Nepali, so it borrows Hindi, with the digits both share. */
+export const localeOf = (language: string) => (language === "ne" ? ["ne", "hi-u-nu-deva"] : [language]);
 export const unitsOf = (language: Language) => UNITS[language] ?? ["m", "km"];
 export type Key = keyof typeof en;
 export type Words = Record<Key, string>;
@@ -39,12 +41,16 @@ export const EARLY = `(function(){var d=document.documentElement,g=function(s,k)
 
 /** Puts values into the `{gaps}` of a sentence. */
 export const fill = (text: string, values: Values = {}) => text.replace(/\{(\w+)\}/g, (all, k: string) => String(values[k] ?? all));
+/** Nepali joins a word such as "in" to the name before it: इटहरीमा, but Boston मा. */
+const joined = (text: string, values: Values) => text.replace(/\{(\w+)\} (?=(?:मा|को|का|लाई|ले)(?![\p{L}\p{M}]))/gu, (all, k: string) => (/[\u0900-\u0963]$/.test(String(values[k] ?? "")) ? `{${k}}` : all));
 export const textIn = (words: Words, language: Language) => {
-  const t = (key: Key, values?: Values) => fill(words[key] ?? en[key], values);
+  // Nepali has its own digits, so every number is written in the ones of the language.
+  const own = new Intl.NumberFormat(localeOf(language), { useGrouping: false }), said = (key: Key, values: Values) => (language === "ne" ? joined(words[key] ?? en[key], values) : words[key] ?? en[key]);
+  const t = (key: Key, values: Values = {}) => fill(said(key, values), Object.fromEntries(Object.entries(values).map(([k, v]) => [k, typeof v === "number" ? own.format(v) : v])));
   /** The same for a number of things, such as "1 bridge" or "2 bridges". Some languages have more forms, such as `bridges_few` in Polish. */
   const count = (key: Counted<Key>, n: number) => {
-    const form = `${key}_${new Intl.PluralRules(language).select(n)}`;
-    return t((form in words ? form : `${key}_other`) as Key, { count: new Intl.NumberFormat(language).format(n) });
+    const form = `${key}_${new Intl.PluralRules(localeOf(language)).select(n)}`;
+    return t((form in words ? form : `${key}_other`) as Key, { count: new Intl.NumberFormat(localeOf(language)).format(n) });
   };
   return { t, count, language };
 };

@@ -71,6 +71,9 @@
     "vi": {
       "name": "Turku",
       "region": "Varsinais-Suomi"
+    },
+    "ne": {
+      "name": "Turku"
     }
   },
   "kind": "city",
@@ -152,126 +155,11 @@
     "facing": 47
   },
   "landmarks": [
-    {
-      "id": "w437169589",
-      "name": "Turku Cathedral",
-      "names": {
-        "zh": "图尔库主教座堂",
-        "es": "Catedral de Turku",
-        "fr": "Cathédrale de Turku",
-        "ja": "トゥルク大聖堂",
-        "de": "Dom von Turku",
-        "pt": "Catedral de Turku",
-        "it": "Cattedrale di Turku",
-        "ko": "투르쿠 대성당",
-        "hi": "तुर्कू गिरजाघर",
-        "pl": "Katedra w Turku",
-        "ru": "Кафедральный собор Турку",
-        "he": "קתדרלת טורקו",
-        "fi": "Turun tuomiokirkko",
-        "ar": "كاتدرائية توركو",
-        "id": "Katedral Turku",
-        "tr": "Turku Katedrali",
-        "vi": "Nhà thờ chính tòa Turku"
-      },
-      "wikidata": "Q1187606"
-    },
-    {
-      "id": "r11290149",
-      "name": "Turku Castle",
-      "wikidata": "Q136893",
-      "names": {
-        "zh": "图尔库城堡",
-        "es": "Castillo de Turku",
-        "fr": "Château de Turku",
-        "ja": "トゥルク城",
-        "de": "Burg Turku",
-        "pt": "Castelo de Turku",
-        "it": "Castello di Turku",
-        "ko": "투르쿠성",
-        "hi": "तुर्कू किला",
-        "pl": "Zamek w Turku",
-        "ru": "Абоский замок",
-        "he": "טירת טורקו",
-        "fi": "Turun linna",
-        "ar": "قلعة توركو",
-        "id": "Kastil Turku",
-        "tr": "Turku Kalesi",
-        "vi": "Lâu đài Turku"
-      }
-    },
-    {
-      "id": "w178299341",
-      "name": "Suomen Joutsen",
-      "names": {
-        "zh": "芬兰天鹅号",
-        "es": "Suomen Joutsen",
-        "fr": "Suomen Joutsen",
-        "ja": "スオメン・ヨウツェン",
-        "de": "Suomen Joutsen",
-        "pt": "Suomen Joutsen",
-        "it": "Suomen Joutsen",
-        "ko": "수오멘 요우트센",
-        "hi": "सुओमेन योउत्सेन",
-        "pl": "Suomen Joutsen",
-        "ru": "Суомен Йоутсен",
-        "he": "סואומן יוטסן",
-        "fi": "Suomen Joutsen",
-        "ar": "سومن يوتسن",
-        "id": "Suomen Joutsen",
-        "tr": "Suomen Joutsen",
-        "vi": "Suomen Joutsen"
-      },
-      "wikidata": "Q918929"
-    },
-    {
-      "id": "w26491362",
-      "name": "Turku Art Museum",
-      "names": {
-        "zh": "图尔库艺术博物馆",
-        "es": "Museo de Arte de Turku",
-        "fr": "Musée d'art de Turku",
-        "ja": "トゥルク美術館",
-        "de": "Kunstmuseum Turku",
-        "pt": "Museu de Arte de Turku",
-        "it": "Museo d'arte di Turku",
-        "ko": "투르쿠 미술관",
-        "hi": "तुर्कू कला संग्रहालय",
-        "pl": "Muzeum Sztuki w Turku",
-        "ru": "Художественный музей Турку",
-        "he": "מוזיאון טורקו לאמנות",
-        "fi": "Turun taidemuseo",
-        "ar": "متحف توركو للفنون",
-        "id": "Museum Seni Turku",
-        "tr": "Turku Sanat Müzesi",
-        "vi": "Bảo tàng Nghệ thuật Turku"
-      },
-      "wikidata": "Q4502138"
-    },
-    {
-      "id": "w9166246",
-      "name": "Turku Market Hall",
-      "names": {
-        "zh": "图尔库室内市场",
-        "es": "Mercado cubierto de Turku",
-        "fr": "Halle du marché de Turku",
-        "ja": "トゥルク・マーケットホール",
-        "de": "Markthalle Turku",
-        "pt": "Mercado Coberto de Turku",
-        "it": "Mercato coperto di Turku",
-        "ko": "투르쿠 마켓홀",
-        "hi": "तुर्कू मार्केट हॉल",
-        "pl": "Hala targowa w Turku",
-        "ru": "Крытый рынок Турку",
-        "he": "שוק טורקו המקורה",
-        "fi": "Turun kauppahalli",
-        "ar": "سوق توركو المغطى",
-        "id": "Balai Pasar Turku",
-        "tr": "Turku Kapalı Pazarı",
-        "vi": "Nhà chợ Turku"
-      },
-      "wikidata": "Q10726161"
-    }
+    {"id":"w437169589","name":"Turku Cathedral","names":{"zh":"图尔库主教座堂","es":"Catedral de Turku","fr":"Cathédrale de Turku","ja":"トゥルク大聖堂","de":"Dom von Turku","pt":"Catedral de Turku","it":"Cattedrale di Turku","ko":"투르쿠 대성당","hi":"तुर्कू गिरजाघर","pl":"Katedra w Turku","ru":"Кафедральный собор Турку","he":"קתדרלת טורקו","fi":"Turun tuomiokirkko","ar":"كاتدرائية توركو","id":"Katedral Turku","tr":"Turku Katedrali","vi":"Nhà thờ chính tòa Turku"},"wikidata":"Q1187606"},
+    {"id":"r11290149","name":"Turku Castle","wikidata":"Q136893","names":{"zh":"图尔库城堡","es":"Castillo de Turku","fr":"Château de Turku","ja":"トゥルク城","de":"Burg Turku","pt":"Castelo de Turku","it":"Castello di Turku","ko":"투르쿠성","hi":"तुर्कू किला","pl":"Zamek w Turku","ru":"Абоский замок","he":"טירת טורקו","fi":"Turun linna","ar":"قلعة توركو","id":"Kastil Turku","tr":"Turku Kalesi","vi":"Lâu đài Turku"}},
+    {"id":"w178299341","name":"Suomen Joutsen","names":{"zh":"芬兰天鹅号","es":"Suomen Joutsen","fr":"Suomen Joutsen","ja":"スオメン・ヨウツェン","de":"Suomen Joutsen","pt":"Suomen Joutsen","it":"Suomen Joutsen","ko":"수오멘 요우트센","hi":"सुओमेन योउत्सेन","pl":"Suomen Joutsen","ru":"Суомен Йоутсен","he":"סואומן יוטסן","fi":"Suomen Joutsen","ar":"سومن يوتسن","id":"Suomen Joutsen","tr":"Suomen Joutsen","vi":"Suomen Joutsen"},"wikidata":"Q918929"},
+    {"id":"w26491362","name":"Turku Art Museum","names":{"zh":"图尔库艺术博物馆","es":"Museo de Arte de Turku","fr":"Musée d'art de Turku","ja":"トゥルク美術館","de":"Kunstmuseum Turku","pt":"Museu de Arte de Turku","it":"Museo d'arte di Turku","ko":"투르쿠 미술관","hi":"तुर्कू कला संग्रहालय","pl":"Muzeum Sztuki w Turku","ru":"Художественный музей Турку","he":"מוזיאון טורקו לאמנות","fi":"Turun taidemuseo","ar":"متحف توركو للفنون","id":"Museum Seni Turku","tr":"Turku Sanat Müzesi","vi":"Bảo tàng Nghệ thuật Turku"},"wikidata":"Q4502138"},
+    {"id":"w9166246","name":"Turku Market Hall","names":{"zh":"图尔库室内市场","es":"Mercado cubierto de Turku","fr":"Halle du marché de Turku","ja":"トゥルク・マーケットホール","de":"Markthalle Turku","pt":"Mercado Coberto de Turku","it":"Mercato coperto di Turku","ko":"투르쿠 마켓홀","hi":"तुर्कू मार्केट हॉल","pl":"Hala targowa w Turku","ru":"Крытый рынок Турку","he":"שוק טורקו המקורה","fi":"Turun kauppahalli","ar":"سوق توركو المغطى","id":"Balai Pasar Turku","tr":"Turku Kapalı Pazarı","vi":"Nhà chợ Turku"},"wikidata":"Q10726161"}
   ],
   "measured": "2026-12-25",
   "heights": "Measured by the 2021 laser scan where possible, otherwise from OpenStreetMap or estimated"

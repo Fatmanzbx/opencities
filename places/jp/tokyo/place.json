@@ -71,6 +71,10 @@
     "vi": {
       "name": "Tokyo",
       "region": "Kantō"
+    },
+    "ne": {
+      "name": "टोकियो",
+      "region": "टोकियो"
     }
   },
   "kind": "city",
@@ -123,7 +127,7 @@
     "facing": 320
   },
   "landmarks": [
-    {"id":"r4247312","name":"Tokyo Tower","names":{"zh":"东京铁塔","es":"Torre de Tokio","fr":"Tour de Tokyo","ja":"東京タワー","de":"Tokio-Turm","pt":"Torre de Tóquio","it":"Torre di Tokyo","ko":"도쿄 타워","hi":"टोक्यो टावर","pl":"Tokyo Tower","ru":"Телевизионная башня Токио","he":"מגדל טוקיו","fi":"Tokyo Tower","ar":"برج طوكيو","id":"Menara Tokyo","tr":"Tokyo Kulesi","vi":"Tháp Tokyo"}},
+    {"id":"r4247312","name":"Tokyo Tower","names":{"zh":"东京铁塔","es":"Torre de Tokio","fr":"Tour de Tokyo","ja":"東京タワー","de":"Tokio-Turm","pt":"Torre de Tóquio","it":"Torre di Tokyo","ko":"도쿄 타워","hi":"टोक्यो टावर","pl":"Tokyo Tower","ru":"Телевизионная башня Токио","he":"מגדל טוקיו","fi":"Tokyo Tower","ar":"برج طوكيو","id":"Menara Tokyo","tr":"Tokyo Kulesi","vi":"Tháp Tokyo","ne":"टोक्यो टावर"}},
     {"id":"w288269147","name":"Tokyo Skytree","wikidata":"Q57965","names":{"zh":"东京晴空塔","es":"Tokyo Skytree","fr":"Tokyo Skytree","ja":"東京スカイツリー","de":"Tokyo Skytree","pt":"Tokyo Sky Tree","it":"Tokyo Skytree","ko":"도쿄 스카이트리","hi":"टोक्यो स्काईट्री","pl":"Tokyo Skytree","ru":"Tokyo Sky Tree","he":"עץ השמיים","fi":"Tokyo Skytree","ar":"طوكيو سكاي تري","id":"Tokyo Skytree","tr":"Tokyo Skytree","vi":"Tokyo Sky Tree"}},
     {"id":"w91008673","name":"Sensō-ji","also":["w573271561","w173154849","w173154770","w675582837"],"wikidata":"Q615183","names":{"zh":"浅草寺","es":"Sensō-ji","fr":"Temple Sensō","ja":"浅草寺","de":"Sensō-ji","pt":"Sensō-ji","it":"Sensō-ji","ko":"센소지","hi":"सेन्सो-जी","pl":"Sensō-ji","ru":"Сэнсо-дзи","he":"מקדש סנסוג'י","fi":"Sensō-ji","id":"Sensoji","tr":"Sensō-ji","vi":"Chùa Sensō"}},
     {"id":"r4856156","name":"Tokyo Station","wikidata":"Q283196","names":{"zh":"东京站","es":"Estación de Tokio","fr":"Gare de Tokyo","ja":"東京駅","de":"Bahnhof Tokio","pt":"Estação de Tóquio","it":"Stazione di Tokyo","ko":"도쿄역","hi":"टोक्यो स्टेशन","pl":"Dworzec Tōkyō","ru":"Токио","he":"תחנת הרכבת טוקיו","fi":"Tokion rautatieasema","ar":"محطة طوكيو","id":"Stasiun Tokyo","tr":"Tokyo İstasyonu","vi":"Ga Tokyo"}},

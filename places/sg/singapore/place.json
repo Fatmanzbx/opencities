@@ -71,6 +71,10 @@
     "vi": {
       "name": "Singapore",
       "region": null
+    },
+    "ne": {
+      "name": "सिंगापुर",
+      "region": null
     }
   },
   "kind": "city",

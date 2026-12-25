@@ -70,6 +70,10 @@
     "vi": {
       "name": "Sagarmatha (Everest)",
       "region": "Tỉnh Koshi"
+    },
+    "ne": {
+      "name": "सगरमाथा राष्ट्रिय निकुञ्ज",
+      "region": "कोशी प्रदेश"
     }
   },
   "kind": "park",
@@ -133,11 +137,11 @@
     { "id": "n576713400", "kind": "camp", "name": "Camp 4 (South Col)" }
   ],
   "landmarks": [
-    {"id":"n164979149","name":"Mount Everest","names":{"zh":"珠穆朗玛峰","es":"Everest","fr":"Everest","ja":"エベレスト","de":"Mount Everest","pt":"Everest","it":"Everest","ko":"에베레스트산","hi":"एवरेस्ट पर्वत","pl":"Mount Everest","ru":"Джомолунгма","he":"אוורסט","fi":"Mount Everest","ar":"جبل إفرست","id":"Everest","tr":"Everest Dağı","vi":"Everest"}},
-    {"id":"n335376854","name":"Lhotse","names":{"zh":"洛子峰","es":"Lhotse","fr":"Lhotse","ja":"ローツェ","de":"Lhotse","pt":"Lhotse","it":"Lhotse","ko":"로체산","hi":"ल्होत्से","pl":"Lhotse","ru":"Лхоцзе","he":"להוטסה","fi":"Lhotse","ar":"جبل وستو","id":"Lhotse","tr":"Lhotse","vi":"Lhotse"}},
+    {"id":"n164979149","name":"Mount Everest","names":{"zh":"珠穆朗玛峰","es":"Everest","fr":"Everest","ja":"エベレスト","de":"Mount Everest","pt":"Everest","it":"Everest","ko":"에베레스트산","hi":"एवरेस्ट पर्वत","pl":"Mount Everest","ru":"Джомолунгма","he":"אוורסט","fi":"Mount Everest","ar":"جبل إفرست","id":"Everest","tr":"Everest Dağı","vi":"Everest","ne":"सगरमाथा"}},
+    {"id":"n335376854","name":"Lhotse","names":{"zh":"洛子峰","es":"Lhotse","fr":"Lhotse","ja":"ローツェ","de":"Lhotse","pt":"Lhotse","it":"Lhotse","ko":"로체산","hi":"ल्होत्से","pl":"Lhotse","ru":"Лхоцзе","he":"להוטסה","fi":"Lhotse","ar":"جبل وستو","id":"Lhotse","tr":"Lhotse","vi":"Lhotse","ne":"ल्होत्से"}},
     {"id":"n5225912921","name":"Everest Base Camp","names":{"de":"Everest-Basislager Süd","it":"Campo base sud dell'Everest","ko":"에베레스트 베이스캠프","he":"מחנה הבסיס של האוורסט"}},
-    {"id":"n4880806687","name":"Khumbu Icefall","names":{"zh":"昆布冰瀑","fr":"Cascade de glace du Khumbu","ja":"クンブ氷瀑","de":"Khumbu-Eisbruch","pt":"Cascata de gelo do Khumbu","it":"Cascata di ghiaccio del Khumbu","ru":"Ледопад Кхумбу","he":"מפל הקרח קהומבו"}},
-    {"id":"n564117511","name":"Kala Patthar","names":{"zh":"卡拉帕塔","es":"Kala Patthar","fr":"Kala Patthar","ja":"カラ・パタール","de":"Kala Patthar","pt":"Kala Patthar","it":"Kala Patthar","pl":"Kala Pattar","ru":"Кала-Патхар","fi":"Kala Patthar","ar":"كالا بتثار","id":"Kala Patthar","tr":"Kala Patthar"}}
+    {"id":"n4880806687","name":"Khumbu Icefall","names":{"zh":"昆布冰瀑","fr":"Cascade de glace du Khumbu","ja":"クンブ氷瀑","de":"Khumbu-Eisbruch","pt":"Cascata de gelo do Khumbu","it":"Cascata di ghiaccio del Khumbu","ru":"Ледопад Кхумбу","he":"מפל הקרח קהומבו","ne":"खुम्बु हिम प्रपात"}},
+    {"id":"n564117511","name":"Kala Patthar","names":{"zh":"卡拉帕塔","es":"Kala Patthar","fr":"Kala Patthar","ja":"カラ・パタール","de":"Kala Patthar","pt":"Kala Patthar","it":"Kala Patthar","pl":"Kala Pattar","ru":"Кала-Патхар","fi":"Kala Patthar","ar":"كالا بتثار","id":"Kala Patthar","tr":"Kala Patthar","ne":"काला पत्थर"}}
   ],
   "sources": [
     {
