@@ -14,7 +14,7 @@ const DAILY = Number(process.env.EXA_DAILY ?? 2000), DAY = 86400;
 /** Raise it when the question or the checks change, so old answers aren't used. */
 const VERSION = 7;
 /** The language of a country, for what its people call a city. */
-const SPOKEN: Record<string, string> = { fr: "fr", jp: "ja", de: "de", it: "it", es: "es", mx: "es", br: "pt", kr: "ko", cn: "zh" };
+const SPOKEN: Record<string, string> = { fr: "fr", jp: "ja", de: "de", it: "it", es: "es", mx: "es", ar: "es", br: "pt", kr: "ko", cn: "zh" };
 /** What Wikidata calls a building today, in English and in the language of its country. */
 async function namesFor(id: string | undefined, country: string, had?: string) {
   if (!/^Q\d+$/.test(id ?? "")) return [];

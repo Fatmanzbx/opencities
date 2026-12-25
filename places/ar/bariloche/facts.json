@@ -587,5 +587,7 @@
 "r15518671":{"name":"Jardín de Infantes N° 16","use":"kindergarten"},
 "r18784841":{"name":"Prefectura Naval Argentina","use":"police"},
 "r19238267":{"name":"Museo Malvinas, Antártida y Atlántico Sur","use":"community_centre"},
-"r21417187":{"name":"Consorcio teja andina","height":4,"use":"apartments"}
+"r21417187":{"name":"Consorcio teja andina","height":4,"use":"apartments"},
+"w115883804":{"name":"Estación de tren de Bariloche","use":"train_station","wikidata":"Q5844711"},
+"w304391116":{"name":"Confitería Giratoria Cerro Otto","use":"restaurant","wikidata":"Q5763158"}
 }
