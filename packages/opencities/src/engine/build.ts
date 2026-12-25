@@ -545,10 +545,18 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
       detail.load(renderer, done);
       if (!data.beyond?.bare) past?.load(`${extras.base}/beyond${detail.small ? "-small" : ""}.webp`, done);
     },
+    /** Leaves out the buildings that the haze hides anyway, which a headset has no time for. Without an eye, all of them are drawn again. */
+    clip(eye: THREE.Vector3 | null, far = Infinity) {
+      for (const { solid, shadow, box } of standing) {
+        const mask = eye && box.distanceToPoint(eye) > far * 1.25 ? 0 : 1;
+        solid.layers.mask = mask;
+        if (shadow) shadow.layers.mask = mask;
+      }
+    },
     /** Keeps the sky and weather around the view. */
-    follow(eye: THREE.Vector3, target: THREE.Vector3, distance: number) {
+    follow(eye: THREE.Vector3, target: THREE.Vector3, distance: number, /** With a headset on, how far the haze sits. */ worn = 0) {
       sky.position.copy(eye);
-      detail.follow(eye, target, distance);
+      detail.follow(eye, target, distance, worn);
       hills?.follow?.(eye, target, distance);
       const size = Math.max(1, distance / 430);
       for (const w of [rain.o, flakes.o]) {
