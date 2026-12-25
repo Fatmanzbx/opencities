@@ -1,0 +1,91 @@
+{
+  "id": "w372504083",
+  "name": "Mercado de São José",
+  "by": "bengalaconstrucoes",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/372504083",
+    "https://www2.recife.pe.gov.br/servico/mercado-de-sao-jose",
+    "https://commons.wikimedia.org/wiki/File:Mercado_de_S%C3%A3o_Jos%C3%A9_-_Recife.jpg"
+  ],
+  "notes": "Front of 48.88 m, depth of 75.44 m and the 20.44 m central span are from the Prefeitura do Recife and IPHAN. Roof heights (about 12 m at the two side pavilions and 17 m at the central gable) are estimated from the photo. Pale green ironwork, terracotta roofs and the blue-green front gable are from the photo.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -8.068255,
+          -34.877955
+        ],
+        [
+          -8.068513,
+          -34.877325
+        ],
+        [
+          -8.068683,
+          -34.877396
+        ],
+        [
+          -8.068424,
+          -34.878026
+        ]
+      ],
+      "top": 17,
+      "roof": "gable",
+      "roofHeight": 5.5,
+      "wall": "#a3b0a0",
+      "roofColor": "#a8573d",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          -8.068138,
+          -34.877906
+        ],
+        [
+          -8.068396,
+          -34.877276
+        ],
+        [
+          -8.068512,
+          -34.877325
+        ],
+        [
+          -8.068253,
+          -34.877954
+        ]
+      ],
+      "top": 12,
+      "roof": "gable",
+      "roofHeight": 3.5,
+      "wall": "#a3b0a0",
+      "roofColor": "#a8573d",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          -8.068425,
+          -34.878026
+        ],
+        [
+          -8.068684,
+          -34.877397
+        ],
+        [
+          -8.068799,
+          -34.877445
+        ],
+        [
+          -8.06854,
+          -34.878075
+        ]
+      ],
+      "top": 12,
+      "roof": "gable",
+      "roofHeight": 3.5,
+      "wall": "#a3b0a0",
+      "roofColor": "#a8573d",
+      "windows": "bands"
+    }
+  ]
+}
