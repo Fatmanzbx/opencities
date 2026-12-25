@@ -18,6 +18,10 @@ const trips = routes.flatMap(({ name, areas, path, span, border }) => ["drive", 
   { name: name + " " + mode, areas, path, span, mode, border },
   { name: name + " " + mode + " back", areas: areas.toReversed(), path: path.toReversed(), span, mode, border },
 ])).concat([
+  // The full Delaware return trip retraces the eastbound road. Also drive
+  // the separate westbound carriageway across the Ben Franklin Bridge.
+  { name: "delaware drive westbound", mode: "drive", areas: routes[1].areas.toReversed(), border: routes[1].border,
+    path: [[39.952561, -75.131938], [39.952979, -75.134337], [39.953854, -75.139358]], span: routes[1].span },
   // The long return trip retraces the lower road. Drive the upper road too,
   // about five meters northwest of that line, through the same two maps.
   { name: "bay drive upper west", mode: "drive", upper: true, areas: routes[0].areas.slice(0, 2).reverse(),
@@ -82,14 +86,14 @@ async function cross({ name, areas: expected, path, span, mode, border, upper })
       const { at: spot, y, turn, ahead } = now.view.pass(), [x, z] = flat(spot), time = performance.now(), who = now.walker;
       trip.gaps.push(time - before); before = time; trip.frames++;
       const apart = (d) => { const [u, v] = at(d); return Math.hypot(u - x, v - z); };
+      while (trip.progress < total && apart(trip.progress + 1) < apart(trip.progress)) trip.progress++;
       if (last) {
         const step = Math.hypot(x - last[0], z - last[1]);
-        if (mode === "drive") steps.push([trip.progress, step, Math.abs(y - last[2])]);
+        if (mode !== "fly") steps.push([trip.progress, step, Math.abs(y - last[2]), apart(trip.progress)]);
         trip.jump = Math.max(trip.jump, step);
         trip.rise = Math.max(trip.rise, Math.abs(y - last[2]));
       }
       last = [x, z, y];
-      while (trip.progress < total && apart(trip.progress + 1) < apart(trip.progress)) trip.progress++;
       const p = trip.progress;
       trip.y = y; trip.at = spot; trip.off = Math.max(trip.off, apart(p));
       if (spot[1] >= span[0] && spot[1] <= span[1]) trip.low = Math.min(trip.low, y);
@@ -123,14 +127,18 @@ async function cross({ name, areas: expected, path, span, mode, border, upper })
       assert.ok(!s.blended, `maps blended at a crossing: ${told}`);
       assert.ok(s.keptMode && !s.maps.failed, told);
       assert.ok(s.jump < 15 && s.rise < (mode === "fly" ? 10 : 3) && s.shift < 2 && s.off < 20, told);
-      if (mode === "drive" && name.startsWith("bay ")) {
+      if (mode === "drive" || (mode === "walk" && border)) {
         assert.equal(s.shift, 0, told);
         for (const { deck, next, speed, change } of s.transfers) {
-          assert.ok(deck && speed > 15 && Math.abs(change) < 1e-6, told);
+          assert.ok(deck, told);
+          if (mode === "drive") assert.ok(speed > 15 && Math.abs(change) < 1e-6, told);
           assert.deepEqual(next, deck, told);
           if (upper) assert.equal(deck.level, 1, told);
         }
-        // Catch a jump deferred to the next frame. Both roads slope less than 8%.
+        // The two Delaware carriageways are only 11 m apart. Check the
+        // approach and exit too, so a return drive can't pass on the wrong road.
+        if (border) assert.ok(steps.every(([, , , off]) => off < 5), told);
+        // Catch a jump deferred to the next frame. These roads slope less than 8%.
         assert.ok(steps.length && steps.every(([, run, rise]) => rise <= run * 0.08 + 0.001), told);
       }
       // The city changes at the real border, in the middle of the river.

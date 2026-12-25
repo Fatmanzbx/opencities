@@ -9,8 +9,8 @@ import { askAgain, type Asked, canTell, checked, type Found, questionFor, type R
 // Asks Exa about one building when someone opens it. Only a building on the map can be asked about, so nobody can use this to search for anything else.
 // It needs EXA_API_KEY. Without it, the rest of the site works as before.
 export const maxDuration = 30;
-/** Each costs money, so there are only so many new questions a day. After that, the panel shows what the map says. Answers are kept for a week, here and by the network. */
-const DAILY = Number(process.env.EXA_DAILY ?? 1000), WEEK = 7 * 86400;
+/** Each costs money, so there are only so many new questions a day. After that, the panel shows what the map says. Answers are kept for 30 days, here and by the network. */
+const DAILY = Number(process.env.EXA_DAILY ?? 2000), MONTH = 30 * 86400;
 /** Raise it when the question or the checks change, so old answers aren't used. */
 const VERSION = 7;
 /** The language of a country, for what its people call a city. */
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
   const wild = building[0] === "n", [facts, piece] = await Promise.all([wild ? read<{ sights: Record<string, Known> }>(`${place}/sights.json`).then((s) => s.sights, () => ({} as Record<string, Known>)) : read<Record<string, Known>>(`${place}/facts.json`), read<Record<string, About>>(`${place}/about/${pieceOf(building)}.json`)]);
   const name = facts[building]?.name, { address, near, area } = piece[building] ?? {};
   if (!name && !address) return no(404);
-  const answer = (found: Found) => Response.json(found, { headers: { "Cache-Control": `public, max-age=3600, s-maxage=${WEEK}` } });
+  const answer = (found: Found) => Response.json(found, { headers: { "Cache-Control": `public, max-age=3600, s-maxage=${MONTH}` } });
   const country = place.slice(0, 2), about: Asked = { name, address, near, area, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), town: listed.names?.[SPOKEN[country]]?.name, language, known: Boolean(facts[building]?.wikidata || facts[building]?.website || piece[building]?.website), sight: wild ? facts[building]?.kind : undefined };
   if (!canTell(about)) return answer({ inside: [] });
   // Places with two names, such as "Sagarmatha (Everest)", kept empty answers until December 24, 2026, so theirs start again with a "b".
@@ -66,7 +66,7 @@ export async function GET(request: Request) {
       if (second && (said(second) || !found.inside.length)) found = second;
       if (!said(found)) console.info(`Nothing found for ${place} ${building}: ${reply?.results?.length ?? 0} pages, ${reply?.output?.content?.about ? "answered but not confirmed" : "no answer"}`);
     }
-    await kept.set(id, found, { ttl: WEEK }).catch(() => {});
+    await kept.set(id, found, { ttl: MONTH }).catch(() => {});
     return answer(found);
   } catch (e) { console.error(`Exa didn't answer: ${(e as Error).message}`); return no(502); }
 }

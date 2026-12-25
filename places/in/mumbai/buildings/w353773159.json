@@ -1,0 +1,90 @@
+{
+ "id": "w353773159",
+ "name": "Le Palazzo",
+ "by": "nmscars",
+ "facts": {
+  "height": {
+   "value": 150,
+   "source": "https://www.skyscrapercenter.com/building/le-palazzo/15575",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2013",
+   "source": "https://www.skyscrapercenter.com/building/le-palazzo/15575",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 46,
+   "source": "https://www.skyscrapercenter.com/building/le-palazzo/15575",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/353773159"
+ ],
+ "notes": "The plain shape is OpenStreetMap's outline raised to the published height. Setbacks, windows and colours are typical, not recorded.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9619624,
+     72.8114593
+    ],
+    [
+     18.9619205,
+     72.8115676
+    ],
+    [
+     18.9619298,
+     72.8115717
+    ],
+    [
+     18.9618974,
+     72.8116554
+    ],
+    [
+     18.9618529,
+     72.8116361
+    ],
+    [
+     18.9618323,
+     72.8116895
+    ],
+    [
+     18.9619603,
+     72.8117448
+    ],
+    [
+     18.9620092,
+     72.8116185
+    ],
+    [
+     18.9621107,
+     72.8116624
+    ],
+    [
+     18.9621568,
+     72.8115433
+    ],
+    [
+     18.9621132,
+     72.8115245
+    ],
+    [
+     18.9621004,
+     72.8115577
+    ],
+    [
+     18.9620359,
+     72.8115298
+    ],
+    [
+     18.9620487,
+     72.8114966
+    ]
+   ],
+   "top": 150,
+   "windows": "auto"
+  }
+ ]
+}

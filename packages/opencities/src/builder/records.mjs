@@ -46,6 +46,10 @@ export const CITIES = [
     box: [22.15, 113.98, 22.4, 114.32], ground: townGround, groundSource: GEDTM,
   },
   {
+    // Mumbai's island city. The usual heights flatten Malabar Hill and hold the tops of buildings elsewhere. `hilly`: so much of the map is sea that its hills, up to 55 m, would count as flat.
+    box: [18.88, 72.76, 19.32, 73.0], ground: townGround, groundSource: GEDTM, hilly: true,
+  },
+  {
     box: [48.81, 2.22, 48.91, 2.47],
     trees: {
       source: { name: "Ville de Paris, Les arbres", license: "ODbL-1.0", url: "https://opendata.paris.fr/explore/dataset/les-arbres/", used: "Positions and heights of trees" },
@@ -87,6 +91,8 @@ export const CITIES = [
   },
   // Singapore shares no bare ground heights or building heights that fit this project's license, so tall buildings are taken out of the world's.
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
+  // Warsaw. The world's heights put a false hill of 13 m under the Palace of Culture. The Old Town stands on the edge of a real 25 m slope, so only towers are taken out, not its four-story houses.
+  { box: [52.09, 20.85, 52.37, 21.28], bare: 40 },
 ];
 const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
 
@@ -99,6 +105,9 @@ export async function cityTrees(center, box) {
 /** Whether mountains stand inside this city, so it needs finer ground and the country around it. */
 export const hasMountains = (center) => Boolean(cityAt(center)?.mountains);
 
+/** Whether this city's hills are kept although they cover little of its map. */
+export const keepsHills = (center) => Boolean(cityAt(center)?.hilly);
+
 /** The bare ground's height, where a city publishes it. Satellite heights include the tops of tall buildings, which look like hills. */
 export async function cityGround(center, box, say, ways) { return (await cityAt(center)?.ground?.(box, say, ways)) ?? null; }
 
@@ -106,8 +115,8 @@ export async function cityGround(center, box, say, ways) { return (await cityAt(
 export const groundCredit = (center) => cityAt(center)?.groundSource ?? null;
 /** Whether that ground covers the whole map, so the world's heights are used only beyond it. */
 export const wholeGround = (center) => Boolean(cityAt(center)?.whole);
-/** Whether tall buildings must be taken out of the world's ground heights here. */
-export const needsBare = (center) => Boolean(cityAt(center)?.bare);
+/** Whether tall buildings must be taken out of the world's ground heights here. A number is how tall they must be, in meters, for a city with ordinary houses on a real slope. */
+export const needsBare = (center) => cityAt(center)?.bare ?? false;
 
 const lineOf = (b) => (b.geometry ?? b.members?.filter((m) => m.role === "outer").flatMap((m) => m.geometry ?? []) ?? []).filter(Boolean).map((q) => [q.lon, q.lat]);
 

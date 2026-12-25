@@ -1,0 +1,222 @@
+{
+ "id": "w166197368",
+ "name": "Palace of Peace and Reconciliation",
+ "by": "william-wei-zhu",
+ "facts": {
+  "height": {
+   "value": 77,
+   "source": "https://religions-congress.org/source/uploads/handbook-congress-en.pdf",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2006",
+   "source": "https://religions-congress.org/source/uploads/handbook-congress-en.pdf",
+   "checked": "2026-12-25"
+  },
+  "architect": {
+   "value": "Foster + Partners",
+   "source": "https://www.fosterandpartners.com/projects/palace-of-peace-and-reconciliation/",
+   "checked": "2026-12-25"
+  },
+  "use": {
+   "value": "Congress hall, opera house and cultural center",
+   "source": "https://www.fosterandpartners.com/projects/palace-of-peace-and-reconciliation/",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/166197368",
+  "https://www.fosterandpartners.com/projects/palace-of-peace-and-reconciliation/",
+  "https://religions-congress.org/source/uploads/handbook-congress-en.pdf",
+  "https://commons.wikimedia.org/wiki/File:Palace_of_Peace_and_Reconciliation_(pyramid).jpg"
+ ],
+ "notes": "The 77 m height is the 62 m pyramid and the 15 m earth-covered base it stands on. Foster + Partners gives 62 m for the pyramid alone, 62 m wide. The outline is from OpenStreetMap. The slope and width of the base, where the glass tip starts and the colors are estimated. Kept to simple shapes on purpose, because Kazakhstan’s copyright exception for buildings in public places leaves out commercial use.",
+ "sections": [
+  {
+   "outline": [
+    [
+     51.1234693,
+     71.4631269
+    ],
+    [
+     51.1229214,
+     71.4628994
+    ],
+    [
+     51.1227766,
+     71.4637848
+    ],
+    [
+     51.1233246,
+     71.4640123
+    ]
+   ],
+   "top": 15,
+   "wall": "#7f8a5c",
+   "windows": "none",
+   "roofColor": "#7c8c56"
+  },
+  {
+   "outline": [
+    [
+     51.1235682,
+     71.4630329
+    ],
+    [
+     51.1228638,
+     71.4627405
+    ],
+    [
+     51.1229214,
+     71.4628994
+    ],
+    [
+     51.1234693,
+     71.4631269
+    ]
+   ],
+   "top": 15,
+   "roof": "slope",
+   "roofHeight": 14.9,
+   "slopeToward": 284.6,
+   "wall": "#7f8a5c",
+   "windows": "none",
+   "roofColor": "#7c8c56"
+  },
+  {
+   "outline": [
+    [
+     51.1228638,
+     71.4627405
+    ],
+    [
+     51.1226776,
+     71.4638788
+    ],
+    [
+     51.1227766,
+     71.4637848
+    ],
+    [
+     51.1229214,
+     71.4628994
+    ]
+   ],
+   "top": 15,
+   "roof": "slope",
+   "roofHeight": 14.9,
+   "slopeToward": 194.6,
+   "wall": "#7f8a5c",
+   "windows": "none",
+   "roofColor": "#7c8c56"
+  },
+  {
+   "outline": [
+    [
+     51.1226776,
+     71.4638788
+    ],
+    [
+     51.1233822,
+     71.4641712
+    ],
+    [
+     51.1233246,
+     71.4640123
+    ],
+    [
+     51.1227766,
+     71.4637848
+    ]
+   ],
+   "top": 15,
+   "roof": "slope",
+   "roofHeight": 14.9,
+   "slopeToward": 104.6,
+   "wall": "#7f8a5c",
+   "windows": "none",
+   "roofColor": "#7c8c56"
+  },
+  {
+   "outline": [
+    [
+     51.1233822,
+     71.4641712
+    ],
+    [
+     51.1235682,
+     71.4630329
+    ],
+    [
+     51.1234693,
+     71.4631269
+    ],
+    [
+     51.1233246,
+     71.4640123
+    ]
+   ],
+   "top": 15,
+   "roof": "slope",
+   "roofHeight": 14.9,
+   "slopeToward": 14.6,
+   "wall": "#7f8a5c",
+   "windows": "none",
+   "roofColor": "#7c8c56"
+  },
+  {
+   "outline": [
+    [
+     51.1234616,
+     71.4631342
+    ],
+    [
+     51.1229259,
+     71.4629118
+    ],
+    [
+     51.1227843,
+     71.4637775
+    ],
+    [
+     51.1233201,
+     71.4639999
+    ]
+   ],
+   "base": 15,
+   "top": 76.5,
+   "roof": "pointed",
+   "roofHeight": 61.5,
+   "wall": "#cfcbc0",
+   "windows": "none",
+   "roofColor": "#cfcbc0"
+  },
+  {
+   "outline": [
+    [
+     51.1232296,
+     71.4633545
+    ],
+    [
+     51.1230609,
+     71.4632845
+    ],
+    [
+     51.1230163,
+     71.4635572
+    ],
+    [
+     51.1231851,
+     71.4636272
+    ]
+   ],
+   "base": 58,
+   "top": 77,
+   "roof": "pointed",
+   "roofHeight": 19,
+   "wall": "#6f93a8",
+   "windows": "none",
+   "roofColor": "#6f93a8"
+  }
+ ]
+}

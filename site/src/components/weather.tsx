@@ -23,7 +23,7 @@ const TIMES: Choice<Time>[] = [
 const Icon = ({ d }: { d: string }) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 
 /** A small button that shows what is chosen now, and opens a short list to change it. */
-function Menu<T>({ label, choices, value, onChange }: { label: Key; choices: Choice<T>[]; value: T; onChange: (value: T) => void }) {
+function Menu<T>({ label, choices, value, onChange, below }: { label: Key; choices: Choice<T>[]; value: T; onChange: (value: T) => void; /** The button is near the top of the screen, so the list opens downward. */ below?: boolean }) {
   const { t } = useText(), [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null), now = choices.find((c) => c.value === value)!;
   useEffect(() => {
     if (!open) return;
@@ -33,13 +33,14 @@ function Menu<T>({ label, choices, value, onChange }: { label: Key; choices: Cho
   }, [open]);
   const close = () => { setOpen(false); button.current?.focus({ preventScroll: true }); };
   return (
+    // On a short phone the list lines up with the whole group of buttons, so it stays on the map.
     // Escape closes only the list, and doesn't also leave full screen.
-    <div ref={box} className="relative" onKeyDown={(e) => { if (open && e.key === "Escape") { e.stopPropagation(); close(); } }}>
+    <div ref={box} className="relative short:static" onKeyDown={(e) => { if (open && e.key === "Escape") { e.stopPropagation(); close(); } }}>
       <button ref={button} onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`${t(label)}: ${t(now.name)}`} title={t(label)} className="grid size-11 place-items-center"><Icon d={now.d} /></button>
       {open && (
-        <div role="group" aria-label={t(label)} className={`absolute bottom-0 right-[calc(100%+.5rem)] grid overflow-hidden rounded-lg border border-white/15 bg-[#0a0a0a]/90 text-[15px] ${choices.length > 3 ? "short:w-64 short:grid-cols-2" : ""}`}>
+        <div role="group" aria-label={t(label)} className={`absolute ${below ? "right-0 top-[calc(100%+.5rem)] lg:top-0 lg:right-[calc(100%+.5rem)]" : "bottom-0 right-[calc(100%+.5rem)] short:top-0 short:bottom-auto"} grid w-max overflow-hidden rounded-lg border border-white/15 bg-[#0a0a0a]/90 text-[15px]`}>
           {choices.map((s) => (
-            <button key={s.name} onClick={() => { onChange(s.value); close(); }} aria-pressed={s.value === value} className={`flex h-10 items-center gap-2.5 pr-4 pl-3 max-lg:h-11 ${s.value === value ? "bg-[#f3c56b]! text-black" : ""}`}><Icon d={s.d} />{t(s.name)}</button>
+            <button key={s.name} onClick={() => { onChange(s.value); close(); }} aria-pressed={s.value === value} className={`flex h-10 items-center gap-2.5 pr-4 pl-3 max-lg:h-11 short:h-10! ${s.value === value ? "bg-[#f3c56b]! text-black" : ""}`}><Icon d={s.d} />{t(s.name)}</button>
           ))}
         </div>
       )}
@@ -47,5 +48,5 @@ function Menu<T>({ label, choices, value, onChange }: { label: Key; choices: Cho
   );
 }
 
-export const Weather = ({ sky, onChange }: { sky: Sky; onChange: (sky: Sky) => void }) => <Menu label="weather" choices={SKIES} value={sky} onChange={onChange} />;
-export const TimeOfDay = ({ time, onChange }: { time: Time; onChange: (time: Time) => void }) => <Menu label="time" choices={TIMES} value={time} onChange={onChange} />;
+export const Weather = ({ sky, onChange, below }: { sky: Sky; onChange: (sky: Sky) => void; below?: boolean }) => <Menu label="weather" choices={SKIES} value={sky} onChange={onChange} below={below} />;
+export const TimeOfDay = ({ time, onChange, below }: { time: Time; onChange: (time: Time) => void; below?: boolean }) => <Menu label="time" choices={TIMES} value={time} onChange={onChange} below={below} />;

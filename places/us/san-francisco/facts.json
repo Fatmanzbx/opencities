@@ -1577,5 +1577,7 @@
 "r1652482":{"name":"de Young Museum","use":"museum","website":"https://www.famsf.org/","wikidata":"Q1470276"},
 "r5504536":{"name":"Fort Point","floors":3,"year":"1861","use":"fort","wikidata":"Q141680814"},
 "w256442760":{"name":"Mission Dolores Basilica","year":"1918","use":"church","website":"https://www.missiondolores.org/","wikidata":"Q1000321"},
-"w542375290":{"name":"Salesforce Transit Center","floors":5,"use":"transportation","wikidata":"Q7833806"}
+"w542375290":{"name":"Salesforce Transit Center","floors":5,"use":"transportation","wikidata":"Q7833806"},
+"w537838948":{"name":"Golden Gate Bridge","wikidata":"Q44440"},
+"r20197830":{"name":"Alcatraz Island","website":"https://www.nps.gov/alca/","wikidata":"Q131354"}
 }
