@@ -1,0 +1,47 @@
+{
+  "id": "w90723278",
+  "name": "Azrieli Square",
+  "by": "Jamesberg86",
+  "facts": {
+    "height": {
+      "value": 154,
+      "source": "https://azrieligroup.com/properties/azrieli-towers-tel-aviv/",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://azrieligroup.com/properties/azrieli-towers-tel-aviv/",
+    "https://www.openstreetmap.org/way/90723278"
+  ],
+  "notes": "One simple prism on the map outline, in the tower's plan shape (circle, triangle or square). The glass color and window bands are estimated; the outline is OpenStreetMap's.",
+  "sections": [
+    {
+      "outline": [
+        [
+          32.0743226,
+          34.7922694
+        ],
+        [
+          32.0744933,
+          34.7926246
+        ],
+        [
+          32.0747359,
+          34.7924656
+        ],
+        [
+          32.0748212,
+          34.7924073
+        ],
+        [
+          32.0746505,
+          34.7920521
+        ]
+      ],
+      "top": 154,
+      "wall": "#8fa5b2",
+      "roofColor": "#7d939f",
+      "windows": "bands"
+    }
+  ]
+}

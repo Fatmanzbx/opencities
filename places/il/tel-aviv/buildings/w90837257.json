@@ -1,0 +1,43 @@
+{
+  "id": "w90837257",
+  "name": "Shalom Meir Tower",
+  "by": "Jamesberg86",
+  "facts": {
+    "height": {
+      "value": 142,
+      "source": "https://www.skyscrapercenter.com/building/shalom-meir-tower/4259",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.skyscrapercenter.com/building/shalom-meir-tower/4259",
+    "https://www.openstreetmap.org/way/90837257"
+  ],
+  "notes": "The Skyscraper Center gives 142 m. The map had 130 m, and other pages give 120 to 129 m. The beige wall color and window bands are estimated. The outline is OpenStreetMap's.",
+  "sections": [
+    {
+      "outline": [
+        [
+          32.064302,
+          34.7693573
+        ],
+        [
+          32.0641043,
+          34.7693891
+        ],
+        [
+          32.0641807,
+          34.7700518
+        ],
+        [
+          32.0643783,
+          34.7700199
+        ]
+      ],
+      "top": 142,
+      "wall": "#d9c8a8",
+      "roofColor": "#b8a888",
+      "windows": "bands"
+    }
+  ]
+}
