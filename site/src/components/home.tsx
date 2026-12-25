@@ -162,9 +162,13 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     const look = setInterval(() => { const c = city.current, stops = c?.place.landmarks, got = stops ? c.reached(stops) : [], been = progress.read()[c?.place.id ?? ""]?.seen ?? {}, stop = got.find((s) => !been[s.id]) ?? got[0]; if (stop) visited.current(stop.id); }, 200);
     return () => clearInterval(look);
   }, [walk]);
-  /** Points the way to a stop. From the map, it starts someone roaming near it. */
-  const lead = useCallback((stop: Landmark) => { const at = city.current?.place.id; if (at && progress.begin(at)) track("tour started", { place: at }); setCheer(null); setAim(stop.id); city.current?.select(null); if (strolling.current) city.current?.face(stop); else { setStop(stop); setWalk("pick"); } }, []);
-  const jump = useCallback(async (stop: Landmark) => { setCheer(null); setJumping(true); await city.current?.fly(stop); setJumping(false); }, []), [jumping, setJumping] = useState(false);
+  /** Flies to a stop, and opens its page there. Any control takes over, and then the arrow still points the way. */
+  const auto = useRef(0), fly = useCallback(async (stop: Landmark) => { const c = city.current, turn = ++auto.current; if (await c?.fly(stop) && turn === auto.current && city.current === c) { setAim(null); c!.open(stop); } }, []);
+  /** Goes to a stop of the tour. From the map, it starts someone roaming near it. */
+  const lead = useCallback((stop: Landmark) => { const at = city.current?.place.id; if (at && progress.begin(at)) track("tour started", { place: at }); setCheer(null); setAim(stop.id); city.current?.select(null); if (strolling.current) void fly(stop); else { setStop(stop); setWalk("pick"); } }, [fly]);
+  const leadNow = useRef(lead), begins = useRef(stop);
+  leadNow.current = lead; begins.current = stop;
+  useEffect(() => { if (walk !== "walk" || !begins.current) return; const s = begins.current, go = setTimeout(() => void fly(s), 900); return () => clearTimeout(go); }, [walk, fly]);
   /** A friend's badge led here, so the tour starts once the city is ready. */
   const asked = useRef(touring);
   useEffect(() => { if (!asked.current || load.state !== "ready" || !tour.stops) return; asked.current = false; const next = nextOf(progress.read(), tour.id, tour.stops); if (next) lead(next); }, [load.state, tour, lead]);
@@ -172,6 +176,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   const listen = useCallback((node: HTMLElement): Partial<Options> => ({
     onTileError: (failed) => { if (layer.current?.node === node) setLoad((l) => ({ ...l, tileError: failed })); },
     onEdge: (to) => enter(node, to),
+    onStop: (stop) => { if (layer.current?.node !== node || !strolling.current) return false; leadNow.current(stop); return true; },
     onPick: (p) => {
       // Buildings between two cities belong to neither, so they have no page.
       if (layer.current?.node !== node || (p && areaNow.current?.link)) return;
@@ -319,9 +324,8 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
             <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>
             <svg className="shrink-0 max-lg:size-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
           </button>
-          {state === "ready" && !world && <TourButton key={tour.id} onJump={jump} from={stop?.at?.join()} city={city} roaming={walk === "walk"} place={tour.id} stops={tour.stops} aim={aim} onAim={lead} onBadge={() => setParty({ id: tour.id, fresh: false })} />}
-          {jumping && <p role="status" className="pointer-events-none absolute inset-x-6 top-1/3 z-30 mx-auto w-fit glass rounded-lg px-5 py-3 text-lg font-semibold">{t("walk.loading")}</p>}
-          {cheer && walk === "walk" && <Cheer {...cheer} onNext={lead} />}
+          {state === "ready" && !world && <TourButton key={tour.id} city={city} roaming={walk === "walk"} place={tour.id} stops={tour.stops} aim={aim} onAim={lead} onBadge={() => setParty({ id: tour.id, fresh: false })} />}
+          {cheer && walk === "walk" && <Cheer {...cheer} next={reading ? undefined : cheer.next} onNext={lead} />}
           <div className={`absolute top-3 right-3 glass grid rounded-lg [&>button:first-child]:rounded-t-lg ${more ? "short:grid-cols-2" : ""}`}>
             <Tool name={t(full ? "tool.leave" : "tool.full")} d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} onClick={() => fill(!full)} />
             {walk !== "walk" && <>

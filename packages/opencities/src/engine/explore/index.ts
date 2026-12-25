@@ -30,6 +30,8 @@ export type StreetLoading = {
 type Setting = { tunnels?: Tunnel[]; street?: StreetLoading; cancelled?: () => boolean; city: Awaited<ReturnType<typeof buildCity>>; solids: Solid[]; decks: Deck[]; renderer: THREE.WebGLRenderer; green: number[][]; roads: [width: number, ...line: number[]][]; reach: number; /** The highest ground on the map, in meters. */ highest: number; /** People drive on the left here. */ left: boolean; /** The place's shops, and where a latitude and longitude are in the scene. */ shops: Promise<ShopFile | null>; spot: (at: [number, number]) => readonly [x: number, z: number] };
 /** Where someone starts, in the scene's meters. */
 export type Start = { x: number; z: number; facing: number; /** Stands right there, instead of beside the nearest street. */ exact?: boolean; /** How far they look down at first. */ rise?: number; /** Starts hovering in the air at this height, instead of on the ground. */ high?: number };
+/** Where a flight to a landmark goes: first to a spot with a clear view of it, then toward its middle, `cx` and `cz`, until `left` meters are gone. `cy` is the height of its middle. `over` is the height that clears the buildings on the way, and `peak` the hills. */
+export type Route = { x: number; z: number; high: number; cx: number; cz: number; cy: number; over: number; peak: number; left: number };
 const RADIUS = 0.35, TALL = 1.8, WALK = 16, RUN = 45, HAND = 1.5;
 /** What someone is doing, for the buttons on the screen. */
 export type Doing = { driving: boolean; hovering: boolean; /** Well above the ground. */ high: boolean; /** Coming down fast. */ diving: boolean };
@@ -79,6 +81,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
   };
   const go = async (px: number, pz: number, exact = false) => {
     if (closed()) return false;
+    finish(false);
     const move = ++moving;
     const side = exact ? null : streetNear(roads, decks, px, pz, driving ? { left, facing: yaw } : undefined);
     if (street && !await street.prepare(side?.x ?? px, side?.z ?? pz)) return false;
@@ -96,8 +99,46 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     air = pack = soaring = high = true; diving = false;
     say();
   };
+  /** The flight to a landmark that is under way. Any control ends it. */
+  let trip: { look: () => Route | null; end: (there: boolean) => void; last: boolean; long: number } | null = null;
+  const finish = (there: boolean) => { const t = trip; if (!t) return; trip = null; onward = 0; pace = there ? 0 : Math.min(pace, 170); t.end(there); };
+  /** One step of that flight: one arc up, over everything in between, and down to the landmark. */
+  const glide = (dt: number) => {
+    const to = trip!.look();
+    if (!to) return finish(false);
+    const back = [to.x - to.cx, to.z - to.cz], far = Math.hypot(back[0], back[1]), mid = Math.hypot(at.x - to.cx, at.z - to.cz);
+    // Someone already on the side with the clear view flies straight in.
+    trip!.last ||= Math.hypot(to.x - at.x, to.z - at.z) < 40 || (mid <= far + 30 && ((at.x - to.cx) * back[0] + (at.z - to.cz) * back[1]) / (mid * far || 1) > 0.5);
+    const last = trip!.last;
+    if (last && (to.left <= 0 || (mid < 20 && at.y - to.high < 40))) return finish(true);
+    const dx = (last ? to.cx : to.x) - at.x, dz = (last ? to.cz : to.z) - at.z, d = Math.hypot(dx, dz) || 1, left = last ? to.left : d + far;
+    trip!.long ||= left;
+    // It ends a little to one side, so nobody stands in front of what they came to see. A narrow screen has less room for that.
+    const beside = last ? 0.18 * Math.min(1, (lens?.aspect ?? 1) / 1.6) * Math.max(0, 1 - left / 200) : 0;
+    const way = Math.atan2(-dx, -dz) + beside, off = Math.atan2(Math.sin(way - yaw), Math.cos(way - yaw));
+    yaw += off * Math.min(1, dt * 3); turn = yaw + Math.PI;
+    // On the way down, the view tilts to keep the landmark in the middle.
+    const tilt = last || d < 500 ? Math.max(-0.35, Math.min(0.6, Math.atan2(at.y - to.cy, mid) * 0.85 - above * 0.12)) : -0.02;
+    pitch += (tilt - pitch) * Math.min(1, dt * 2);
+    const down = last ? 0 : Math.min(1, Math.max(0, (d - 100) / Math.min(trip!.long * 0.6, Math.max(900, (Math.max(to.peak, to.over) - to.high) * 1.5)))), arc = down * down * (3 - 2 * down), over = (y: number) => to.high + (Math.max(to.high, y) - to.high) * arc;
+    // `least` is what it must clear before it speeds up, and `need` the whole arc.
+    let least = over(to.over);
+    const need = Math.max(least, over(Math.max(to.peak, world.ground(at.x, at.z) + Math.min(420, 60 + trip!.long * 0.12))));
+    const ahead = Math.min(last ? d / 2 : d, 40 + pace * 1.5);
+    for (let k = 1; k <= 10; k++) least = Math.max(least, world.ground(at.x + (dx / d) * ahead * k / 10, at.z + (dz / d) * ahead * k / 10) + 40);
+    // Close to the landmark, coming down goes before going on.
+    const most = Math.max(140, pace, trip!.long / 30);
+    at.y = Math.max(at.y + Math.max(-most, Math.min(most, (Math.max(need, least) - at.y) * 2.2)) * dt, world.ground(at.x, at.z) + 3);
+    // Longer trips fly faster, so even the longest one takes seconds.
+    const free = Math.max(0, Math.min(1, 1 - (least - at.y - 20) / (60 + trip!.long * 0.01))) * Math.max(0, Math.cos(off)) * (d < 700 ? Math.max(0, Math.min(1, 1.3 - (at.y - Math.max(need, least)) / 150)) : 1);
+    pace += (Math.min(Math.max(170, trip!.long / 6), 25 + left * 0.9) * free - pace) * Math.min(1, dt * 2.5);
+    const go = Math.min(pace * dt, d);
+    at.x = Math.max(-reach, Math.min(reach, at.x + (dx / d) * go)); at.z = Math.max(-reach, Math.min(reach, at.z + (dz / d) * go));
+    if (driving) drive.set(pace, turn);
+  };
   const jump = () => {
     if (!ready()) return;
+    finish(false);
     if (!air) { from = at.y; jumps = 0; }
     jumps++;
     diving = false;
@@ -107,6 +148,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     else if (jumps > 1) avatar.flip();
   };
   const hover = (on: boolean) => {
+    finish(false);
     if (on === pack || (on && !ready())) return;
     pack = on;
     if (pack && at.y - world.floor(at.x, at.y, at.z) < 6) jump();
@@ -165,8 +207,12 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     at, held, go,
     /** Walls and roofs changed, as when a building shows its detail. */
     resurface(next: Solid[]) { contact = next; walls.setSolids(next, roofsNear(city.pieces())); },
-    /** Turns to look one way. */
-    face(to: number) { yaw = to; if (!drive.along(turn)) turn = to + Math.PI; },
+    /** Flies to a landmark by itself, on foot or on a ride, from the ground or the air. It gives true once there, and false if someone takes over. */
+    fly(look: () => Route | null) {
+      finish(false);
+      from = at.y; air = pack = soaring = high = true; diving = false; rising = jumps = onward = 0; speed = 1;
+      return new Promise<boolean>((end) => { trip = { look, end, last: false, long: 0 }; say(); });
+    },
     /** Goes to a spot in the air and hovers there. */
     async soar(to: { x: number; z: number; high: number; facing: number }) { if (!await go(to.x, to.z, true)) return false; aloft(to.high, to.facing); return true; },
     /** Where the person looks: 0 is north, and it grows toward the west. */
@@ -178,10 +224,11 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     /** Starts or stops hovering. From the ground it jumps first, and it lasts until landing. */
     hover() { hover(!pack); },
     /** Comes down fast for as long as it is on, falling or hovering. It does nothing on the ground, so holding the key to run doesn't cut a jump short. */
-    dive(on: boolean) { const to = on && air; if (to !== diving) { diving = to; say(); } },
+    dive(on: boolean) { if (on) finish(false); const to = on && air; if (to !== diving) { diving = to; say(); } },
     /** Changes how someone gets around, right where they are: on foot, on something to ride, or with something to fly with. Nothing takes off by itself, and whoever is in the air stays there. A ride is loaded when it is chosen. If that fails, everything stays as it was. */
     async use(way: Way, paint: PaintName, url: string) {
       if (closed()) return;
+      finish(false);
       const turn = ++asked;
       if (isRide(way)) {
         if (way !== ride || paint !== coat) {
@@ -211,6 +258,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
     },
     /** Goes on from where someone was in another map, without losing speed. They should already be on the same ride. */
     take(p: Passing) {
+      finish(false);
       moving++;
       refresh(p.x, p.z);
       at.set(p.x, p.air ? p.y : Math.max(p.y, world.ground(p.x, p.z)), p.z);
@@ -248,7 +296,15 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
       things.drive(city.cars.filter((c) => Math.abs(c.x - at.x) < 14 && Math.abs(c.z - at.z) < 14));
       const ahead = Number(held.has("up")) - Number(held.has("down")) + forward, side = Number(held.has("right")) - Number(held.has("left")) + sideways, hovering = air && pack && rising < 3 && (soaring || at.y - world.floor(at.x, at.y, at.z) > 4), going = !hovering && !driving && Math.hypot(ahead, side) > 0.15, fast = (held.has("fast") && !diving) || Math.hypot(sideways, forward) > 0.92 ? RUN : WALK;
       let floor = at.y;
-      if (safe && dt > 0) {
+      if (trip && Math.hypot(ahead, side) > 0.15) finish(false);
+      if (trip && dt > 0) {
+        glide(dt);
+        floor = world.floor(at.x, at.y, at.z);
+        avatar.hover(!driving, !driving, 0, Math.min(1, pace / 85), 1);
+        if (driving) poseCar(dt, floor, true, false, 0); else avatar.fly(0, at.y - floor);
+        poseAvatar(dt);
+        who.length = 0;
+      } else if (safe && dt > 0) {
         // A ride that a wall has stopped builds up its speed again.
         onward = heldFor(driving && !hovering && drive.along(turn) < 5 ? Math.min(onward, 0.5) : onward, ahead > 0.5, dt);
         const rush = rushOf(onward), run = fast * (1 + (ON_FOOT - 1) * rush);
@@ -357,7 +413,7 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
       camera.updateMatrixWorld();
       return aim;
     },
-    leave() { if (gone) return; gone = true; moving++; asked++; city.obey(null); avatar.dispose(); car?.dispose(); streets.dispose(); posts.dispose(); shops?.dispose(); },
+    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; city.obey(null); avatar.dispose(); car?.dispose(); streets.dispose(); posts.dispose(); shops?.dispose(); },
   };
 }
 

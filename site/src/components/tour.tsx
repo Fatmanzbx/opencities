@@ -61,23 +61,22 @@ export function TourNext({ place, stops, id, onAim, onBadge }: Omit<Shared, "aim
   );
 }
 
-/** The tour over the map. It starts someone roaming, and while they roam it lists the stops, points the way to the one they chose and can take them there. */
-export function TourButton({ city, roaming, onJump, from, ...props }: Shared & { city: RefObject<CityView | null>; roaming: boolean; onJump: (stop: Landmark) => void; /** Where someone started, which is already near. */ from?: string }) {
+/** The tour over the map. It starts someone roaming, and while they roam it lists the stops, flies to the one they choose and points the way there. */
+export function TourButton({ city, roaming, ...props }: Shared & { city: RefObject<CityView | null>; roaming: boolean; }) {
   const { t, language } = useText(), { place, stops, aim } = props, all = useProgress(), seen = seenOf(all, place, stops).length, [open, setOpen] = useState(false), box = useRef<HTMLDivElement>(null), arrow = useRef<SVGSVGElement>(null);
-  const [far, setFar] = useState<string | null>(null), [close, setClose] = useState(false), taken = useRef<string | null>(null), goal = stops?.find((s) => s.id === aim), at = goal?.at?.join();
+  const [far, setFar] = useState<string | null>(null), goal = stops?.find((s) => s.id === aim), at = goal?.at?.join();
   useEffect(() => {
     if (!roaming || !at) return setFar(null);
     const to = at.split(",").map(Number) as [number, number], look = () => {
       const way = city.current?.toward(to);
       if (!way) return setFar(null);
-      setClose(way.meters < (taken.current === at || from === at ? 2500 : 500));
       if (arrow.current) arrow.current.style.transform = `rotate(${way.turn}deg)`;
       setFar(way.meters < 1000 ? `${Math.max(10, Math.round(way.meters / 10) * 10)} m` : `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(way.meters / 1000)} km`);
     };
     look();
     const every = setInterval(look, 150);
     return () => clearInterval(every);
-  }, [roaming, at, from, city, language]);
+  }, [roaming, at, city, language]);
   useEffect(() => {
     if (!open) return;
     const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
@@ -92,8 +91,6 @@ export function TourButton({ city, roaming, onJump, from, ...props }: Shared & {
   // On the map itself the button is the way in, until there is nothing left to visit.
   const next = nextOf(all, place, stops), press = () => (!roaming && next ? props.onAim(next) : setOpen(!open));
   return (
-    <>
-    {roaming && goal && said && far && !close && !open && <button onClick={() => { taken.current = at ?? null; setClose(true); onJump(goal); }} onMouseDown={(e) => e.preventDefault()} className="absolute top-47 left-42 z-10 min-h-11 rounded-lg bg-[#f3c56b] px-4 text-[15px] font-semibold text-black shadow-lg hover:brightness-105 landscape:max-lg:top-47 lg:top-30 lg:left-3">{t("tour.jump")}</button>}
     <div ref={box} className={`absolute z-20 ${roaming ? "top-17 left-42 landscape:max-lg:top-34 lg:left-3" : "top-14 left-3 lg:top-22"} ${open ? "z-40" : ""}`}>
       <button onClick={press} onMouseDown={(e) => e.preventDefault()} aria-expanded={roaming || !next ? open : undefined} aria-label={`${says}. ${t("tour.open", { seen, all: stops.length })}`} title={t("tour")} className="flex min-h-11 max-w-[calc(100vw-14rem)] items-center gap-2 glass rounded-lg px-3 text-left text-[15px] font-semibold lg:max-w-80">
         {far && said
@@ -110,7 +107,6 @@ export function TourButton({ city, roaming, onJump, from, ...props }: Shared & {
         {seen === stops.length && <Link href={addressIn(language, "/passport")} className="mt-1 flex min-h-11 items-center justify-center rounded-lg px-4 font-medium hover:bg-white/12">{t("passport.see")}</Link>}
       </section>}
     </div>
-    </>
   );
 }
 

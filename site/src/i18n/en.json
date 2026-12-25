@@ -48,7 +48,6 @@
   "tour.next": "Next: {name}",
   "tour.fly": "Fly to {name}",
   "tour.there": "Fly there",
-  "tour.jump": "Take me there",
   "tour.away": "{distance} away",
   "tour.checked": "{name} visited",
   "tour.flew": "Flew there",

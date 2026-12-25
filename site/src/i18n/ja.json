@@ -48,7 +48,6 @@
   "tour.next": "次は：{name}",
   "tour.fly": "{name}へ飛ぶ",
   "tour.there": "ここへ飛ぶ",
-  "tour.jump": "近くまで移動",
   "tour.away": "ここから{distance}",
   "tour.checked": "{name}を訪問しました",
   "tour.flew": "飛んで到着",
