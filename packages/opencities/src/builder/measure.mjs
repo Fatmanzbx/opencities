@@ -211,12 +211,16 @@ export async function measure(folder, say = console.log) {
       return c !== null && c > 2 && !(!standing && top > 20 && c < top * 0.6) ? c : null;
     });
     if (fresh.every((v) => v === null)) continue;
-    counts.sections++;
     // Sections too thin to measure change by as much as the measured ones around them did.
     const changes = fresh.map((v, i) => (v === null || old[i][0] < 3 ? null : v / old[i][0])).filter((v) => v !== null).sort((a, b) => a - b), change = changes.length ? Math.min(1.3, Math.max(0.7, ranked(changes, 0.5))) : 1;
     // Whatever stands on a section moves with it.
     const lift = (b) => { let best = null, off = 2.1; old.forEach(([t], i) => { if (fresh[i] !== null && Math.abs(t - b) < off) [best, off] = [i, Math.abs(t - b)]; }); return best === null ? b * change : fresh[best]; };
-    g.map((p, i) => { const base = old[i][1] ? lift(old[i][1]) : 0; return [base, fresh[i] ?? (old[i][1] ? base + old[i][0] - old[i][1] : old[i][0] * change)]; }).forEach(([base, top], i) => {
+    const next = g.map((p, i) => { const base = old[i][1] ? lift(old[i][1]) : 0; return [base, fresh[i] ?? (old[i][1] ? base + old[i][0] - old[i][1] : old[i][0] * change)]; });
+    // A thin section can hide that a low one runs under a tower, and lift everything too far. Nothing may end up above both the map and the scan.
+    const peak = g.reduce((m, p) => views[nth.get(p)].seen.reduce((a, v) => Math.max(a, v), m), -Infinity) - ground;
+    if (next.some(([, top]) => top > Math.max(tall, peak) + 3)) { counts.kept++; continue; }
+    counts.sections++;
+    next.forEach(([base, top], i) => {
       const p = g[i];
       p[0] = Math.max(2, Math.round(top * 2)); p[1] = Math.min(p[0] - 1, Math.max(0, Math.round(base * 2))); p[3] = Math.min(p[3], p[0] - p[1]);
     });

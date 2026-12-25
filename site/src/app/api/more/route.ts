@@ -4,7 +4,7 @@ import { getCache } from "@vercel/functions";
 import { type About, pieceOf } from "@/lib/about";
 import type { Listed } from "@/lib/brand";
 import { LANGUAGES } from "@/lib/language";
-import { askAgain, type Asked, canTell, checked, type Found, questionFor, type Reply } from "@/lib/more";
+import { askAgain, type Asked, canTell, checked, type Found, questionFor, type Reply, type Wild } from "@/lib/more";
 
 // Asks Exa about one building when someone opens it. Only a building on the map can be asked about, so nobody can use this to search for anything else.
 // It needs EXA_API_KEY. Without it, the rest of the site works as before.
@@ -25,7 +25,7 @@ async function namesFor(id: string | undefined, country: string, had?: string) {
   } catch { return []; }
 }
 const said = (f: Found) => Boolean(f.about || f.surprise || f.story);
-type Known = { name?: string; kind?: "peak" | "fall"; wikidata?: string; website?: string };
+type Known = { name?: string; kind?: Wild; wikidata?: string; website?: string };
 const read = async <T>(path: string) => JSON.parse(await readFile(join(process.cwd(), "public/places", path), "utf8")) as T;
 const no = (status: number) => new Response(null, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -44,7 +44,8 @@ export async function GET(request: Request) {
   const answer = (found: Found) => Response.json(found, { headers: { "Cache-Control": `public, max-age=3600, s-maxage=${WEEK}` } });
   const country = place.slice(0, 2), about: Asked = { name, address, near, area, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), town: listed.names?.[SPOKEN[country]]?.name, language, known: Boolean(facts[building]?.wikidata || facts[building]?.website || piece[building]?.website), sight: wild ? facts[building]?.kind : undefined };
   if (!canTell(about)) return answer({ inside: [] });
-  const kept = getCache({ namespace: "exa" }), id = `${VERSION}-${place}-${building}-${language}`, before = await kept.get(id).catch(() => null) as Found | null;
+  // Places with two names, such as "Sagarmatha (Everest)", kept empty answers until December 24, 2026, so theirs start again with a "b".
+  const kept = getCache({ namespace: "exa" }), id = `${VERSION}${listed.name.includes("(") ? "b" : ""}-${place}-${building}-${language}`, before = await kept.get(id).catch(() => null) as Found | null;
   if (before) return answer(before);
   const day = `asked-${new Date().toISOString().slice(0, 10)}`, asked = Number((await kept.get(day).catch(() => 0)) ?? 0);
   if (asked >= DAILY) return no(429);

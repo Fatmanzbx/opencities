@@ -18,6 +18,8 @@
   "search.building": "Edifício em {place}",
   "sight.peak": "Pico",
   "sight.fall": "Cachoeira",
+  "sight.camp": "Acampamento",
+  "sight.icefall": "Cascata de gelo",
   "search.add": "Adicionar {name} ao mapa",
   "search.build": "Construir",
   "map.loading": "Carregando {place}...",

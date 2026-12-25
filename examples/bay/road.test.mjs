@@ -36,7 +36,7 @@ test("the road follows the low West Span, crosses Yerba Buena below the surface 
   assert.equal(road.tunnel(5000), true);
   assert.equal(road.tunnel(5250), false);
   assert.ok(Math.abs(road.localHeight(11600, bridge) - road.height(11600)) < 0.01);
-  assert.ok(Math.abs(road.localHeight(11600, oakland) - road.height(11600) - 5) < 0.01);
+  assert.ok(Math.abs(road.localHeight(11600, oakland) - road.height(11600) + profile.areas[2].datum) < 0.01);
   for (const [from, to] of [[1350, 1450], [4800, 5150], [11550, 11650]]) {
     for (let m = from; m < to; m++) assert.ok(Math.abs(road.height(m + 1) - road.height(m)) < 0.19, `grade at ${m}`);
   }

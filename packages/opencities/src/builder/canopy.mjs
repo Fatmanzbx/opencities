@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { METERS } from "./geo.mjs";
 import { PHOTOS } from "./ground.mjs";
 import { getBytes, getJson } from "./net.mjs";
+import { milfordTrees } from "./newzealand.mjs";
 
 /** The farm survey's photos, with their infrared band, as kept by Microsoft's Planetary Computer. */
 const SOURCE = "https://planetarycomputer.microsoft.com/api";
@@ -29,6 +30,7 @@ export function treetops(photo, n, channels = 3) {
 
 /** Whether a spot, in half meters from the center, is under a treetop. Only the parts of the map that hold one of the `boxes` are read. */
 export async function canopyFor([lat0, lon0], half, boxes, { country = "us", year } = {}) {
+  if (country === "nz") return milfordTrees([lat0, lon0], half);
   const kx = METERS * Math.cos((lat0 * Math.PI) / 180), size = TILE * PIXEL, across = Math.ceil((2 * half) / size), wanted = [], tiles = new Map();
   for (let j = 0; j < across; j++) for (let i = 0; i < across; i++) {
     const x0 = (i * size - half) * 2, y0 = (j * size - half) * 2;
