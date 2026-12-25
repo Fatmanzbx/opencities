@@ -98,6 +98,34 @@ async function arrive(place, phone) {
   const end = async (name) => { if (out) await page.screenshot({ path: `${out}/${name}.png` }); assert.deepEqual(errors, []); await context.close(); };
   return { page, larger, label, click, there, end };
 }
+/** Drags the ordinary map, without anybody roaming, until the next city is the one in the address. */
+const slide = (from, to, facing, most = 14) => async () => {
+  const context = await browser.newContext({ viewport: { width: 1200, height: 750 } }), page = await context.newPage(), errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const { view } = await (await fetch(`${site}/places/${from}/place.json`)).json();
+  await page.goto(`${site}/${from}`);
+  await page.getByRole("button", { name: /Roam/ }).first().waitFor();
+  await page.waitForTimeout(3500);
+  await page.evaluate(() => { window.gaps = []; let t = performance.now(); const f = () => { const n = performance.now(); gaps.push(n - t); t = n; requestAnimationFrame(f); }; f(); });
+  const drag = async (dx, dy) => { await page.mouse.move(800, 380); await page.mouse.down(); await page.mouse.move(800 + dx, 380 + dy, { steps: 10 }); await page.mouse.up(); };
+  let turn = (((facing - (view?.facing ?? 0)) % 360) + 540) % 360 - 180;
+  await page.keyboard.down("Shift");
+  for (; Math.abs(turn) > 1; turn -= Math.max(-100, Math.min(100, turn))) await drag((Math.max(-100, Math.min(100, turn)) * Math.PI) / 180 / 0.006, 0);
+  await page.keyboard.up("Shift");
+  await page.mouse.move(800, 380);
+  await page.mouse.wheel(0, 250);
+  let moves = 0;
+  for (; moves < most && !page.url().endsWith(to); moves++) { await drag(0, 240); await page.waitForTimeout(1100); if (out && moves % 4 === 2) await page.screenshot({ path: `${out}/way-${to.split("/")[1]}-${moves}.png` }); }
+  if (out) await page.screenshot({ path: `${out}/arrive-${to.split("/")[1]}.png` });
+  await page.waitForTimeout(2500);
+  if (out) await page.screenshot({ path: `${out}/slide-${to.split("/")[1]}.png` });
+  assert.ok(page.url().endsWith(to), `still in ${page.url()} after ${moves} drags`);
+  assert.equal(await page.locator("canvas[role=application]").count(), 1);
+  assert.deepEqual(errors, []);
+  const g = await page.evaluate(() => Math.round(Math.max(...window.gaps)));
+  await context.close();
+  return `${moves} drags, longest frame ${g} ms`;
+};
 /** Picks the label of the next city on the large map, and then the label of the first one to come back. */
 const pick = (a, b, phone) => async () => {
   const t = await arrive(a, phone);
@@ -114,6 +142,9 @@ const PHILADELPHIA = [39.954976, -75.1464078], EAST = 102.994616;
 // On foot the trip to the river border can take almost 40 seconds.
 const WALK_TO_CAMDEN = 60;
 const BRIDGE = /Bay Bridge/, trips = {
+  "drag the map from Philadelphia to Camden": slide("us/philadelphia", "us/camden", 95),
+  "drag the map from Camden to Philadelphia": slide("us/camden", "us/philadelphia", 280),
+  "drag the map from San Francisco to Oakland": slide("us/san-francisco", "us/oakland", 82, 30),
   "pick Camden on Philadelphia's map, and come back": pick("us/philadelphia", "us/camden"),
   "pick Oakland on San Francisco's map on a phone, and come back": pick("us/san-francisco", "us/oakland", true),
   async "pick a spot past the edge of Philadelphia's map"() {

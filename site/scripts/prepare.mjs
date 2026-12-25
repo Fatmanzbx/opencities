@@ -134,6 +134,13 @@ if (!preview) {
   writeFileSync(join(to, "index.json"), JSON.stringify(list));
   // Where every map is and how far it reaches, so roaming can go on into the next one.
   writeFileSync(join(to, "regions.json"), JSON.stringify(areas));
+  // Each map also knows the ones right next to it, so the view goes on into them.
+  for (const own of areas) {
+    const beside = areas.filter((a) => a !== own && touch(a, own));
+    if (!beside.length) continue;
+    const file = join(to, own.id, "place.json"), small = ({ id, name, center, reach, border, link }) => ({ id, name, center, reach, border, link });
+    writeFileSync(file, JSON.stringify({ ...json(file), beside: beside.map(small), border: own.border, link: own.link }));
+  }
   writeFileSync(join(to, "credits.json"), JSON.stringify(Object.values(credits)));
   writeFileSync(join(to, "works.json"), JSON.stringify(works));
 }

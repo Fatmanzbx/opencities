@@ -17,6 +17,7 @@ import type { explorer, Passing, StreetLoading } from "./explore/index.ts";
 import type { ShopFile } from "./explore/shops.ts";
 import type { SmallMap } from "./explore/map.ts";
 import { highestOf } from "./hills.ts";
+import { besides, type Neighbor } from "./beside.ts";
 
 export type Picked = { type: "building"; id: string; known: number; facts: Facts; edit?: Edits["buildings"][string]; at: [lat: number, lon: number] } | { type: "business"; business: Business } | { type: "sight"; id: string; sight: Sight };
 export type CameraPose = {
@@ -45,10 +46,14 @@ export type Options = {
   onPick?: (picked: Picked | null) => void;
   onReady?: (city: CityView) => void;
   onError?: (error: Error) => void;
+  /** The middle of the view moved into the city next door, or back, which is null. */
+  onEdge?: (to: Neighbor | null) => void;
   /** Whether the requested building detail needs a retry. */
   onTileError?: (failed: boolean) => void;
 };
 export type CityView = Awaited<ReturnType<typeof start>>;
+type Pose = { angle: number; rise: number; distance: number; at: [lat: number, lon: number] };
+export type Gaze = { cam: Pose; goal: Pose; lift: number };
 const NEAREST = 90;
 /** How far people see at least in a park, where the mountains are the point. */
 const CLEAR = 11_000;
@@ -130,7 +135,7 @@ export function landingChecks(resolve: () => void) {
   };
 }
 
-async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick, onTileError, streamBuildings, requireSquares, camera: initialPose }: Options, life: AbortController) {
+async function start(el: HTMLElement, { place: id, base = "https://opencities.dev/places", label, onPick, onTileError, streamBuildings, requireSquares, camera: initialPose, onEdge }: Options, life: AbortController) {
   const gone = () => life.signal.aborted;
   const folder = `${base}/${id}`;
   const get = async <T>(name: string, fallback?: T, request?: RequestInit): Promise<T> => {
@@ -146,7 +151,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   // Whoever closes the map early never waits for these.
   void editsHere.catch(() => {});
   void prefetched?.catch(() => {});
-  const place = await get<Place>("place.json"), tiles = STYLES[place.style]?.tiles;
+  const place = await get<Place>("place.json", undefined, { cache: "no-cache" }), tiles = STYLES[place.style]?.tiles;
   const sightsHere = place.kind === "park" ? get<{ sights: Record<string, Sight> }>("sights.json", { sights: {} }).catch(() => ({ sights: {} })) : { sights: {} };
   const available = streamBuildings === false ? undefined : place.squares;
   const plan = available?.stream && !validPlan(available) ? undefined : available, within = `squares/${plan?.made}`;
@@ -204,13 +209,19 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   // The map licenses require this credit wherever the city is shown.
   credit.style.cssText = "position:absolute;right:0;bottom:0;padding:3px 8px;background:rgba(10,10,10,.6);color:#fff;font:500 11px/1.5 system-ui,sans-serif;border-top-left-radius:6px";
   if (requireSquares) credit.style.pointerEvents = "auto";
-  for (const [i, [text, url]] of [["OpenCities", "https://opencities.dev"], ...place.sources.filter((s) => !/public domain/i.test(s.license)).map((s) => [`© ${s.name}`, s.url])].entries()) {
+  const cited = new Set<string>();
+  const cite = (text: string, url: string) => {
+    if (cited.has(text)) return;
     const a = document.createElement("a");
     Object.assign(a, { textContent: text, href: url, target: "_blank", rel: "noopener" });
     a.style.cssText = "color:inherit;text-decoration:none";
-    if (i) credit.append(" | ");
+    if (cited.size) credit.append(" | ");
+    cited.add(text);
     credit.append(a);
-  }
+  };
+  const credits = (sources: Place["sources"]) => { for (const s of sources) if (!/public domain/i.test(s.license)) cite(`© ${s.name}`, s.url); };
+  cite("OpenCities", "https://opencities.dev");
+  credits(place.sources);
   box.append(view, credit);
   el.append(box);
 
@@ -263,6 +274,14 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const camera = new THREE.PerspectiveCamera(38, 1, 4, 60_000), look = new THREE.Vector3();
   const up = place.view?.lookUp ?? 40, park = place.kind === "park", clear = city.clear ?? CLEAR;
   const home = homeOf(place);
+  const next = place.beside?.length ? besides({
+    place: { ...place, beside: place.beside }, low: data.hills?.low ?? 0, renderer, base, rest: breath, gone, wake: () => wake(), eye: () => eyeOf(goal, width, height),
+    get: async <T>(url: string) => { const r = await fetch(url, { signal: life.signal, ...(url.endsWith("place.json") && { cache: "no-cache" }) }); if (!r.ok) throw new Error(`${url} could not be loaded (${r.status}).`); return r.json() as Promise<T>; },
+    credit: (sources) => credits(sources),
+  }) : null;
+  next?.teach(city.scene);
+  /** The ground of this city, or of the one next to it. */
+  const groundAt = (x: number, z: number) => next?.ground(x, z) ?? city.ground(x, z);
   const startAt = initialPose ? viewOf(place, initialPose) : home;
   const goal = { ...startAt }, cam = { ...startAt };
   let focusHeight = initialPose?.height;
@@ -405,8 +424,22 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     goal.rise = Math.min(1.45, Math.max(0.07, goal.rise));
     goal.distance = Math.min(place.reach * 1.9, Math.max(NEAREST, goal.distance));
     // The map is a square, so its corners can be visited too.
-    goal.x = Math.min(place.reach, Math.max(-place.reach, goal.x));
-    goal.z = Math.min(place.reach, Math.max(-place.reach, goal.z));
+    const x = Math.min(place.reach, Math.max(-place.reach, goal.x)), z = Math.min(place.reach, Math.max(-place.reach, goal.z));
+    // Where another city goes on, so does the view.
+    if (next?.covers(goal.x, goal.z)) return;
+    const [to] = [[x, z] as [number, number], ...(next?.clamp(goal.x, goal.z) ?? [])].sort((a, b) => Math.hypot(a[0] - goal.x, a[1] - goal.z) - Math.hypot(b[0] - goal.x, b[1] - goal.z));
+    [goal.x, goal.z] = to;
+  };
+  /** Tells the page when the middle of the view is in another city, a little past the border so it doesn't change back and forth. */
+  let over: Neighbor | null = null;
+  const PAST = 100;
+  const edgeOf = () => {
+    if (!next || !onEdge || person || vehicle || enteringStreet) return;
+    const here = next.owner(goal.x, goal.z);
+    if ((here?.id ?? null) === (over?.id ?? null)) return;
+    if (here && [[PAST, 0], [-PAST, 0], [0, PAST], [0, -PAST]].some(([a, b]) => next.owner(goal.x + a, goal.z + b)?.id !== here.id)) return;
+    over = here;
+    onEdge(here);
   };
   let width = 1, height = 1, frame = 0, before = 0, visible = true;
   const resize = () => {
@@ -421,15 +454,17 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     city.scale.value = (height * ratio) / (2 * Math.tan((camera.fov * Math.PI) / 360));
   };
   /** The ground's height around a spot, averaged so the view glides over hills instead of bouncing. */
-  const level = (x: number, z: number, wide = 1) => [[0, 0], [250, 0], [-250, 0], [0, 250], [0, -250], [180, 180], [-180, 180], [180, -180], [-180, -180]].reduce((sum, [a, b]) => sum + city.ground(x + a * wide, z + b * wide), 0) / 9;
+  const level = (x: number, z: number, wide = 1) => [[0, 0], [250, 0], [-250, 0], [0, 250], [0, -250], [180, 180], [-180, 180], [180, -180], [-180, -180]].reduce((sum, [a, b]) => sum + groundAt(x + a * wide, z + b * wide), 0) / 9;
+  /** How far above the ground the view looks. It changes gently after someone comes in from another city. */
+  let aloft = up;
   const aim = () => {
     // Between mountains, someone who comes close looks at the spot itself, not at the peaks above it or the slope behind.
     const near = park ? Math.min(1, cam.distance / home.distance) : 1;
-    look.set(cam.x, focusHeight ?? up * near + level(cam.x, cam.z, near), cam.z);
+    look.set(cam.x, focusHeight ?? aloft * near + level(cam.x, cam.z, near), cam.z);
     const across = Math.cos(cam.rise) * cam.distance;
     camera.position.set(cam.x + Math.sin(cam.angle) * across, look.y + Math.sin(cam.rise) * cam.distance, cam.z + Math.cos(cam.angle) * across);
     // Never inside a hill.
-    camera.position.y = Math.max(camera.position.y, city.ground(camera.position.x, camera.position.z) + 25);
+    camera.position.y = Math.max(camera.position.y, groundAt(camera.position.x, camera.position.z) + 25);
     camera.near = Math.max(4, cam.distance / 60);
     camera.updateProjectionMatrix();
     camera.lookAt(look);
@@ -510,6 +545,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     const dt = Math.max(0, Math.min(0.05, (now - before) / 1000 || 0)), follow = still ? 1 : Math.min(1, dt * 9);
     before = now;
     for (const k of ["angle", "rise", "distance", "x", "z"] as const) cam[k] += (goal[k] - cam[k]) * follow;
+    aloft += (up - aloft) * follow * 0.3;
+    edgeOf();
     if (person) {
       look.copy(person.step(dt, camera));
       city.far.value = park ? clear : 3200;
@@ -533,7 +570,12 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     glow.material.opacity = still ? 0 : 0.42 * Math.max(0, Math.min(1, 2.2 - (now - chosenAt) / 900));
     edge.material.opacity = still ? 0.6 : Math.max(0.3, Math.min(1, 3 - (now - chosenAt) / 1200));
     close?.step(renderer, camera);
-    renderer.render(city.scene, camera);
+    if (next) {
+      const riding = Boolean(person || vehicle?.frame);
+      next.look(camera, look, riding ? 2200 : 900 + cam.distance * 2);
+      next.step(still ? 1 : Math.min(1, dt * 2.6), still ? 0 : dt);
+      next.render(city.scene, camera, look, riding ? 60 : cam.distance, city.far.value, city.scale.value);
+    } else renderer.render(city.scene, camera);
     placeTags();
     if ((!still || person) && visible && !resting && !frame && !gone()) frame = requestAnimationFrame(draw);
   };
@@ -780,6 +822,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       nudge();
     },
     pointerup: (e: PointerEvent) => {
+      // Pressed on another map, such as the last city, so it isn't a tap on this one.
+      if (!fingers.has(e.pointerId)) return;
       lift(e);
       if (vehicle?.frame) return;
       view.style.cursor = "grab";
@@ -789,7 +833,13 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (name) return select(name, true);
       const r = view.getBoundingClientRect(), ray = new THREE.Raycaster();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
-      select(pick(ray.ray, solids())?.id ?? null, true);
+      const hit = pick(ray.ray, solids())?.id ?? null;
+      if (!hit && next) {
+        // A tap on the city next door goes there first.
+        const { origin: o, direction: d } = ray.ray, k = d.y < 0 ? (look.y - aloft - o.y) / d.y : 0, x = o.x + d.x * k, z = o.z + d.z * k;
+        if (k > 0 && k < 6000 && next.owner(x, z)) { Object.assign(goal, { x, z }); return nudge(); }
+      }
+      select(hit, true);
     },
     pointercancel: (e: PointerEvent) => lift(e),
     contextmenu: (e: Event) => e.preventDefault(),
@@ -837,6 +887,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     edge.geometry.dispose();
     edge.material.dispose();
     close?.dispose();
+    next?.dispose();
     city.dispose();
     disposeRenderer();
   };
@@ -880,7 +931,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       void coming.whole.then(() => { if (gone()) return; city.shade(); nameBusinesses(); wake(); });
     }
     life.signal.throwIfAborted();
-    view.addEventListener("webglcontextrestored", () => { city.restore(renderer, wake); wake(); });
+    view.addEventListener("webglcontextrestored", () => { city.restore(renderer, wake); next?.restore(); wake(); });
     await city.load(renderer, () => { reportError(); wake(); }, breath);
     await breath();
     life.signal.throwIfAborted();
@@ -894,6 +945,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   void factsLoaded();
   wake();
   view.style.opacity = "1";
+  if (next) setTimeout(() => void next.start(), initialPose ? 0 : 600);
   if (streaming) window.addEventListener("online", () => {
     // A failed key can be outside current demand but still blocked on the next visit.
     const buildingsRetried = buildingStream?.retry();
@@ -935,6 +987,19 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       aim();
       wake();
     },
+    /** Where the view is and where it is going, so the map of the next city can go on from there. */
+    gaze: () => { const to = ({ angle, rise, distance, x, z }: typeof goal) => ({ angle, rise, distance, at: [place.center[0] - z / 111320, place.center[1] + x / (111320 * Math.cos((place.center[0] * Math.PI) / 180))] as [number, number] }); return { cam: to(cam), goal: to(goal), lift: aloft }; },
+    /** Goes on from the view of another map, without a jump. */
+    adopt(from: Gaze) {
+      for (const [mine, theirs] of [[cam, from.cam], [goal, from.goal]] as const) { const [x, y] = flat(theirs.at); Object.assign(mine, { angle: theirs.angle, rise: theirs.rise, distance: theirs.distance, x: x / 2, z: -y / 2 }); }
+      aloft = from.lift;
+      aim();
+      wake();
+    },
+    /** Whether someone is dragging the map right now. */
+    dragging: () => fingers.size > 0,
+    /** Whether the cities next door that are in view have been drawn. */
+    joined: () => next?.settled() ?? true,
     /** Moves the view to a latitude and longitude, from this many meters away. */
     goTo(at: [lat: number, lon: number], distance = 800) { const [x, y] = flat(at); Object.assign(goal, { x: x / 2, z: -y / 2, distance }); nudge(); },
     /** Highlights a building, or a peak or waterfall with a page, by its map id and moves to it. */
@@ -951,10 +1016,10 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       select(hit?.id || null);
     },
     /** Tints every building by how much is known about it. */
-    needsHelp(show: boolean) { city.setHelp(show); wake(); },
+    needsHelp(show: boolean) { city.setHelp(show); next?.setHelp(show); wake(); },
     /** Moves the sun, or brings out the moon and the city's lights. Places open in the afternoon. */
-    time(t: Time) { city.setTime(t); wake(); },
-    weather(w: "rain" | "snow" | null) { city.setWeather(w); wake(); },
+    time(t: Time) { city.setTime(t); next?.setTime(t); wake(); },
+    weather(w: "rain" | "snow" | null) { city.setWeather(w); next?.setWeather(w); wake(); },
     /** Draw an externally simulated vehicle. The caller supplies every position and decides when to move. */
     async attachVehicle(url: string, mountRoad: (scene: THREE.Scene, center: [number, number]) => () => void) {
       if (gone() || vehicle || loadingVehicle || person || enteringStreet) throw new Error("A street view is already in use.");
@@ -1079,6 +1144,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     rest(on: boolean) {
       if (resting === on) return;
       resting = on;
+      if (on) next?.drop();
       if (on) { cancelAnimationFrame(frame); frame = 0; } else wake();
     },
     /** The person as another map needs them: where they are on Earth, and everything they are doing. */

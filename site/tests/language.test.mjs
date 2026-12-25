@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { addressIn, choose, EARLY, english, LANGUAGES, readAddress, textIn } from "../src/lib/language.ts";
 
@@ -8,6 +8,9 @@ const en = read("en"), marks = (s) => (s.match(/\{\w+\}|<\/?\w+>/g) ?? []).sort(
 
 test("every language has its own file", () => {
   assert.deepEqual(readdirSync(new URL("../src/i18n", import.meta.url)).sort(), Object.keys(LANGUAGES).map((l) => `${l}.json`).sort());
+});
+test("every language has its own picture for shared links", () => {
+  for (const l of Object.keys(LANGUAGES)) if (l !== "en") assert.ok(existsSync(new URL(`../public/share/${l}.jpg`, import.meta.url)), `Run node site/scripts/share.mjs ${l}`);
 });
 for (const l of Object.keys(LANGUAGES)) test(`${l} says everything English does, with the same gaps and links`, () => {
   const words = read(l);
