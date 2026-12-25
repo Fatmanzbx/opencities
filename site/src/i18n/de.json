@@ -251,6 +251,7 @@
   "about.real.scan": "Viele Höhen in den ersten vier Städten wurden mit öffentlichen Laserscans gemessen. Die übrigen stammen aus der Karte oder sind geschätzt.",
   "about.real.windows": "Die Fenstermuster und die meisten Wandfarben sind typisch für den Ort. Sie geben nicht jedes einzelne Gebäude genau wieder.",
   "about.real.checked": "Als geprüft markierte Angaben haben eine Quelle und ein Datum von einem Mitwirkenden.",
+  "about.real.web": "Wenn du ein Gebäude öffnest, stammt ein Teil der Infos aus dem Web, gefunden mit <a>Exa</a>, und kann Fehler enthalten.",
   "about.places": "Welche Orte hierher gehören",
   "about.places.text": "Orte ab 5.000 Einwohnern, Universitätsstädte sowie Nationalparks und große Schutzgebiete, in jedem Land.",
   "about.review": "Wer die Arbeit prüft",

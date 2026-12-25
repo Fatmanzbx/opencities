@@ -251,6 +251,7 @@
   "about.real.scan": "Beaucoup de hauteurs des quatre premières villes ont été mesurées par des relevés laser publics. Les autres viennent de la carte ou sont estimées.",
   "about.real.windows": "Les motifs des fenêtres et la plupart des couleurs des murs sont typiques du lieu. Ils ne décrivent pas chaque bâtiment.",
   "about.real.checked": "Les informations marquées comme vérifiées ont une source et une date données par un contributeur.",
+  "about.real.web": "Quand vous ouvrez un bâtiment, une partie de ce que vous lisez à son sujet est trouvée sur le web avec <a>Exa</a> et peut contenir des erreurs.",
   "about.places": "Quels lieux ont leur place ici",
   "about.places.text": "Les communes de 5 000 habitants ou plus, les villes universitaires et les parcs nationaux ou grands parcs protégés, dans tous les pays.",
   "about.review": "Qui vérifie le travail",

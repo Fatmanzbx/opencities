@@ -251,6 +251,7 @@
   "about.real.scan": "Muchas alturas de las cuatro primeras ciudades se midieron con escaneos láser públicos. Las demás vienen del mapa o son estimaciones.",
   "about.real.windows": "Los patrones de ventanas y la mayoría de los colores de las paredes son típicos del lugar. No son un registro de cada edificio.",
   "about.real.checked": "Los datos marcados como verificados tienen una fuente y una fecha de un colaborador.",
+  "about.real.web": "Cuando abres un edificio, parte de lo que lees sobre él se encuentra en la web con <a>Exa</a>, así que puede contener errores.",
   "about.places": "Qué lugares tienen cabida",
   "about.places.text": "Localidades de 5000 habitantes o más, ciudades universitarias y parques nacionales o grandes parques protegidos, en cualquier país.",
   "about.review": "Quién revisa el trabajo",

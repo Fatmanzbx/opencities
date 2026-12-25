@@ -251,6 +251,7 @@
   "about.real.scan": "Many heights in the first four cities were measured by public laser scans. The rest come from the map or are estimated.",
   "about.real.windows": "Window patterns, and most wall colors, are typical of the place. They are not a record of each building.",
   "about.real.checked": "Facts marked as checked have a source and a date from a contributor.",
+  "about.real.web": "When you open a building, some of what you read about it is found on the web with <a>Exa</a>, so it may contain mistakes.",
   "about.places": "Which places belong here",
   "about.places.text": "Towns of 5,000 people or more, college towns, and national or major protected parks, in any country.",
   "about.review": "Who checks the work",

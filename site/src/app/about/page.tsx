@@ -16,6 +16,7 @@ const ICONS = {
   scan: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16M9 8.500h6M9 15.500h6",
   window: "M4.5 3.500h15v17h-15ZM12 3.500v17M4.5 12h15",
   checked: "M12 21.500a9.5 9.5 0 1 0 0-19 9.5 9.5 0 0 0 0 19ZM7.5 12.300l3 3 6-6.3",
+  search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.300 15.300 21 21",
   place: "M12 21.500S5 15.3 5 9.800a7 7 0 0 1 14 0c0 5.5-7 11.7-7 11.700ZM12 12.300a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
   shield: "M12 2.5 4.5 5.500v6c0 4.7 3.1 8.3 7.5 10 4.4-1.7 7.5-5.3 7.5-10v-6ZM8.5 12l2.5 2.5 4.5-5",
   license: "M6 2.500h8.500L19 7v14.500H6ZM14 2.500V7.500h5M9 12h7M9 16h7",
@@ -67,6 +68,7 @@ export default function About() {
               <Point icon="scan"><T k="about.real.scan" /></Point>
               <Point icon="window"><T k="about.real.windows" /></Point>
               <Point icon="checked"><T k="about.real.checked" /></Point>
+              <Point icon="search"><T k="about.real.web" links={{ a: "https://exa.ai" }} /></Point>
             </ul>
           </Part>
           <Part icon="place" tone="gold" title="about.places">
