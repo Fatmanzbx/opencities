@@ -1,10 +1,17 @@
-name: Suggest a place
-description: A city or park you'd like someone to add, or a small place that needs approval
+name: Suggest or claim a place
+description: A city or park to add, one you are building now, or a small place that needs approval
 body:
   - type: input
     id: name
     attributes: { label: Place and country }
     validations: { required: true }
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who will build it?
+      description: Claiming a place keeps two people from building the same one. If no pull request follows within a week, someone else may take it.
+      options: [I am building it now, I'd like someone else to build it]
+    validations: { required: true }
   - type: textarea
     id: why
-    attributes: { label: Why does it belong on the map? }
+    attributes: { label: Why does it belong on the map?, description: Only needed for a place with fewer than 5,000 people }

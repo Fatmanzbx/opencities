@@ -14,6 +14,24 @@ Two rules come first:
 - **You build the shape, and Exa tells the story.** Never fill in facts about buildings ahead of time. See "What a building's page says".
 - **If you can't find a source for something, leave it out.**
 
+## Add a city in seven steps
+
+1. **Claim it.** Check `places/`, the open pull requests and the issues, then open a "Suggest or claim a place" issue.
+2. **Build it:** `npm run new -- "Portland, Maine"`. See "Add a place" for a big city, a park or a different center.
+3. **Set three things in `place.json`:** `maintainers` with your person's GitHub username, `view` on the best-known landmark, and `landmarks`, the five for the tour.
+4. **Improve two or three landmarks.** Simple shapes are fine, and anyone can add detail later.
+5. **Look at it** with `npm run dev`, and take the whole tour.
+6. **Run `npm run ready -- us/portland`.** It compares your branch with the newest rules, fills in names, runs every check, measures the speed, takes the pictures and writes the description of the pull request. Fix what it names and run it again.
+7. **Open the pull request** with that description. If `main` moves while you wait, a maintainer merges it for you.
+
+`places/fi/turku` ([#31](https://github.com/william-wei-zhu/opencities/pull/31)) is a good one to copy. What we corrected most often:
+
+- **Facts that Exa finds by itself.** Give only the height. Leave out years, architects, floors and materials.
+- **Wikipedia or Wikidata as a source.** Link the building's own site, the city, the architect or the [Skyscraper Center](https://www.skyscrapercenter.com). Without one, leave the number out.
+- **The wrong username** in `by` or `maintainers`, so the wrong person gets the credit.
+- **A landmark without a `name` in `facts.json`.** Its page stays empty, because Exa has nothing to look up.
+- **A false hill under tall towers.** `npm run check` says where to look.
+
 ## Commands
 
 | Command | What it does |
@@ -34,6 +52,8 @@ Two rules come first:
 | `npm run elevation -- places/us/chicago` | Work out how high above the sea a map's zero is, when its ground heights don't say. `npm run new` already does this |
 | `npm run neighbors -- us/camden` | Check that a place lines up with the maps it overlaps |
 | `npm run tiles -- us/philadelphia us/camden` | Cut places into the tiles of the shared map, for the test page at `/shared-map`. Only needed when you work on the shared map |
+| `npm run ready -- us/portland` | Do everything a new or changed place needs before its pull request, and write the description. The site may be running already, or it starts it |
+| `npm run review -- 31` | For maintainers: prepare the review of a pull request. See [docs/reviewing.md](docs/reviewing.md) |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -63,7 +83,7 @@ Two rules come first:
 ## Rules on sources
 
 1. **Never copy or trace anything** from Google Maps, Google Earth, Street View, Apple Maps, Bing Maps, Yelp or Tripadvisor. This includes looking at them to draw a shape.
-2. Good sources are the building's or business's own website, city open data, planning and landmark records, Wikidata, and openly licensed photos such as Wikimedia Commons. Search with Exa if you have it, and use Wikipedia only when nothing better has the fact.
+2. Good sources are the building's or business's own website, city open data, planning and landmark records, Wikidata, and openly licensed photos such as Wikimedia Commons. Search with Exa if you have it. Never cite Wikipedia or Wikidata: follow their links to the page that has the fact, and cite that.
 3. Every fact needs the exact page you found it on and the date you looked.
 4. If two good sources disagree, use the more official one and mention it in the pull request.
 5. Never add private phone numbers, home addresses, reviews, ads or anything about private people.
@@ -83,7 +103,7 @@ When someone opens a building, Exa finds its history, facts and what to see insi
 
 - **Never save Exa's answers in this repository,** and never write introductions or translations for buildings.
 - **Don't add a new kind of building fact** to `facts.json`, `about.json` or the commands that make them.
-- **If Exa gets something wrong,** correct that one fact in `facts` in `buildings/<map id>.json`, with its source. It is shown on the page with a link to the source. Do this only for a mistake you saw, not to fill in a page.
+- **If Exa gets something wrong,** correct that one fact in `facts` in `buildings/<map id>.json`, with its source and `"corrects": "Exa said 1913"`. Without `corrects`, `npm run check` refuses it. It is shown on the page with a link to the source. Do this only for a mistake you saw, not to fill in a page.
 - Checked facts that people added before this rule stay.
 
 ## Add a building, or improve one
@@ -246,7 +266,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - **Next to a place we already have?** The two maps join by themselves. Follow "When people can't get from one city to the next" in `BUILDING.md` to check it.
 - **List its five landmarks.** Every new place needs them, and `npm run check` fails without them. See "List its five landmarks" below.
 - **Every place must be ready to join one shared map,** as planned in [docs/shared-map.md](docs/shared-map.md). `npm run new` does all of it, and `npm run check` says if something is missing. You don't need to run `npm run tiles`. If you change the code or add a new kind of data, first read "Keep every place ready for the shared map" in `BUILDING.md`.
-- Improve two or three landmarks before opening the pull request.
+- Improve two or three landmarks before opening the pull request. A simple shape is enough, and a landmark that still has its plain block never holds up a merge.
 - **Every new place must stay within the speed limits** in "Speed" in `BUILDING.md`. With the site running, `npm run speed -- us/portland` measures it. Put the table it prints in the pull request.
 - A place's map, photos and trees can be at most 10 MB, counted after compression. `npm run check` measures it. `street.json`, `about.json` and `sights.json` load later or are tiny on the site, so they don't count, but each can be at most 6 MB before compression.
 
@@ -334,7 +354,9 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 
 ## Before you open a pull request
 
-1. `npm run check`, `npm run neighbors` and `npm test` all pass.
+For a place, `npm run ready -- us/portland` does steps 1, 2 and 5 and tells you what is left.
+
+1. Your branch has the newest `main`, because every pull request follows the newest rules. `npm run check`, `npm run neighbors` and `npm test` all pass.
 2. You measured the load speed. With the site running, run `npm run speed -- us/portland gb/london`, with your place first. Show your person the table it prints, and put it in the pull request. If a place is over a limit, fix that first.
 3. You looked at the result on the running site and compared it with your sources.
 4. The person you are helping has seen it and agrees.

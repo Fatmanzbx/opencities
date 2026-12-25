@@ -8,6 +8,7 @@ import { MIN_PEOPLE } from "./builder/places.mjs";
 import { LANGUAGES } from "./builder/languages.mjs";
 import { NORTHMOST } from "./engine/grid.ts";
 import { CLOSED } from "./sources.mjs";
+import { adviseOn, baseOf, before, changedSince, checkContribution, OWNERS } from "./changed.mjs";
 
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[wr]\d+$/, NAME = /^[a-z0-9-]+$/;
 const FACTS = ["height", "floors", "year", "architect", "style", "use", "address", "material", "renovated"];
@@ -331,6 +332,9 @@ export function checkPlace(folder) {
   try { sights = Object.keys(read("sights.json").sights); } catch { /* a city has none */ }
   const known = new Set([...(scene.buildings ?? []).map((b) => b[0]), ...(scene.parts ?? []).map((p) => p[9]), ...(scene.models ?? []).map((m) => m.id), ...shaped, ...sights, ...shapes.map((l) => l.id)].filter(Boolean));
   for (const m of checkLandmarks(place.landmarks, known)) say("place.json", m);
+  const names = existsSync(join(folder, "facts.json")) ? read("facts.json") : {};
+  // Exa looks a building up by its name, so without one the page stays empty.
+  for (const l of Array.isArray(place.landmarks) ? place.landmarks : []) if (known.has(l?.id) && !sights.includes(l.id) && !l.shape && !names[l.id]?.name) say("facts.json", `${l.name} (${l.id}) has no "name", so its page stays empty. Add its "name" and "wikidata" number to that entry`);
   let edits = 0;
   for (const [kind, test] of [["buildings", checkBuilding], ["businesses", checkBusiness], ["bridges", checkBridge], ["models", checkModel]]) {
     if (!existsSync(join(folder, kind))) continue;
@@ -348,14 +352,35 @@ export function checkPlace(folder) {
   return { bad, edits };
 }
 
+/** The stricter checks for the files a pull request changes in one place, and what is worth a look. */
+export function checkChanges(folder, base, files, author) {
+  const bad = [], path = folder.replaceAll("\\", "/"), json = (f) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } };
+  const place = json(join(folder, "place.json")), mine = files.filter((f) => f.startsWith(`${path}/`));
+  if (!place || !mine.length) return { bad, look: [], ideas: [] };
+  const old = before(base, `${path}/place.json`);
+  if (author && !old && ![author, ...OWNERS].some((n) => place.maintainers?.some((m) => m.toLowerCase() === n.toLowerCase()))) bad.push(`place.json: "maintainers" must list ${author}, who opened the pull request, so the contributors page credits them`);
+  for (const f of mine) if (/\/(buildings|bridges|businesses|models)\/[^/]+\.json$/.test(f)) { const x = json(f); if (x) for (const m of checkContribution(x, before(base, f), { author, maintainers: place.maintainers })) bad.push(`${f.slice(path.length + 1)}: ${m}`); }
+  if (!mine.some((f) => /\/(place|scene|facts)\.json$/.test(f))) return { bad, look: [], ideas: [] };
+  const scene = json(join(folder, "scene.json")), list = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))).filter(Boolean) : []);
+  const shaped = new Set([...list("buildings").map((b) => b.id), ...list("models").flatMap((m) => [m.building, ...(m.replaces ?? [])])]);
+  try { return { bad, ...adviseOn(place, scene, { facts: json(join(folder, "facts.json")) ?? {}, sights: json(join(folder, "sights.json"))?.sights ?? {}, outlines: outlinesOf(scene), shaped }) }; } catch (e) { return { bad: [...bad, `can't be compared: ${e.message}`], look: [], ideas: [] }; }
+}
+
+/** On GitHub, each line also shows on the pull request. */
+const note = (kind, m) => { if (process.env.GITHUB_ACTIONS) console.log(`::${kind}::${m.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")}`); };
+
 export async function check(target) {
   const { MOST, weightOfPlace } = await import("./weight.mjs");
-  let ok = true;
+  let ok = true, base = null, files = [];
+  try { base = baseOf(); if (base) files = changedSince(base); } catch (e) { if (process.env.BASE) throw e; }
   for (const folder of target ? [target.replace(/\/$/, "")] : placeFolders()) {
-    const { bad, edits } = checkPlace(folder);
+    const { bad, edits } = checkPlace(folder), { bad: newer, look, ideas } = base ? checkChanges(folder, base, files, process.env.AUTHOR) : { bad: [], look: [], ideas: [] };
     if (!bad.length) { const size = weightOfPlace(folder); if (size > MOST) bad.push(`size: its shapes take ${Math.round(size / 1e6)} MB of graphics memory, over the ${MOST / 1e6} MB limit. Draw fewer buildings, or simplify the heaviest. See "Speed" in BUILDING.md`); }
+    bad.push(...newer);
     console.log(`${bad.length ? "✗" : "✓"} ${folder}${edits ? ` (${edits} contributed)` : ""}`);
-    for (const m of bad) console.log(`    ${m}`);
+    for (const m of bad) { console.log(`    ${m}`); note("error", `${folder}: ${m}`); }
+    for (const m of look) { console.log(`    ! ${m}`); note("warning", `${folder}: ${m}`); }
+    if (ideas.length) console.log(`    An idea for later, never required: give ${ideas.join(", ")} a shape of their own`);
     if (bad.length) ok = false;
   }
   console.log(ok ? "\nEverything passes. Next, look at it on the running site and run npm test." : "\nFix the lines above, then run it again.");
