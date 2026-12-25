@@ -175,9 +175,35 @@ test("a thousand synthetic neighbors reuse two slots and release every area", as
   assert.equal(live.size, 0);
 });
 
+test("the real border decides which city someone is in, wherever the maps end", async () => {
+  // The maps overlap from 400 to 3000 m. The river between the cities is at 2400 m, far from the middle of the overlap.
+  const box = (x0, x1) => [[at(x0, -4000), at(x1, -4000), at(x1, 4000), at(x0, 4000)]];
+  const { window, finish } = fixture([{ ...map("west", 0, 3000), border: box(-5000, 2400) }, { ...map("east", 3400, 3000), border: box(2400, 9000) }]);
+  const go = (x, y = 0) => { window.update(at(x, y)); return window.current()?.id; };
+  go(0); await finish("west");
+  window.update(at(2000), at(2700)); await finish("east");
+  assert.equal(go(2300), "west");
+  assert.equal(go(2450), "west", "a few steps over the border change nothing");
+  assert.equal(go(2520), "east");
+  assert.equal(go(2350), "east");
+  assert.equal(go(2280), "west");
+});
+
+test("without a border around someone, or near the end of a map, the deepest map is used", async () => {
+  const box = (x0, x1) => [[at(x0, -400), at(x1, -400), at(x1, 400), at(x0, 400)]];
+  const { window, finish } = fixture([{ ...map("a", 0, 3000), border: box(-3000, 2900) }, { ...map("b", 3400, 3000), border: box(3300, 6000) }]);
+  const go = (x, y = 0) => { window.update(at(x, y)); return window.current()?.id; };
+  go(0); await finish("a");
+  window.update(at(1700), at(2800)); await finish("b");
+  assert.equal(go(2500), "a", "inside its border");
+  assert.equal(go(2750), "b", "its map is about to end");
+  assert.equal(go(1500, 1000), "a", "outside both borders");
+  assert.equal(go(2200, 1000), "b");
+});
+
 test("a preferred approach sets the crossing in both directions while nearby streets stay in the city", async () => {
-  const bridge = { ...map("bridge", 1000), preferred: [at(100, -30), at(500, -30), at(700, 170), at(700, 240), at(490, 30), at(100, 30)] };
-  const { window, loads, finish } = fixture([map("city", 0), bridge]);
+  const bridge = { ...map("bridge", 1000), link: true, preferred: [at(100, -30), at(500, -30), at(700, 170), at(700, 240), at(490, 30), at(100, 30)] };
+  const { window, loads, finish } = fixture([{ ...map("city", 0), border: [[at(-2000,-500),at(2000,-500),at(2000,500),at(-2000,500)]] }, bridge]);
   window.update(at(0));
   await finish("city");
   window.update(at(80), at(130));
@@ -199,8 +225,8 @@ test("a preferred approach sets the crossing in both directions while nearby str
 });
 
 test("a preferred outline never extends the map's coverage", async () => {
-  const bridge = { ...map("bridge", 2000), preferred: [at(-100, -100), at(500, -100), at(500, 100), at(-100, 100)] };
-  const { window, finish, loads } = fixture([map("city", 0), bridge]);
+  const bridge = { ...map("bridge", 2000), link: true, preferred: [at(-100, -100), at(500, -100), at(500, 100), at(-100, 100)] };
+  const { window, finish, loads } = fixture([{ ...map("city", 0), border: [[at(-2000,-500),at(2000,-500),at(2000,500),at(-2000,500)]] }, bridge]);
   window.update(at(0));
   await finish("city");
   window.update(at(50), at(80));

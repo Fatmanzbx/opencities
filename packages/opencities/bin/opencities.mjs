@@ -4,6 +4,7 @@
 // opencities roads [folder]               read its roads again, with overpasses at their right heights
 // opencities street [folder]             read its shops and introductions again, for street level
 // opencities landmark [folder] model.glb   put your own 3D model on the map, with full detail up close
+// opencities border [folder]             read the city's real border again
 // opencities check [folder]               check places before you open a pull request
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -27,6 +28,7 @@ const HELP = `OpenCities: build our cities in 3D, together.
   opencities areas places/jp/tokyo        Find the neighborhood of each named building, where streets have no names ("new" already does this)
   opencities sights places/us/yosemite   Read what each named peak and waterfall in a park says when tapped ("new" already does this)
   opencities languages places/us/portland  Add names in the languages it doesn't have yet, and change nothing else
+  opencities border places/us/portland   Read its real border, where roaming changes to the next city ("new" already does this)
   opencities landmark places/us/portland model.glb
                                          Put your own 3D model on the map. Its full detail loads only up close
       --building w123456                  The map id of the building it replaces
@@ -134,10 +136,22 @@ async function create(query) {
   save("facts.json", `{\n${Object.entries(facts).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}\n`);
   save("trees.bin", trees);
   say(`Built ${folder}: ${counts.drawn} buildings (${counts.recorded} with a recorded height, ${counts.floors} from their floors, ${counts.guessed} estimated)${counts.blocks ? `, ${counts.joined} small houses joined into ${counts.blocks} blocks` : ""}, ${counts.trees} trees, ${Math.round(relief)} m from low to high ground.`);
+  await addBorder(folder).catch((e) => say(`Its border couldn't be read (${e.message}). To try again: npm run border -- ${folder}`));
   await (await import("../src/builder/street.mjs")).addStreet(folder, say);
   await (await import("../src/builder/about.mjs")).addAbout(folder, say, { extract: values.extract }).catch((e) => say(`The building panel still works, with less to say (${e.message}). To try again: npm run about -- ${folder}`));
   if (place.kind === "park") await (await import("../src/builder/sights.mjs")).addSights(folder, say).catch((e) => say(`Peaks and waterfalls have no page yet (${e.message}). To try again: npm run sights -- ${folder}`));
   say("See it with: npm run dev");
+}
+
+/** Keeps a city's real border beside its map. Parks have none, because nobody lives on their other side. */
+async function addBorder(folder) {
+  const place = JSON.parse(readFileSync(join(folder, "place.json"), "utf8"));
+  if (place.kind !== "city") return;
+  if (!place.osm) throw new Error(`${folder}/place.json needs "osm", such as "relation/170683"`);
+  const border = await (await import("../src/builder/places.mjs")).borderOf(place.osm, place);
+  if (!border) return say(`OpenStreetMap has no border for ${place.name}, so roaming changes cities halfway into the overlap.`);
+  writeFileSync(join(folder, "border.json"), JSON.stringify(border) + "\n");
+  say(`${place.name}: a border of ${border.rings.reduce((n, r) => n + r.length, 0)} points.`);
 }
 
 try {
@@ -151,6 +165,7 @@ try {
     say(`Measured ${counts.city + counts.scan + counts.sections} buildings (${counts.city} from city records and the scan, ${counts.scan} from the scan alone, ${counts.sections} that the map already drew in sections). ${counts.kept} kept their old height, and ${counts.split} are newly split into sections.`);
     if (newer.length) say(`Probably built since the scan, so check these by hand: ${newer.map(([id, was, now]) => `${id} (map ${Math.round(was)} m, scan ${Math.round(now)} m)`).join(", ")}`);
   } else if (command === "roads" && target) await (await import("../src/builder/refresh.mjs")).refreshRoads(target.replace(/\/$/, ""), say);
+  else if (command === "border" && target) await addBorder(target.replace(/\/$/, ""));
   else if (command === "street" && target) await (await import("../src/builder/street.mjs")).addStreet(target.replace(/\/$/, ""), say);
   else if (command === "about" && target) await (await import("../src/builder/about.mjs")).addAbout(target.replace(/\/$/, ""), say, { extract: values.extract });
   else if (command === "sights" && target) await (await import("../src/builder/sights.mjs")).addSights(target.replace(/\/$/, ""), say);

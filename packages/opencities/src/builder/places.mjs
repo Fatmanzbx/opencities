@@ -1,4 +1,5 @@
 // Which places belong on the shared map, and how to look one up.
+import { boxOf, METERS } from "./geo.mjs";
 import { LANGUAGES } from "./languages.mjs";
 import { getJson } from "./net.mjs";
 
@@ -55,6 +56,17 @@ export async function namesOf(osm, languages = LANGUAGES) {
     if (hit?.name) names[l] = { name: hit.name, region: countryOf(a).region };
   }
   return names;
+}
+
+/** A place's real border from OpenStreetMap, so roaming changes cities where the cities do. Only the parts near the map are kept. */
+export async function borderOf(osm, { center: [lat, lon], reach }) {
+  const [type, id] = osm.split("/");
+  const [hit] = await getJson(`https://nominatim.openstreetmap.org/lookup?${new URLSearchParams({ osm_ids: `${type[0].toUpperCase()}${id}`, format: "jsonv2", polygon_geojson: "1", polygon_threshold: "0.0002" })}`), shape = hit?.geojson;
+  if (!/Polygon$/.test(shape?.type)) return null;
+  const up = reach / METERS, side = up / Math.cos((lat * Math.PI) / 180);
+  const rings = (shape.type === "Polygon" ? [shape.coordinates] : shape.coordinates).flat().map((r) => r.slice(0, -1).map(([x, y]) => [Math.round(y * 1e5) / 1e5, Math.round(x * 1e5) / 1e5]))
+    .filter((r) => { const [s, w, n, e] = boxOf(r); return s < lat + up && n > lat - up && w < lon + side && e > lon - side; });
+  return rings.length ? { source: `https://www.openstreetmap.org/${osm}`, checked: new Date().toISOString().slice(0, 10), rings } : null;
 }
 
 /** How many Wikipedias write about each Wikidata entry, which tells a landmark from a rock with a name. */

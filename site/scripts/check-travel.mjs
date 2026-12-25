@@ -12,16 +12,16 @@ const delaware = [[39.954976, -75.1464078], [39.9528789, -75.1343604], [39.95108
 // Check height over the water at fixed longitudes, even when the city approaches change.
 const routes = [
   { name: "bay", areas: ["us/san-francisco", "connector/bay-bridge", "us/oakland"], path: bay, span: [-122.386, -122.332] },
-  { name: "delaware", areas: ["us/philadelphia", "us/camden"], path: delaware, span: [-75.141, -75.129] },
+  { name: "delaware", areas: ["us/philadelphia", "us/camden"], path: delaware, border: -75.1347, span: [-75.141, -75.129] },
 ];
-const trips = routes.flatMap(({ name, areas, path, span }) => ["drive", "walk", "fly"].flatMap((mode) => [
-  { name: name + " " + mode, areas, path, span, mode },
-  { name: name + " " + mode + " back", areas: areas.toReversed(), path: path.toReversed(), span, mode },
+const trips = routes.flatMap(({ name, areas, path, span, border }) => ["drive", "walk", "fly"].flatMap((mode) => [
+  { name: name + " " + mode, areas, path, span, mode, border },
+  { name: name + " " + mode + " back", areas: areas.toReversed(), path: path.toReversed(), span, mode, border },
 ])).filter((t) => t.name.includes(process.env.ONLY ?? ""));
 assert.ok(trips.length, "No trips matched ONLY");
 const browser = await chromium.launch({ channel: process.env.CHANNEL, args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=metal", "--mute-audio"] });
 
-async function cross({ name, areas: expected, path, span, mode }) {
+async function cross({ name, areas: expected, path, span, mode, border }) {
   const from = expected[0];
   const page = await browser.newPage({ viewport: { width: 900, height: 560 } }), errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -51,6 +51,7 @@ async function cross({ name, areas: expected, path, span, mode }) {
         trip.keptMode &&= mode === "fly" ? after.way === "jetpack" && after.pack : after.way === (mode === "drive" ? "coupe" : "walk");
         now = shown;
         trip.crossed.push(r.id);
+        trip.where = after.at;
       } });
     // The route in meters from where it starts, so both maps are measured the same way.
     const flat = ([y, x]) => [(x - a[1]) * wide, (a[0] - y) * METERS], line = path.map(flat), far = [0];
@@ -101,6 +102,8 @@ async function cross({ name, areas: expected, path, span, mode }) {
       assert.deepEqual(s.crossed, expected, told);
       assert.ok(s.keptMode && !s.maps.failed, told);
       assert.ok(s.jump < 15 && s.rise < (mode === "fly" ? 10 : 3) && s.shift < 2 && s.off < 20, told);
+      // The city changes at the real border, in the middle of the river.
+      if (border) assert.ok(Math.abs(s.where[1] - border) * 85_000 < 250, `the city changed at ${s.where}: ${told}`);
       assert.ok(Number.isFinite(s.low) && s.low > (mode === "fly" ? 100 : 10), `they left the bridge: ${told}`);
       return told;
     }

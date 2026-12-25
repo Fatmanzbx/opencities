@@ -22,6 +22,7 @@
   "reach": 6000,
   "population": 873965,
   "populationSource": "2020 US Census",
+  "osm": "relation/111968",
   "style": "san-francisco",
   "maintainers": [
     "william-wei-zhu"
