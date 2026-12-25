@@ -1,10 +1,11 @@
 import * as THREE from "three";
 import type { SceneData } from "./build.ts";
 import { pairs } from "./facades.ts";
+import type { Landmark } from "./data.ts";
 import { footing, type Ground } from "./hills.ts";
 
 /** An upright solid standing in for a building, for finding what someone tapped. */
-export type Solid = { id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean };
+export type Solid = { id: string; ring: THREE.Vector2[]; low: number; high: number; box: THREE.Box3; /** The outline is only roughly right, so there may be gaps inside it. */ rough?: boolean; /** People can be inside it, such as on a bridge's road, and look out. */ open?: boolean };
 
 const hull = (points: THREE.Vector2[]) => {
   const p = [...points].sort((a, b) => a.x - b.x || a.y - b.y), turn = (o: THREE.Vector2, a: THREE.Vector2, b: THREE.Vector2) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
@@ -35,12 +36,23 @@ export function solidsOf(data: SceneData, ground: Ground, all = false): Solid[] 
   return out;
 }
 
+/** The blocks of landmarks that aren't buildings, such as bridges. `flat` turns a latitude and longitude into half meters from the center. */
+export const blocksOf = (landmarks: Pick<Landmark, "id" | "shape">[] = [], flat: (at: [number, number]) => number[]): Solid[] => landmarks.flatMap(({ id, shape = [] }) => shape.map(({ ends, width, low, high }) => {
+  const [a, b] = ends.map((e) => { const [x, y] = flat(e); return new THREE.Vector2(x / 2, y / 2); }), side = b.clone().sub(a).normalize().rotateAround(new THREE.Vector2(), Math.PI / 2).multiplyScalar(width / 2);
+  const ring = [a.clone().sub(side), b.clone().sub(side), b.clone().add(side), a.clone().add(side)], box = new THREE.Box3();
+  for (const p of ring) for (const y of [low, high]) box.expandByPoint(new THREE.Vector3(p.x, y, -p.y));
+  return { id, ring, low, high, box, open: true };
+}));
+/** Whether a spot on the ground, as x and y, is inside an outline. */
+export const holds = (ring: THREE.Vector2[], x: number, y: number) => ring.reduce((inside, a, i) => { const b = ring[(i + 1) % ring.length]; return a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x ? !inside : inside; }, false);
+
 /** The first building a ray meets. With the ground, a building behind a hill doesn't count. */
 export function pick(ray: THREE.Ray, solids: Solid[], ground?: Ground): Solid | null {
   let best: Solid | null = null, near = Infinity;
   const hit = new THREE.Vector3(), { origin: o, direction: d } = ray;
   for (const s of solids) {
     if (!ray.intersectBox(s.box, hit)) continue;
+    if (s.open && o.y > s.low && o.y < s.high && holds(s.ring, o.x, -o.z)) continue;
     let t = Infinity;
     s.ring.forEach((a, i) => {
       const b = s.ring[(i + 1) % s.ring.length], ex = b.x - a.x, ez = -b.y + a.y, det = d.x * ez - d.z * ex;
@@ -50,9 +62,7 @@ export function pick(ray: THREE.Ray, solids: Solid[], ground?: Ground): Solid | 
     });
     if (d.y < 0) {
       const k = (s.high - o.y) / d.y, x = o.x + d.x * k, y = -(o.z + d.z * k);
-      let inside = false;
-      s.ring.forEach((a, i) => { const b = s.ring[(i + 1) % s.ring.length]; if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside; });
-      if (k > 0 && inside) t = Math.min(t, k);
+      if (k > 0 && holds(s.ring, x, y)) t = Math.min(t, k);
     }
     if (t < near) [near, best] = [t, s];
   }

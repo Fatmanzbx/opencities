@@ -14,8 +14,10 @@ export const choose = (reads: readonly (string | null | undefined)[]): Language 
   for (const r of reads) { const l = (r ?? "").toLowerCase().split("-")[0]; if (l in LANGUAGES) return l as Language; }
   return "en";
 };
-/** The map's own pages. They have an address in every language, and so do the home page and each place. */
-export const PAGES = ["contribute", "use", "explore"] as const;
+/** The pages that open beside the map. */
+export const MAPS = ["contribute", "use", "explore"] as const;
+/** Pages with an address in every language. So do the home page and each place. */
+export const PAGES = [...MAPS, "passport"] as const;
 export const OTHERS = (Object.keys(LANGUAGES) as Language[]).filter((l) => l !== "en");
 // Spain and France share their letters with Spanish and French, so /es/madrid is a place and /es/us/boston is Boston in Spanish.
 const ADDRESS = `^(?:/(${OTHERS.join("|")}))?(/|/(?:${PAGES.join("|")})|/[a-z]{2}/[^/]+)?/?$`;

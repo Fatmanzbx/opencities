@@ -7,18 +7,19 @@ import type { Certificate } from "./contributors";
 import { sizeOf } from "./pull";
 
 /** The size that LinkedIn, X and others show in full. Drawn at twice this. */
-const SIZE = { width: 1200, height: 630 }, EDGE = 56, FACE = 80, LOGO = 68;
+export const SIZE = { width: 1200, height: 630 }, EDGE = 56, LOGO = 68;
+const FACE = 80;
 /** Where the picture starts and where it is in full view. Between them it melts into the paper. */
 const START = 600, FULL = 820, SKIP = 140;
 /** One color for all the words. */
-const PAPER = "#faf7f0", INK = "#16140f";
-const u = (n: number) => n * 2;
+export const PAPER = "#faf7f0", INK = "#16140f";
+export const u = (n: number) => n * 2;
 /** Files listed for the certificates in next.config.ts. Without the comment inside, the build would pack the whole project with them. */
-const file = (...path: string[]) => readFile(join(/*turbopackIgnore: true*/ process.cwd(), ...path));
+export const file = (...path: string[]) => readFile(join(/*turbopackIgnore: true*/ process.cwd(), ...path));
 const url = (data: Buffer | string, type: string) => `data:image/${type};base64,${Buffer.from(data).toString("base64")}`;
 
 /** The place in 3D, on the right. */
-async function picture({ picture: p }: Certificate) {
+export async function picture({ picture: p }: Pick<Certificate, "picture">) {
   if (!p) return null;
   const width = u(SIZE.width - START), height = u(SIZE.height), end = u(FULL - START), paper = [0xfa, 0xf7, 0xf0];
   const pixels = await sharp(await file("public/places", p, "preview.jpg")).resize(u(SIZE.width), height, { kernel: "lanczos3" }).extract({ left: u(SKIP), top: 0, width, height }).removeAlpha().raw().toBuffer();
