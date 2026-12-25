@@ -27,7 +27,7 @@ const HELP = `OpenCities: build our cities in 3D, together.
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
   opencities street places/us/portland   Read its shops and introductions again, for street level ("new" already does this)
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
-  opencities about places/us/portland    Read what the building panel says: address, architect, style, heritage ("new" already does this)
+  opencities about places/us/portland    Read what the building panel says: address, hours, record, website ("new" already does this)
       --extract city.osm.pbf              Read a downloaded map file instead of asking the free service
   opencities areas places/jp/tokyo        Find the neighborhood of each named building, where streets have no names ("new" already does this)
   opencities sights places/us/yosemite   Read what each named peak and waterfall in a park says when tapped ("new" already does this)
@@ -57,7 +57,7 @@ async function create(query) {
   const { insideOf } = await import("../src/builder/geo.mjs");
   const { canopyFor } = await import("../src/builder/canopy.mjs");
   const { LOCAL, TREELINE } = await import("../src/builder/sections.mjs");
-  const { addRecords, cityGround, cityTrees, groundCredit, hasMountains, needsBare, wholeGround } = await import("../src/builder/records.mjs");
+  const { addRecords, cityGround, cityTrees, groundCredit, hasMountains, keepsHills, needsBare, wholeGround } = await import("../src/builder/records.mjs");
   const place = await lookUp(query);
   if (!place) throw new Error(`Nothing called "${query}" was found. Try adding the state or country.`);
   if (values.name) place.name = values.name;
@@ -89,7 +89,7 @@ async function create(query) {
   mkdirSync(folder, { recursive: true });
   const records = await addRecords(map.buildings, center, box, place.code, say);
   map.parts.push(...(records?.sections ?? []));
-  if (records) say(`Added ${records.added} heights from official records.`);
+  if (records?.added) say(`Added ${records.added} heights from official records.`);
   if (records?.differ?.length) say(`${records.differ.length} heights on the map are far from the official ones, so check these by hand: ${records.differ.slice(0, 25).join(", ")}`);
   const contributed = (kind) => { const from = join(folder, kind); return existsSync(from) ? readdirSync(from).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(from, f), "utf8"))) : []; };
   if (looked.length) looked.push(...contributed("buildings").flatMap((b) => (b.sections?.length ? [b.sections[0].outline[0]] : [])));
@@ -98,7 +98,7 @@ async function create(query) {
   const known = await cityGround(center, box, say, map.ground.filter((e) => e.tags?.highway)).catch((e) => (say(`The country's own ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)), surveyor = known && groundCredit(center);
   // Summits whose height the map knows, for ground heights that blur them.
   const peaks = park ? map.ground.filter((e) => e.type === "node" && e.tags?.natural === "peak" && Number(e.tags.ele) > 0).map((e) => ({ lat: e.lat, lon: e.lon, height: Number(e.tags.ele) })) : [];
-  const { hills, relief, survey, flat } = await hillsFor(center, halfOf(reach), stepFor(halfOf(reach), mountains ? 20 : 32), { survey: park && place.code === "us", say, known, peaks, tall: needsBare(center) ? tallSpots([...map.buildings, ...map.parts]) : null, lakes: needsBare(center) ? wideWater(map.ground, center) : [] });
+  const { hills, relief, survey, flat } = await hillsFor(center, halfOf(reach), stepFor(halfOf(reach), mountains ? 20 : 32), { keep: keepsHills(center), survey: park && place.code === "us", say, known, peaks, tall: needsBare(center) ? tallSpots([...map.buildings, ...map.parts], needsBare(center) === true ? undefined : needsBare(center)) : null, lakes: needsBare(center) ? wideWater(map.ground, center) : [] });
   // Mountains don't stop at the map's edge, so the country around a park, or a city like Rio de Janeiro, is drawn too.
   const beyond = mountains && hills && relief > 250 ? await beyondFor(center, hills).catch((e) => (say(`The country beyond the map couldn't be read: ${e.message}`), null)) : null;
   // No photo reaches past the city that took it.

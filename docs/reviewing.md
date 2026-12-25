@@ -24,15 +24,17 @@ Copy this into your notes for each review.
 **3. Bring it up to today's rules**
 
 - [ ] Five landmarks, the most famous first, spread over the map
-- [ ] Read every translated landmark name. Look for Traditional Chinese characters, a lowercase first letter, and names left in the local language
+- [ ] The place and its landmarks have names in every language that has one. Run `npm run languages` if not. You don't have to read them all
 - [ ] Anything else `npm run check` names
 
-**4. Check the facts**
+**4. Check the shapes and heights**
 
+- [ ] No facts are filled in ahead of time. Years, architects, styles and stories come from Exa, as "What a building's page says" in [AGENTS.md](../AGENTS.md) explains. Remove them from the pull request, and say why. A fact that corrects a mistake Exa made can stay
 - [ ] Search with Exa, and prefer the best source over Wikipedia. See "Sources" below
 - [ ] Open each source and find the number on the page
 - [ ] A height says what it includes: the roof, the spire or the antenna
-- [ ] Recent towers are finished, and the year is the year they were completed
+- [ ] Recent towers are finished
+- [ ] Open two or three buildings on the live site after the merge, and see that Exa describes the right ones
 - [ ] Where sources disagree, `notes` says so
 - [ ] If a script in `site/scripts/art/` writes the building files, change the script and run it again. Then compare `sections` before and after
 
@@ -48,6 +50,18 @@ Copy this into your notes for each review.
 - [ ] Push the fixes to the contributor's branch, so the pull request stays theirs
 - [ ] Merge once the checks on GitHub pass. The Vercel check on a fork fails until someone authorizes it, and that says nothing about the code
 - [ ] Follow "After a merge" in [AGENTS.md](../AGENTS.md): check the live site, thank the contributor and clean up
+
+**7. Give it a tune**
+
+Music is optional for contributors, so never ask for it or hold a merge for it. Until a place has its own tune, it plays the shared tracks. **Put the tune live as part of the review, without asking William first.** Then tell him the style and send him the file, so he can ask for another.
+
+- [ ] If the contributor suggested one, check it against "Suggest a tune" in [AGENTS.md](../AGENTS.md), above all the rights, and listen to all of it
+- [ ] If there is none, or it doesn't fit, make one with Higgsfield, about 120 seconds long. Choose a style the place is known for, with a tempo, meter and instruments that no other place has
+- [ ] Set it to -22 LUFS, as AAC in stereo at 44.1 kHz and 112 kbps, like the others
+- [ ] Check the file: about 2 minutes, the right loudness, and no long silence. Don't wait for approval
+- [ ] Put the file in the music store as `music/places/<country>-<place>.m4a`, never in this repository
+- [ ] Add the place to `THEMES` in `site/src/lib/music.ts`, and play it on the live site
+- [ ] If a contributor made it, credit them, and add its terms to "Not included: the music" in [DATA-LICENSE.md](../DATA-LICENSE.md)
 
 ## Sources
 
@@ -65,3 +79,8 @@ In Warsaw this replaced every Wikipedia link on 12 buildings, and showed that on
 Add to this list when a review teaches you something.
 
 - **Warsaw (#21):** it was opened before the landmark tour existed, so the only failed check was the missing list. Eight of Wikidata's names needed correcting.
+- **Astana (#22):** every cited fact was right, but two of the five landmarks weren't among the improved buildings, and the map drew them wrong: a mosque as a 24 m box, and a pyramid as a tall block with a small point. Look at all five up close, not only the ones in the pull request. Minarets can be separate buildings on the map, so give each its own shape and list them under `also`.
+- **Düsseldorf (#27):** the contributor's 14 models were excellent, but the city's most famous landmark, the Rhine Tower, wasn't among them, and the map drew only its pod and antenna, floating in the air. Nine models cited unrelated Wikidata pages, so open every link, even when it looks right. The files credited a different GitHub account from the one that opened the pull request. Compare `by` and `maintainers` with the pull request's author.
+- **Mumbai (#23):** most tower facts cited one Wikipedia list. The Skyscraper Center's list for the whole country covered nearly all of them in one page, and seven towers differed. A landmark can also be several outlines on the map: Haji Ali Dargah's islet, tomb, mosque and sanatorium each had a guessed height of 22 to 25 m, so each needed its own shape. When a shape gets a dome, check that the page doesn't still show the old guessed height from `facts.json`.
+- **Exa needs a name to look up.** Two of Bariloche's landmarks had no name on the map, so their pages stayed empty after the merge. Give each landmark a `name` and a `wikidata` number in `facts.json`.
+- **Bariloche (#28):** the Museo de la Patagonia is a wing of the Centro Cívico, so arriving at one landmark checked off both. Keep the five at least a few hundred meters apart, and list the wings under `also`. A hilltop landmark can also hide behind a neighbor with a guessed height, so give the neighbor its real shape too.

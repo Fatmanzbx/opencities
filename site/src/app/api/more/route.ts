@@ -9,12 +9,12 @@ import { askAgain, type Asked, canTell, checked, type Found, questionFor, type R
 // Asks Exa about one building when someone opens it. Only a building on the map can be asked about, so nobody can use this to search for anything else.
 // It needs EXA_API_KEY. Without it, the rest of the site works as before.
 export const maxDuration = 30;
-/** Each costs money, so there are only so many new questions a day. After that, the panel shows what the map says. Answers are kept for 30 days, here and by the network. */
-const DAILY = Number(process.env.EXA_DAILY ?? 2000), MONTH = 30 * 86400;
+/** Each costs money, so there are only so many new questions a day. After that, the panel shows what the map says. Answers are kept for a year, here and by the network, because a building's history hardly changes. When Exa finds nothing, that is kept for 30 days, so the building gets another chance. */
+const DAILY = Number(process.env.EXA_DAILY ?? 2000), DAY = 86400;
 /** Raise it when the question or the checks change, so old answers aren't used. */
 const VERSION = 7;
 /** The language of a country, for what its people call a city. */
-const SPOKEN: Record<string, string> = { fr: "fr", jp: "ja", de: "de", it: "it", es: "es", mx: "es", br: "pt", kr: "ko", cn: "zh" };
+const SPOKEN: Record<string, string> = { fr: "fr", jp: "ja", de: "de", it: "it", es: "es", mx: "es", ar: "es", br: "pt", kr: "ko", cn: "zh" };
 /** What Wikidata calls a building today, in English and in the language of its country. */
 async function namesFor(id: string | undefined, country: string, had?: string) {
   if (!/^Q\d+$/.test(id ?? "")) return [];
@@ -24,7 +24,7 @@ async function namesFor(id: string | undefined, country: string, had?: string) {
     return [...new Set(languages.flatMap((l) => [e.labels?.[l]?.value, ...(e.aliases?.[l] ?? []).slice(0, 2).map((a) => a.value)]))].filter((n): n is string => Boolean(n) && n !== had && n!.length > 3);
   } catch { return []; }
 }
-const said = (f: Found) => Boolean(f.about || f.surprise || f.story);
+const said = (f: Found) => Boolean(f.about || f.surprise || f.story), keep = (f: Found) => (said(f) || f.inside.length ? 365 : 30) * DAY;
 type Known = { name?: string; kind?: Wild; wikidata?: string; website?: string };
 const read = async <T>(path: string) => JSON.parse(await readFile(join(process.cwd(), "public/places", path), "utf8")) as T;
 const no = (status: number) => new Response(null, { status, headers: { "Cache-Control": "no-store" } });
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
   const wild = building[0] === "n", [facts, piece] = await Promise.all([wild ? read<{ sights: Record<string, Known> }>(`${place}/sights.json`).then((s) => s.sights, () => ({} as Record<string, Known>)) : read<Record<string, Known>>(`${place}/facts.json`), read<Record<string, About>>(`${place}/about/${pieceOf(building)}.json`)]);
   const name = facts[building]?.name, { address, near, area } = piece[building] ?? {};
   if (!name && !address) return no(404);
-  const answer = (found: Found) => Response.json(found, { headers: { "Cache-Control": `public, max-age=3600, s-maxage=${MONTH}` } });
+  const answer = (found: Found) => Response.json(found, { headers: { "Cache-Control": `public, max-age=3600, s-maxage=${keep(found)}` } });
   const country = place.slice(0, 2), about: Asked = { name, address, near, area, city: [listed.name, listed.region, listed.country].filter(Boolean).join(", "), town: listed.names?.[SPOKEN[country]]?.name, language, known: Boolean(facts[building]?.wikidata || facts[building]?.website || piece[building]?.website), sight: wild ? facts[building]?.kind : undefined };
   if (!canTell(about)) return answer({ inside: [] });
   // Places with two names, such as "Sagarmatha (Everest)", kept empty answers until December 24, 2026, so theirs start again with a "b".
@@ -66,7 +66,7 @@ export async function GET(request: Request) {
       if (second && (said(second) || !found.inside.length)) found = second;
       if (!said(found)) console.info(`Nothing found for ${place} ${building}: ${reply?.results?.length ?? 0} pages, ${reply?.output?.content?.about ? "answered but not confirmed" : "no answer"}`);
     }
-    await kept.set(id, found, { ttl: MONTH }).catch(() => {});
+    await kept.set(id, found, { ttl: keep(found) }).catch(() => {});
     return answer(found);
   } catch (e) { console.error(`Exa didn't answer: ${(e as Error).message}`); return no(502); }
 }

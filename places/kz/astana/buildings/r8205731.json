@@ -1,0 +1,131 @@
+{
+ "id": "r8205731",
+ "name": "Talan Towers",
+ "by": "dickinsonre",
+ "facts": {
+  "height": {
+   "value": 145.6,
+   "source": "https://www.skyscrapercenter.com/building/talan-tower-1/17541",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 30,
+   "source": "https://www.skyscrapercenter.com/building/talan-tower-1/17541",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2017",
+   "source": "https://www.skyscrapercenter.com/building/talan-tower-1/17541",
+   "checked": "2026-12-25"
+  },
+  "architect": {
+   "value": "Skidmore, Owings & Merrill, with Dizayn Group",
+   "source": "https://www.skyscrapercenter.com/building/talan-tower-1/17541",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/relation/8205731",
+  "https://www.openstreetmap.org/relation/8205728",
+  "https://www.openstreetmap.org/relation/8205729",
+  "https://www.openstreetmap.org/relation/8205730",
+  "https://www.skyscrapercenter.com/building/talan-tower-1/17541",
+  "https://www.skyscrapercenter.com/complex/1340"
+ ],
+ "notes": "The facts are for Talan Tower 1, the taller of the two. The Skyscraper Center gives 120 m for Talan Tower 2. The outlines are from OpenStreetMap. The height of the three-floor base, the flat tops and the colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     51.1246451,
+     71.4330061
+    ],
+    [
+     51.1240612,
+     71.432781
+    ],
+    [
+     51.1241552,
+     71.432207
+    ],
+    [
+     51.1242155,
+     71.431839
+    ],
+    [
+     51.1242294,
+     71.4317545
+    ],
+    [
+     51.1246678,
+     71.4319198
+    ],
+    [
+     51.1247205,
+     71.4315138
+    ],
+    [
+     51.125363,
+     71.4317458
+    ],
+    [
+     51.125121,
+     71.4327613
+    ],
+    [
+     51.1247081,
+     71.4326207
+    ]
+   ],
+   "top": 15,
+   "wall": "#c9c6bd",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [
+     51.1246451,
+     71.4330061
+    ],
+    [
+     51.1247081,
+     71.4326207
+    ],
+    [
+     51.125121,
+     71.4327613
+    ],
+    [
+     51.1250374,
+     71.4331743
+    ]
+   ],
+   "top": 145.6,
+   "wall": "#9fb2ba",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [
+     51.1247205,
+     71.4315138
+    ],
+    [
+     51.1246678,
+     71.4319198
+    ],
+    [
+     51.1242294,
+     71.4317545
+    ],
+    [
+     51.1242924,
+     71.4313691
+    ]
+   ],
+   "top": 120,
+   "wall": "#9fb2ba",
+   "windows": "glass"
+  }
+ ]
+}

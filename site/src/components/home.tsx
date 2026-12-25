@@ -11,7 +11,7 @@ import { Footer, Header } from "./header";
 import { ContributePanel, PickedPanel, UsePanel } from "./panels";
 import { Search } from "./search";
 import { addressIn, readAddress } from "@/lib/language";
-import { usePlaces, useText, useWhere } from "./text";
+import { Back, usePlaces, useText, useWhere } from "./text";
 import { Handle, type Height, HEIGHTS } from "./sheet";
 import { badgeOf, landmarkIn, nextOf, seenOf } from "@/lib/tour";
 import { type Burst, Confetti } from "./confetti";
@@ -40,7 +40,6 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   // The weather and time of day stay the same from one city to the next.
   const [sky, setSky] = useState<Sky>(null), skyNow = useRef<Sky>(null);
   const change = (to: Sky) => { skyNow.current = to; setSky(to); city.current?.weather(to); };
-  const [more, setMore] = useState(false);
   // Shown once, the first time someone touches the map.
   const [hint, setHint] = useState<"new" | "shown" | "done">("new");
   useEffect(() => { if (hint !== "shown") return; const t = setTimeout(() => setHint("done"), 5000); return () => clearTimeout(t); }, [hint]);
@@ -141,7 +140,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   /** Checks off a landmark the moment someone roaming gets there. */
   const visited = useRef((_: string) => {});
   visited.current = (b) => {
-    const at = city.current?.place, begun = at && progress.read()[at.id]?.begun, got = at?.landmarks && progress.visit(at.id, at.landmarks, b, flying.current);
+    const at = city.current?.place, was = at && progress.read()[at.id], begun = was?.begun, got = at?.landmarks && progress.visit(at.id, at.landmarks, b, flying.current);
     if (!at || !got) return;
     // Someone who passes another landmark on the way still goes on to the one they chose.
     const on = aimNow.current !== got.stop && at.landmarks!.find((s) => s.id === aimNow.current && !got.progress[at.id]?.seen[s.id]);
@@ -152,9 +151,11 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     setBurst((was) => ({ n: (was?.n ?? 0) + 1, x, y, more: half }));
     setCheer({ text: got.fresh ? t("tour.checked", { name: landmarkIn(stop, language) }) : t("tour.flew"), half, next: on || nextOf(got.progress, at.id, at.landmarks!, stop.id) });
     if (!begun) track("tour started", { place: at.id });
-    if (got.fresh) track("landmark visited", { place: at.id, number: String(count) });
+    // A second time around is just for fun, so it isn't counted.
+    if (got.fresh && !was?.done) track("landmark visited", { place: at.id, number: String(count) });
     // The first burst finishes before the big one starts.
-    if (got.finished) { track("tour finished", { place: at.id }); new Image().src = badgeOf(language, at.id).image; setTimeout(() => setParty({ id: at.id, fresh: true }), 1100); }
+    if (got.finished) track("tour finished", { place: at.id });
+    if (got.fresh && count === at.landmarks!.length) { new Image().src = badgeOf(language, at.id).image; setTimeout(() => setParty({ id: at.id, fresh: true }), 1100); }
   };
   // Looks a few times a second, because getting there is the visit.
   useEffect(() => {
@@ -166,6 +167,8 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   const auto = useRef(0), fly = useCallback(async (stop: Landmark) => { const c = city.current, turn = ++auto.current; if (await c?.fly(stop) && turn === auto.current && city.current === c) { setAim(null); c!.open(stop); } }, []);
   /** Goes to a stop of the tour. From the map, it starts someone roaming near it. */
   const lead = useCallback((stop: Landmark) => { const at = city.current?.place.id; if (at && progress.begin(at)) track("tour started", { place: at }); setCheer(null); setAim(stop.id); city.current?.select(null); if (strolling.current) void fly(stop); else { setStop(stop); setWalk("pick"); } }, [fly]);
+  /** Someone went back to the map, so clicks there leave them on it. */
+  const settled = useRef(false);
   const leadNow = useRef(lead), begins = useRef(stop);
   leadNow.current = lead; begins.current = stop;
   useEffect(() => { if (walk !== "walk" || !begins.current) return; const s = begins.current, go = setTimeout(() => void fly(s), 900); return () => clearTimeout(go); }, [walk, fly]);
@@ -176,7 +179,8 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   const listen = useCallback((node: HTMLElement): Partial<Options> => ({
     onTileError: (failed) => { if (layer.current?.node === node) setLoad((l) => ({ ...l, tileError: failed })); },
     onEdge: (to) => enter(node, to),
-    onStop: (stop) => { if (layer.current?.node !== node || !strolling.current) return false; leadNow.current(stop); return true; },
+    // A gold pin flies people there, and a checked one opens its page.
+    onStop: (stop) => { if (layer.current?.node !== node || !city.current || progress.read()[city.current.place.id]?.seen[stop.id] || (!strolling.current && settled.current)) return false; leadNow.current(stop); return true; },
     onPick: (p) => {
       // Buildings between two cities belong to neither, so they have no page.
       if (layer.current?.node !== node || (p && areaNow.current?.link)) return;
@@ -270,16 +274,16 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
       {!full && (
         <Header middle={<>
           <div className="mx-auto hidden w-full max-w-2xl gap-2.5 md:flex">{find("min-w-0 flex-1")}<NearButton short places={places} onFound={(p, spot) => { near(p, spot); if (p) go(p); }} /></div>
-          <button onClick={() => show("explore")} aria-label={t("search")} className="-mr-2 ml-auto grid size-11 shrink-0 place-items-center md:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg></button>
-          <NearButton short places={places} onFound={(p, spot) => { near(p, spot); if (p) go(p); }} className="-mr-2 border-transparent max-[379px]:hidden md:hidden" />
+          <button onClick={() => show("explore")} aria-label={t("search")} className="-me-2 ms-auto grid size-11 shrink-0 place-items-center md:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg></button>
+          <NearButton short places={places} onFound={(p, spot) => { near(p, spot); if (p) go(p); }} className="-me-2 border-transparent max-[379px]:hidden md:hidden" />
         </>} />
       )}
-      <div className="relative flex min-h-0 flex-1 flex-row" style={{ "--side": `${width}px`, "--panel": HEIGHTS[height], "--map": full ? "0px" : HEIGHTS[height === "tall" ? "open" : height] } as React.CSSProperties}>
+      <div className="relative flex min-h-0 flex-1 flex-row rtl:flex-row-reverse" style={{ "--side": `${width}px`, "--panel": HEIGHTS[height], "--map": full ? "0px" : HEIGHTS[height === "tall" ? "open" : height] } as React.CSSProperties}>
         <div hidden={!sided} className={`z-10 flex-col bg-page max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:h-(--panel) max-lg:border-t max-lg:border-line max-lg:transition-[height] max-lg:duration-250 motion-reduce:transition-none lg:w-(--side) lg:flex-none lg:border-r lg:border-line ${!sided ? "" : open || reading ? "flex" : "flex lg:hidden"}`}>
         <Handle title={panel === "home" ? t("tagline") : panel === "picked" ? (picked?.type === "business" ? picked.business.name : picked?.type === "sight" ? picked.sight.name : picked?.edit?.name ?? picked?.facts.name ?? t("unnamed")) : panel === "add" ? t("contribute") : t("use")} height={height} onHeight={settle} />
         <main ref={side} className={`min-h-0 flex-1 overflow-y-auto ${height === "closed" ? "max-lg:invisible" : ""} px-4 pt-1 pb-4 [scrollbar-width:thin] sm:px-5 sm:pb-5 lg:pt-5`}>
           <div className="@container mx-auto grid max-w-xl gap-4 max-sm:gap-3">
-            {panel !== "home" && <button onClick={() => show()} className="-my-1 -ml-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">{reading ? `✕ ${t("walk.close")}` : `← ${t("back", { place: place.name })}`}</button>}
+            {panel !== "home" && <button onClick={() => show()} className="-my-1 -ms-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">{reading ? `✕ ${t("walk.close")}` : <><Back /> {t("back", { place: place.name })}</>}</button>}
             {panel === "home" && (
               <>
                 <h1 className="text-[2.3rem] leading-[1.04] lg:text-[clamp(1.8rem,9.4cqi,3rem)] max-sm:text-[clamp(1.15rem,5.9vw,1.6rem)]">{t("tagline")}</h1>
@@ -308,43 +312,33 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
           {/* Hidden while a globe shows, so only one 3D view runs at a time. */}
           <div ref={box} onPointerDown={(e) => { if (e.pointerType === "touch") setHint(!e.isPrimary ? "done" : hint === "new" ? "shown" : hint); }} className={away ? "hidden" : "absolute inset-0 isolate"} />
           {arrived && <p role="status" className="pointer-events-none absolute inset-x-3 top-[22%] z-20 mx-auto w-fit glass rounded-lg px-6 py-3 text-center text-3xl font-semibold tracking-tight max-lg:top-[30%] max-lg:px-4 max-lg:py-2 max-lg:text-lg">{arrived}</p>}
-          {walk && <Walk key={roamed} places={places} area={area?.id ?? id} box={box} layer={layer} listen={listen} dress={dress} onCross={cross} city={city} ready={state === "ready"} step={walk} reading={reading} stop={stop} onSwap={() => { stroll(null); setTimeout(() => setWalk("pick")); }} onAir={(up) => { flying.current = up; }} onClose={() => city.current?.select(null)} onStep={stroll} />}
+          {walk && <Walk key={roamed} places={places} area={area?.id ?? id} box={box} layer={layer} listen={listen} dress={dress} onCross={cross} city={city} ready={state === "ready"} step={walk} reading={reading} stop={stop} onSwap={() => { stroll(null); setTimeout(() => setWalk("pick")); }} onAir={(up) => { flying.current = up; }} onClose={() => city.current?.select(null)} onStep={(to) => { if (!to && walk === "walk") settled.current = true; stroll(to); }} />}
           {note && !walk && <p role="status" className="pointer-events-none absolute inset-x-3 bottom-10 z-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{note.place ? t("near.found", { place: note.place }) : t("near.failed")}</p>}
           {hint === "shown" && !note && !cheer && !tileError && <p role="note" className="pointer-events-none absolute inset-x-3 bottom-10 mx-auto w-fit glass rounded-lg px-3.5 py-2 text-center text-[15px] leading-snug">{t("map.tilt2")}<br />{t("map.twist")}</p>}
           {state !== "ready" && <div className="pointer-events-none absolute inset-x-6 top-1/2 grid justify-items-center gap-2 text-center text-white">
             <p role="status" className="label">{state === "no3d" ? t("map.no3d") : t(state === "loading" ? "map.loading" : "map.failed", { place: place.name })}</p>
             {state === "failed" && <button type="button" onClick={retry} className="pointer-events-auto min-h-11 glass rounded-lg px-4 text-[15px] font-medium">{t("map.retry")}</button>}
           </div>}
-          {tileError && <div className="absolute inset-x-3 bottom-7 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-2 glass rounded-lg pl-3">
+          {tileError && <div className="absolute inset-x-3 bottom-7 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-2 glass rounded-lg ps-3">
             <p role="status" className="label">{t("map.tilesFailed")}</p>
-            <button type="button" onClick={() => city.current?.retryTiles()} className="min-h-11 rounded-r-lg px-3 text-[15px] font-medium underline">{t("map.retry")}</button>
+            <button type="button" onClick={() => city.current?.retryTiles()} className="min-h-11 rounded-e-lg px-3 text-[15px] font-medium underline">{t("map.retry")}</button>
           </div>}
-          <button hidden={walk === "walk"} onClick={() => show("explore")} aria-label={t("map.choose", { place: place.name, where: where(place) })} className="absolute top-3 left-3 flex [&[hidden]]:hidden max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
+          <button hidden={walk === "walk"} onClick={() => show("explore")} aria-label={t("map.choose", { place: place.name, where: where(place) })} className="absolute top-3 left-3 flex [&[hidden]]:hidden max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-start max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
             <span className="max-lg:hidden"><Ball /></span>
             <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>
             <svg className="shrink-0 max-lg:size-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
           </button>
-          {state === "ready" && !world && <TourButton key={tour.id} city={city} roaming={walk === "walk"} place={tour.id} stops={tour.stops} aim={aim} onAim={lead} onBadge={() => setParty({ id: tour.id, fresh: false })} />}
+          {state === "ready" && !world && <TourButton key={tour.id} city={city} roaming={walk === "walk"} place={tour.id} stops={tour.stops} aim={aim} onAim={lead} onAgain={() => { progress.again(tour.id, tour.stops ?? []); city.current?.restart(); settled.current = false; setAim(null); setCheer(null); }} onBadge={() => setParty({ id: tour.id, fresh: false })} />}
           {cheer && walk === "walk" && <Cheer {...cheer} next={reading ? undefined : cheer.next} onNext={lead} />}
-          <div className={`absolute top-3 right-3 glass grid rounded-lg [&>button:first-child]:rounded-t-lg ${more ? "short:grid-cols-2" : ""}`}>
+          <div className={`absolute top-3 right-3 glass grid rounded-lg ${walk === "walk" ? "z-30 max-lg:grid-cols-4" : "z-30 short:grid-cols-2"}`}>
             <Tool name={t(full ? "tool.leave" : "tool.full")} d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} onClick={() => fill(!full)} />
             {walk !== "walk" && <>
-            {state === "ready" && <Tool name={t("walk")} d="M13 3.200a1.600 1.600 0 1 0 0 3.200 1.600 1.600 0 0 0 0-3.200ZM8 12l1.500-3.500L12.500 8l2 3 3 1.200M12 8.500l-1 5.500 3 2.500 1 4.500M11 14l-1 3.500L7.500 21" onClick={() => setWalk(walk ? null : "pick")} />}
             <Tool name={t("tool.in")} d="M12 5v14M5 12h14" onClick={() => city.current?.zoom(0.7)} />
             <Tool name={t("tool.out")} d="M5 12h14" onClick={() => city.current?.zoom(1.4)} />
             </>}
-            {/* The rest is optional, so it stays folded away. Music keeps playing when it is. */}
-            <button onClick={() => setMore(!more)} aria-expanded={more} aria-label={t(more ? "tool.less" : "tool.more")} title={t(more ? "tool.less" : "tool.more")} className={`grid size-11 place-items-center ${more ? "" : "rounded-b-lg"}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={more ? 1.8 : 3} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={more ? "M5 15l7-7 7 7" : "M5 12h.01M12 12h.01M19 12h.01"} /></svg></button>
-            <div className={`${more ? "contents" : "hidden"} [&>button:last-child]:rounded-b-lg`}>
-              {walk !== "walk" && <>
-              <Tool name={t("tool.turn")} d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5" onClick={() => city.current?.turn()} wide />
-              <Tool name={t("tool.tilt")} d="M4 17l8 4 8-4M4 12l8 4 8-4-8-4z" onClick={() => city.current?.tilt()} />
-              <Tool name={t("tool.reset")} d="M4 11l8-7 8 7M6 10v9h12v-9" onClick={() => city.current?.reset()} />
-              </>}
-              <TimeOfDay time={time} onChange={pass} />
-              <Weather sky={sky} onChange={change} />
-              <Music place={id} />
-            </div>
+            <Music place={id} />
+            <TimeOfDay time={time} onChange={pass} below={walk === "walk"} />
+            <Weather sky={sky} onChange={change} below={walk === "walk"} />
           </div>
         </div>
       </div>
@@ -356,15 +350,15 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
 }
 /** The three main choices. Colors come from the globe: ocean, land and city lights. */
 const Action = ({ icon, color, onClick, children }: { icon: string; color: string; onClick: () => void; children: React.ReactNode }) => (
-  <button onClick={onClick} className={`group flex min-h-18 items-center gap-4 rounded-lg px-5 text-left text-xl font-semibold tracking-tight hover:brightness-110 lg:text-[clamp(1rem,5.1cqi,1.25rem)] max-sm:min-h-14 max-sm:text-lg ${color}`}>
+  <button onClick={onClick} className={`group flex min-h-18 items-center gap-4 rounded-lg px-5 text-start text-xl font-semibold tracking-tight hover:brightness-110 lg:text-[clamp(1rem,5.1cqi,1.25rem)] max-sm:min-h-14 max-sm:text-lg ${color}`}>
     <svg className="shrink-0" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={icon} /></svg>
     <span className="min-w-0 flex-1">{children}</span>
-    <svg className="shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></svg>
+    <svg className="shrink-0 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 motion-reduce:transition-none" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></svg>
   </button>
 );
 const Ball = () => <svg className="shrink-0" width="22" height="22" viewBox="0 0 24 24" aria-hidden><g fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c3 2.8 4.2 6 4.2 9.5S15 18.700 12 21.5C9 18.700 7.800 15.500 7.800 12S9 5.300 12 2.500Z" /></g></svg>;
-const Tool = ({ name, d, onClick, wide }: { name: string; d: string; onClick: () => void; wide?: boolean }) => (
-  <button onClick={onClick} aria-label={name} title={name} className={`size-11 place-items-center  ${wide ? "hidden sm:grid" : "grid"}`}>
+const Tool = ({ name, d, onClick }: { name: string; d: string; onClick: () => void }) => (
+  <button onClick={onClick} aria-label={name} title={name} className="grid size-11 place-items-center">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
   </button>
 );

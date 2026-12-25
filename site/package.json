@@ -12,7 +12,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-naskh-arabic": "^0.4.5",
+    "@expo-google-fonts/noto-serif": "^0.4.2",
     "@expo-google-fonts/noto-serif-devanagari": "^0.4.1",
+    "@expo-google-fonts/noto-serif-hebrew": "^0.4.2",
     "@expo-google-fonts/noto-serif-jp": "^0.4.4",
     "@expo-google-fonts/noto-serif-kr": "^0.4.4",
     "@expo-google-fonts/noto-serif-sc": "^0.4.4",

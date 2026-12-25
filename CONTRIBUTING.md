@@ -1,13 +1,13 @@
 # Contributing
 
-English | [简体中文](docs/contributing/zh.md) | [Español](docs/contributing/es.md) | [Français](docs/contributing/fr.md) | [日本語](docs/contributing/ja.md) | [Deutsch](docs/contributing/de.md) | [Português (Brasil)](docs/contributing/pt.md) | [Italiano](docs/contributing/it.md) | [한국어](docs/contributing/ko.md) | [हिन्दी](docs/contributing/hi.md)
+English | [简体中文](docs/contributing/zh.md) | [Español](docs/contributing/es.md) | [Français](docs/contributing/fr.md) | [日本語](docs/contributing/ja.md) | [Deutsch](docs/contributing/de.md) | [Português (Brasil)](docs/contributing/pt.md) | [Italiano](docs/contributing/it.md) | [한국어](docs/contributing/ko.md) | [हिन्दी](docs/contributing/hi.md) | [Polski](docs/contributing/pl.md) | [Русский](docs/contributing/ru.md) | [עברית](docs/contributing/he.md) | [Suomi](docs/contributing/fi.md) | [العربية](docs/contributing/ar.md) | [Bahasa Indonesia](docs/contributing/id.md) | [Türkçe](docs/contributing/tr.md) | [Tiếng Việt](docs/contributing/vi.md)
 
 The easiest way is to let your AI do the setup. Copy a prompt from [opencities.dev](https://opencities.dev), or tell your coding agent to read [AGENTS.md](AGENTS.md).
 
 ## What happens to your pull request
 
 1. **Automatic checks** look at the format, position, size and sources.
-2. **A person** compares the facts with their sources and looks at the result in 3D.
+2. **A person** compares the shape and height with their sources, and looks at the result in 3D.
 3. Once it is merged, it goes live on opencities.dev, and your GitHub username goes on the contributors page.
 
 ## Good first contributions
@@ -17,6 +17,8 @@ The easiest way is to let your AI do the setup. Copy a prompt from [opencities.d
 - Build a landmark in [as much detail as you like](AGENTS.md#add-a-building-or-improve-one). People see it up close, and a simple version from far away.
 - Fix a height or a roof that looks wrong.
 - Fix a translation, or add a language, in [`site/src/i18n`](site/src/i18n).
+
+You don't have to write facts or history. [Exa finds them live](AGENTS.md#what-a-buildings-page-says) when someone opens a building, in their language.
 
 ## Maintaining a city
 

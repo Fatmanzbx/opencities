@@ -6,7 +6,7 @@ import { useText } from "./text";
 /** Starts a place's tour, in the visitor's own language. */
 export function TakeTour({ place }: { place: string }) {
   const { t, language } = useText();
-  return <Link href={addressIn(language, `/${place}?tour=1`)} className="flex min-h-14 items-center justify-center gap-2.5 rounded-lg bg-[#f3c56b] px-6 py-2 text-center text-xl font-semibold text-black hover:brightness-105 max-sm:col-span-2">{t("tour.take")}<span aria-hidden>→</span></Link>;
+  return <Link href={addressIn(language, `/${place}?tour=1`)} className="flex min-h-14 items-center justify-center gap-2.5 rounded-lg bg-[#f3c56b] px-6 py-2 text-center text-xl font-semibold text-black hover:brightness-105 max-sm:col-span-2">{t("tour.take")}<span aria-hidden className="rtl:-scale-x-100">→</span></Link>;
 }
 
 /** The way to every badge a visitor has. */

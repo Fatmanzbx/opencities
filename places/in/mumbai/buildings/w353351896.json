@@ -1,0 +1,42 @@
+{
+ "id": "w353351896",
+ "name": "The J",
+ "by": "nmscars",
+ "facts": {},
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/353351896"
+ ],
+ "notes": "OpenStreetMap says 100 m, which doesn't fit the floors it records or the low streets around it. No published height was found, so this is an estimate from the neighbouring buildings.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9302341,
+     72.8268271
+    ],
+    [
+     18.9301524,
+     72.8269928
+    ],
+    [
+     18.9300705,
+     72.8272229
+    ],
+    [
+     18.9301808,
+     72.8272259
+    ],
+    [
+     18.9304097,
+     72.8272322
+    ],
+    [
+     18.9304188,
+     72.8268634
+    ]
+   ],
+   "top": 20,
+   "windows": "separate"
+  }
+ ]
+}

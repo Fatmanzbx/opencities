@@ -1,0 +1,40 @@
+{
+ "id": "w353394699",
+ "name": "KSA Palms",
+ "by": "nmscars",
+ "facts": {
+  "floors": {
+   "value": 20,
+   "source": "https://www.openstreetmap.org/way/353394699",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/353394699"
+ ],
+ "notes": "OpenStreetMap's height of 132 m doesn't fit its 20 floors. The height is estimated from the floors.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9724676,
+     72.8257262
+    ],
+    [
+     18.9724066,
+     72.8259358
+    ],
+    [
+     18.9725697,
+     72.8259889
+    ],
+    [
+     18.9726307,
+     72.8257792
+    ]
+   ],
+   "top": 68,
+   "windows": "auto"
+  }
+ ]
+}
