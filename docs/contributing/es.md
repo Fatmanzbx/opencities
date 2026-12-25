@@ -1,6 +1,6 @@
 # Cómo contribuir
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | Español | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | Español | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md)
 
 Lo más fácil es dejar que tu IA lo prepare todo. Copia un prompt de [opencities.dev](https://opencities.dev), o dile a tu agente de programación que lea [AGENTS.md](../../AGENTS.md). Ese archivo está en inglés, pero tu agente puede hablar contigo en español.
 

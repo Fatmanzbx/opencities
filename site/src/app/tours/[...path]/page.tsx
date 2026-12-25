@@ -6,6 +6,7 @@ import { PassportLink, TakeTour } from "@/components/take";
 import { findBadge } from "@/lib/badge";
 import { NAME, SITE } from "@/lib/brand";
 import { badgeOf } from "@/lib/tour";
+import { dirOf } from "@/lib/language";
 
 type Props = { params: Promise<{ path: string[] }> };
 export const dynamic = "force-static";
@@ -25,7 +26,7 @@ export default async function Badge(props: Props) {
       <Header />
       <main className="mx-auto grid max-w-5xl gap-6 px-5 py-6 text-lg sm:py-10">
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-          <h1 lang={b.language} className="min-w-0 flex-1 basis-96 text-[clamp(1.9rem,5.2vw,3.2rem)] leading-[1.08]">{b.dare}</h1>
+          <h1 lang={b.language} dir={dirOf(b.language)} className="min-w-0 flex-1 basis-96 text-[clamp(1.9rem,5.2vw,3.2rem)] leading-[1.08]">{b.dare}</h1>
           <TakeTour place={b.place.id} />
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}

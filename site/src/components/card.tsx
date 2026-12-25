@@ -23,7 +23,7 @@ export function PlaceCard({ place, current, onPick, onHover, lit }: { place: Lis
     <button
       onClick={() => onPick(place)} aria-current={current || undefined}
       onPointerEnter={onHover && (() => onHover(place.id))} onPointerLeave={onHover && (() => onHover(null))} onFocus={onHover && (() => onHover(place.id))}
-      className={`group relative block aspect-[8/5] w-full overflow-hidden rounded-lg text-left ring-offset-2 ring-offset-page [content-visibility:auto] ${current ? "ring-2 ring-blue" : lit ? "ring-2 ring-ink" : ""}`}
+      className={`group relative block aspect-[8/5] w-full overflow-hidden rounded-lg text-start ring-offset-2 ring-offset-page [content-visibility:auto] ${current ? "ring-2 ring-blue" : lit ? "ring-2 ring-ink" : ""}`}
     >
       <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none">
         {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type Listed, plain, search } from "@/lib/brand";
 import { addressIn } from "@/lib/language";
 import { LanguagePicker } from "./language";
-import { useText, useWhere } from "./text";
+import { Back, useText, useWhere } from "./text";
 import { PlaceCard } from "./card";
 import { Globe } from "./globe";
 import { NearButton, type OnNear } from "./near";
@@ -31,24 +31,24 @@ export function Explore({ places, current, onPick, onNear, onAdd, onClose }: { p
   const missing = Boolean(typed.trim()) && !shown.some((p) => [p.name, p.english ?? ""].some((n) => plain(n) === plain(typed)));
   const pick = (p: Listed) => { if (p.id === current.id) return onClose(); setHeight("closed"); /* so a phone shows the dive */ setDive(p); };
   const hidden = height === "closed" ? "max-lg:invisible" : "";
-  const back = `← ${t("back", { place: current.name })}`, title = count("explore.title", places.length);
+  const back = <><Back /> {t("back", { place: current.name })}</>, title = count("explore.title", places.length);
   const add = <><p className="text-lg leading-tight font-semibold">{t("missing")}</p><button onClick={() => onAdd("")} className="min-h-12 shrink-0 rounded-lg bg-[#0b5cad] px-5 text-lg font-semibold text-white hover:brightness-110">{t("missing.add")}</button></>;
 
   return (
-    <div ref={box} role="dialog" aria-modal="true" aria-label={t("explore.label")} style={{ "--panel": HEIGHTS[height], "--under": HEIGHTS[height === "tall" ? "open" : height] } as React.CSSProperties} className="fixed inset-0 z-50 flex bg-black lg:flex-row-reverse lg:bg-page">
+    <div ref={box} role="dialog" aria-modal="true" aria-label={t("explore.label")} style={{ "--panel": HEIGHTS[height], "--under": HEIGHTS[height === "tall" ? "open" : height] } as React.CSSProperties} className="fixed inset-0 z-50 flex bg-black lg:flex-row-reverse rtl:lg:flex-row lg:bg-page">
       <div className="bg-[radial-gradient(circle_at_50%_45%,#101418,#000_70%)] max-lg:absolute max-lg:inset-x-0 max-lg:top-0 max-lg:h-[calc(100%-var(--under))] max-lg:transition-[height] max-lg:duration-250 motion-reduce:transition-none lg:relative lg:flex-1">
         <Globe places={places} shown={shown} start={current.center} hover={hover} onHover={setHover} onPick={pick} dive={dive} onArrive={() => dive && onPick(dive)} />
         <div className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-500 ${dive ? "opacity-70 delay-500" : "opacity-0"}`} />
       </div>
       <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-start gap-2 *:pointer-events-auto lg:hidden">
         <button onClick={onClose} className="min-h-11 min-w-0 truncate glass rounded-lg px-4 font-medium">{back}</button>
-        <Link href={addressIn(language, "/passport")} aria-label={t("passport")} title={t("passport")} className="ml-auto grid size-11 shrink-0 place-items-center rounded-lg bg-[#1d6b4c] hover:brightness-110"><PassportIcon /></Link>
+        <Link href={addressIn(language, "/passport")} aria-label={t("passport")} title={t("passport")} className="ms-auto grid size-11 shrink-0 place-items-center rounded-lg bg-[#1d6b4c] hover:brightness-110"><PassportIcon /></Link>
         <LanguagePicker />
       </div>
       <section className="flex min-h-0 flex-col bg-page max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:h-(--panel) max-lg:rounded-t-2xl max-lg:transition-[height] max-lg:duration-250 motion-reduce:transition-none lg:w-[560px]">
         <Handle title={title} height={height} onHeight={setHeight} middle={MIDDLE} />
         <div className={`grid gap-2.5 border-b border-line px-4 pt-1 pb-3 lg:gap-3 lg:p-5 landscape:max-lg:grid-cols-2 ${hidden}`}>
-          <div className="flex items-center justify-between gap-3 max-lg:hidden"><button onClick={onClose} className="-ml-2 min-h-11 rounded-lg px-2 text-left font-medium text-link">{back}</button><LanguagePicker /></div>
+          <div className="flex items-center justify-between gap-3 max-lg:hidden"><button onClick={onClose} className="-ms-2 min-h-11 rounded-lg px-2 text-start font-medium text-link">{back}</button><LanguagePicker /></div>
           <div className="flex items-end justify-between gap-3 max-lg:hidden">
             <h2 className="text-[2.75rem] leading-none">{title}</h2>
             <Link href={addressIn(language, "/passport")} className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#1d6b4c] px-4 font-semibold text-white hover:brightness-110"><PassportIcon />{t("passport")}</Link>
@@ -87,7 +87,7 @@ export function Explore({ places, current, onPick, onNear, onAdd, onClose }: { p
 export const Missing = ({ name, onAdd }: { name: string; onAdd: (name: string) => void }) => {
   const { t } = useText(), title = name.replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase());
   return (
-  <button onClick={() => onAdd(title)} className="ph-no-capture mb-3 flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-[#0b5cad] px-5 py-2.5 text-left font-semibold text-white hover:brightness-110">
+  <button onClick={() => onAdd(title)} className="ph-no-capture mb-3 flex min-h-14 w-full items-center justify-between gap-3 rounded-lg bg-[#0b5cad] px-5 py-2.5 text-start font-semibold text-white hover:brightness-110">
     <span className="min-w-0 truncate text-lg first-letter:uppercase">{t("search.add", { name: title })}</span>
     <span className="shrink-0">{t("search.build")}</span>
   </button>

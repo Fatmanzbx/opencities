@@ -39,6 +39,18 @@
     "hi": {
       "name": "Fiordland",
       "region": "Milford Sound, Southland"
+    },
+    "pl": {
+      "name": "Fiordland National Park",
+      "region": null
+    },
+    "ru": {
+      "name": "Национальный парк Фьордленд",
+      "region": null
+    },
+    "he": {
+      "name": "Fiordland National Park",
+      "region": null
     }
   },
   "kind": "park",
@@ -95,7 +107,7 @@
     "rise": -0.1
   },
   "landmarks": [
-    {"id":"n4338974413","name":"Mitre Peak","names":{"zh":"主教冠峰","fr":"Mitre Peak","ja":"マイターピーク","de":"Mitre Peak","it":"Mitre Peak","ko":"마이터봉"}},
+    {"id":"n4338974413","name":"Mitre Peak","names":{"zh":"主教冠峰","fr":"Mitre Peak","ja":"マイターピーク","de":"Mitre Peak","it":"Mitre Peak","ko":"마이터봉","pl":"Mitre Peak"}},
     {"id":"n1063576107","name":"Hineteawa / Bowen Falls","names":{"fr":"Chutes Bowen","de":"Bowen Falls"}},
     {"id":"n1063574574","name":"Waimānu / Stirling Falls","names":{"fr":"Chutes Stirling","de":"Stirling Falls"}},
     {"id":"n4949914978","name":"The Lion","names":{}},
