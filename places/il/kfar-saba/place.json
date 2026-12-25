@@ -1,0 +1,104 @@
+{
+  "id": "il/kfar-saba",
+  "name": "Kfar Saba",
+  "region": "Center District",
+  "country": "Israel",
+  "names": {
+    "zh": {
+      "name": "凯法萨巴",
+      "region": "中央区 (以色列)"
+    },
+    "es": {
+      "name": "Kfar Saba",
+      "region": "Distrito Central"
+    },
+    "fr": {
+      "name": "Kfar Saba",
+      "region": "District centre"
+    },
+    "ja": {
+      "name": "クファル・サバ",
+      "region": "中央地区 (イスラエル)"
+    },
+    "de": {
+      "name": "Kfar Saba",
+      "region": "Zentralbezirk"
+    },
+    "pt": {
+      "name": "Kfar Saba",
+      "region": "Distrito Central"
+    },
+    "it": {
+      "name": "Kfar Saba",
+      "region": "Distretto Centrale"
+    },
+    "ko": {
+      "name": "크파르사바",
+      "region": "중부구 (이스라엘)"
+    },
+    "hi": {
+      "name": "कफ़र सबा",
+      "region": "मध्य ज़िला"
+    }
+  },
+  "kind": "city",
+  "center": [
+    32.17735,
+    34.90746
+  ],
+  "reach": 4000,
+  "population": 109091,
+  "populationSource": "https://www.openstreetmap.org/relation/1383631",
+  "qualifies": "Kfar Saba has about 109,091 people.",
+  "osm": "relation/1383631",
+  "wikidata": "Q152436",
+  "style": "kfar-saba",
+  "view": {
+    "at": [
+      32.17791,
+      34.90566
+    ],
+    "facing": 270,
+    "distance": 1500,
+    "rise": 0.25
+  },
+  "walk": {
+    "at": [
+      32.1776,
+      34.905
+    ],
+    "facing": 265
+  },
+  "maintainers": [
+    "Jamesberg86"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 17359,
+    "drawn": 17359,
+    "recorded": 11,
+    "floors": 327,
+    "guessed": 17021,
+    "sections": 137,
+    "bridges": 113,
+    "trees": 13136,
+    "mappedTrees": 138
+  },
+  "relief": 52,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ]
+}
