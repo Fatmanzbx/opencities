@@ -50,8 +50,7 @@ Copy this into your notes for each review.
 **5. Look at it in Chrome**
 
 - [ ] The opening view shows the best-known landmark, and the skyline looks right
-- [ ] Take the whole tour until the badge appears. Your avatar flies to each landmark by itself when you choose it
-- [ ] Click all five landmarks. Each opens its own page
+- [ ] Take the tour once, quickly: press "Tour the top 5 landmarks", then "Next" four times, with one look at each stop. Each stop also opens the landmark's page, so there is no need to click them again. If the pull request improves a place that is already live, look at the pictures in the report and visit only the landmarks it changed
 - [ ] Close the map, then run `npm run speed -- <place> gb/london` with nothing else running
 
 **6. Merge and finish**
