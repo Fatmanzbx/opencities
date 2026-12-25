@@ -10,6 +10,16 @@
 
 - 
 
+## Five landmarks
+
+For a new place only. List the five landmarks of its tour, the same ones as in `landmarks` in its `place.json`. See "List its five landmarks" in `AGENTS.md`.
+
+1. 
+2. 
+3. 
+4. 
+5. 
+
 ## Load speed
 
 Paste the table from `npm run speed -- <your place>`, for a new or changed place or a change to how places are built or drawn.
@@ -20,6 +30,7 @@ Paste the table from `npm run speed -- <your place>`, for a new or changed place
 
 - [ ] `npm run check` and `npm test` pass
 - [ ] `npm run speed` says my place is within every limit
+- [ ] A new place lists its five landmarks, and I clicked all five on the running site
 - [ ] My GitHub username is in the files I added, so the contributors page credits me
 - [ ] I looked at it on the running site
 - [ ] Nothing was copied or traced from Google, Apple, Bing, Yelp or Tripadvisor

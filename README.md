@@ -26,6 +26,8 @@ Ask me which one I want to do, and suggest a few ideas for each:
 Show me the result before you open a pull request.
 ```
 
+Every new place also lists its five best-known landmarks, which become a tour on the site. `AGENTS.md` explains how.
+
 Or click any building on [opencities.dev](https://opencities.dev) to get a prompt for that building.
 
 You can add:

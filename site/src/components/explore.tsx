@@ -1,6 +1,8 @@
 "use client";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { type Listed, plain, search } from "@/lib/brand";
+import { addressIn } from "@/lib/language";
 import { LanguagePicker } from "./language";
 import { useText, useWhere } from "./text";
 import { PlaceCard } from "./card";
@@ -36,7 +38,10 @@ export function Explore({ places, current, onPick, onNear, onAdd, onClose }: { p
       <section className="flex min-h-0 flex-1 flex-col lg:w-[560px] lg:flex-none">
         <div className="grid gap-3 border-b border-line p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3 max-lg:hidden"><button onClick={onClose} className="-ml-2 min-h-11 rounded-lg px-2 text-left font-medium text-link">← {t("back", { place: current.name })}</button><LanguagePicker /></div>
-          <h2 className="text-[2.75rem] leading-none max-lg:hidden">{count("explore.title", places.length)}</h2>
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="text-[2.75rem] leading-none max-lg:hidden">{count("explore.title", places.length)}</h2>
+            <Link href={addressIn(language, "/passport")} className="flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#1d6b4c] px-4 font-semibold text-white hover:brightness-110 max-lg:w-full max-lg:justify-center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f3c56b" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="4.500" y="2.500" width="15" height="19" rx="2.200" /><circle cx="12" cy="10" r="4" /><path d="M8 10h8M12 6c-2 2.400-2 5.600 0 8M12 6c2 2.400 2 5.600 0 8M9 18h6" /></svg>{t("passport")}</Link>
+          </div>
           <div className="flex gap-2">
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search.hint")} aria-label={t("search")} className="min-h-12 w-full min-w-0 rounded-lg border border-line bg-surface px-4 placeholder:text-muted" />
           <NearButton places={places} onFound={(p, spot) => { setLost(!p); onNear(p, spot); if (p) pick(p); }} />

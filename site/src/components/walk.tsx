@@ -74,7 +74,7 @@ export const WalkButton = ({ place, onClick }: { place: string; onClick: () => v
 };
 
 /** Choosing a person and an outfit, then walking around the city as them. */
-export function Walk({ places, area: areaId, box, layer, listen, dress, onCross, city, ready, step, reading, onClose, onStep }: { places: Listed[]; /** The map someone is in now. */ area: string; /** What the maps are stacked in, and the one on the screen. */ box: RefObject<HTMLDivElement | null>; layer: RefObject<{ node: HTMLElement; remove: () => void } | null>; listen: (node: HTMLElement) => Partial<Options>; dress: (view: CityView) => void; onCross: (to: Region, shown: Shown) => void; city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; /** A building's details are open beside the city. */ reading: boolean; onClose: () => void; onStep: (to: "walk" | null) => void }) {
+export function Walk({ places, area: areaId, box, layer, listen, dress, onCross, city, ready, step, reading, onAir, onClose, onStep }: { /** Whether someone is in the air: hovering, flying or high up. */ onAir: (up: boolean) => void; places: Listed[]; /** The map someone is in now. */ area: string; /** What the maps are stacked in, and the one on the screen. */ box: RefObject<HTMLDivElement | null>; layer: RefObject<{ node: HTMLElement; remove: () => void } | null>; listen: (node: HTMLElement) => Partial<Options>; dress: (view: CityView) => void; onCross: (to: Region, shown: Shown) => void; city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; /** A building's details are open beside the city. */ reading: boolean; onClose: () => void; onStep: (to: "walk" | null) => void }) {
   const { t } = useText(), [person, setPerson] = useState("a"), [outfit, setOutfit] = useState<Outfit>("hoodie"), [state, setState] = useState<"idle" | "loading" | "failed">("idle"), [help, setHelp] = useState(true);
   const [way, setWay] = useState<Way>("walk"), [coat, setCoat] = useState<PaintName>("red"), latest = useRef(0), wish = useRef({ way, coat });
   wish.current = { way, coat };
@@ -88,13 +88,13 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
   const next = useRef<ReturnType<typeof regions> | null>(null), left = useRef<(view: CityView) => void>(() => {});
   const listing = useRef<AbortController | null>(null);
   const [areas, setAreas] = useState<Region[]>([]);
-  const me = useRef<Walker | null>(null), area = useRef<HTMLDivElement>(null), first = useRef<HTMLButtonElement>(null), done = useRef(onStep), readingNow = useRef(reading), closing = useRef(onClose);
-  done.current = onStep; readingNow.current = reading; closing.current = onClose;
+  const me = useRef<Walker | null>(null), area = useRef<HTMLDivElement>(null), first = useRef<HTMLButtonElement>(null), done = useRef(onStep), readingNow = useRef(reading), closing = useRef(onClose), air = useRef(onAir);
+  done.current = onStep; readingNow.current = reading; closing.current = onClose; air.current = onAir;
   useEffect(() => {
     try { const [p, o] = (localStorage.getItem(KEY) ?? "").split("+"); if (PEOPLE.includes(p)) setPerson(p); setOutfit(OUTFITS.find((x) => x === o) ?? "hoodie"); } catch { /* storage is blocked */ }
     let held = city.current;
     left.current = (view) => { held = view; };
-    return () => { listing.current?.abort(); me.current = null; next.current?.dispose(); next.current = null; held?.leave(); };
+    return () => { air.current(false); listing.current?.abort(); me.current = null; next.current?.dispose(); next.current = null; held?.leave(); };
   }, [city]);
 
   useEffect(() => { if (ready && step === "pick") first.current?.focus({ preventScroll: true }); }, [ready, step]);
@@ -111,7 +111,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
       if (!walker) return setState("failed");
       me.current = walker;
       setWay("walk"); setTray(false); setCar("idle");
-      const watch = (w: NonNullable<Walker>) => w.watch((now) => { setDriving(now.driving); setHovering(now.hovering); setHigh(now.high); setDiving(now.diving); });
+      const watch = (w: NonNullable<Walker>) => w.watch((now) => { setDriving(now.driving); setHovering(now.hovering); setHigh(now.high); setDiving(now.diving); air.current(now.hovering || now.high); });
       watch(walker);
       findRegions(request.signal, (areas) => {
         const view = city.current, here = layer.current;

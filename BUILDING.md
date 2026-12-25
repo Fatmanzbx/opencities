@@ -13,7 +13,8 @@ What we have learned so far about building cities, towns and national parks, and
 5. **Set the opening view** on the landmark people know best.
 6. **Fix the skyline first.** The tallest and best-known buildings matter more than a hundred ordinary ones.
 7. **Get each shape right in this order:** height, setbacks, roof, wall color, windows.
-8. **Compare it with openly licensed photos**, from far away, up close and from four sides. Then look at it on a phone.
+8. **List its five landmarks** for the tour, as "List its five landmarks" in `AGENTS.md` describes. `npm run check` fails without them. Make sure a click opens each one: a bridge needs a `shape`, and in a landmark made of several buildings, the click may land on another one, so list those in `also`.
+9. **Compare it with openly licensed photos**, from far away, up close and from four sides. Then look at it on a phone.
 
 ## Heights
 
@@ -71,7 +72,10 @@ What we have learned so far about building cities, towns and national parks, and
 - **Split large walls when shade is baked into a model.** Shade is kept only at corners, so a wall whose corners sit under a ledge turned dark all over. `npm run landmark` now does this for you.
 - **A river inland isn't at sea level.** The Seine is about 26 m up, and its quays are nearly as high as its bridges. Bridges there are measured from the ground around them.
 - **The map may cut a bridge in pieces.** The road through Tower Bridge's towers is tagged as a passage through a building, which the builder normally leaves out.
-- **An arch bridge** such as Sydney Harbour Bridge is `"type": "arch"` in `bridges/`. The map may draw its pylons again as buildings, and the builder leaves those out when their name starts with the bridge's name.
+- **An arch bridge** such as Sydney Harbour Bridge is `"type": "arch"` in `bridges/`. The map may draw its pylons again as buildings, and the builder leaves those out when their name starts with the bridge's name. To put a bridge on the tour, give it a `shape` in `place.json`, with one block for each part of the arch.
+- **A list of names needs a reader.** Wikidata gave "çl" for Sensō-ji in Portuguese, the name of a shopping center for Sydney Tower, and the White Tower for the Tower of London. We read the names of all 120 landmarks in nine languages and corrected about 45 of the landmarks.
+- **A landmark someone is sent to must be in view.** Cities with tall skylines look well above the ground, so the Statue of Liberty and the Copacabana Palace ended up below the screen. `show` in `engine/view.ts` now looks at the landmark itself, and turns to the nearest side where the buildings around it leave it in view.
+- **A button that appears under a finger gets that finger's tap.** On a phone held sideways, one tap visited a landmark and also pressed "Next". That button now waits 0.4 seconds before it listens.
 
 ## Ground, photos and trees
 
