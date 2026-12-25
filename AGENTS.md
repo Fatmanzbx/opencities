@@ -218,11 +218,20 @@ Every city and park has a tour of its top five landmarks. People click each one 
 This shows two of Tokyo's five.
 
 - Choose the five that visitors know best, with the most famous first: buildings or attractions in a city, and peaks, waterfalls or lodges in a park. Spread them over the map, so people see more of it.
-- `id` is a building's map id, or a named sight in a park, such as `n6256710614`. It must open a page when you click it. Bridges, and models without a building, can't be clicked yet.
+- `id` is a building's map id, or a named sight in a park, such as `n6256710614`. It must open a page when you click it. A bridge isn't a building on the map, so it needs a `shape`, as below. A 3D model without a building needs the landmark's map id as its `id`, as Alcatraz has in `scene.json`.
 - `name` is its usual short name, in Latin letters.
 - `also` is optional. It lists other map ids that count as the same landmark, such as the other towers of Marina Bay Sands.
-- `names` holds its name in other languages. `npm run languages -- places/us/portland` fills it in from Wikidata. Check them. If the map doesn't know a landmark's Wikidata entry, add its number as `wikidata` first. A language without a name shows `name`.
-- `npm run new` keeps the list when you build the place again.
+- `names` holds its name in other languages. `npm run languages -- places/us/portland` fills it in from Wikidata. Read every one, because some are wrong, name another building, or use Traditional characters for Chinese, where the site uses Simplified. A name you correct stays when the command runs again. If the map doesn't know a landmark's Wikidata entry, add its number as `wikidata` first. A language without a name shows `name`.
+- `shape` makes a bridge clickable. It is a list of straight blocks that nobody sees, each with its two `ends`, its `width`, and its `low` and `high` points in meters above the map's zero:
+
+```json
+{ "id": "w375157262", "name": "Brooklyn Bridge", "wikidata": "Q125006", "shape": [
+  { "ends": [[40.70727, -73.99833], [40.7041, -73.99435]], "width": 32, "low": 34, "high": 52 }
+] }
+```
+
+  Use one block for the deck and one for each tower, so the empty air between them isn't part of it. The pin stands over the middle of the first block. Use the bridge's own OpenStreetMap id, give it a `name` in `facts.json`, and put facts with sources in `buildings/<id>.json`, like a building's.
+- `npm run new` keeps the list, and the facts of a landmark with a `shape`, when you build the place again.
 - On the running site, take the whole tour: click all five and see the badge. Then name the five in the pull request.
 
 ## Improve the look

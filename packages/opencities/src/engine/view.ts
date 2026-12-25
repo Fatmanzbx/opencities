@@ -348,6 +348,22 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     }
     return best;
   };
+  /** The nearest direction that shows a landmark, turning and climbing only as far as the buildings around it ask for. */
+  const clearView = (id: string, mine: Solid[], c: THREE.Vector3, distance: number) => {
+    // Only what stands between the landmark and the farthest place to look from can hide it.
+    const nearby = new THREE.Box3().setFromCenterAndSize(c, new THREE.Vector3(distance * 2, 4000, distance * 2)), all = [...solids(), ...(streaming ? mapWalls() : walls())].filter((o) => o.box.intersectsBox(nearby)), spots = [...mine].sort((a, b) => b.high - a.high).slice(0, 5).flatMap((o) => { const m = o.box.getCenter(new THREE.Vector3()); return [0.3, 0.6, 0.95].map((k) => new THREE.Vector3(m.x, o.low + (o.high - o.low) * k, m.z)); });
+    const first = Math.min(1, Math.max(0.25, goal.rise)), ray = new THREE.Ray();
+    let best = { angle: goal.angle, rise: first }, score = -Infinity;
+    for (const rise of [first, 0.6, 0.95].filter((r, i) => !i || r > first)) for (const turn of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]) {
+      const angle = goal.angle + (turn * Math.PI) / 6, across = Math.cos(rise) * distance, eye = new THREE.Vector3(c.x + Math.sin(angle) * across, c.y + Math.sin(rise) * distance, c.z + Math.cos(angle) * across);
+      eye.y = Math.max(eye.y, city.ground(eye.x, eye.z) + 25);
+      const seen = spots.filter((to) => { ray.origin.copy(eye); ray.direction.copy(to).sub(eye).normalize(); return pick(ray, all, city.ground)?.id === id; }).length / spots.length, s = seen - Math.abs(turn) * 0.04 - (rise - first) * 0.3;
+      if (s > score) [best, score] = [{ angle, rise }, s];
+      // Good enough from here, so nobody is turned around for nothing.
+      if (!turn && seen >= 0.8) return best;
+    }
+    return best;
+  };
   let lit: Tag | null = null;
   /** Shows a sight's name as chosen, or none. */
   const light = (t: Tag | null) => {
@@ -389,12 +405,14 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     if (b && !named && coming?.busy() && !solids().some((s) => s.id === b)) return void coming.whole.then(() => { if (wanted === b && !gone()) select(b, fly, tapped); });
     if (chosen) { chosen.node.remove(); tags.splice(tags.indexOf(chosen), 1); chosen = null; }
     const mine = b ? solids().filter((s) => s.id === b) : [];
-    glow.visible = mine.length > 0;
+    // The blocks of a bridge are only for clicking. Lit up, they would hide the bridge itself, so its name shows alone.
+    const lit = mine.filter((s) => !s.open);
+    glow.visible = lit.length > 0;
     edge.visible = glow.visible;
     glow.geometry.dispose();
     edge.geometry.dispose();
     if (b && mine.length) {
-      glow.geometry = shell(mine);
+      glow.geometry = shell(lit);
       edge.geometry = new THREE.EdgesGeometry(glow.geometry, 30);
       chosenAt = performance.now();
       const all = mine.reduce((o, s) => o.union(s.box), new THREE.Box3()), c = all.getCenter(new THREE.Vector3()), name = edits.buildings[b]?.name ?? facts[b]?.name;
@@ -432,8 +450,13 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       }
       const mine = s ? [] : solids().filter((o) => o.id === m.id);
       // A bridge's towers stand far from its middle, so only the part under the pin counts.
-      const under = m.shape ? mine.filter((o) => holds(o.ring, tag!.at.x, -tag!.at.z)) : mine;
-      if (mine.length) tag.at.y = Math.max(...(under.length ? under : mine).map((o) => o.high)) + 10;
+      const here = mine.filter((o) => holds(o.ring, tag!.at.x, -tag!.at.z)), under = m.shape && here.length ? here : mine;
+      if (mine.length) {
+        const top = mine.reduce((a, o) => (o.high > a.high ? o : a)), low = Math.min(...mine.map((o) => o.low));
+        // A tower at one side of its block, such as Sydney Tower, carries the pin itself.
+        if (!m.shape && top.high - low > 1.25 * (Math.max(low, ...here.map((o) => o.high)) - low)) top.box.getCenter(tag.at);
+        tag.at.y = Math.max(...under.map((o) => o.high)) + 10;
+      }
       const seen = seenMarks.has(m.id), near = Boolean(s) || aimed === m.id;
       tag.node.textContent = near ? `${seen ? "✓" : i + 1} ${m.name}` : seen ? "✓" : String(i + 1);
       tag.node.setAttribute("aria-label", seen ? `${said} ✓` : said);
@@ -498,6 +521,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const level = (x: number, z: number, wide = 1) => [[0, 0], [250, 0], [-250, 0], [0, 250], [0, -250], [180, 180], [-180, 180], [180, -180], [-180, -180]].reduce((sum, [a, b]) => sum + groundAt(x + a * wide, z + b * wide), 0) / 9;
   /** How far above the ground the view looks. It changes gently after someone comes in from another city. */
   let aloft = up;
+  /** Someone was shown a landmark, so the view looks at that instead, until they move farther out. */
+  let framed: { aloft: number; distance: number } | null = null;
   const aim = () => {
     // Between mountains, someone who comes close looks at the spot itself, not at the peaks above it or the slope behind.
     const near = park ? Math.min(1, cam.distance / home.distance) : 1;
@@ -590,7 +615,8 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     const dt = Math.max(0, Math.min(0.05, (now - before) / 1000 || 0)), follow = still ? 1 : Math.min(1, dt * 9);
     before = now;
     for (const k of ["angle", "rise", "distance", "x", "z"] as const) cam[k] += (goal[k] - cam[k]) * follow;
-    aloft += (up - aloft) * follow * 0.3;
+    if (framed && goal.distance > framed.distance * 1.4) framed = null;
+    aloft += ((framed?.aloft ?? up) - aloft) * follow * 0.3;
     edgeOf();
     if (person) {
       look.copy(person.step(dt, camera));
@@ -1025,7 +1051,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     zoom(by: number) { goal.distance *= by; nudge(); },
     turn() { goal.angle += Math.PI / 4; nudge(); },
     tilt() { goal.rise = goal.rise > 0.9 ? home.rise : goal.rise > 0.5 ? 1.3 : 0.7; nudge(); },
-    reset() { focusHeight = undefined; Object.assign(goal, home, { angle: home.angle + Math.round((goal.angle - home.angle) / (2 * Math.PI)) * 2 * Math.PI }); nudge(); },
+    reset() { focusHeight = undefined; framed = null; Object.assign(goal, home, { angle: home.angle + Math.round((goal.angle - home.angle) / (2 * Math.PI)) * 2 * Math.PI }); nudge(); },
     /** Positions the map camera immediately, so other views can follow the same pose. */
     setCamera(pose: CameraPose) {
       if (person || vehicle?.frame || gone()) return;
@@ -1078,8 +1104,12 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (!at || person || gone()) return;
       select(null);
       const [x, y] = flat(at), distance = s ? (s.kind === "peak" ? 2500 : s.kind === "fall" ? Math.min(2600, Math.max(900, (s.height ?? 0) * 3.2)) : 3200) : 0, mine = solids().filter((o) => o.id === stop.id);
-      const size = mine.length ? mine.reduce((o, m) => o.union(m.box), new THREE.Box3()).getSize(new THREE.Vector3()).length() : 200;
-      Object.assign(goal, { x: x / 2, z: -y / 2, distance: distance || Math.min(stop.shape ? 2400 : 1300, Math.max(260, size * (stop.shape ? 1.5 : 2.4))), ...(s && { angle: facing(x / 2, -y / 2, distance), rise: s.kind === "peak" ? 0.08 : s.kind === "fall" ? 0.16 : 0.4 }) });
+      if (!mine.length) { Object.assign(goal, { x: x / 2, z: -y / 2, distance: distance || 480, ...(s && { angle: facing(x / 2, -y / 2, distance), rise: s.kind === "peak" ? 0.08 : s.kind === "fall" ? 0.16 : 0.4 }) }); return nudge(); }
+      const box = mine.reduce((o, m) => o.union(m.box), new THREE.Box3()), size = box.getSize(new THREE.Vector3()).length(), c = box.getCenter(new THREE.Vector3()), far = Math.min(stop.shape ? 2400 : 1300, Math.max(260, size * (stop.shape ? 1.5 : 2.4)));
+      Object.assign(goal, { x: c.x, z: c.z, distance: far, ...clearView(stop.id, mine, c, far) });
+      focusHeight = undefined;
+      const near = park ? Math.min(1, far / home.distance) : 1;
+      framed = { aloft: (c.y - level(c.x, c.z, near)) / near, distance: far };
       nudge();
     },
     /** How far a spot is from the person roaming, in meters, and how far to turn for it, in degrees clockwise. */

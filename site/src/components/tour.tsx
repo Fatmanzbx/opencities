@@ -126,12 +126,14 @@ export function TourButton({ city, roaming, opened, ...props }: Shared & { city:
 }
 
 /** Says that a landmark counted, and offers the next one right there. */
-export function Cheer({ text, half, next, onNext }: { text: string; /** Three of the five are done. */ half: boolean; next?: Landmark; onNext: (stop: Landmark) => void }) {
-  const { t, language } = useText();
+export function Cheer({ text, half, next, roaming, onNext }: { roaming: boolean; text: string; /** Three of the five are done. */ half: boolean; next?: Landmark; onNext: (stop: Landmark) => void }) {
+  const { t, language } = useText(), since = useRef(Infinity);
+  useEffect(() => { since.current = performance.now(); }, [text]);
   return (
-    <div className="pointer-events-none absolute inset-x-3 top-[18%] z-30 mx-auto flex w-fit max-w-[min(26rem,calc(100%-1.5rem))] flex-col items-center gap-2 rounded-2xl bg-[#1d6b4c] p-2 text-center font-semibold text-white shadow-lg">
+    <div className={`${roaming ? "top-[18%] max-lg:top-[34%]" : "bottom-10 short:bottom-2"} pointer-events-none absolute inset-x-3 z-30 mx-auto flex w-fit max-w-[min(26rem,calc(100%-1.5rem))] flex-col items-center gap-2 rounded-2xl bg-[#1d6b4c] p-2 text-center font-semibold text-white shadow-lg`}>
       <p role="status" className="px-3 pt-0.5 leading-snug"><span aria-hidden>✓ </span>{text}{half && <span className="block">{t("tour.three")}</span>}</p>
-      {next && <button onClick={() => onNext(next)} onMouseDown={(e) => e.preventDefault()} className="pointer-events-auto min-h-11 w-full rounded-xl bg-[#f3c56b] px-4 py-1.5 leading-tight text-black hover:brightness-105">{t("tour.next", { name: landmarkIn(next, language) })}</button>}
+      {/* The button can appear right under the finger that visited the landmark, and that tap isn't meant for it. */}
+      {next && <button onClick={() => { if (performance.now() - since.current > 400) onNext(next); }} onMouseDown={(e) => e.preventDefault()} className="pointer-events-auto min-h-11 w-full rounded-xl bg-[#f3c56b] px-4 py-1.5 leading-tight text-black hover:brightness-105">{t("tour.next", { name: landmarkIn(next, language) })}</button>}
     </div>
   );
 }
