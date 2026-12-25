@@ -120,6 +120,12 @@
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Ground heights"
+    },
+    {
+      "name": "inikitin",
+      "license": "MIT",
+      "url": "https://github.com/inikitin/opencities/blob/add-dubai/site/scripts/art/green-planet.sculta",
+      "used": "Shape of The Green Planet"
     }
   ],
   "landmarks": [
