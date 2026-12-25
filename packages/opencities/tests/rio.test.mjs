@@ -71,3 +71,9 @@ test("blocks on a steep hill stay small", () => {
   const houses = Array.from({ length: 12 }, (_, i) => ({ ring: box(i * 9, 0, 8), height: 6 })), flat = mergeHouses(houses, [], 400, 1), steep = mergeHouses(houses, [], 400, 1, ([x]) => x / 4);
   assert.ok(steep.length > flat.length);
 });
+
+test("a city's sections get the map's buildings too, and Rio keeps its own height limit", async () => {
+  const { CITIES } = await import("../src/builder/records.mjs"), rio = CITIES.find((c) => c.source?.url.includes("124f1607b57d4292af5c0dfc2ff8572c")), ring = [[0, 0], [1, 0], [1, 1]];
+  assert.deepEqual(rio.sections([{ home: 1, m: 9, ring }, { home: 1, m: 20, ring }], [{}], [{}]), []);
+  assert.equal(rio.sections([{ home: 1, m: 9, ring }, { home: 1, m: 60, ring }], [{}], [{}]).length, 2);
+});
