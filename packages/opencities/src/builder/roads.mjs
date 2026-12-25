@@ -285,7 +285,7 @@ function floors(V, here, { wet, known }) {
 }
 
 /** Turns heights into the scene's data, in half meters: roads on the ground, raised roads, which of those are earth ramps, and the posts that hold up the rest. */
-export function layOut({ V, h, lines, flat, here }, { wet, h: edge, clip, simplify }) {
+export function layOut({ V, h, lines, flat, here }, { wet, h: edge, clip, simplify, held = () => false }) {
   const lift = (v) => h[v] - V[v].g, n1 = (v) => Math.round(v * 10) / 10, half = (v) => [Math.round(V[v].x * 2), Math.round(V[v].y * 2)], roads = [], decks = [], banks = [], posts = [];
   const lay = (width, path) => { if (path.length > 1) for (const c of clip(path.map(half), edge)) roads.push([width, ...simplify(c, 1.2).flat()]); };
   for (const l of flat) lay(ROADS[l.kind], l.points);
@@ -311,7 +311,7 @@ export function layOut({ V, h, lines, flat, here }, { wet, h: edge, clip, simpli
       if (!i) return;
       const p = V[v], q = V[l.path[i - 1]], d = Math.hypot(p.x - q.x, p.y - q.y);
       since += d;
-      if (since < 28 || lift(v) < 3.5 || !isIn(v) || wet([p.x, p.y])) return;
+      if (since < 28 || lift(v) < 3.5 || !isIn(v) || wet([p.x, p.y]) || held(p.x, p.y)) return;
       const a = Math.floor(p.x / CELL), b = Math.floor(p.y / CELL);
       for (let s = -1; s <= 1; s++) for (let t = -1; t <= 1; t++) for (const [o, m] of near.get(`${a + s},${b + t}`) ?? []) if (h[o] < h[v] - 2 && Math.hypot(V[o].x - p.x, V[o].y - p.y) < m.width / 2 + 3) return;
       // Wide roads stand on two posts, a quarter of the width to each side, as the engine draws them.

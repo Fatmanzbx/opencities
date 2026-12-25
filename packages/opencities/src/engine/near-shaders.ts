@@ -29,7 +29,8 @@ export const nearFragment = /* glsl */ `
   }
   float own(vec3 p, vec3 n) {
     vec3 s = (uOwnView * vec4(p + n * uOwnCell * 1.6, 1.0)).xyz * 0.5 + 0.5;
-    if (max(abs(s.x - 0.5), abs(s.y - 0.5)) > 0.495) return 1.0;
+    // Paving can reach far beyond the light shape that the shadow picture covers. Nothing there is in the landmark's own shadow.
+    if (max(abs(s.x - 0.5), abs(s.y - 0.5)) > 0.495 || s.z > 1.0) return 1.0;
     vec2 size = vec2(textureSize(uOwnMap, 0)), at = s.xy * size - 0.5, f = fract(at);
     float open = 0.0;
     for (int i = -1; i <= 2; i++) for (int j = -1; j <= 2; j++) open += (i == -1 ? 1.0 - f.x : i == 2 ? f.x : 1.0) * (j == -1 ? 1.0 - f.y : j == 2 ? f.y : 1.0) * step(s.z - 0.0006, texture2D(uOwnMap, (floor(at) + 0.5 + vec2(float(i), float(j))) / size).r);
