@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { APPROACH, CLEARANCE, openings, type Tunnel } from "./tunnel.ts";
+import { APPROACH, CLEARANCE, openings, WALL_HALF, type Tunnel } from "./tunnel.ts";
 import { cornersOf } from "./corners.ts";
 import { picture } from "./detail.ts";
 import { beyondFragment, LIGHT, terrainFragment, terrainVertex } from "./shaders.ts";
@@ -240,7 +240,7 @@ export function liningOf(tunnels: Tunnel[]) {
     };
     panel(0, CLEARANCE, width, 0.4, "#414754");
     for (const side of [-1, 1]) {
-      panel(side * width / 2, CLEARANCE / 2, 0.4, CLEARANCE + 1, "#84827c");
+      panel(side * width / 2, CLEARANCE / 2, WALL_HALF * 2, CLEARANCE + 1, "#84827c");
       panel(side * (width / 2 - 0.3), 1, 0.2, 0.2, "#f5bd53");
       panel(side * width / 4, CLEARANCE - 0.24, 0.25, 0.1, "#fff2bc");
     }

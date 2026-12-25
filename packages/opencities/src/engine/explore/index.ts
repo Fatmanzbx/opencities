@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { CLEARANCE, type Tunnel, tunnelLevel } from "../tunnel.ts";
+import { CLEARANCE, type Tunnel, tunnelAt, tunnelLevel, WALL_HALF } from "../tunnel.ts";
 import type { buildCity } from "../build.ts";
 import type { Deck } from "../hills.ts";
 import { pick, type Solid } from "../pick.ts";
@@ -297,6 +297,20 @@ export async function explorer({ tunnels = [], city, renderer, solids, decks, gr
       const wall = pick(ray, world.between(at.x, at.z, at.x + back.x * (far + 0.5), at.z + back.z * (far + 0.5))), hit = new THREE.Vector3();
       let room = far;
       if (wall) { const d = distanceTo(ray, wall); if (d < room + 0.4) room = Math.max(0.8, d - 0.4); }
+      // The camera stops at the inside of a tunnel wall unless the ray goes out a portal.
+      const tunnel = tunnels.length ? tunnelAt(tunnels, aim.x, aim.y, aim.z, 0) : null;
+      if (tunnel) {
+        const across = back.x * tunnel.dz - back.z * tunnel.dx;
+        if (Math.abs(across) > 1e-9) {
+          const distance = (Math.sign(across) * (tunnel.half - WALL_HALF) - tunnel.side) / across;
+          const along = tunnel.along + distance * (back.x * tunnel.dx + back.z * tunnel.dz);
+          if (distance >= 0 && along >= 0 && along <= tunnel.length) {
+            const inside = Math.max(0.05, distance - 0.35);
+            room = Math.min(room, inside);
+            away = Math.min(away, inside);
+          }
+        }
+      }
       // In quickly, so a wall never fills the view, and out slowly.
       away += (room - away) * Math.min(1, dt * (room < away ? 30 : 3));
       // With no room behind, the person would fill the view.

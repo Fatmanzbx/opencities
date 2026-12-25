@@ -1,4 +1,4 @@
-import { tunnelLevel, type Tunnel } from "../tunnel.ts";
+import { tunnelAt, WALL_HALF, type Tunnel } from "../tunnel.ts";
 import type { Deck, Ground } from "../hills.ts";
 import type { Solid } from "../pick.ts";
 
@@ -51,10 +51,12 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
     ground, setSolids,
     /** The highest thing under someone's feet: the ground, a roof or a bridge. */
     floor(x: number, y: number, z: number) {
-      const bore = tunnels.length ? tunnelLevel(tunnels, x, y, z) : null;
+      const bore = tunnels.length ? tunnelAt(tunnels, x, y, z) : null;
       if (bore !== null) {
         const deck = bridge(x, y, z);
-        if (Math.abs(deck - bore) <= 2) return deck;
+        if (Math.abs(deck - bore.floor) <= 2) return deck;
+        // Some road decks leave a gap between the paving and the tunnel wall.
+        if (bore.along >= 0 && bore.along <= bore.length) return bore.floor;
       }
       let up = ground(x, z);
       for (const s of at(walls, x, z)) {
@@ -96,7 +98,14 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
         }
         if (!moved) break;
       }
-      return touched;
+      const padding = radius + WALL_HALF;
+      const bore = tunnels.length ? tunnelAt(tunnels, p.x, p.y, p.z, 0, padding) : null;
+      if (!bore) return touched;
+      const distance = Math.abs(bore.side) - bore.half;
+      if (Math.abs(distance) >= padding) return touched;
+      const shift = ((distance > 0 ? padding : -padding) - distance) * Math.sign(bore.side);
+      p.x += shift * bore.dz; p.z -= shift * bore.dx;
+      return true;
     },
     /** Everything standing within some meters of a spot, and a little more. */
     near(x: number, z: number, r: number) {

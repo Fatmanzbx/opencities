@@ -38,7 +38,10 @@ const across = (p) => (p.x - x) * dz - (p.z - z) * dx;
 const ground = groundOf(hills);
 const world = worldOf([], ground, decks, undefined, [tunnel]);
 
-for (const [level, height] of world.levels(x, z).entries()) {
+const heights = world.levels(x, z);
+assert.equal(heights.length, tunnel.levels.length);
+
+for (const [level, height] of heights.entries()) {
   for (const side of [-1, 1]) {
     test(`walking into side ${side} of the Yerba Buena deck ${level + 1} stays under the hill`, () => {
       const at = { x, y: height, z };
