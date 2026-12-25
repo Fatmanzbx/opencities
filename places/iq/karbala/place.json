@@ -39,6 +39,18 @@
     "he": {
       "name": "כרבלא",
       "region": "מחוז כרבלא"
+    },
+    "fi": {
+      "name": "Karbala",
+      "region": "Karbala"
+    },
+    "ar": {
+      "name": "كربلاء المقدسة",
+      "region": "محافظة كربلاء"
+    },
+    "tr": {
+      "name": "Kerbelâ",
+      "region": "Kerbela ili"
     }
   },
   "kind": "city",
@@ -74,11 +86,11 @@
     "rise": -0.12
   },
   "landmarks": [
-    {"id":"r14117800","name":"Imam Husayn Shrine","wikidata":"Q773704","names":{"zh":"伊玛目侯赛因圣陵","es":"Mezquita Imam Husayn","fr":"Mosquée de l'Imam Hussein","ja":"イマーム・フサインの墓廟","de":"Imam-Husain-Schrein","pt":"Mesquita Imam Huceine","ko":"이맘 후사인 성전","hi":"इमाम हुसैन का मकबरा","pl":"Sanktuarium Imama Husajna","ru":"Мечеть имама Хусейна","he":"מסגד האימאם חוסיין"}},
-    {"id":"w1386064528","name":"Al-Abbas Shrine","wikidata":"Q3250647","names":{"es":"Mezquita de Abbás","fr":"Mosquée Al-Abbas","de":"Al-Abbas-Moschee","pl":"Meczet al-Abbasa","ru":"Мечеть аль-Аббас"}},
-    {"id":"r15705986","name":"Al-Mukhayyam Shrine","wikidata":"Q28936514","also":["w1161247079","w1161247059","w1161247065"],"names":{}},
+    {"id":"r14117800","name":"Imam Husayn Shrine","wikidata":"Q773704","names":{"zh":"伊玛目侯赛因圣陵","es":"Mezquita Imam Husayn","fr":"Mosquée de l'Imam Hussein","ja":"イマーム・フサインの墓廟","de":"Imam-Husain-Schrein","pt":"Mesquita Imam Huceine","ko":"이맘 후사인 성전","hi":"इमाम हुसैन का मकबरा","pl":"Sanktuarium Imama Husajna","ru":"Мечеть имама Хусейна","he":"מסגד האימאם חוסיין","ar":"العتبة الحسينية المقدسة","id":"Mausoleum Imam Hussain","tr":"İmam Hüseyin Türbesi"}},
+    {"id":"w1386064528","name":"Al-Abbas Shrine","wikidata":"Q3250647","names":{"es":"Mezquita de Abbás","fr":"Mosquée Al-Abbas","de":"Al-Abbas-Moschee","pl":"Meczet al-Abbasa","ru":"Мечеть аль-Аббас","ar":"العتبة العباسية"}},
+    {"id":"r15705986","name":"Al-Mukhayyam Shrine","wikidata":"Q28936514","also":["w1161247079","w1161247059","w1161247065"],"names":{"ar":"المخيم الحسيني","tr":"Muhayyem El-Hüseyni"}},
     {"id":"w1158889439","name":"Maqam Imam al-Mahdi"},
-    {"id":"r15441559","name":"Karbala International Stadium","wikidata":"Q18387073","shape":[{"ends":[[32.56425,44.00401],[32.5655,44.00445]],"width":185,"low":0,"high":35}],"names":{"es":"Karbala Sports City","fr":"Stade international de Karbala","ja":"カルバラー・スポーツ・シティ","de":"Karbala International Stadium","ko":"카르발라 스포츠 시티","pl":"Karbala International Stadium"}}
+    {"id":"r15441559","name":"Karbala International Stadium","wikidata":"Q18387073","shape":[{"ends":[[32.56425,44.00401],[32.5655,44.00445]],"width":185,"low":0,"high":35}],"names":{"es":"Karbala Sports City","fr":"Stade international de Karbala","ja":"カルバラー・スポーツ・シティ","de":"Karbala International Stadium","ko":"카르발라 스포츠 시티","pl":"Karbala International Stadium","ar":"مدينة كربلاء الرياضية"}}
   ],
   "photos": null,
   "counts": {
