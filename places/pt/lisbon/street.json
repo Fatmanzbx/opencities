@@ -8706,7 +8706,7 @@
 {"id":"n726796583","name":"Gotta","kind":"theatre","at":[38.71072,-9.13398]},
 {"id":"n7276392486","name":"Taberna do Calhau","kind":"restaurant","at":[38.71715,-9.13347],"address":"23 Largo das Olarias","hours":"Mo-Su 12:30-00:00"},
 {"id":"n7279344982","name":"Portas Verdes","kind":"restaurant","at":[38.69453,-9.21835],"cuisine":"regional;portuguese;pork","address":"59 Rua Praia de Pedrouços","website":"https://www.instagram.com/rportasverdes/"},
-{"id":"n7279533386","name":"Solar do Duque","kind":"restaurant","at":[38.71344,-9.14171],"cuisine":"portuguese","address":"67 Rua do Duque","website":"http://solardoduque@hotmail.com/","hours":"24/7","checked":"2024-05-06"},
+{"id":"n7279533386","name":"Solar do Duque","kind":"restaurant","at":[38.71344,-9.14171],"cuisine":"portuguese","address":"67 Rua do Duque","hours":"24/7","checked":"2024-05-06"},
 {"id":"n7279746285","name":"Sousa Marques","kind":"gift","at":[38.7109,-9.13872],"address":"163 Rua Áurea"},
 {"id":"n7279746286","name":"Papelaria Fernandes","kind":"stationery","at":[38.71095,-9.13874],"address":"167 Rua Áurea","checked":"2026-12-12"},
 {"id":"n7280524349","name":"Eyeglass Factory","kind":"optician","at":[38.71074,-9.14036],"address":"33 Rua Garrett","website":"https://www.chiadoeyeglassfactory.pt/"},
