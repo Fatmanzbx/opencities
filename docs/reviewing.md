@@ -22,7 +22,7 @@ Every pull request is merged under the newest rules. Main moves quickly, so if t
 
 The report starts with what needs a person:
 
-- **Shared by every city:** changes that other places can feel. The owner decides about these, so ask before you merge any of it. Read every function that a changed call reaches, because no check builds the other cities again
+- **Shared by every city:** changes that other places can feel. Read these with the most care, and name them in your report. Follow every function that a changed call reaches, because no check builds the other cities again
 - **Phone numbers and email addresses** that mappers typed into a name, an address or a website
 - **One sheet** with all the pictures, `sheet.jpg`
 
