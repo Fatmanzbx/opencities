@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { build } from "esbuild";
 import sharp from "sharp";
+import { area, project } from "../../packages/opencities/src/builder/geo.mjs";
 import { piecesOf } from "../../packages/opencities/src/builder/about.mjs";
 import { STREAMED } from "../../packages/opencities/src/streamed.mjs";
 import { PHOTO_BANDS } from "../../packages/opencities/src/engine/scenery-format.mjs";
@@ -14,6 +15,25 @@ const site = join(dirname(fileURLToPath(import.meta.url)), ".."), root = join(si
 const preview = process.argv.includes("--bay"), example = join(root, "examples/bay");
 const output = preview ? join(root, ".cache/bay-preview") : join(site, "public"), to = join(output, "places");
 const json = (f) => JSON.parse(readFileSync(f, "utf8"));
+
+function validOutline(points, center) {
+  if (!Array.isArray(points) || points.length < 3 || !points.every((p) =>
+    Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) && Math.abs(p[0]) < 90 && Math.abs(p[1] - center[1]) < 180 && Math.abs(p[1]) <= 180)) return false;
+  const projection = project(center), ring = points.map(([lat, lon]) => projection.to({ lat, lon }));
+  if (!area(ring) || new Set(ring.map(String)).size !== ring.length) return false;
+  const side = ([ax, ay], [bx, by], [x, y]) => Math.sign((bx - ax) * (y - ay) - (by - ay) * (x - ax));
+  const apart = (a, b, c, d) => Math.max(a, b) < Math.min(c, d) || Math.max(c, d) < Math.min(a, b);
+  return ring.every((a, i) => {
+    const b = ring[(i + 1) % ring.length];
+    return ring.every((c, j) => {
+      if (j <= i + 1 || (i === 0 && j === ring.length - 1)) return true;
+      const d = ring[(j + 1) % ring.length];
+      return apart(a[0], b[0], c[0], d[0]) || apart(a[1], b[1], c[1], d[1])
+        || side(a, b, c) * side(a, b, d) > 0 || side(c, d, a) * side(c, d, b) > 0;
+    });
+  });
+}
+
 const bay = [
   ["us/san-francisco", join(from, "us/san-francisco")],
   ["connector/bay-bridge", join(example, "bridge")],
@@ -46,6 +66,7 @@ for (const [id, folder] of source) {
   // A place that is still being built has no place.json yet.
   if (!existsSync(join(folder, "place.json"))) continue;
   const place = json(join(folder, "place.json")), target = join(to, id);
+  if (place.preferred !== undefined && !validOutline(place.preferred, place.center)) throw new Error(`${id} needs a simple preferred outline of [latitude, longitude] points`);
   if (preview && place.id !== id) throw new Error(`Expected Bay preview place ${id}, found ${place.id}`);
   cpSync(folder, target, { recursive: true, filter: (f) => !/\/(buildings|businesses|bridges|models|about\.json)$/.test(f) });
   const read = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))) : []);
@@ -92,7 +113,7 @@ for (const [id, folder] of source) {
   mkdirSync(join(target, "about"), { recursive: true });
   piecesOf(folder).forEach((p, i) => writeFileSync(join(target, "about", `${i}.json`), JSON.stringify(p)));
   if (preview) { areas.push({ id, center: place.center, reach: place.reach, name: place.name, spots: spots.length }); continue; }
-  areas.push({ id, name: place.name, names: place.names, center: place.center, reach: place.reach, ...(isLink(id) && { link: true }) });
+  areas.push({ id, name: place.name, names: place.names, center: place.center, reach: place.reach, preferred: place.preferred, ...(isLink(id) && { link: true }) });
   if (isLink(id)) continue;
   for (const who of place.maintainers ?? []) credit(who, place.id, "added");
   for (const kind of ["buildings", "bridges", "businesses"]) for (const x of read(kind)) {

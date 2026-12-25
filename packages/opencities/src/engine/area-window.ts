@@ -1,5 +1,7 @@
+import { inside as inOutline } from "../builder/geo.mjs";
+
 type Position = [lat: number, lon: number];
-export type Area = { id: string; center: Position; reach: number };
+export type Area = { id: string; center: Position; reach: number; preferred?: Position[] };
 type Resident<T> = { id: string; value: T };
 type Pending = { id: string; controller: AbortController };
 
@@ -12,6 +14,15 @@ function inside({ center: [lat, lon], reach }: Area, at: Position) {
   const turn = ((at[1] - lon + 180) % 360 + 360) % 360 - 180;
   const east = Math.abs(turn) * Math.cos(lat * Math.PI / 180) * METERS;
   return reach - Math.max(east, north);
+}
+
+/** Keep the visible map within a meter of its outline so position rounding cannot reverse a crossing. */
+function prefers(outline: Position[], point: Position, current: boolean) {
+  if (inOutline(point, outline)) return true;
+  if (!current) return false;
+  const [lat, lon] = point, north = 1 / METERS, east = north / Math.cos(lat * Math.PI / 180);
+  return inOutline([lat + north, lon], outline) || inOutline([lat - north, lon], outline)
+    || inOutline([lat, lon + east], outline) || inOutline([lat, lon - east], outline);
 }
 
 /** Retain the last usable area and one warm or loading neighbor. */
@@ -43,6 +54,7 @@ export function createAreaWindow<T>({ areas, first = null, load, release, change
     let best: Area | null = null, margin = -Infinity;
     for (const area of byId.values()) {
       const here = inside(area, point);
+      if (here >= 0 && area.preferred && prefers(area.preferred, point, area.id === active?.id)) return area.id;
       if (here >= 0 && here > margin) { best = area; margin = here; }
     }
     if (!best) return null;
