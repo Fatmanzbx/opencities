@@ -320,6 +320,11 @@ Watch the drive from behind the car as well. The scenery can change hands before
   - **Rock and air belong to the style.** `rock` sets the color of cliffs and keeps the photo's snow on them. `clear` sets how far people see, because Everest is almost 10 km from its best viewpoint.
 - **Hong Kong has its own country code,** `hk`, but the map files it under China. `countryOf` in `builder/places.mjs` sets it, because the code decides the folder, the side of the road people drive on and the name in each language. Macau would need the same.
 - **Places outside the US:** the builder uses the style's ground colors where it has no aerial photos. In Vancouver, we subtracted [LidarBC](https://lidar.gov.bc.ca/) ground heights from surface heights inside each footprint to estimate roofs. The City's [2009 survey](https://opendata.vancouver.ca/explore/dataset/building-footprints-2009/) separates wings of older landmarks. Check newer construction against the scan.
+- **Kazakhstan:** Astana was the first. What it taught us:
+  - **Its exception for buildings in public places leaves out commercial use** ([Wikimedia Commons' summary](https://commons.wikimedia.org/wiki/Commons:Copyright_rules_by_territory/Kazakhstan)). So Bayterek, Khan Shatyr and the Nur Alem sphere are simple sections, not detailed models.
+  - **Check the floor counts of famous towers.** Transport Tower had 25 floors on the map and has 34, which made it 86 m instead of 155 m. Abu Dhabi Plaza was too tall: 382 m on the map, and 310.8 m when finished.
+  - **A city that changed its name keeps the old one in some languages.** The Japanese and Hindi names still said Nur-Sultan. Compare `names` in `place.json` with Wikidata.
+  - **Cones inside cones make a tent.** Khan Shatyr is a few `pointed` sections, each narrower and taller than the last, which gives its hollow curve.
 - **Bridges:** sample the road along its center line and remove returns from towers and overhead signs. Check both ends against the viewer's ground grid. At Lions Gate, the north approach needed about 7 m of adjustment to meet the coarser ground. Leave the raised road out of the ground streets so cars only cross on the deck.
 
 ## Limits today, and ideas to try
