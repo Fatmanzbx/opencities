@@ -339,7 +339,7 @@
 "w206806616":{"name":"MTNL","height":31.2,"floors":9},
 "w206806617":{"name":"The Alexandra Girls English Institution","use":"school"},
 "w206806618":{"name":"Cathedral & John Connon Junior School","use":"school"},
-"w206808196":{"name":"Chhatrapati Shivaji Maharaj Vastu Sangrahalaya","height":10.8,"floors":3,"use":"museum","website":"https://csmvs.in/","wikidata":"Q1071500"},
+"w206808196":{"name":"Chhatrapati Shivaji Maharaj Vastu Sangrahalaya","floors":3,"use":"museum","website":"https://csmvs.in/","wikidata":"Q1071500"},
 "w206808197":{"name":"Jehangir Art Gallery","use":"commercial","wikidata":"Q6176452"},
 "w206808198":{"name":"Mumbai City Civil & Sessions Court","use":"courthouse"},
 "w206808209":{"name":"Army And Navy Building","use":"retail","wikidata":"Q117006523"},
