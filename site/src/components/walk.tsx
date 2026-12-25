@@ -5,7 +5,7 @@ import { type CityView, type Options, neighborsOf, type Region, regions, type Sh
 import type { Listed } from "@/lib/brand";
 import type { Key } from "@/lib/language";
 import { Hours, useOpen } from "./hours";
-import { useText } from "./text";
+import { Back, useText } from "./text";
 
 const KEY = "opencities-avatar", FOLDER = "/avatars", CAR = "/drive/car.bin";
 const PEOPLE = ["a", "b", "c", "d", "e", "f", "g", "h", "i"], OUTFITS = ["hoodie", "hero", "aviator", "astronaut"] as const;
@@ -66,7 +66,7 @@ function findRegions(signal: AbortSignal, found: (areas: Region[]) => void) {
 export const WalkButton = ({ place, onClick }: { place: string; onClick: () => void }) => {
   const { t } = useText();
   return (
-    <button onClick={onClick} className="group relative flex h-30 items-center overflow-hidden rounded-lg bg-linear-to-b from-[#7fb2dc] to-[#f6dcc0] pl-5 text-left text-black hover:brightness-105 max-sm:h-27 max-sm:pl-4">
+    <button onClick={onClick} className="group relative flex h-30 items-center overflow-hidden rounded-lg bg-linear-to-b from-[#7fb2dc] to-[#f6dcc0] ps-5 text-start text-black hover:brightness-105 max-sm:h-27 max-sm:ps-4">
       <span className="relative z-10 min-w-0 flex-1 text-[clamp(1.25rem,6.6cqi,1.7rem)] leading-[1.12] font-bold tracking-tight text-balance">{t("walk.in", { place })}</span>
       <img src={`${FOLDER}/looks/crew-trio.webp`} alt="" className="h-full max-[22.5rem]:h-[78%] w-auto shrink-0 self-end transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none origin-bottom" />
     </button>
@@ -191,7 +191,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/45 p-4" onPointerDown={(e) => { if (e.target === e.currentTarget) onStep(null); }}>
     <div role="dialog" aria-modal="true" aria-label={t("walk.pick")} className="w-full max-w-md rounded-xl border border-white/15 bg-[#0a0a0a]/95 p-4 text-white shadow-2xl">
       <div className="mb-3 flex items-center justify-between gap-2"><h2 className="text-2xl">{t("walk.pick")}</h2>
-        <button onClick={() => onStep(null)} aria-label={t("walk.close")} className="-my-1.5 -mr-1.5 grid size-11 place-items-center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+        <button onClick={() => onStep(null)} aria-label={t("walk.close")} className="-my-1.5 -me-1.5 grid size-11 place-items-center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
       <div className="grid grid-cols-[2fr_3fr] gap-3">
         <img src={look(person, outfit)} alt="" width={360} height={600} className="h-full w-full rounded-lg bg-linear-to-b from-[#7fb2dc] to-[#f6dcc0] object-contain p-2" />
         <div role="group" aria-label={t("walk.person")} className="grid grid-cols-3 gap-2">
@@ -221,7 +221,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
         onPointerDown={(e) => { if (from.current) return; from.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 }; e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerMove={(e) => { const f = from.current; if (!f && e.pointerType === "mouse") e.currentTarget.style.cursor = shopAt(e) ? "pointer" : ""; if (f?.id !== e.pointerId) return; f.far += Math.hypot(e.clientX - f.x, e.clientY - f.y); me.current?.look(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY; }}
         onPointerUp={(e) => { const f = from.current; if (f?.id !== e.pointerId) return; from.current = null; if (f.far < 8 && !e.button) tap(e); }} onPointerCancel={() => { from.current = null; }} />
-      <button onClick={() => onStep(null)} className="absolute top-3 left-3 min-h-11 glass rounded-lg px-4 text-[15px] font-medium">← {t("walk.leave")}</button>
+      <button onClick={() => onStep(null)} className="absolute top-3 left-3 min-h-11 glass rounded-lg px-4 text-[15px] font-medium"><Back /> {t("walk.leave")}</button>
       {help && !shop && <p role="note" className="pointer-events-none absolute inset-x-3 top-3 mx-auto w-fit max-w-[calc(100%-30rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t(driving ? (way === "coupe" ? "walk.keys.drive" : "walk.keys.ride") : "walk.keys")}</p>}
       {help && !big && !shop && <p role="note" className="pointer-events-none absolute inset-x-6 top-62 mx-auto hidden w-fit landscape:top-3 landscape:max-w-[calc(100%-25rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t(driving ? (way === "coupe" ? "walk.touch.drive" : "walk.touch.ride") : "walk.touch")}</p>}
       <SmallMap key={`${areaId} ${areas.length}`} next={neighborsOf(areas, areaId).map((a) => ({ id: a.id, name: places.find((p) => p.id === a.id)?.name ?? a.name, center: a.center }))} onLeave={leave} city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
@@ -233,7 +233,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
         <Move name={t("walk.hover")} hint="H" on={hovering} onPress={() => me.current?.hover()} icon={isGear(way) ? DRAWN[way] : HOVER} />
         <Move name={t("walk.jump")} hint={t("walk.space")} onPress={() => me.current?.jump()} icon="M12 19V5M5.500 11.500 12 5l6.500 6.500" />
       </div>}
-      {!big && <button onClick={() => setTray(!tray)} onMouseDown={(e) => e.preventDefault()} aria-expanded={tray} className={`absolute top-29 right-3 left-42 flex min-h-16 touch-manipulation items-center gap-3 rounded-xl px-3 text-left text-black shadow-lg select-none landscape:max-lg:top-17 landscape:max-lg:right-auto landscape:max-lg:w-52 lg:top-auto lg:right-3 lg:bottom-28 lg:left-auto lg:min-h-18 lg:w-72 lg:px-4 ${tray ? "bg-[#f3c56b]" : "bg-white hover:bg-[#fff3d9]"}`}>
+      {!big && <button onClick={() => setTray(!tray)} onMouseDown={(e) => e.preventDefault()} aria-expanded={tray} className={`absolute top-29 right-3 left-42 flex min-h-16 touch-manipulation items-center gap-3 rounded-xl px-3 text-start text-black shadow-lg select-none landscape:max-lg:top-17 landscape:max-lg:right-auto landscape:max-lg:w-52 lg:top-auto lg:right-3 lg:bottom-28 lg:left-auto lg:min-h-18 lg:w-72 lg:px-4 ${tray ? "bg-[#f3c56b]" : "bg-white hover:bg-[#fff3d9]"}`}>
         <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${car === "loading" ? "animate-pulse" : ""}`} aria-hidden><path d={DRAWN[way]} /></svg>
         <span className="min-w-0 flex-1"><span className="block truncate text-[13px] leading-tight lg:text-[15px]">{t("walk.ways")}</span><span className="block truncate text-lg leading-tight font-semibold lg:text-xl">{t(`walk.way.${way}`)}</span></span>
         <kbd className="rounded border border-black/40 px-1.5 text-[12px] leading-5 max-lg:hidden pointer-coarse:hidden" aria-hidden>F</kbd>
@@ -284,7 +284,7 @@ function Shop({ shop, onClose }: { shop: ShopCard; onClose: () => void }) {
   return (
     <section aria-label={shop.name} className="absolute top-3 right-17 z-30 max-h-[calc(100%-8rem)] w-80 max-w-[calc(100%-5rem)] max-sm:top-17 max-sm:max-h-[calc(100%-20rem)] overflow-y-auto glass rounded-lg p-4 text-[15px]">
       <div className="flex items-start justify-between gap-2"><h2 className="text-xl leading-tight font-semibold wrap-anywhere">{shop.name}</h2>
-        <button onClick={onClose} aria-label={t("walk.close")} className="-mt-2.5 -mr-2.5 grid size-11 shrink-0 place-items-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+        <button onClick={onClose} aria-label={t("walk.close")} className="-mt-2.5 -me-2.5 grid size-11 shrink-0 place-items-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
       <p>{t(KINDS.includes(shop.kind) ? (`shop.kind.${shop.kind}` as Key) : "shop.kind.other")}</p>
       {state && <p className={`mt-2 font-semibold ${now.open ? "text-[#8fe0a4]" : "text-[#ffb4a3]"}`}>{state}</p>}
       {shop.address && <p className="mt-2">{shop.address}</p>}

@@ -1,10 +1,9 @@
 import { type Place } from "opencities/engine";
 
-type Names = { en: string } & Record<string, string>;
 /** What is known about a building beyond the map's own facts. `npm run about` gathers it. */
 export type About = {
   address?: string; hours?: string; zone?: string; entry?: "free" | "ticket"; record?: string; material?: string; website?: string;
-  year?: string; architect?: Names[]; style?: Names[]; heritage?: Names[]; named?: Names[];
+  year?: string;
   /** Streets around it, when it has a name but no address. */
   near?: string[];
   /** The neighborhood it is in, as its people write it and in English, where streets have no names. */

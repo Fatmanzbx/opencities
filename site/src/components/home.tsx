@@ -11,7 +11,7 @@ import { Footer, Header } from "./header";
 import { ContributePanel, PickedPanel, UsePanel } from "./panels";
 import { Search } from "./search";
 import { addressIn, readAddress } from "@/lib/language";
-import { usePlaces, useText, useWhere } from "./text";
+import { Back, usePlaces, useText, useWhere } from "./text";
 import { Handle, type Height, HEIGHTS } from "./sheet";
 import { badgeOf, landmarkIn, nextOf, seenOf } from "@/lib/tour";
 import { type Burst, Confetti } from "./confetti";
@@ -274,16 +274,16 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
       {!full && (
         <Header middle={<>
           <div className="mx-auto hidden w-full max-w-2xl gap-2.5 md:flex">{find("min-w-0 flex-1")}<NearButton short places={places} onFound={(p, spot) => { near(p, spot); if (p) go(p); }} /></div>
-          <button onClick={() => show("explore")} aria-label={t("search")} className="-mr-2 ml-auto grid size-11 shrink-0 place-items-center md:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg></button>
-          <NearButton short places={places} onFound={(p, spot) => { near(p, spot); if (p) go(p); }} className="-mr-2 border-transparent max-[379px]:hidden md:hidden" />
+          <button onClick={() => show("explore")} aria-label={t("search")} className="-me-2 ms-auto grid size-11 shrink-0 place-items-center md:hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg></button>
+          <NearButton short places={places} onFound={(p, spot) => { near(p, spot); if (p) go(p); }} className="-me-2 border-transparent max-[379px]:hidden md:hidden" />
         </>} />
       )}
-      <div className="relative flex min-h-0 flex-1 flex-row" style={{ "--side": `${width}px`, "--panel": HEIGHTS[height], "--map": full ? "0px" : HEIGHTS[height === "tall" ? "open" : height] } as React.CSSProperties}>
+      <div className="relative flex min-h-0 flex-1 flex-row rtl:flex-row-reverse" style={{ "--side": `${width}px`, "--panel": HEIGHTS[height], "--map": full ? "0px" : HEIGHTS[height === "tall" ? "open" : height] } as React.CSSProperties}>
         <div hidden={!sided} className={`z-10 flex-col bg-page max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:h-(--panel) max-lg:border-t max-lg:border-line max-lg:transition-[height] max-lg:duration-250 motion-reduce:transition-none lg:w-(--side) lg:flex-none lg:border-r lg:border-line ${!sided ? "" : open || reading ? "flex" : "flex lg:hidden"}`}>
         <Handle title={panel === "home" ? t("tagline") : panel === "picked" ? (picked?.type === "business" ? picked.business.name : picked?.type === "sight" ? picked.sight.name : picked?.edit?.name ?? picked?.facts.name ?? t("unnamed")) : panel === "add" ? t("contribute") : t("use")} height={height} onHeight={settle} />
         <main ref={side} className={`min-h-0 flex-1 overflow-y-auto ${height === "closed" ? "max-lg:invisible" : ""} px-4 pt-1 pb-4 [scrollbar-width:thin] sm:px-5 sm:pb-5 lg:pt-5`}>
           <div className="@container mx-auto grid max-w-xl gap-4 max-sm:gap-3">
-            {panel !== "home" && <button onClick={() => show()} className="-my-1 -ml-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">{reading ? `✕ ${t("walk.close")}` : `← ${t("back", { place: place.name })}`}</button>}
+            {panel !== "home" && <button onClick={() => show()} className="-my-1 -ms-2 min-h-11 justify-self-start rounded-lg px-2 font-medium text-link">{reading ? `✕ ${t("walk.close")}` : <><Back /> {t("back", { place: place.name })}</>}</button>}
             {panel === "home" && (
               <>
                 <h1 className="text-[2.3rem] leading-[1.04] lg:text-[clamp(1.8rem,9.4cqi,3rem)] max-sm:text-[clamp(1.15rem,5.9vw,1.6rem)]">{t("tagline")}</h1>
@@ -319,11 +319,11 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
             <p role="status" className="label">{state === "no3d" ? t("map.no3d") : t(state === "loading" ? "map.loading" : "map.failed", { place: place.name })}</p>
             {state === "failed" && <button type="button" onClick={retry} className="pointer-events-auto min-h-11 glass rounded-lg px-4 text-[15px] font-medium">{t("map.retry")}</button>}
           </div>}
-          {tileError && <div className="absolute inset-x-3 bottom-7 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-2 glass rounded-lg pl-3">
+          {tileError && <div className="absolute inset-x-3 bottom-7 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] items-center gap-2 glass rounded-lg ps-3">
             <p role="status" className="label">{t("map.tilesFailed")}</p>
-            <button type="button" onClick={() => city.current?.retryTiles()} className="min-h-11 rounded-r-lg px-3 text-[15px] font-medium underline">{t("map.retry")}</button>
+            <button type="button" onClick={() => city.current?.retryTiles()} className="min-h-11 rounded-e-lg px-3 text-[15px] font-medium underline">{t("map.retry")}</button>
           </div>}
-          <button hidden={walk === "walk"} onClick={() => show("explore")} aria-label={t("map.choose", { place: place.name, where: where(place) })} className="absolute top-3 left-3 flex [&[hidden]]:hidden max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-left max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
+          <button hidden={walk === "walk"} onClick={() => show("explore")} aria-label={t("map.choose", { place: place.name, where: where(place) })} className="absolute top-3 left-3 flex [&[hidden]]:hidden max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-start max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
             <span className="max-lg:hidden"><Ball /></span>
             <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>
             <svg className="shrink-0 max-lg:size-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
@@ -350,10 +350,10 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
 }
 /** The three main choices. Colors come from the globe: ocean, land and city lights. */
 const Action = ({ icon, color, onClick, children }: { icon: string; color: string; onClick: () => void; children: React.ReactNode }) => (
-  <button onClick={onClick} className={`group flex min-h-18 items-center gap-4 rounded-lg px-5 text-left text-xl font-semibold tracking-tight hover:brightness-110 lg:text-[clamp(1rem,5.1cqi,1.25rem)] max-sm:min-h-14 max-sm:text-lg ${color}`}>
+  <button onClick={onClick} className={`group flex min-h-18 items-center gap-4 rounded-lg px-5 text-start text-xl font-semibold tracking-tight hover:brightness-110 lg:text-[clamp(1rem,5.1cqi,1.25rem)] max-sm:min-h-14 max-sm:text-lg ${color}`}>
     <svg className="shrink-0" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={icon} /></svg>
     <span className="min-w-0 flex-1">{children}</span>
-    <svg className="shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></svg>
+    <svg className="shrink-0 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 motion-reduce:transition-none" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></svg>
   </button>
 );
 const Ball = () => <svg className="shrink-0" width="22" height="22" viewBox="0 0 24 24" aria-hidden><g fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c3 2.8 4.2 6 4.2 9.5S15 18.700 12 21.5C9 18.700 7.800 15.500 7.800 12S9 5.300 12 2.500Z" /></g></svg>;

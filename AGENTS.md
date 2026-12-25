@@ -22,7 +22,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm run roads -- places/us/boston` | Read a place's roads again, with overpasses and interchanges at the right heights. `npm run new` already does this |
 | `npm run landmark -- places/us/boston model.glb` | Put your own 3D model on the map, with full detail up close. See "Add a 3D model of a landmark" |
 | `npm run street -- places/us/boston` | Read a place's shops and introductions again. `npm run new` already does this |
-| `npm run about -- places/us/boston` | Read what the building panel says again: addresses, architects, styles and heritage records. `npm run new` already does this |
+| `npm run about -- places/us/boston` | Read what the building panel says again: addresses, years, websites and official records. `npm run new` already does this |
 | `npm run sights -- places/us/yosemite` | Read the pages of a park's peaks, waterfalls and other named spots again. `npm run new` already does this for parks |
 | `npm run languages -- places/us/boston` | Add names in languages the site has learned since the place was built, and name its five landmarks in every language |
 | `npm run areas -- places/jp/tokyo` | Find the neighborhood of each named building again, in countries where streets have no names. `npm run new` already does this |
@@ -46,7 +46,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `places/<country>/<place>/bridges/<name>.json` | **Contributed bridges** |
 | `places/<country>/<place>/models/<name>.json` | **Contributed 3D models** |
 | `places/<country>/<place>/street.json` | Shops and raised buildings for street level. Made by a command, so never edit it by hand |
-| `places/<country>/<place>/about.json` | What the building panel says besides `facts.json`: architects, styles, addresses and heritage records from OpenStreetMap and Wikidata. Made by a command. To correct a fact, write a `buildings/<map id>.json`, which is shown instead |
+| `places/<country>/<place>/about.json` | What the building panel says besides `facts.json`: addresses, years, websites and official records from OpenStreetMap and Wikidata. Made by a command. To correct a fact, write a `buildings/<map id>.json`, which is shown instead |
 | `places/<country>/<place>/sights.json` | The pages of a park's named peaks and waterfalls, by OpenStreetMap node such as `n6256710614`. Made by a command. To correct one, fix it on OpenStreetMap or Wikidata and run the command again |
 | `packages/opencities/src/engine` | The 3D viewer (three.js) |
 | `packages/opencities/src/engine/explore` | Walking, driving and hovering around a city: the avatar, the car, collisions, streets up close, shop signs and the small map. Loaded only when someone walks |
@@ -91,7 +91,8 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 }
 ```
 
-- **Facts** can be `height` (meters), `floors`, `year`, `architect`, `style`, `use`, `address`, `material` and `renovated`.
+- **Facts** can be `height` (meters), `floors`, `year`, `use`, `address`, `material` and `renovated`.
+- A building's page shows only these checked facts, with their sources. Everything else on it comes live from Exa, in the visitor's language, so never add texts, or lists of architects or styles, for each building or language.
 - `height` is the highest point, including spires and weathervanes. If a source excludes them, say so in `notes`.
 - A photo can be the source for `material`. Every other fact needs a page that says it.
 - **Sections** are optional. If you add any, they replace the whole building, so describe all of it, and list where the shape came from in `shapeSources`. Say what you estimated in `notes`.
@@ -295,8 +296,11 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 - All text on the site lives in `site/src/i18n`. Change English first, then the same line in every other file. `npm test` checks that none is missing.
 - `name` is what the site is called in each language, such as 开放城市 in Chinese and Ciudades Abiertas in Spanish. Keep OpenCities beside it in `about.intro` and in the prompts, so coding agents find the project.
 - To add a language, copy `en.json`, translate it, and add it to `LANGUAGES` in `site/src/lib/language.ts` and `FILES` in `site/src/components/text.tsx`. A fluent person should read it before you open a pull request.
-- Then add its code to `packages/opencities/src/builder/languages.mjs` and its name in English to `LANGUAGE` in `site/src/lib/more.ts`. `npm run languages -- places/us/boston` fetches the names of that place, its architects and its styles in it, and of its five landmarks, and changes nothing else. Run it for every place, and check the names, because OpenStreetMap often gives the English one.
-- If the Geist font lacks its letters, add fonts for it in `site/src/app/globals.css`, as Korean and Hindi do. A language that needs more than two forms for counting, such as Polish, or that reads right to left, needs more work first, so open an issue.
+- Then add its code to `packages/opencities/src/builder/languages.mjs` and its name in English to `LANGUAGE` in `site/src/lib/more.ts`. `npm run languages -- places/us/boston` fetches the names of that place and its five landmarks, and changes nothing else. Run it for every place. Those are the only names we translate, so a new city needs no translating. You don't have to read them all: a name in the wrong alphabet is left out by itself, and the site shows the English one.
+- If the Geist font lacks its letters, add fonts for it in `site/src/app/globals.css`, as Korean and Hindi do, and to `OWN` in `site/src/lib/badge.ts` for the badge.
+- **Counting:** a language with more forms than English adds them beside `_one` and `_other`, such as `places_few` and `places_many` in Polish. `npm test` says which are missing.
+- **Right to left:** add the language to `RTL` in `site/src/lib/language.ts`. Words, lists and pages turn around, while the map, its buttons and the side panel stay where they are. So use `ms-`, `pe-`, `start-` and `text-start` for anything that holds words, and `left-` and `right-` only for what floats over the map. Turn an arrow with `rtl:-scale-x-100`.
+- **Names that change their endings:** in Polish or Russian, write "Powrót: {place}" instead of putting the name inside a sentence.
 - `node site/scripts/share.mjs ja` makes the picture that a shared link shows in that language. Run it for a new language, or after changing its name or tagline.
 - Each language gets its own addresses, such as `/zh` and `/zh/us/boston`, from its code in `LANGUAGES`.
 - Keep `{gaps}` and `<a>links</a>` as they are. Names of buildings are never translated, except a tour's five landmarks, in `landmarks` in `place.json`. Names of places are translated, in `names` in `place.json`, and `npm run new` fills them in from OpenStreetMap. Check them.
