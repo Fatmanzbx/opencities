@@ -83,7 +83,7 @@ Two rules come first:
 ## Rules on sources
 
 1. **Never copy or trace anything** from Google Maps, Google Earth, Street View, Apple Maps, Bing Maps, Yelp or Tripadvisor. This includes looking at them to draw a shape.
-2. Good sources are the building's or business's own website, city open data, planning and landmark records, Wikidata, and openly licensed photos such as Wikimedia Commons. Search with Exa if you have it. Never cite Wikipedia or Wikidata: follow their links to the page that has the fact, and cite that.
+2. Good sources are the building's or business's own website, city open data, planning and landmark records, and openly licensed photos such as Wikimedia Commons. Search with Exa if you have it. Never cite Wikipedia or Wikidata: follow their links to the page that has the fact, and cite that.
 3. Every fact needs the exact page you found it on and the date you looked.
 4. If two good sources disagree, use the more official one and mention it in the pull request.
 5. Never add private phone numbers, home addresses, reviews, ads or anything about private people.
