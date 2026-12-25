@@ -222,7 +222,9 @@ For a straight stretch that crosses a map edge, add a row to `examples/shared-de
 
 The build looks for a single road within 2 m sideways and 4 m vertically on each map. It refuses bends outside that range, ambiguous matches and grades over 10% on the new stretch or either join. Check the road again if either survey changes. The same points go into the map squares and the whole map, so the drawn surface and the wheels agree.
 
-Add a route in `site/scripts/check-travel.mjs` and drive both ways. Check the height, speed and deck at each change and the slope in the frames on both sides. A return trip along the same line can miss a different road overhead.
+Add a route in `site/scripts/check-travel.mjs` and drive both ways. Check the height, speed and deck at each change and the slope in the frames on both sides. A return trip along the same line can miss another road overhead or alongside it. On the Ben Franklin Bridge, the return test retraced the eastbound road. A separate westbound drive caught a 2 mm difference on the other carriageway. Check the starting height too, since a nearby path can put the car on a different deck.
+
+Walk both ways and try a slow download. On the Ben Franklin Bridge the map sometimes changed 110 m farther along on foot, beyond the first shared stretch. Match the roads through the crest and down the other side. Check the joins off center too, since even a flat section can end at different spots on the two maps.
 
 Watch the drive from behind the car as well. The scenery can change hands before the player does. Clipping the car along with the road once hid it for three seconds on the way into Philadelphia. The viewer now keeps the player in view, lines up the scenery by latitude and longitude, and draws the next frame before showing it at full opacity. Try looking back and turning around. Check that traffic on the same road keeps moving.
 
