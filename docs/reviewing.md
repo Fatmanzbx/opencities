@@ -65,7 +65,7 @@ Music is optional for contributors, so never ask for it or hold a merge for it. 
 
 ## Sources
 
-Use Exa to find a better page than Wikipedia. Wikipedia is fine for finding out what to look for, and as a last resort when nothing else has the fact. Look in this order:
+Use Exa to find a better page than Wikipedia or Wikidata. Both are fine for finding out what to look for, and as a last resort when nothing else has the fact. The same goes for copies of Wikipedia. `npm run languages` still reads names from Wikidata, so check a landmark's local name with Exa. Look in this order:
 
 1. The building's own site, its owner, developer or architect
 2. The city, or the country's heritage register, such as zabytek.pl in Poland

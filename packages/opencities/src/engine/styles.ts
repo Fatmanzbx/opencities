@@ -33,6 +33,10 @@ export const STYLES: Record<string, Look> = {
   seattle: { walls: ["#8f9ea8", "#c9c5bb", "#7f8f9a", "#9a5d4a", "#b3bcc0", "#d7d2c6"], roofs: ["#9b9e9f", "#83888b", "#bcbfbd"], ground: "#a09e97", road: "#616569", green: "#4f7048", tiles: ["#5f6468", "#52595d", "#7a5a4c"] },
   // Honey sandstone, red-brown brick, pale render and blue-gray glass, with terracotta tiles on the houses.
   sydney: { walls: ["#c8ab7f", "#99604a", "#ddd5c6", "#8fa0aa", "#b8b3a9", "#a8745a", "#e6e0d4"], roofs: ["#a9a7a2", "#8b8c8c", "#c8c5be"], ground: "#9f9c8e", road: "#616367", green: "#647d46", tiles: ["#a5583f", "#8f4b38", "#b0694c", "#6a6664", "#7c5a4c"], glass: 0.55 },
+  // White and cream plaster with red clay tile roofs on the houses, and deep green parks and street trees.
+  "kfar-saba": { walls: ["#f0ece2", "#e8dfcc", "#efe9db", "#ddd2ba", "#e9e2d2", "#d8cdb4"], roofs: ["#c9c4b8", "#b3aea2", "#d6d1c4"], ground: "#a8a58c", road: "#62605c", green: "#55763e", tiles: ["#a85a40", "#b56a4c", "#96503a", "#a98068"], glass: 0.15 },
+  // White Bauhaus plaster and cream render, pale flat roofs, clay tiles on small Jaffa houses, and blue-gray glass towers.
+  "tel-aviv": { walls: ["#f0ece2", "#e6ddcb", "#efe9db", "#ddd2ba", "#e9e2d2", "#d8cdb4"], roofs: ["#c9c4b8", "#b3aea2", "#d6d1c4"], ground: "#b0a58f", road: "#62605c", green: "#5d7a44", tiles: ["#a8674a", "#b0755a", "#94604a", "#a98068"], glass: 0.3 },
   // Pale and yellow plaster, painted wood, gray concrete and some red brick, under gray, brown and black metal roofs. The roof colors were measured in the city's own photo.
   turku: { walls: ["#d8d0bf", "#c9b98d", "#bdb8ae", "#e4e0d6", "#97604e", "#b9a994"], roofs: ["#878683", "#95938f", "#a9a29a", "#787873"], ground: "#a09e95", road: "#646569", green: "#627a48", tiles: ["#888979", "#686d5d", "#555d51", "#7d5a4c", "#9c9889"], wild: "#5d6e4c", glass: 0.4 },
   desert: { walls: ["#cdb496", "#b99a7b", "#dccbb3", "#a98a70", "#c4ab8e", "#e3d8c7"], roofs: ["#d9d4ca", "#c0b7a9", "#a97c5c"], ground: "#b3a288", road: "#6d6a68", green: "#73824f", tiles: ["#a8674a", "#b4785a", "#94614c", "#b08a6c", "#bfa184"] },

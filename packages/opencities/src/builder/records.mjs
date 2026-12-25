@@ -93,6 +93,8 @@ export const CITIES = [
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
   // Warsaw. The world's heights put a false hill of 13 m under the Palace of Culture. The Old Town stands on the edge of a real 25 m slope, so only towers are taken out, not its four-story houses.
   { box: [52.09, 20.85, 52.37, 21.28], bare: 40 },
+  // Tel Aviv, Kfar Saba and the cities between them. The world's heights put a false hill of 112 m under the Azrieli Center, on a coast that is nearly flat.
+  { box: [31.98, 34.7, 32.26, 35.0], bare: 40 },
 ];
 const cityAt = ([lat, lon]) => CITIES.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
 

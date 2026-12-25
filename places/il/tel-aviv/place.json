@@ -1,0 +1,247 @@
+{
+  "id": "il/tel-aviv",
+  "name": "Tel Aviv",
+  "region": "Tel Aviv District",
+  "country": "Israel",
+  "names": {
+    "zh": {
+      "name": "特拉维夫",
+      "region": "特拉维夫区"
+    },
+    "es": {
+      "name": "Tel Aviv",
+      "region": "Distrito de Tel-Aviv"
+    },
+    "fr": {
+      "name": "Tel Aviv",
+      "region": "District de Tel-Aviv"
+    },
+    "ja": {
+      "name": "テルアビブ",
+      "region": "テルアビブ地区"
+    },
+    "de": {
+      "name": "Tel Aviv",
+      "region": "Bezirk Tel-Aviv"
+    },
+    "pt": {
+      "name": "Tel Aviv",
+      "region": "Distrito de Tel-Aviv"
+    },
+    "it": {
+      "name": "Tel Aviv",
+      "region": "Distretto di Tel-Aviv"
+    },
+    "ko": {
+      "name": "텔아비브",
+      "region": "텔아비브구"
+    },
+    "hi": {
+      "name": "तेल अवीव",
+      "region": "तेल अवीव ज़िला"
+    },
+    "pl": {
+      "name": "Tel Awiw",
+      "region": "Dystrykt Tel Awiwu"
+    },
+    "ru": {
+      "name": "Тель-Авив",
+      "region": "Тель-Авивский округ"
+    },
+    "he": {
+      "name": "תל אביב",
+      "region": "מחוז תל אביב"
+    },
+    "fi": {
+      "name": "Tel Aviv",
+      "region": "Tel Avivin piiri"
+    },
+    "ar": {
+      "name": "تل أبيب",
+      "region": "منطقة تل أبيب"
+    },
+    "id": {
+      "name": "Tel Aviv",
+      "region": "Distrik Tel Aviv"
+    },
+    "tr": {
+      "name": "Tel Aviv",
+      "region": "Tel Aviv Bölgesi"
+    },
+    "vi": {
+      "name": "Tel Aviv",
+      "region": "Quận Tel Aviv"
+    }
+  },
+  "kind": "city",
+  "center": [
+    32.0853,
+    34.78181
+  ],
+  "reach": 6000,
+  "population": 438818,
+  "populationSource": "https://www.openstreetmap.org/relation/1382494",
+  "qualifies": "Tel Aviv has about 438,818 people.",
+  "osm": "relation/1382494",
+  "wikidata": "Q33935",
+  "style": "tel-aviv",
+  "maintainers": [
+    "Jamesberg86"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 46302,
+    "drawn": 26000,
+    "recorded": 428,
+    "floors": 3812,
+    "guessed": 21760,
+    "sections": 1517,
+    "bridges": 610,
+    "trees": 31350,
+    "mappedTrees": 934
+  },
+  "relief": 61,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      32.0743,
+      34.7917
+    ],
+    "facing": 140,
+    "distance": 900,
+    "rise": 0.14
+  },
+  "walk": {
+    "at": [
+      32.0838,
+      34.7683
+    ],
+    "facing": 175
+  },
+  "landmarks": [
+    {
+      "id": "w90723265",
+      "name": "Azrieli Center",
+      "also": [
+        "w90723261",
+        "w90723278"
+      ],
+      "wikidata": "Q555350",
+      "names": {
+        "zh": "阿茲列里中心",
+        "es": "Centro Azrieli",
+        "fr": "Centre Azrieli",
+        "ja": "アズリエリセンター",
+        "de": "Azrieli Center",
+        "pt": "Centro Azrieli",
+        "it": "Centro Azrieli",
+        "ko": "아즈리엘리 센터",
+        "pl": "Centrum Azrieli",
+        "ru": "Центр Азриэли",
+        "he": "מרכז עזריאלי",
+        "ar": "مركز عزرائيلي",
+        "id": "Azrieli Center",
+        "tr": "Azrieli Merkezi",
+        "vi": "Trung tâm Azrieli"
+      }
+    },
+    {
+      "id": "w640627236",
+      "name": "Jaffa Clock Tower",
+      "names": {
+        "zh": "雅法钟楼",
+        "es": "Torre del Reloj de Jaffa",
+        "fr": "Tour de l'horloge de Jaffa",
+        "ja": "ヤッファ時計塔",
+        "de": "Uhrturm von Jaffa",
+        "pt": "Torre do Relógio de Jafa",
+        "it": "Torre dell'Orologio di Giaffa",
+        "pl": "Wieża zegarowa w Jafie",
+        "ru": "Часовая башня в Яффе",
+        "he": "מגדל השעון ביפו",
+        "ar": "برج الساعة في يافا",
+        "tr": "Yafa Saat Kulesi",
+        "id": "Menara Jam Jaffa",
+        "vi": "Tháp đồng hồ Jaffa"
+      }
+    },
+    {
+      "id": "w149522836",
+      "name": "Habima Theatre",
+      "names": {
+        "zh": "哈比马剧院",
+        "es": "Teatro Habima",
+        "fr": "Théâtre Habima",
+        "ja": "ハビマー",
+        "de": "Habima-Theater",
+        "pt": "Teatro Habima",
+        "it": "Teatro Habima",
+        "ko": "하비마 극장",
+        "pl": "Teatr Habima",
+        "ru": "Театр «Габима»",
+        "he": "תיאטרון הבימה",
+        "fi": "Habima-teatteri",
+        "ar": "مسرح هبيما",
+        "tr": "Habima Tiyatrosu",
+        "id": "Teater Habima",
+        "vi": "Nhà hát Habima"
+      }
+    },
+    {
+      "id": "w31786632",
+      "name": "Tel Aviv City Hall",
+      "wikidata": "Q2904108",
+      "names": {
+        "zh": "特拉维夫市政厅",
+        "es": "Ayuntamiento de Tel Aviv",
+        "fr": "Hôtel de ville de Tel Aviv",
+        "ja": "テルアビブ市庁舎",
+        "de": "Rathaus von Tel Aviv",
+        "pt": "Câmara Municipal de Tel Aviv",
+        "it": "Municipio di Tel Aviv",
+        "pl": "Ratusz w Tel Awiwie",
+        "ru": "Мэрия Тель-Авива",
+        "he": "בניין עיריית תל אביב-יפו",
+        "fi": "Tel Avivin kaupungintalo",
+        "ar": "بلدية تل أبيب",
+        "id": "Balai Kota Tel Aviv",
+        "tr": "Tel Aviv Belediye Binası",
+        "vi": "Tòa thị chính Tel Aviv"
+      }
+    },
+    {
+      "id": "w90837257",
+      "name": "Shalom Meir Tower",
+      "names": {
+        "zh": "沙洛姆大厦",
+        "es": "Torre Shalom Meir",
+        "fr": "Tour Shalom Meir",
+        "de": "Schalom-Meir-Turm",
+        "pt": "Torre Shalom Meir",
+        "it": "Torre Shalom Meir",
+        "pl": "Wieża Szalom Meir",
+        "ru": "Башня Шалом Меир",
+        "he": "מגדל שלום מאיר",
+        "ar": "برج شالوم مئير",
+        "tr": "Shalom Meir Kulesi",
+        "id": "Menara Shalom Meir",
+        "vi": "Tháp Shalom Meir"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ]
+}

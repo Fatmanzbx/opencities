@@ -1,0 +1,48 @@
+{
+  "id": "w1551624980",
+  "name": "ToHa 2",
+  "by": "Jamesberg86",
+  "facts": {
+    "height": {
+      "value": 298.2,
+      "source": "https://www.skyscrapercenter.com/building/toha-tower-2/27419",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1551624980"
+  ],
+  "notes": "The outline and its pieces are OpenStreetMap's. The top was 303.5 m there, and follows the Skyscraper Center here. The windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          32.0734603,
+          34.7953177
+        ],
+        [
+          32.0734198,
+          34.7951639
+        ],
+        [
+          32.0729976,
+          34.7950049
+        ],
+        [
+          32.0728719,
+          34.7954502
+        ],
+        [
+          32.0732132,
+          34.7959644
+        ],
+        [
+          32.0732626,
+          34.7959538
+        ]
+      ],
+      "top": 298.2,
+      "windows": "glass"
+    }
+  ]
+}
