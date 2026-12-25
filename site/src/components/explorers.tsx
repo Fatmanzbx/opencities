@@ -25,7 +25,7 @@ export function Explorers() {
   const number = new Intl.NumberFormat(language), says = number.format(people), digits = Array.from({ length: 10 }, (_, n) => number.format(n));
   let place = 0;
   return (
-    <div ref={board} className="relative flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg border border-white/15 bg-[#0a0a0a] px-3 py-1.5 text-white">
+    <div ref={board} className="relative flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg bg-[#f8dfc6] px-3 py-1.5 text-black">
       <p className="sr-only">{says}+ {t("home.explorers")}</p>
       {/* Numbers read from left to right in every language. */}
       <div aria-hidden dir="ltr" className="flex items-center gap-0.5 tabular-nums text-base leading-none font-semibold">
@@ -57,12 +57,12 @@ function Flap({ digit, place, digits, run }: { digit: number; place: number; dig
     next(0);
     return () => clearTimeout(timer);
   }, [run, digit, place]);
-  const half = (n: number, top: boolean, extra = "") => <span className={`absolute inset-x-0 h-1/2 overflow-hidden ${top ? "top-0 rounded-t-[3px] bg-[#2b2b2b]" : "bottom-0 rounded-b-[3px] bg-[#222]"} ${extra}`}><span className={`absolute inset-x-0 grid h-[200%] place-items-center ${top ? "top-0" : "bottom-0"}`}>{digits[n]}</span></span>;
+  const half = (n: number, top: boolean, extra = "") => <span className={`absolute inset-x-0 h-1/2 overflow-hidden ${top ? "top-0 rounded-t-[3px] bg-white" : "bottom-0 rounded-b-[3px] bg-[#fffaf4]"} ${extra}`}><span className={`absolute inset-x-0 grid h-[200%] place-items-center ${top ? "top-0" : "bottom-0"}`}>{digits[n]}</span></span>;
   return (
     <span className="relative h-[1.5em] w-[1em] [perspective:6em]">
       {half(now, true)}{half(old, false)}
       {old !== now && <span key={now} className="contents">{half(old, true, "flap-top")}{half(now, false, "flap-bottom")}</span>}
-      <span className="absolute inset-x-0 top-1/2 z-10 h-px bg-black" />
+      <span className="absolute inset-x-0 top-1/2 z-10 h-px bg-[#e3c3a3]" />
     </span>
   );
 }
