@@ -31,7 +31,7 @@
 "w23473352":{"name":"Skybridge","use":"bridge"},
 "w23645404":{"name":"Palais Nesselrode","year":"1685"},
 "w23645453":{"year":"1844"},
-"w23645583":{"name":"Carsch-Haus","height":17.6,"floors":5,"architect":"Otto Engler","use":"retail","wikidata":"Q1045381"},
+"w23645583":{"name":"Carsch-Haus","floors":5,"architect":"Otto Engler","use":"retail","wikidata":"Q1045381"},
 "w23648945":{"name":"Heinrich-Heine-Saal","height":10.8,"floors":3,"use":"dormitory"},
 "w23649009":{"name":"24.41","height":14.2,"floors":4,"use":"university"},
 "w23649017":{"name":"24.21","height":27.8,"floors":8,"use":"university"},
@@ -948,7 +948,7 @@
 "w143518422":{"height":10.8,"floors":3,"year":"1745","use":"apartments"},
 "w143562571":{"name":"St. Bruno","use":"church","wikidata":"Q2317707"},
 "w143604566":{"name":"Lucy Nails","use":"retail"},
-"w143672612":{"name":"Düsseldorfer Schauspielhaus","architect":"Bernhard Pfau","use":"theatre","wikidata":"Q119085153","height":26},
+"w143672612":{"name":"Düsseldorfer Schauspielhaus","architect":"Bernhard Pfau","use":"theatre","wikidata":"Q119085153"},
 "w143672648":{"name":"Dreischeibenhaus","year":"1960","architect":"Hentrich, Petschnigg und Partner","use":"office","wikidata":"Q251582","height":94},
 "w143691385":{"name":"Fair Entrance North B","height":4,"floors":1,"use":"commercial"},
 "w143691390":{"name":"Halle 8b"},
@@ -1100,7 +1100,7 @@
 "w153747420":{"architect":"Heinrich Kayser, Karl von Großheim, Max Wöhler","use":"apartments","wikidata":"Q1636995"},
 "w153762090":{"name":"Atelierhaus Pfau","height":17.6,"floors":5,"architect":"Bernhard Pfau","use":"apartments","wikidata":"Q754077"},
 "w153773496":{"name":"St. Elisabeth","architect":"Josef Kleesattel","use":"church","website":"https://www.katholisches-flingern-duesseltal.de/elisabethkirche/kirchen.htm","wikidata":"Q1761741"},
-"w153784548":{"name":"Steigenberger Parkhotel","floors":5,"architect":"Kayser;von Großheim;Wöhler","wikidata":"Q1377459"},
+"w153784548":{"name":"Steigenberger Parkhotel","height":17.6,"floors":5,"architect":"Kayser;von Großheim;Wöhler","wikidata":"Q1377459"},
 "w153789204":{"name":"Alte Mälzerei","height":17.6,"floors":5},
 "w153789206":{"name":"Roggendorf-Haus","height":17.6,"floors":5,"use":"warehouse"},
 "w154720016":{"name":"Darius & Blaschke GbR"},
@@ -1790,7 +1790,7 @@
 "w888773003":{"name":"Haus C","height":17.6,"floors":5,"use":"dormitory","website":"https://www.stw-d.de/studentisches-wohnen/wohnanlagen/derendorf/"},
 "w888773004":{"name":"Haus B","height":17.6,"floors":5,"use":"dormitory","website":"https://www.stw-d.de/studentisches-wohnen/wohnanlagen/derendorf/"},
 "w888773005":{"name":"Haus A","height":17.6,"floors":5,"use":"dormitory","website":"https://www.stw-d.de/studentisches-wohnen/wohnanlagen/derendorf/"},
-"w901964447":{"name":"Kö-Bogen II","height":17.6,"floors":5,"architect":"Christoph Ingenhoven","use":"retail","wikidata":"Q1795612"},
+"w901964447":{"name":"Kö-Bogen II","floors":5,"architect":"Christoph Ingenhoven","use":"retail","wikidata":"Q1795612"},
 "w910574610":{"name":"Würth Neuss-Barbaraviertel","height":14.2,"floors":4,"use":"office","website":"https://www.wuerth.de/web/de/awkg/niederlassungen/niederlassung.php?branch=500434"},
 "w913790876":{"name":"SB Tank","height":4,"floors":1,"use":"car_wash"},
 "w914089285":{"name":"SB Tank","height":4,"floors":1,"use":"retail"},
@@ -2001,5 +2001,6 @@
 "r20778217":{"name":"CCD Süd","use":"conference_centre"},
 "r21075324":{"name":"PANDION Officehome","height":21,"floors":6,"year":"2026","use":"commercial"},
 "r21438752":{"name":"DUO","use":"office"},
-"r21501099":{"name":"HansaStern C","use":"commercial"}
+"r21501099":{"name":"HansaStern C","use":"commercial"},
+"w901964448":{"name":"Kö-Bogen Dreieck"}
 }
