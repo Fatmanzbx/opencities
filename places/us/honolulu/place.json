@@ -71,6 +71,10 @@
     "vi": {
       "name": "Honolulu",
       "region": "Hạ Uy Di"
+    },
+    "ne": {
+      "name": "होनोलुलु",
+      "region": "Hawaii"
     }
   },
   "kind": "city",
