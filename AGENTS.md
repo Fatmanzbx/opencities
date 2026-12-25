@@ -198,6 +198,8 @@ Every city and park follows the same rules, so they all stay fast and can join i
 | **Its facts have sources,** and nothing is copied from Google, Apple, Bing, Yelp or Tripadvisor | `npm run check` for the source and date. A person, for whether they are right |
 | **It looks right:** the opening view shows the best-known landmark, and the skyline matches openly licensed photos | You and the person you are helping |
 
+**Add as much detail to a building as you like.** People see it up close, and a simple version from far away. The detail that loads up close doesn't count toward the 10 MB. See "Add a building, or improve one".
+
 If a check fails, fix the place. Never change a limit or a check to let a place in. If you think a rule is wrong, open an issue.
 
 ### Build it

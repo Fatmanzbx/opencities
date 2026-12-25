@@ -34,5 +34,5 @@ Paste the table from `npm run speed -- <your place>`, for a new or changed place
 - [ ] `npm run speed` says my place is within every limit
 - [ ] A new place lists its five landmarks, and I clicked all five on the running site
 - [ ] My GitHub username is in the files I added, so the contributors page credits me
-- [ ] I looked at it on the running site
+- [ ] I looked at it on the running site, from far away and up close
 - [ ] Nothing was copied or traced from Google, Apple, Bing, Yelp or Tripadvisor

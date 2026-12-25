@@ -14,6 +14,7 @@ Il modo più semplice è lasciare che la tua IA prepari tutto. Copia un prompt d
 
 - Fai clic su un edificio che conosci sul sito, poi su «Migliora questo edificio».
 - Aggiungi la tua città. Ogni nuovo luogo segue [le stesse regole](../../AGENTS.md#the-rules-for-every-new-place).
+- Crea un edificio famoso con [tutti i dettagli che vuoi](../../AGENTS.md#add-a-building-or-improve-one). Da vicino si vedono tutti, da lontano si vede una versione semplice.
 - Correggi un'altezza o un tetto che sembra sbagliato.
 - Correggi una traduzione, o aggiungi una lingua, in [`site/src/i18n`](../../site/src/i18n).
 

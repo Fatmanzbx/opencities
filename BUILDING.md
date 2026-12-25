@@ -223,6 +223,8 @@ If a place is refused, the message says what the tiles can't hold yet. That isn'
 - Teach `site/scripts/tiles.mjs` to cut it, or add its name to `LATER` there, so a place with it is refused and not drawn without it.
 - Add it to `site/tests/world.test.mjs`.
 
+**Detail belongs up close.** A detailed building needs a simple version for far away, and a file of its own that loads nearby. The site does both by itself, in `engine/heavy.ts` and `engine/near.ts`. Keep it that way for anything new, and never load full detail for the whole city. "Detailed buildings" in `docs/shared-map.md` has the limits.
+
 **When you change what a visitor downloads,** think of 500 cities. Never add a file that lists every place and grows with each one, and load only what is near the visitor. `regions.json` still lists every place, and the shared map is meant to replace it.
 
 What we learned:
@@ -329,7 +331,7 @@ Watch the drive from behind the car as well. The scenery can change hands before
 | Outside the US, bridge road heights are estimated from the water they cross and a typical slope | Read them from other countries' scans |
 | Railway bridges, elevated trains and walkways aren't raised | Extend `builder/roads.mjs` to tracks and paths |
 | Freeways in trenches are drawn at street level | Cut the ground open along them |
-| Landmarks have a detailed version up close, but the buildings around them are plain at every distance | Load detailed walls, shopfronts and street furniture block by block, the same way |
+| Landmarks and contributed buildings show all their detail up close, but the ordinary buildings around them are plain at every distance | Load detailed walls, shopfronts and street furniture block by block, the same way |
 | A place is limited to a 10 MB download, and to 26,000 buildings and 6 km from the center, or about 44,000 buildings and 15 km when asked for. Trees can't be saved past 16 km, and on maps wider than about 13 km (8 km in the mountains) the ground heights are further apart, to save memory. Except in Philadelphia, the whole map loads in the end | Try loading on demand in more places and simplify distant scenery |
 | Trees share a few typical shapes and keep their leaves all year | Local species and seasons |
 | Automatic checks cover format, position, size and whether a source is listed. They can't tell whether a fact is true | A checker that opens each source and compares it with the fact |
