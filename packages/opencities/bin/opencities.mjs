@@ -79,7 +79,7 @@ async function create(query) {
   say(`${place.name}, ${place.country}. Reading the map, which can take a few minutes for a big city...`);
   const near = halfOf(reach), dLat = near / 111320, dLon = dLat / Math.cos((center[0] * Math.PI) / 180);
   const box = [center[0] - dLat, center[1] - dLon, center[0] + dLat, center[1] + dLon], own = await cityTrees(center, box).catch((e) => (say(`The city's list of trees couldn't be read: ${e.message}`), null));
-  const map = await readMap(center, reach, place.kind, { trees: !own || Boolean(values.extract), extract: values.extract, lush: LOCAL[place.code]?.lush });
+  const map = await readMap(center, reach, place.kind, { trees: !own || Boolean(values.extract), extract: values.extract, lush: LOCAL[place.code]?.lush, leafy: LOCAL[place.code]?.leafy });
   // Towers the map draws before they are finished, listed by hand in place.json.
   if (old?.unfinished) leaveOut(map, old.unfinished.map((u) => u.id));
   if (maybe) rule = qualifies({ ...place, colleges: collegesIn(map.ground) });
@@ -87,7 +87,7 @@ async function create(query) {
   say(rule.ok ? rule.why : `Approved in ${values.approved}.`);
 
   mkdirSync(folder, { recursive: true });
-  const records = await addRecords(map.buildings, center, box, place.code, say);
+  const records = await addRecords(map.buildings, center, box, place.code, say, map.parts);
   map.parts.push(...(records?.sections ?? []));
   if (records?.added) say(`Added ${records.added} heights from official records.`);
   if (records?.differ?.length) say(`${records.differ.length} heights on the map are far from the official ones, so check these by hand: ${records.differ.slice(0, 25).join(", ")}`);
@@ -108,7 +108,7 @@ async function create(query) {
   // Without the counts, every peak and fall that Wikidata has is taken as equally known.
   const sights = park ? map.ground.filter((e) => e.type === "node" && (e.tags?.natural === "peak" || e.tags?.waterway === "waterfall") && e.tags.wikidata).map((e) => e.tags.wikidata) : [];
   const fame = await fameOf(sights).catch((e) => (say(`How well known each peak is couldn't be read, so they all count the same: ${e.message}`), Object.fromEntries(sights.map((q) => [q, 2]))));
-  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, models, planted: own?.list, canopy, beyond, fame, most, looked, treeline: TREELINE[id], home: LOCAL[place.code]?.home, towers: LOCAL[place.code]?.towers, more: records?.houses });
+  const { scene, half, facts, trees, counts } = buildScene({ center, reach, kind: place.kind, map, hills, bridges, models, planted: own?.list, canopy, beyond, fame, most, looked, treeline: TREELINE[id], leafy: LOCAL[place.code]?.leafy, home: LOCAL[place.code]?.home, towers: LOCAL[place.code]?.towers, more: records?.houses });
   if (hills) {
     // Hills are drawn only where there is land.
     if (!scene.land.length) { const h = half * 2; scene.inland = true; scene.land = [[-h, -h, h, -h, h, h, -h, h]]; }

@@ -1,0 +1,13 @@
+{
+  "id": "w255771323",
+  "name": "Old Town Hall",
+  "by": "armandParser",
+  "facts": {
+    "height": {
+      "value": 53.8,
+      "source": "https://geoportalpraha.cz/data-a-sluzby/7e6316e95cfe4f36ae06bbfb687bf34b",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "The top of the tower in the city's own 3D model, without its thin finials. The city's tourism site says 69.5 m, but it puts the gallery at 42 m, and in photos the tip is only about a quarter higher than that."
+}

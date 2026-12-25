@@ -1,0 +1,13 @@
+{
+  "id": "w457404360",
+  "name": "Žižkov Television Tower",
+  "by": "armandParser",
+  "facts": {
+    "height": {
+      "value": 216,
+      "source": "https://prague.eu/en/objevujte/prague-tv-tower-zizkov-television-tower/",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "The city's 3D model measures 217.9 m from the ground beside it."
+}

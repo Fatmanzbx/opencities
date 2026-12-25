@@ -70,6 +70,10 @@ What we have learned so far about building cities, towns and national parks, and
   - **Garages can be drawn together with the tower beside them** and read 40 m. A building far above its floors keeps them, unless it is a hall, a silo or a church.
   - **The scan is from 2023,** so newer buildings keep the map's heights.
   - **Floors were a good guess in Warsaw.** Half of the heights worked out from them were within 1.3 m of the laser. The biggest gains are buildings with no floors on the map.
+- **Prague shares almost everything, under CC BY 4.0.** The planning institute, IPR Praha, publishes how high every roof stands above the ground, meter by meter, bare ground, a sharp photo, single trees and [3D models of every building and bridge](https://geoportalpraha.cz/en/data-and-services/open-data). `builder/prague.mjs` reads them, and 41,684 of the 44,200 buildings drawn have a measured height.
+  - **Check where a server puts its data before you trust it.** Prague's image server turns its height models from the Czech grid to latitude and longitude about 10 m off, and so does the server of its trees, while its photo is right. Roofs still looked likely, only jumbled. Slide the heights over the map's outlines, a meter at a time, and see where they fit best. Correcting it gave 3,390 more of 26,000 buildings a height.
+  - **An official 3D model can become a landmark.** `site/scripts/art/prague.mjs` reads the city's multipatch shapefiles without any other program. Their roofs run the opposite way around from most formats, and their walls either way, so each wall finds its outside by where the roof is. The survey leaves out thin spire tips, so those are added up to a published height.
+  - **One building in the data can be two.** The Powder Tower and the Municipal House are a single shape there, and `part` splits them.
 
 ## Shapes
 
@@ -142,6 +146,7 @@ What we have learned so far about building cities, towns and national parks, and
 - **A satellite can color what a plane saw in shade.** In Fiordland's deep valleys the aerial photo is dark teal, and the newest one is almost black. `lightUp` takes the color of shaded ground from LINZ's 10 m satellite picture and keeps the detail of the photo. Look at the newest photo before choosing it, because an older one can be better.
 - **Photo servers can shift or leave holes** in large requests. Ask in smaller pieces, turn off any "adjust aspect ratio" setting, and look at the result.
 - **Finding real trees:** plants reflect near infrared light strongly, and walls don't. That test removes most false trees from a scan.
+- **A big empty field may be a cemetery or a wood.** Prague's Olšany Cemeteries came out bare for two reasons. The builder skipped cemeteries that the map draws as a relation, and it kept every tree near the center and few beyond about 3 km. It now reads both kinds, and trees thin out little by little. Places built earlier get this when they are built again. Scrub and allotments can be full of trees too: `leafy` in `builder/sections.mjs` turns them on for a country. Look at the aerial photo first, because some bare ground is right. The Dívčí hrady plateau really is open fields.
 - **Trees in parks:** in the lower 48 states, `npm run new` plants typical trees wherever a summer infrared photo shows treetops, so lawns and ballfields stay open. A city's own tree list can skip its parks: New York's has almost nothing inside Central Park, so check a big park up close.
 - **Lakes:** an aerial photo of a lake is often muddy or dark, so the viewer mixes in a water color on hilly maps.
 

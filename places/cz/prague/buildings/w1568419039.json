@@ -1,0 +1,13 @@
+{
+  "id": "w1568419039",
+  "name": "St. Vitus Cathedral",
+  "by": "armandParser",
+  "facts": {
+    "height": {
+      "value": 96.6,
+      "source": "https://cs.wikipedia.org/wiki/Katedr%C3%A1la_svat%C3%A9ho_V%C3%ADta,_V%C3%A1clava_a_Vojt%C4%9Bcha",
+      "checked": "2026-12-25"
+    }
+  },
+  "notes": "The great south tower. The city's 3D model stops at 89.5 m, where the spire gets thin."
+}
