@@ -71,7 +71,7 @@ ${rows.join("\n")}
 
 - [ ] No height is plainly wrong. A small difference is fine
 - [ ] The landmarks look right. A simple shape is fine, and can get better later
-- [ ] The tour works on the site, up to the badge
+- [ ] Only for a change to the tour or the viewer: the tour works on the site, up to the badge
 `);
 const bad = results.filter((r) => !r.ok).length + Object.values(speeds).filter((s) => !s.ok).length;
 console.log(`\n${bad ? `${bad} to fix.` : "Every check passes."} Report: ${file}\nWorktree: ${tree}`);

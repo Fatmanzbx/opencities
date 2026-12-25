@@ -27,6 +27,20 @@ Every pull request is merged under the newest rules. Main moves quickly, so if t
 
 **Simple shapes are fine.** Don't model a landmark yourself or hold a merge because one is still a plain block. Fix a shape only when the map shows something wrong, such as a tower floating in the air. Suggest the rest as the contributor's next pull request.
 
+## Do each thing once
+
+Don't repeat what the command already did:
+
+| Step | How much |
+| --- | --- |
+| The pictures in the report | Look at each one once. Fly the tour in Chrome only if a picture looks wrong, or the change touches the tour or the viewer |
+| Speed | The one run in the report. If it is over a limit, run it again when the computer is less busy, three runs at most, and without London |
+| Checks before the push | Skip them if they passed on a `main` from the last hour and the newest `main` merges without conflicts. GitHub runs them again on `main` |
+| Names of private people | Act on one you notice. Don't search the files for them |
+| Tunes | Make them for several places at once |
+
+Never skip these: reading code before it runs, the automatic checks, and one look at the pictures.
+
 ## Checklist
 
 Copy this into your notes for each review.
@@ -54,15 +68,14 @@ Copy this into your notes for each review.
 A few minutes at most. The report lists them all.
 
 - [ ] Each height sounds plausible, and has a source. Open a source only when a number looks plainly wrong, such as a church as tall as a skyscraper
-- [ ] No private people's names or addresses
 - [ ] No facts are filled in ahead of time. `npm run check` finds them. See "What a building's page says" in [AGENTS.md](../AGENTS.md)
 
-**5. Look at it in Chrome**
+**5. Look at the pictures**
 
 - [ ] The opening view shows the best-known landmark, and the skyline looks right
-- [ ] Take the tour once, quickly: press "Tour the top 5 landmarks", then "Next" four times, with one look at each stop. Each stop also opens the landmark's page, so there is no need to click them again. If the pull request improves a place that is already live, skip the tour and the pictures of its five landmarks, and visit only what it changed
+- [ ] Each landmark's picture shows the right building, with nothing plainly broken. If the pull request improves a place that is already live, look only at what it changed
 - [ ] Don't write extra tests for something the pull request's own tests cover. If something odd happens, try it once more first
-- [ ] Close the map, then run `npm run speed -- <place> gb/london` with nothing else running. Skip this if `npm run review` already measured it
+- [ ] The speed in the report is within every limit
 
 **6. Merge and finish**
 
