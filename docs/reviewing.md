@@ -53,12 +53,12 @@ Copy this into your notes for each review.
 
 **7. Give it a tune**
 
-Music is optional for contributors, so never ask for it or hold a merge for it. Until a place has its own tune, it plays the shared tracks. Only William decides what goes live.
+Music is optional for contributors, so never ask for it or hold a merge for it. Until a place has its own tune, it plays the shared tracks. **Put the tune live as part of the review, without asking William first.** Then tell him the style and send him the file, so he can ask for another.
 
 - [ ] If the contributor suggested one, check it against "Suggest a tune" in [AGENTS.md](../AGENTS.md), above all the rights, and listen to all of it
 - [ ] If there is none, or it doesn't fit, make one with Higgsfield, about 120 seconds long. Choose a style the place is known for, with a tempo, meter and instruments that no other place has
 - [ ] Set it to -22 LUFS, as AAC in stereo at 44.1 kHz and 112 kbps, like the others
-- [ ] William hears it before it goes live
+- [ ] Check the file: about 2 minutes, the right loudness, and no long silence. Don't wait for approval
 - [ ] Put the file in the music store as `music/places/<country>-<place>.m4a`, never in this repository
 - [ ] Add the place to `THEMES` in `site/src/lib/music.ts`, and play it on the live site
 - [ ] If a contributor made it, credit them, and add its terms to "Not included: the music" in [DATA-LICENSE.md](../DATA-LICENSE.md)
