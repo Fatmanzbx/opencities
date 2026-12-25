@@ -213,7 +213,7 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 ## Change words, or add a language
 
 - All text on the site lives in `site/src/i18n`. Change English first, then the same line in every other file. `npm test` checks that none is missing.
-- `name` is what the site is called in each language, such as 开放城市 in Chinese. Languages without their own name keep OpenCities.
+- `name` is what the site is called in each language, such as 开放城市 in Chinese and Ciudades Abiertas in Spanish. Keep OpenCities beside it in `about.intro` and in the prompts, so coding agents find the project.
 - To add a language, copy `en.json`, translate it, and add it to `LANGUAGES` in `site/src/lib/language.ts` and `FILES` in `site/src/components/text.tsx`. A fluent person should read it before you open a pull request.
 - Then add its code to `packages/opencities/src/builder/languages.mjs` and its name in English to `LANGUAGE` in `site/src/lib/more.ts`. `npm run languages -- places/us/boston` fetches the names of that place, its architects and its styles in it, and changes nothing else. Run it for every place, and check the names, because OpenStreetMap often gives the English one.
 - If the Geist font lacks its letters, add fonts for it in `site/src/app/globals.css`, as Korean and Hindi do. A language that needs more than two forms for counting, such as Polish, or that reads right to left, needs more work first, so open an issue.
