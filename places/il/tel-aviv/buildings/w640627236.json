@@ -7,39 +7,13 @@
       "value": 27.8,
       "source": "https://www.beinharimtours.com/the-clock-tower/",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 3,
-      "source": "https://www.beinharimtours.com/the-clock-tower/",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": 1903,
-      "source": "https://www.beinharimtours.com/the-clock-tower/",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "limestone",
-      "source": "https://www.beinharimtours.com/the-clock-tower/",
-      "checked": "2026-12-25"
-    },
-    "renovated": {
-      "value": 2001,
-      "source": "https://www.beinharimtours.com/the-clock-tower/",
-      "checked": "2026-12-25"
-    },
-    "address": {
-      "value": "14 Yefet Street",
-      "source": "https://www.beinharimtours.com/the-clock-tower/",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [
     "https://www.beinharimtours.com/the-clock-tower/",
-    "https://www.openstreetmap.org/way/640627236",
-    "https://www.wikidata.org/wiki/Q2919379"
+    "https://www.openstreetmap.org/way/640627236"
   ],
-  "notes": "The height is from the ground to the top of the antenna, as the source gives it; the map had 18.2 m. The pointed copper-colored top is simplified and its 6 m roof height and colors are estimated. The outline is OpenStreetMap's.",
+  "notes": "27.8 m is from the ground to the top of the antenna. The restoration architect, Eyal Ziv, gives 26 m, most likely without it. The map had 18.2 m. The pointed copper top is simplified, and its 6 m height and the colors are estimated. The outline is OpenStreetMap's.",
   "sections": [
     {
       "outline": [

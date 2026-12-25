@@ -2,34 +2,12 @@
   "id": "w149522836",
   "name": "Habima Theatre",
   "by": "Jamesberg86",
-  "facts": {
-    "year": {
-      "value": 1945,
-      "source": "https://www.habima.co.il/en/about/",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "theatre",
-      "source": "https://www.habima.co.il/en/about/",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Oskar Kaufmann and Eugene Stolzer",
-      "source": "https://en.wikipedia.org/wiki/Habima_Theatre",
-      "checked": "2026-12-25"
-    },
-    "renovated": {
-      "value": 2012,
-      "source": "https://en.wikipedia.org/wiki/Habima_Theatre",
-      "checked": "2026-12-25"
-    }
-  },
+  "facts": {},
   "shapeSources": [
     "https://www.habima.co.il/en/about/",
-    "https://en.wikipedia.org/wiki/Habima_Theatre",
     "https://www.openstreetmap.org/way/149522836"
   ],
-  "notes": "Habima, Israel's national theatre, moved into this building in 1945; the company itself was founded in 1917. It reopened in 2012 after a redesign by Ram Karmi. The 27 m top is the map's height, kept as an estimate, and the white plaster color is estimated. The outline is OpenStreetMap's.",
+  "notes": "The 27 m top is the map's height. The white plaster color is estimated. The outline is OpenStreetMap's.",
   "sections": [
     {
       "outline": [

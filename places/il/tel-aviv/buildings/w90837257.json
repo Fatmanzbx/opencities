@@ -4,37 +4,16 @@
   "by": "Jamesberg86",
   "facts": {
     "height": {
-      "value": 129,
-      "source": "https://en.wikipedia.org/wiki/Shalom_Meir_Tower",
-      "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 34,
-      "source": "https://en.wikipedia.org/wiki/Shalom_Meir_Tower",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": 1965,
-      "source": "https://en.wikipedia.org/wiki/Shalom_Meir_Tower",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Yitzhak Pearlstein, Gideon Ziv and Meir Levy",
-      "source": "https://en.wikipedia.org/wiki/Shalom_Meir_Tower",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "office",
-      "source": "https://en.wikipedia.org/wiki/Shalom_Meir_Tower",
+      "value": 142,
+      "source": "https://www.skyscrapercenter.com/building/shalom-meir-tower/4259",
       "checked": "2026-12-25"
     }
   },
   "shapeSources": [
-    "https://en.wikipedia.org/wiki/Shalom_Meir_Tower",
-    "https://www.openstreetmap.org/way/90837257",
-    "https://www.wikidata.org/wiki/Q2915137"
+    "https://www.skyscrapercenter.com/building/shalom-meir-tower/4259",
+    "https://www.openstreetmap.org/way/90837257"
   ],
-  "notes": "Sources disagree a little: this page gives 129 m and 34 floors, Wikidata gives 127.4 m, and the map had 130 m and 36 floors. The section follows the 129 m figure. The beige wall color and window bands are estimated; the outline is OpenStreetMap's.",
+  "notes": "The Skyscraper Center gives 142 m. The map had 130 m, and other pages give 120 to 129 m. The beige wall color and window bands are estimated. The outline is OpenStreetMap's.",
   "sections": [
     {
       "outline": [
@@ -55,7 +34,7 @@
           34.7700199
         ]
       ],
-      "top": 129,
+      "top": 142,
       "wall": "#d9c8a8",
       "roofColor": "#b8a888",
       "windows": "bands"

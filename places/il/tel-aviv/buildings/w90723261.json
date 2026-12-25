@@ -5,40 +5,15 @@
   "facts": {
     "height": {
       "value": 169,
-      "source": "https://en.wikipedia.org/wiki/Azrieli_Center",
-      "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 46,
-      "source": "https://en.wikipedia.org/wiki/Azrieli_Center",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": 1999,
-      "source": "https://en.wikipedia.org/wiki/Azrieli_Center",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Eli Attia and Moore Yaski Sivan Architects",
-      "source": "https://en.wikipedia.org/wiki/Azrieli_Center",
-      "checked": "2026-12-25"
-    },
-    "address": {
-      "value": "132 Begin Road",
-      "source": "https://en.wikipedia.org/wiki/Azrieli_Center",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "office",
-      "source": "https://en.wikipedia.org/wiki/Azrieli_Center",
+      "source": "https://azrieligroup.com/properties/azrieli-towers-tel-aviv/",
       "checked": "2026-12-25"
     }
   },
   "shapeSources": [
-    "https://en.wikipedia.org/wiki/Azrieli_Center",
+    "https://azrieligroup.com/properties/azrieli-towers-tel-aviv/",
     "https://www.openstreetmap.org/way/90723261"
   ],
-  "notes": "One simple prism on the map outline, in the tower's plan shape (circle, triangle or square). The glass color and window bands are estimated; the outline is OpenStreetMap's. The year is when this tower was completed.",
+  "notes": "One simple prism on the map outline, in the tower's plan shape (circle, triangle or square). The glass color and window bands are estimated; the outline is OpenStreetMap's.",
   "sections": [
     {
       "outline": [
