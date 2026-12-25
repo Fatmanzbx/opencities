@@ -302,7 +302,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
                   <p className="label">{t("home.open")}</p>
                   <p className="text-[1.3rem] leading-snug font-bold lg:text-[clamp(1rem,5.3cqi,1.6rem)] max-sm:text-[1.12rem] tracking-tight">{t("home.anyone")}<br />{t("home.use")}</p>
                 </div>
-                <div className="grid gap-2.5 pt-1 max-sm:pt-0">
+                <div className="grid gap-2 pt-1 max-sm:gap-2.5 max-sm:pt-0">
                   <WalkButton place={place.name} onClick={() => setWalk("pick")} />
                   <Action icon="M4 20V9l6-3.5V20M10 20v-9h6v9M2.5 20h15M19 3v6M16 6h6" color="bg-[#0b5cad] text-white" onClick={() => add("")}>{t("contribute")}</Action>
                   <Action icon="M8 6.5 2.5 12 8 17.5M16 6.5l5.5 5.5-5.5 5.5M13.5 4.5l-3 15" color="bg-[#1d6b4c] text-white" onClick={() => show("use")}>{t("use")}</Action>
@@ -362,10 +362,10 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
 }
 /** The three main choices. Colors come from the globe: ocean, land and city lights. */
 const Action = ({ icon, color, onClick, children }: { icon: string; color: string; onClick: () => void; children: React.ReactNode }) => (
-  <button onClick={onClick} className={`group flex min-h-18 items-center gap-4 rounded-lg px-5 text-start text-xl font-semibold tracking-tight hover:brightness-110 lg:text-[clamp(1rem,5.1cqi,1.25rem)] max-sm:min-h-14 max-sm:text-lg ${color}`}>
-    <svg className="shrink-0" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={icon} /></svg>
+  <button onClick={onClick} className={`group flex min-h-14 items-center gap-3.5 rounded-lg px-4 text-start text-lg font-semibold tracking-tight hover:brightness-110 lg:text-[clamp(1rem,4.7cqi,1.125rem)] max-sm:gap-4 max-sm:px-5 ${color}`}>
+    <svg className="size-5.5 shrink-0 max-sm:size-6.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={icon} /></svg>
     <span className="min-w-0 flex-1">{children}</span>
-    <svg className="shrink-0 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 motion-reduce:transition-none" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></svg>
+    <svg className="size-5 shrink-0 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 motion-reduce:transition-none max-sm:size-5.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></svg>
   </button>
 );
 const Ball = () => <svg className="shrink-0" width="22" height="22" viewBox="0 0 24 24" aria-hidden><g fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c3 2.8 4.2 6 4.2 9.5S15 18.700 12 21.5C9 18.700 7.800 15.500 7.800 12S9 5.300 12 2.500Z" /></g></svg>;
