@@ -18,6 +18,8 @@ Il modo più semplice è lasciare che la tua IA prepari tutto. Copia un prompt d
 - Correggi un'altezza o un tetto che sembra sbagliato.
 - Correggi una traduzione, o aggiungi una lingua, in [`site/src/i18n`](../../site/src/i18n).
 
+Non serve scrivere dati o storia. [Exa li trova sul momento](../../AGENTS.md#what-a-buildings-page-says) quando qualcuno apre un edificio, nella sua lingua.
+
 ## Seguire una città
 
 Se conosci bene una città, puoi diventarne responsabile e controllare le modifiche che la riguardano. Apri una issue per chiederlo.

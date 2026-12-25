@@ -58,11 +58,11 @@ Every stage follows these, starting with the first two cities.
 | Buildings | All 31,350, each in exactly one full tile |
 | Dragging along the same path | 25 ms a frame, the same as today's map |
 
-**What can join, in December 2026:** `npm run tiles` says it for any place. Philadelphia, Camden, Oakland, Seattle, Scottsdale, Mexico City, Singapore and Hanover have nothing the tiles can't hold. The others need one of these first:
+**What can join, in December 2026:** `npm run tiles` says it for any place. Philadelphia, Camden, Oakland, Seattle, Scottsdale, Mexico City, Singapore, Hanover, Warsaw and Astana have nothing the tiles can't hold. The others need one of these first:
 
-- **3D landmarks** (`models`): Chicago, Washington, London, Paris, Tokyo, San Francisco, Vancouver and Rio.
+- **3D landmarks** (`models`): Chicago, Washington, London, Paris, Tokyo, San Francisco, Vancouver, Rio, Mumbai and Düsseldorf.
 - **Towers and cables from a laser scan** (`tapers`, `beams`): New York, Boston, San Francisco, Tokyo, Sydney, Hong Kong, Vancouver and the Bay Bridge.
-- **Waterfalls and the mountains around a park** (`falls`, `beyond`): the parks and Rio.
+- **Waterfalls and the mountains around a park** (`falls`, `beyond`): the parks, Rio and Bariloche.
 - **Tunnels:** the Bay Bridge.
 
 **Not on the test page yet:** traffic, street lamps, weather, walking, driving, flying, tapping, search, credits, city names and music. They stay the same for visitors, and moving them over is the second half of stage 1. Positions count from where the view opens, so a trip of hundreds of kilometers also needs that point to move along (rule 2).
@@ -71,10 +71,10 @@ Every stage follows these, starting with the first two cities.
 
 The tiles will. What has to change on the way is where files are kept.
 
-| | 24 places, now | 500 places, at the same average |
+| | 29 places, now | 500 places, at the same average |
 | --- | --- | --- |
-| `places/` in the repo | 288 MB | About 6 GB, past GitHub's advice of 5 GB |
-| Files made for the site | 477 MB | About 10 GB, which needs file storage |
+| `places/` in the repo | 320 MB | About 5.5 GB, past GitHub's advice of 5 GB |
+| Files made for the site | 537 MB | About 9 GB, which needs file storage |
 | What a visitor loads | The nearby places, whole | Only the tiles around them |
 
 - **Move generated files to storage** before the first region is built, as under "Storage and hosting".
@@ -175,7 +175,7 @@ From today's places, as a guide only:
 | Philadelphia to New York band, about 2,200 square km | About 0.3 GB, less for light tiles |
 | All land on Earth, 149 million square km | About 18,000 GB |
 
-The repo's `places/` folder is 0.28 GB now. So full detail everywhere is out of reach, the light map has to be much smaller, and storage will cost money at some point. In stage 2 we measure 10 km of light tiles and work out the real cost before building more.
+The repo's `places/` folder is 0.32 GB now. So full detail everywhere is out of reach, the light map has to be much smaller, and storage will cost money at some point. In stage 2 we measure 10 km of light tiles and work out the real cost before building more.
 
 ## What each stage must pass
 

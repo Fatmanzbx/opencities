@@ -18,6 +18,8 @@ O jeito mais fácil é deixar sua IA preparar tudo. Copie um prompt de [openciti
 - Corrija uma altura ou um telhado que pareça errado.
 - Corrija uma tradução, ou adicione um idioma, em [`site/src/i18n`](../../site/src/i18n).
 
+Você não precisa escrever fatos nem história. [O Exa os encontra na hora](../../AGENTS.md#what-a-buildings-page-says) quando alguém abre um edifício, no idioma dessa pessoa.
+
 ## Cuidar de uma cidade
 
 Se você conhece bem uma cidade, pode se tornar responsável por ela e revisar as mudanças. Abra uma issue para pedir.
