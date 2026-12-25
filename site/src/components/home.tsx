@@ -141,7 +141,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
   const [tour, setTour] = useState<{ id: string; stops?: Landmark[] }>({ id }), [aim, setAim] = useState<string | null>(null), aimNow = useRef(aim), flying = useRef(false), told = useProgress();
   /** Whether a headset is there, for the VR button beside the weather and the one while roaming. */
   const headset = useHeadset(flying);
-  /** Whether the column of map buttons is folded away, and where the VR button goes in it while roaming on a phone. */
+  /** Whether the column of map buttons is folded away, and where the VR button goes in it while roaming. */
   const [folded, setFolded] = useState(false), [vrSlot, setVrSlot] = useState<HTMLElement | null>(null);
   const [burst, setBurst] = useState<Burst | null>(null), [cheer, setCheer] = useState<{ text: string; half: boolean; next?: Landmark } | null>(null), [party, setParty] = useState<{ id: string; fresh: boolean } | null>(null);
   aimNow.current = aim;
@@ -363,7 +363,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
             <TimeOfDay time={time} onChange={pass} below={walk === "walk"} />
             <Weather sky={sky} onChange={change} below={walk === "walk"} />
             {headset.ready && !walk && !world && state === "ready" && <Tool name={t("walk.vr")} d={VR} onClick={() => setWalk("pick")} />}
-            <span ref={setVrSlot} className="contents lg:hidden" />
+            <span ref={setVrSlot} className="contents" />
             </div>
           </div>
         </div>
