@@ -133,7 +133,11 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
     changed.current(to.id, { replace: true });
   }, []);
   // Between two cities there is no map to come back to, so leaving opens the last city again.
-  useEffect(() => { if (walk !== "walk" && areaNow.current?.link) { setArea(null); setAttempt((n) => n + 1); } }, [walk]);
+  useEffect(() => {
+    if (walk === "walk" || !areaNow.current) return;
+    if (areaNow.current.link) setAttempt((n) => n + 1);
+    setArea(null);
+  }, [walk]);
   // The name of the next city shows for a moment, like a new region in a game.
   const [arrived, setArrived] = useState<string | null>(null);
   useEffect(() => {

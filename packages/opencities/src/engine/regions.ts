@@ -65,6 +65,7 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
     release: (s) => { if (s === shown) left = s; else drop(s); },
     change: () => void swap(),
   });
+  const retryRide = new WeakMap<Shown, { way: Way; coat: PaintName; after: number }>();
 
   /** Shows the map the person is in now. */
   async function swap() {
@@ -75,9 +76,21 @@ export function regions({ areas, first, holder, base, folder, avatar, car, optio
     try {
       // They may have changed what they ride since the next map was loaded.
       const before = shown.view.pass(), there = next.value.view.pass();
-      if (before && there && (before.way !== there.way || before.coat !== there.coat)) await next.value.walker.use(before.way as Way, before.coat as PaintName, car);
+      if (!before || !there) return;
+      const { way, coat } = before;
+      if (way !== there.way || coat !== there.coat) {
+        const retry = retryRide.get(next.value);
+        if (retry?.way === way && retry.coat === coat && performance.now() < retry.after) return;
+        try { await next.value.walker.use(way, coat, car); }
+        catch {
+          retryRide.set(next.value, { way, coat, after: performance.now() + AGAIN });
+          return;
+        }
+      }
+      retryRide.delete(next.value);
+      if (over || window.current()?.value !== next.value) return;
       const now = shown.view.pass();
-      if (over || !now || window.current()?.value !== next.value) return;
+      if (!now || now.way !== way || now.coat !== coat) return;
       const from = shown;
       shown = next.value;
       clearTimeout(fading);

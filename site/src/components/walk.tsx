@@ -31,6 +31,37 @@ const DRAWN: Record<Way, string> = {
   cloud: "M7 18.500a4.200 4.200 0 0 1-.600-8.360 5.600 5.600 0 0 1 10.800-.940A4.700 4.700 0 0 1 17 18.500Z",
 };
 
+/** Roaming can start before the region list arrives. */
+function findRegions(signal: AbortSignal, found: (areas: Region[]) => void) {
+  const delays = [600, 1500, 3500];
+  let tries = 0, loading = false, timer: ReturnType<typeof setTimeout> | undefined;
+  const load = async () => {
+    if (loading || signal.aborted || !navigator.onLine) return;
+    clearTimeout(timer);
+    loading = true;
+    const attempt = new AbortController(), abort = () => attempt.abort();
+    signal.addEventListener("abort", abort, { once: true });
+    const deadline = setTimeout(abort, 4000);
+    const areas = await fetch("/places/regions.json", { signal: attempt.signal })
+      .then((r) => r.ok ? r.json() : null).catch(() => null);
+    clearTimeout(deadline);
+    signal.removeEventListener("abort", abort);
+    loading = false;
+    if (signal.aborted) return;
+    if (Array.isArray(areas)) { stop(); found(areas); }
+    else if (tries < delays.length) timer = setTimeout(load, delays[tries++]);
+  };
+  const online = () => { tries = 0; void load(); };
+  const stop = () => {
+    clearTimeout(timer);
+    removeEventListener("online", online);
+    signal.removeEventListener("abort", stop);
+  };
+  addEventListener("online", online);
+  signal.addEventListener("abort", stop, { once: true });
+  void load();
+}
+
 /** The way in: the largest button on the page, with the people you can be standing on it. */
 export const WalkButton = ({ place, onClick }: { place: string; onClick: () => void }) => {
   const { t } = useText();
@@ -55,6 +86,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
   bigNow.current = big; trayNow.current = tray; shopNow.current = shop;
   /** Watches for the next city, and the map to leave when the roaming ends. */
   const next = useRef<ReturnType<typeof regions> | null>(null), left = useRef<(view: CityView) => void>(() => {});
+  const listing = useRef<AbortController | null>(null);
   const [areas, setAreas] = useState<Region[]>([]);
   const me = useRef<Walker | null>(null), area = useRef<HTMLDivElement>(null), first = useRef<HTMLButtonElement>(null), done = useRef(onStep), readingNow = useRef(reading), closing = useRef(onClose);
   done.current = onStep; readingNow.current = reading; closing.current = onClose;
@@ -62,27 +94,30 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
     try { const [p, o] = (localStorage.getItem(KEY) ?? "").split("+"); if (PEOPLE.includes(p)) setPerson(p); setOutfit(OUTFITS.find((x) => x === o) ?? "hoodie"); } catch { /* storage is blocked */ }
     let held = city.current;
     left.current = (view) => { held = view; };
-    return () => { me.current = null; next.current?.dispose(); next.current = null; held?.leave(); };
+    return () => { listing.current?.abort(); me.current = null; next.current?.dispose(); next.current = null; held?.leave(); };
   }, [city]);
 
   useEffect(() => { if (ready && step === "pick") first.current?.focus({ preventScroll: true }); }, [ready, step]);
 
   const start = async () => {
-    const a = nameOf(person, outfit);
+    const a = nameOf(person, outfit), request = new AbortController();
+    listing.current?.abort();
+    listing.current = request;
     setState("loading");
     try { localStorage.setItem(KEY, a); } catch { /* storage is blocked */ }
     try {
       const walker = await city.current?.explore(FOLDER, a);
+      if (request.signal.aborted) return;
       if (!walker) return setState("failed");
       me.current = walker;
       setWay("walk"); setTray(false); setCar("idle");
       const watch = (w: NonNullable<Walker>) => w.watch((now) => { setDriving(now.driving); setHovering(now.hovering); setHigh(now.high); setDiving(now.diving); });
       watch(walker);
-      // Without the list, roaming stays in this city.
-      void fetch("/places/regions.json").then((r) => (r.ok ? r.json() : [])).catch(() => []).then((areas: Region[]) => {
+      findRegions(request.signal, (areas) => {
         const view = city.current, here = layer.current;
-        if (me.current === walker) setAreas(areas);
-        if (!view || !here || me.current !== walker || !areas.some((a) => a.id === areaId)) return;
+        if (me.current !== walker) return;
+        setAreas(areas);
+        if (!view || !here || !areas.some((a) => a.id === areaId)) return;
         next.current = regions({
           areas, first: { id: areaId, node: here.node, view, walker, remove: here.remove }, holder: box.current!, base: "/places", folder: FOLDER, avatar: a, car: CAR,
           options: (_, node) => listen(node), prepare: dress,
@@ -94,7 +129,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
         });
       });
       done.current("walk");
-    } catch { setState("failed"); }
+    } catch { if (!request.signal.aborted) setState("failed"); }
   };
 
   /** Whatever someone picks, they are on it or flying with it right away. */
