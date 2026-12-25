@@ -3,18 +3,8 @@
  "name": "Turku Castle",
  "by": "akx",
  "facts": {
-  "year": {
-   "value": "1280s",
-   "source": "https://turunlinna.fi/en/history/",
-   "checked": "2026-12-25"
-  },
   "height": {
    "value": 38,
-   "source": "https://turunlinna.fi/en/history/",
-   "checked": "2026-12-25"
-  },
-  "renovated": {
-   "value": "1961",
    "source": "https://turunlinna.fi/en/history/",
    "checked": "2026-12-25"
   }

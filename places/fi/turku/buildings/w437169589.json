@@ -2,22 +2,10 @@
  "id": "w437169589",
  "name": "Turku Cathedral",
  "by": "akx",
- "facts": {
-  "year": {
-   "value": "1300",
-   "source": "https://www.wikidata.org/wiki/Q1187606",
-   "checked": "2026-12-25"
-  },
-  "material": {
-   "value": "Brick",
-   "source": "https://www.wikidata.org/wiki/Q1187606",
-   "checked": "2026-12-25"
-  }
- },
  "shapeSources": [
   "https://avoindata.suomi.fi/data/en_GB/dataset/turun-kaupungin-kaupunkitietomalli"
  ],
- "notes": "Outlines and all heights were measured in the City of Turku's laser scan of 2021 (CC BY 4.0): the tip of the spire is 88 m above the average ground around the church, and 102.5 m above the sea. Wikidata's height of 101.9 m seems to count from the sea, so it isn't used. Roof colors come from the city's aerial photo of 2022 (CC BY 4.0). Wall colors are estimated, the tall church windows are left out, and the round shapes of the spire are simplified.",
+ "notes": "Outlines and all heights were measured in the City of Turku's laser scan of 2021 (CC BY 4.0): the tip of the spire is 88 m above the average ground around the church, and 102.5 m above the sea. The parish says about 93 m above street level, and a city report of 2017 says 86 m. Roof colors come from the city's aerial photo of 2022 (CC BY 4.0). Wall colors are estimated, the tall church windows are left out, and the round shapes of the spire are simplified.",
  "sections": [
   {
    "outline": [
