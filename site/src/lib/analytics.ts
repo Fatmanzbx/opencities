@@ -1,3 +1,5 @@
+import { beenHere, isNew } from "./explorers";
+
 /** Set only on opencities.dev. Without it, as in every fork and local copy, nothing is loaded or sent. */
 const TOKEN = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN, HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST;
 type Send = (event: string, about?: Record<string, string>) => void;
@@ -7,11 +9,11 @@ const waiting: Parameters<Send>[] = [];
 /** Counts something people do. Never pass anything a visitor typed, or where they are. */
 export const track: Send = (event, about) => { if (send) send(event, about); else if (TOKEN && HOST) waiting.push([event, about]); };
 
-async function load() {
+async function load(before: boolean) {
   const [{ posthog }, { AnalyticsExtensions }] = await Promise.all([import("posthog-js/dist/module.slim.no-external"), import("posthog-js/dist/extension-bundles")]);
   posthog.init(TOKEN!, {
     api_host: HOST, defaults: "2026-08-30", extensionClasses: AnalyticsExtensions,
-    // Nothing is kept in the browser, and nobody is recognized from one day to the next.
+    // PostHog keeps nothing in the browser, and nobody is recognized from one day to the next.
     cookieless_mode: "always", person_profiles: "never",
     // Links and buttons only, so moving the map isn't counted as clicks. `ph-no-capture` leaves out the ones that repeat what someone typed.
     autocapture: { dom_event_allowlist: ["click"], element_allowlist: ["a", "button"] }, rageclick: false,
@@ -19,11 +21,14 @@ async function load() {
   });
   send = (event, about) => { posthog.capture(event, about); };
   for (const e of waiting.splice(0)) send(...e);
+  // How many people have explored OpenCities is the number of these, plus the daily visitors from before the first one.
+  if (isNew(() => localStorage, before)) send("new explorer");
 }
 
 /** Waits until the page has loaded and has a quiet moment, so the map always comes first. */
 export function startAnalytics() {
   if (!TOKEN || !HOST) return;
-  const quiet = () => { const go = () => void load().catch(() => {}); if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1000); };
+  const before = beenHere(() => localStorage);
+  const quiet = () => { const go = () => void load(before).catch(() => {}); if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1000); };
   if (document.readyState === "complete") quiet(); else addEventListener("load", quiet, { once: true });
 }

@@ -10,7 +10,7 @@
 
 ## Sources
 
-<!-- For each height and shape: the page or photo itself, never Wikipedia. -->
+<!-- For each height and shape: the page or photo it came from. -->
 
 ## Checks
 

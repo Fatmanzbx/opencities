@@ -39,7 +39,7 @@ Copy this into your notes for each review.
 **4. Check the shapes and heights**
 
 - [ ] No facts are filled in ahead of time. Years, architects, styles and stories come from Exa, as "What a building's page says" in [AGENTS.md](../AGENTS.md) explains. Remove them from the pull request, and say why. A fact that corrects a mistake Exa made can stay
-- [ ] Search with Exa. Wikipedia and Wikidata are no source, and `npm run check` refuses them in new work. See "Sources" below
+- [ ] Search with Exa. Contributors may cite Wikipedia or Wikidata, and `npm run check` lists where they did. Look for a better page for those. See "Sources" below
 - [ ] Open each source and find the number on the page
 - [ ] A height says what it includes: the roof, the spire or the antenna
 - [ ] Recent towers are finished
@@ -76,7 +76,7 @@ Music is optional for contributors, so never ask for it or hold a merge for it. 
 
 ## Sources
 
-Use Exa to find a better page than Wikipedia or Wikidata. Both are fine for finding out what to look for, but never cite them. If nothing else has the number, leave it out. The same goes for copies of Wikipedia. `npm run languages` still reads names from Wikidata, so check a landmark's local name with Exa. Look in this order:
+Use Exa to find a better page than Wikipedia or Wikidata. Both are fine from a contributor, and for finding out what to look for. If Exa finds nothing better, keep their link and don't hold the merge for it. The same goes for copies of Wikipedia. `npm run languages` still reads names from Wikidata, so check a landmark's local name with Exa. Look in this order:
 
 1. The building's own site, its owner, developer or architect
 2. The city, or the country's heritage register, such as zabytek.pl in Poland

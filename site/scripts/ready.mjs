@@ -2,6 +2,7 @@
 //   npm run ready -- us/portland
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { nameInFacts } from "../../packages/opencities/src/builder/tour.mjs";
 import { cell, checks, contributed, must, pictures, placeAt, REPO, run, withSite } from "./pull-request.mjs";
 
 const root = resolve(import.meta.dirname, "../.."), id = process.argv[2]?.replace(/^places\/|\/$/g, "");
@@ -15,6 +16,8 @@ if (!(await run("git", ["merge-base", "--is-ancestor", main, "HEAD"], at)).ok) {
   console.error(`\nMain has changed since you started, and every pull request follows the newest rules. Save your work in a commit, then run:\n\n  git pull --no-rebase https://github.com/${REPO}.git main\n  npm install\n  npm run ready -- ${id}`);
   process.exit(1);
 }
+const named = nameInFacts(folder);
+if (named.length) console.log(`✓ added the missing name of ${named.join(", ")}`);
 const author = (await run("gh", ["api", "user", "--jq", ".login"], at)), names = await run("npm", ["run", "-s", "languages", "--", `places/${id}`], at);
 console.log(names.ok ? "✓ names in every language" : `! Names couldn't be read. Try again later: npm run languages -- places/${id}`);
 
