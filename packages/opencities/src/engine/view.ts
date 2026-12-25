@@ -1053,11 +1053,12 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       }
     },
     /** Draws a small map of the same city on a canvas while someone walks. A click on it takes them there. */
-    async map(canvas: HTMLCanvasElement, onGo?: () => void, /** Cities someone can go on to, named at the edge of the large map. */ next: { name: string; center: [number, number] }[] = []): Promise<SmallMap | null> {
+    async map(canvas: HTMLCanvasElement, onGo?: () => void, /** Cities someone can go on to, named at the edge of the large map. */ next: { id: string; name: string; center: [number, number] }[] = [], /** Goes to another map: a city, or a spot past the edge of this one. */ onLeave?: (at: [lat: number, lon: number], city?: string) => void): Promise<SmallMap | null> {
       const { smallMap } = await import("./explore/map.ts"), who = person;
       if (!who || gone()) return null;
       return smallMap(canvas, data, streaming ? walls : walls(), (b) => ({ name: edits.buildings[b]?.name ?? facts[b]?.name, known: Boolean(facts[b]?.wikidata) }), place.reach, {
         at: who.at, facing: who.facing,
+        leave(x, z, city) { if (person === who && !gone()) onLeave?.([place.center[0] - z / 111320, place.center[1] + x / (111320 * Math.cos((place.center[0] * Math.PI) / 180))], city); },
         go(x, z) {
           const go = () => {
             if (person !== who || gone()) return;
@@ -1072,7 +1073,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
           };
           go();
         },
-      }, next.map(({ name, center }) => { const [x, y] = flat(center); return { name, x: x / 2, y: -y / 2 }; }));
+      }, next.map(({ id, name, center }) => { const [x, y] = flat(center); return { id, name, x: x / 2, y: -y / 2 }; }));
     },
     /** Stops drawing while another map is shown on top, and starts again. The last picture stays. */
     rest(on: boolean) {
@@ -1085,6 +1086,12 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (!person || gone()) return null;
       const { x, z, ...rest } = person.pass(), low = data.hills?.low ?? 0;
       return { ...rest, y: rest.y + low, from: rest.from + low, at: [place.center[0] - z / 111320, place.center[1] + x / (111320 * Math.cos((place.center[0] * Math.PI) / 180))] };
+    },
+    /** Puts the person on the street nearest to a spot. */
+    async visit(at: [lat: number, lon: number]) {
+      const [x, y] = flat(at), done = await person?.go(x / 2, -y / 2);
+      wake();
+      return Boolean(done);
     },
     /** Puts the person already waiting in this map exactly where they were in another one. */
     take({ at, ...rest }: Omit<Passing, "x" | "z"> & { at: [lat: number, lon: number] }) {

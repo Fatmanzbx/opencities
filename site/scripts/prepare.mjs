@@ -94,7 +94,7 @@ for (const [id, folder] of source) {
   if (preview) { areas.push({ id, center: place.center, reach: place.reach, name: place.name, spots: spots.length }); continue; }
   // A border is sent only where another map is close enough to matter.
   const border = join(folder, "border.json"), met = shaped.some((s) => s.id !== id && !isLink(s.id) && touch(s, place));
-  areas.push({ id, ...(met && existsSync(border) && { border: json(border).rings }), name: place.name, names: place.names, center: place.center, reach: place.reach, ...(isLink(id) && { link: true }) });
+  areas.push({ id, ...(met && existsSync(border) && { border: json(border).rings }), name: place.name, names: place.names, center: place.center, reach: place.reach, ...(place.walk && { start: place.walk.at }), ...(isLink(id) && { link: true }) });
   if (isLink(id)) continue;
   for (const who of place.maintainers ?? []) credit(who, place.id, "added");
   for (const kind of ["buildings", "bridges", "businesses"]) for (const x of read(kind)) {
