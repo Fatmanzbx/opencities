@@ -1,0 +1,48 @@
+{
+  "id": "w1095452896",
+  "name": "Torre Latinoamericana",
+  "by": "CoyStan",
+  "facts": {
+    "height": {
+      "value": 181.33,
+      "source": "https://torrelatinoamericana.com.mx/historia/",
+      "checked": "2026-12-25"
+    },
+    "floors": {
+      "value": 44,
+      "source": "https://torrelatinoamericana.com.mx/historia/",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "1956",
+      "source": "https://torrelatinoamericana.com.mx/historia/",
+      "checked": "2026-12-25"
+    },
+    "architect": {
+      "value": "Augusto H. Álvarez",
+      "source": "https://torrelatinoamericana.com.mx/historia/",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://api.openstreetmap.org/api/0.6/way/1095452896/full.json",
+    "https://torrelatinoamericana.com.mx/historia/",
+    "https://commons.wikimedia.org/wiki/File:Torre_Latinoamericana_desde_el_norte_-_panoramio.jpg",
+    "https://commons.wikimedia.org/wiki/File:Torre_Latinoamericana.jpg",
+    "https://commons.wikimedia.org/wiki/File:2015-07_k2_CDMX_008.jpg"
+  ],
+  "notes": "The operator gives 139 m for the building and 181.33 m including the antenna. The upper floors follow that roofline instead of the taller mapped sections. Setbacks, intermediate heights, mast widths and daylight colors are estimates.",
+  "sections": [
+    {"outline": [[19.4340152, -99.1404274], [19.4340577, -99.1407435], [19.4337164, -99.1407951], [19.433674, -99.1404789]], "top": 33, "wall": "#8499aa", "windows": "bands", "roofColor": "#989fa1"},
+    {"outline": [[19.4337622, -99.1407575], [19.4337282, -99.1405009], [19.4339684, -99.1404651], [19.4340024, -99.1407217]], "base": 33, "top": 54, "wall": "#8499aa", "windows": "bands", "roofColor": "#a5abae"},
+    {"outline": [[19.4337783, -99.1407416], [19.4337478, -99.1405115], [19.4339515, -99.1404811], [19.433982, -99.1407113]], "base": 54, "top": 126, "wall": "#8499aa", "windows": "bands", "roofColor": "#536370"},
+    {"outline": [[19.4337744, -99.140747], [19.4337427, -99.1405074], [19.4339553, -99.1404757], [19.433987, -99.1407153]], "base": 126, "top": 127.4, "wall": "#536370", "windows": "none", "roofColor": "#c7c9c4"},
+    {"outline": [[19.4337943, -99.140719], [19.4337691, -99.1405285], [19.4339354, -99.1405037], [19.4339607, -99.1406942]], "base": 127.4, "top": 133.7, "wall": "#96a5ac", "windows": "glass", "roofColor": "#c7c9c4"},
+    {"outline": [[19.4337905, -99.1407244], [19.433764, -99.1405244], [19.4339392, -99.1404983], [19.4339657, -99.1406983]], "base": 133.7, "top": 134.5, "wall": "#c7c9c4", "windows": "none"},
+    {"outline": [[19.433828, -99.1406717], [19.4338137, -99.1405642], [19.4339009, -99.1405512], [19.4339151, -99.1406587]], "base": 134.5, "top": 139, "wall": "#8499aa", "windows": "bands", "roofColor": "#c7c9c4"},
+    {"outline": [[19.4338484, -99.140634], [19.4338431, -99.1405944], [19.4338805, -99.1405888], [19.4338857, -99.1406285]], "base": 139, "top": 153, "wall": "#78838a", "windows": "none"},
+    {"outline": [[19.4338541, -99.140626], [19.4338507, -99.1406005], [19.4338747, -99.1405969], [19.4338781, -99.1406224]], "base": 153, "top": 168, "wall": "#78838a", "windows": "none"},
+    {"outline": [[19.4338583, -99.14062], [19.4338563, -99.1406049], [19.4338705, -99.1406028], [19.4338725, -99.1406179]], "base": 168, "top": 178, "wall": "#78838a", "windows": "none"},
+    {"outline": [[19.4338615, -99.1406155], [19.4338606, -99.1406084], [19.4338673, -99.1406073], [19.4338683, -99.1406145]], "base": 178, "top": 181.33, "wall": "#78838a", "windows": "none"}
+  ]
+}
