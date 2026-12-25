@@ -60,7 +60,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 ## Rules on sources
 
 1. **Never copy or trace anything** from Google Maps, Google Earth, Street View, Apple Maps, Bing Maps, Yelp or Tripadvisor. This includes looking at them to draw a shape.
-2. Good sources are the building's or business's own website, city open data, planning and landmark records, Wikidata, and openly licensed photos such as Wikimedia Commons.
+2. Good sources are the building's or business's own website, city open data, planning and landmark records, Wikidata, and openly licensed photos such as Wikimedia Commons. Search with Exa if you have it, and use Wikipedia only when nothing better has the fact.
 3. Every fact needs the exact page you found it on and the date you looked.
 4. If two good sources disagree, use the more official one and mention it in the pull request.
 5. Never add private phone numbers, home addresses, reviews, ads or anything about private people.
@@ -312,6 +312,8 @@ Clean up as soon as your work is in `main` and its check on GitHub has passed. D
 3. **Delete scratch files:** test scripts, pictures and logs that aren't part of the project. Look at the ignored files too, with `git status --ignored`. If you worked in a separate worktree, move a large map file you may need again, such as `.cache/Sydney.osm.pbf`, to `.cache/` in the main folder.
 4. **Remove the worktree,** if you made one, from another folder: `git worktree remove ../opencities-sydney`. If it refuses, find out why instead of forcing it.
 5. **Delete the branch** on your computer with `git branch -d your-branch`, and on GitHub with `git push origin --delete your-branch`. Use `-D` only after a squashed pull request that you checked in step 1.
+
+**Reviewing someone else's pull request?** Follow the checklist in [docs/reviewing.md](docs/reviewing.md).
 
 **If you merged someone else's pull request for a maintainer,** finish these too, without waiting to be asked:
 
