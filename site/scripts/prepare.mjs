@@ -36,6 +36,12 @@ const integrity = (data) => `sha256-${createHash("sha256").update(data).digest("
 const list = [], credits = {}, works = {};
 // GitHub usernames ignore capitals, so the same person always lands on one line.
 const credit = (user, place, kind) => { const u = (credits[user.toLowerCase()] ??= { user, places: {} }), p = (u.places[place] ??= {}); p[kind] = (p[kind] ?? 0) + 1; return p; };
+/** Every contributed building and where its map is. A building on two maps, such as a bridge tower, looks the same on both. */
+const shaped = source.filter(([, folder]) => existsSync(join(folder, "place.json"))).map(([id, folder]) => {
+  const { center, reach } = json(join(folder, "place.json")), dir = join(folder, "buildings");
+  return { id, center, reach, buildings: existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => json(join(dir, f))) : [] };
+});
+const touch = (a, b) => { const both = (a.reach + b.reach) / 111320; return Math.abs(a.center[0] - b.center[0]) < both && Math.abs(a.center[1] - b.center[1]) * Math.cos(a.center[0] * Math.PI / 180) < both; };
 for (const [id, folder] of source) {
   // A place that is still being built has no place.json yet.
   if (!existsSync(join(folder, "place.json"))) continue;
@@ -46,11 +52,22 @@ for (const [id, folder] of source) {
   // What each contributed file is called, so a pull request's certificate can name what it changed.
   for (const kind of ["buildings", "bridges", "businesses", "models"]) if (existsSync(join(folder, kind))) for (const f of readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json"))) { const x = json(join(folder, kind, f)); works[`${place.id}/${kind}/${f.slice(0, -5)}`] = { name: x.name, id: kind === "models" ? x.building : x.id ?? f, size: x.faces?.reduce((n, q) => n + q.length, 0) ?? x.sections?.length ?? 0 }; }
   const edits = { buildings: Object.fromEntries(read("buildings").map((b) => [b.id, b])), businesses: read("businesses") };
+  const own = Object.keys(edits.buildings).length, scene = readFileSync(join(folder, "scene.json")), data = JSON.parse(scene.toString("utf8"));
+  const near = shaped.filter((s) => s.id !== id && s.buildings.length && touch(s, place)).flatMap((s) => s.buildings);
+  if (near.length) {
+    const here = new Set([...data.buildings.map((b) => b[0]), ...(data.parts ?? []).map((p) => p[9])]);
+    for (const b of near) if (here.has(b.id)) edits.buildings[b.id] ??= b;
+  }
   writeFileSync(join(target, "edits.json"), JSON.stringify(edits));
+  // A road through a hill: latitude, longitude and meters above the sea at each end.
+  if (place.tunnels && !preview) {
+    const [lat, lon] = place.center, low = data.hills.low ?? 0, spot = ([a, b, up]) => [(b - lon) * 111320 * Math.cos(lat * Math.PI / 180), (lat - a) * 111320, up - low];
+    data.hills.tunnels = place.tunnels.map(({ from, to, ...rest }) => ({ from: spot(from), to: spot(to), ...rest }));
+  }
   // The map in squares, so the first view opens before the rest arrives.
   const facts = existsSync(join(folder, "facts.json")) ? json(join(folder, "facts.json")) : {};
-  const stream = preview || STREAMED.has(place.id), scene = readFileSync(join(folder, "scene.json"));
-  const { base, spots, rows } = cut(applyEdits(JSON.parse(scene.toString("utf8")), edits, place.center), STYLES[place.style]?.tiles, (id) => howKnown(id, facts, edits), stream);
+  const stream = preview || STREAMED.has(place.id);
+  const { base, spots, rows } = cut(applyEdits(data, edits, place.center), STYLES[place.style]?.tiles, (id) => howKnown(id, facts, edits), stream);
   const baseText = JSON.stringify(base), hash = createHash("sha256");
   const files = [["base", baseText], ...spots.map((spot) => {
     const text = JSON.stringify(rows.get(spot.key));
@@ -85,7 +102,7 @@ for (const [id, folder] of source) {
   }
   // A landmark's 3D model counts as a building someone shaped. The most detailed one is named on their certificate.
   for (const m of read("models")) { const p = credit(m.by, place.id, "buildings"), sections = m.faces.reduce((n, f) => n + f.length, 0); if (sections > (p.best?.sections ?? 0)) p.best = { id: m.building, name: m.name, sections }; }
-  list.push({ id: place.id, name: place.name, region: place.region, country: place.country, names: place.names, kind: place.kind, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, added: place.added, buildings: place.counts?.drawn ?? null, edits: Object.keys(edits.buildings).length + edits.businesses.length });
+  list.push({ id: place.id, name: place.name, region: place.region, country: place.country, names: place.names, kind: place.kind, picture: existsSync(join(folder, "preview-small.webp")), center: place.center, added: place.added, buildings: place.counts?.drawn ?? null, edits: own + edits.businesses.length });
 }
 const first = ["us/new-york", "us/chicago", "us/san-francisco", "us/washington", "us/scottsdale"], rank = (p) => { const i = first.indexOf(p.id); return i < 0 ? 99 : i; };
 if (!preview) {

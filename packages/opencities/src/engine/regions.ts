@@ -136,3 +136,15 @@ function within({ center: [lat, lon], reach }: Region, [a, b]: [number, number])
   const up = (reach - 50) / 111320, side = up / Math.cos((lat * Math.PI) / 180);
   return [Math.max(lat - up, Math.min(lat + up, a)), Math.max(lon - side, Math.min(lon + side, b))];
 }
+
+const touch = (a: Region, b: Region) => {
+  const wide = 111320 * Math.cos((a.center[0] * Math.PI) / 180), both = a.reach + b.reach;
+  return Math.abs(a.center[0] - b.center[0]) * 111320 < both && Math.abs(a.center[1] - b.center[1]) * wide < both;
+};
+/** The places someone can roam to from here, right next to it or across an area that joins them. */
+export function neighborsOf(areas: Region[], id: string) {
+  const here = areas.find((a) => a.id === id);
+  if (!here) return [];
+  const near = areas.filter((a) => a !== here && touch(here, a)), joined = near.filter((a) => a.link).flatMap((l) => areas.filter((a) => a !== here && touch(l, a)));
+  return [...new Set([...near, ...joined])].filter((a) => !a.link);
+}

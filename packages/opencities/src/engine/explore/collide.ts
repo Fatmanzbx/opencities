@@ -1,3 +1,4 @@
+import { tunnelLevel, type Tunnel } from "../tunnel.ts";
 import type { Deck, Ground } from "../hills.ts";
 import type { Solid } from "../pick.ts";
 
@@ -17,7 +18,7 @@ const inside = (s: Solid, x: number, z: number) => {
 };
 
 /** What a person can stand on and bump into: the ground, buildings and raised roads. Sorted into squares, so only the nearest are ever looked at. */
-export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s: Solid, x: number, z: number) => number = (s) => s.high) {
+export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s: Solid, x: number, z: number) => number = (s) => s.high, tunnels: Tunnel[] = []) {
   const walls = new Map<string, Solid[]>(), roads = new Map<string, Piece[]>();
   const put = <T>(into: Map<string, T[]>, thing: T, x0: number, z0: number, x1: number, z1: number) => {
     for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) { const k = `${i},${j}`, l = into.get(k); if (l) l.push(thing); else into.set(k, [thing]); }
@@ -50,6 +51,11 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
     ground, setSolids,
     /** The highest thing under someone's feet: the ground, a roof or a bridge. */
     floor(x: number, y: number, z: number) {
+      const bore = tunnels.length ? tunnelLevel(tunnels, x, y, z) : null;
+      if (bore !== null) {
+        const deck = bridge(x, y, z);
+        if (Math.abs(deck - bore) <= 2) return deck;
+      }
       let up = ground(x, z);
       for (const s of at(walls, x, z)) {
         // Far below or above this roof.
@@ -60,6 +66,11 @@ export function worldOf(solids: Solid[], ground: Ground, decks: Deck[], roof: (s
       return Math.max(up, bridge(x, y, z));
     },
     bridge,
+    /** The height of each raised road over a spot, from the lowest up. */
+    levels(x: number, z: number) {
+      const all: number[] = [];
+      for (let y = Infinity; ;) { const h = bridge(x, y, z); if (h === -Infinity) return all.reverse(); all.push(h); y = h - 3; }
+    },
     /** Moves a round body out of any wall it is in, so it slides along instead of stopping. */
     push(p: { x: number; y: number; z: number }, radius: number, tall: number) {
       let touched = false;

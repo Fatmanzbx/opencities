@@ -16,7 +16,7 @@ const shape = (flat: number[], width = 0, step = 2): Shape => {
 };
 
 /** A flat map of the same city that follows someone around. A click on it takes them there. */
-export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Solid[] | (() => Solid[]), nameOf: (id: string) => { name?: string; known: boolean }, reach: number, person: Person) {
+export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Solid[] | (() => Solid[]), nameOf: (id: string) => { name?: string; known: boolean }, reach: number, person: Person, /** Cities someone can go on to. */ next: { name: string; x: number; y: number }[] = []) {
   const all = (list?: number[][]) => (list ?? []).map((l) => shape(l));
   const land = data.land.length && !data.inland ? all(data.land) : null, areas: [Shape[], string][] = [[all(data.green), INK.green], [all(data.water), INK.sea], [all(data.islands), INK.green], [all(data.piers), INK.land]];
   const roads = [...data.roads.map(([w, ...l]) => shape(l, w)), ...(data.decks ?? []).filter(([w]) => w >= 4).map(([w, ...l]) => shape(l, w, 3))].sort((a, b) => a.width - b.width);
@@ -95,6 +95,17 @@ export function smallMap(canvas: HTMLCanvasElement, data: SceneData, solids: Sol
     // Nothing is written over the arrow.
     const used: [number, number, number][] = [[w / 2 + (person.at.x - cx) / per, h / 2 + (person.at.z - cy) / per, 12]];
     out.font = "600 13px system-ui, sans-serif"; out.textAlign = "center"; out.lineWidth = 3.5; out.lineJoin = "round"; out.strokeStyle = "rgba(255,255,255,.92)"; out.fillStyle = INK.text;
+    // The way to the next city, at the edge of the map until its middle is in view.
+    for (const n of next) {
+      const dx = (n.x - cx) / per, dy = (n.y - cy) / per, half = out.measureText(n.name).width / 2 + 14;
+      const k = Math.min(1, (w / 2 - half - 24) / Math.abs(dx), (h / 2 - 60) / Math.abs(dy)), x = w / 2 + dx * k, y = h / 2 + dy * k;
+      used.push([x, y, half]);
+      out.save();
+      out.fillStyle = INK.you; out.beginPath(); out.roundRect(x - half, y - 13, half * 2, 26, 13); out.fill();
+      out.fillStyle = "#fff"; out.fillText(n.name, x, y + 4.5);
+      if (k < 1) { out.translate(x, y); const way = Math.atan2(dy, dx), far = Math.min(half / Math.max(0.01, Math.abs(Math.cos(way))), 13 / Math.max(0.01, Math.abs(Math.sin(way)))) + 5; out.rotate(way); out.fillStyle = INK.you; out.beginPath(); out.moveTo(far + 9, 0); out.lineTo(far, -7); out.lineTo(far, 7); out.fill(); }
+      out.restore();
+    }
     for (const n of names) {
       if (used.length >= Math.min(26, (w * h) / 16000)) break;
       const x = w / 2 + (n.x - cx) / per, y = h / 2 + (n.y - cy) / per;

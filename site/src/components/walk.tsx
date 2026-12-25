@@ -1,7 +1,8 @@
 "use client";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { isGear, isRide, type PaintName, PAINTS, type Way, WAYS } from "opencities/engine";
-import { type CityView, type Options, type Region, regions, type ShopCard, type Shown } from "opencities/engine";
+import { type CityView, type Options, neighborsOf, type Region, regions, type ShopCard, type Shown } from "opencities/engine";
+import type { Listed } from "@/lib/brand";
 import type { Key } from "@/lib/language";
 import { Hours, useOpen } from "./hours";
 import { useText } from "./text";
@@ -42,7 +43,7 @@ export const WalkButton = ({ place, onClick }: { place: string; onClick: () => v
 };
 
 /** Choosing a person and an outfit, then walking around the city as them. */
-export function Walk({ area: areaId, box, layer, listen, dress, onCross, city, ready, step, reading, onClose, onStep }: { /** The map someone is in now. */ area: string; /** What the maps are stacked in, and the one on the screen. */ box: RefObject<HTMLDivElement | null>; layer: RefObject<{ node: HTMLElement; remove: () => void } | null>; listen: (node: HTMLElement) => Partial<Options>; dress: (view: CityView) => void; onCross: (to: Region, shown: Shown) => void; city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; /** A building's details are open beside the city. */ reading: boolean; onClose: () => void; onStep: (to: "walk" | null) => void }) {
+export function Walk({ places, area: areaId, box, layer, listen, dress, onCross, city, ready, step, reading, onClose, onStep }: { places: Listed[]; /** The map someone is in now. */ area: string; /** What the maps are stacked in, and the one on the screen. */ box: RefObject<HTMLDivElement | null>; layer: RefObject<{ node: HTMLElement; remove: () => void } | null>; listen: (node: HTMLElement) => Partial<Options>; dress: (view: CityView) => void; onCross: (to: Region, shown: Shown) => void; city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; /** A building's details are open beside the city. */ reading: boolean; onClose: () => void; onStep: (to: "walk" | null) => void }) {
   const { t } = useText(), [person, setPerson] = useState("a"), [outfit, setOutfit] = useState<Outfit>("hoodie"), [state, setState] = useState<"idle" | "loading" | "failed">("idle"), [help, setHelp] = useState(true);
   const [way, setWay] = useState<Way>("walk"), [coat, setCoat] = useState<PaintName>("red"), latest = useRef(0), wish = useRef({ way, coat });
   wish.current = { way, coat };
@@ -54,6 +55,7 @@ export function Walk({ area: areaId, box, layer, listen, dress, onCross, city, r
   bigNow.current = big; trayNow.current = tray; shopNow.current = shop;
   /** Watches for the next city, and the map to leave when the roaming ends. */
   const next = useRef<ReturnType<typeof regions> | null>(null), left = useRef<(view: CityView) => void>(() => {});
+  const [areas, setAreas] = useState<Region[]>([]);
   const me = useRef<Walker | null>(null), area = useRef<HTMLDivElement>(null), first = useRef<HTMLButtonElement>(null), done = useRef(onStep), readingNow = useRef(reading), closing = useRef(onClose);
   done.current = onStep; readingNow.current = reading; closing.current = onClose;
   useEffect(() => {
@@ -79,6 +81,7 @@ export function Walk({ area: areaId, box, layer, listen, dress, onCross, city, r
       // Without the list, roaming stays in this city.
       void fetch("/places/regions.json").then((r) => (r.ok ? r.json() : [])).catch(() => []).then((areas: Region[]) => {
         const view = city.current, here = layer.current;
+        if (me.current === walker) setAreas(areas);
         if (!view || !here || me.current !== walker || !areas.some((a) => a.id === areaId)) return;
         next.current = regions({
           areas, first: { id: areaId, node: here.node, view, walker, remove: here.remove }, holder: box.current!, base: "/places", folder: FOLDER, avatar: a, car: CAR,
@@ -168,7 +171,7 @@ export function Walk({ area: areaId, box, layer, listen, dress, onCross, city, r
       <button onClick={() => onStep(null)} className="absolute top-3 left-3 min-h-11 glass rounded-lg px-4 text-[15px] font-medium">← {t("walk.leave")}</button>
       {help && !shop && <p role="note" className="pointer-events-none absolute inset-x-3 top-3 mx-auto w-fit max-w-[calc(100%-30rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden">{t(driving ? (way === "coupe" ? "walk.keys.drive" : "walk.keys.ride") : "walk.keys")}</p>}
       {help && !big && !shop && <p role="note" className="pointer-events-none absolute inset-x-6 top-52 mx-auto hidden w-fit landscape:top-3 landscape:max-w-[calc(100%-25rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t(driving ? (way === "coupe" ? "walk.touch.drive" : "walk.touch.ride") : "walk.touch")}</p>}
-      <SmallMap key={areaId} city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
+      <SmallMap key={`${areaId} ${areas.length}`} next={neighborsOf(areas, areaId).map((a) => ({ name: places.find((p) => p.id === a.id)?.name ?? a.name, center: a.center }))} city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
       {shop && !big && <Shop key={shop.id} shop={shop} onClose={() => { setShop(null); area.current?.focus({ preventScroll: true }); }} />}
       {!big && <Stick onMove={(x, y) => me.current?.push(x, y)} />}
       {!big && <div role="group" aria-label={t("walk.moves")} className="absolute right-3 bottom-12 flex gap-2 pointer-coarse:right-4 pointer-coarse:bottom-14 pointer-coarse:grid pointer-coarse:grid-cols-2">
@@ -241,12 +244,12 @@ function Shop({ shop, onClose }: { shop: ShopCard; onClose: () => void }) {
 }
 
 /** Where you are, in the corner. Choosing a street goes there, and a larger map reaches the whole city. */
-function SmallMap({ city, big, onBig }: { city: RefObject<CityView | null>; big: boolean; onBig: (to: boolean) => void }) {
-  const { t } = useText(), canvas = useRef<HTMLCanvasElement>(null), map = useRef<Awaited<ReturnType<CityView["map"]>>>(null), change = useRef(onBig), size = useRef(big);
+function SmallMap({ next, city, big, onBig }: { /** Cities someone can go on to. */ next: { name: string; center: [number, number] }[]; city: RefObject<CityView | null>; big: boolean; onBig: (to: boolean) => void }) {
+  const { t } = useText(), canvas = useRef<HTMLCanvasElement>(null), map = useRef<Awaited<ReturnType<CityView["map"]>>>(null), change = useRef(onBig), cities = useRef(next), size = useRef(big);
   change.current = onBig;
   useEffect(() => {
     let gone = false;
-    city.current?.map(canvas.current!, () => { if (size.current) change.current(false); }).then((m) => { if (gone) m?.remove(); else map.current = m; });
+    city.current?.map(canvas.current!, () => { if (size.current) change.current(false); }, cities.current).then((m) => { if (gone) return m?.remove(); map.current = m; if (size.current) m?.big(true); });
     return () => { gone = true; map.current?.remove(); map.current = null; };
   }, [city]);
   useEffect(() => { if (size.current === big) return; size.current = big; map.current?.big(big); }, [big]);

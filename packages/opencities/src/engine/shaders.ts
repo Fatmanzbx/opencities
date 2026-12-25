@@ -333,6 +333,9 @@ export const terrainFragment = /* glsl */ `
   ${water}
   ${photo}
   ${sunlight}
+  #ifdef TUNNELS
+  uniform vec4 uEntry[TUNNELS], uExit[TUNNELS];
+  #endif
   uniform sampler2D uPaint; uniform vec3 uWaterColor; uniform vec3 uRoadColor; uniform float uHalf; uniform float uStorm;
   varying vec3 vPos; varying vec3 vNormal2; varying float vDist;
   #ifdef ROCK
@@ -352,6 +355,16 @@ export const terrainFragment = /* glsl */ `
   }
   #endif
   void main() {
+    #ifdef TUNNELS
+    for (int i = 0; i < TUNNELS; i++) {
+      vec4 a = uEntry[i], b = uExit[i];
+      vec2 axis = b.xy - a.xy, p = vPos.xz - a.xy;
+      float len = length(axis), t = dot(p, axis) / (len * len);
+      float height = vPos.y - mix(a.z, b.z, t);
+      if (t * len > -APPROACH && (t - 1.0) * len < APPROACH &&
+          abs(dot(p, vec2(axis.y, -axis.x))) < a.w * len && height > -1.0 && height < b.w) discard;
+    }
+    #endif
     vec4 plain = texture2D(uPaint, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5);
     if (plain.a < 0.5) discard;
     vec3 n = normalize(vNormal2), c = plain.rgb;

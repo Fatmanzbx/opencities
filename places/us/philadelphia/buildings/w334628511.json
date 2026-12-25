@@ -1,0 +1,59 @@
+{
+  "id": "w334628511",
+  "name": "Benjamin Franklin Bridge west anchorage",
+  "by": "Grimnoth",
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/334628511",
+    "https://www.fisheries.noaa.gov/inport/item/60138"
+  ],
+  "notes": "The outline follows the map. The roof height is estimated below the surveyed bridge deck because the scan includes the roadway above it.",
+  "sections": [
+    {
+      "outline": [
+        [
+          39.953774,
+          -75.1406526
+        ],
+        [
+          39.9538458,
+          -75.1406292
+        ],
+        [
+          39.953783,
+          -75.1402659
+        ],
+        [
+          39.953765,
+          -75.1402718
+        ],
+        [
+          39.9537515,
+          -75.1402132
+        ],
+        [
+          39.9541243,
+          -75.1401077
+        ],
+        [
+          39.9541872,
+          -75.1404944
+        ],
+        [
+          39.9542501,
+          -75.1404768
+        ],
+        [
+          39.954277,
+          -75.1406233
+        ],
+        [
+          39.9537919,
+          -75.1407639
+        ]
+      ],
+      "top": 15,
+      "wall": "#978877",
+      "windows": "none"
+    }
+  ]
+}
