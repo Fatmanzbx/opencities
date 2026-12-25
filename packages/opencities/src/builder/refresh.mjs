@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { groundFrom, knownBridges } from "./bridges.mjs";
 import { readExtract } from "./extract.mjs";
 import { boxOf, inside, project, simplify } from "./geo.mjs";
-import { isOpen, roadsOver } from "./models.mjs";
+import { heightsAlong, heldBy, isOpen, roadsOver } from "./models.mjs";
 import { overpass, RECENT } from "./net.mjs";
 import { layOut, levels, ROADS } from "./roads.mjs";
 import { clipLine } from "./shapes.mjs";
@@ -25,7 +25,7 @@ export async function refreshRoads(folder, say = () => {}, read = (q) => overpas
   const ways = (await read(`[out:json][timeout:180][maxsize:1000000000];${filter}(${box.map((n) => n.toFixed(5)).join(",")});out body geom;`, filter, box)).filter((w) => isOpen(w, known, p) && w.tags.area !== "yes");
   // Heights from a scan are better than worked out ones.
   const old = scene.decks ?? [], seen = /scan|lidar/i.test(place.heights ?? "") && old.length ? heightsOf(old) : undefined;
-  const { roads, decks, banks, posts, counts } = roadsOf(ways, scene, p, { known, seen }), thin = old.map((d, i) => [d, scene.deckColors?.[i] ?? ""]).filter(([d]) => d[0] < 2);
+  const { roads, decks, banks, posts, counts } = roadsOf(ways, scene, p, { known, seen, along: heightsAlong(kept("models"), p), held: heldBy(kept("models"), p) }), thin = old.map((d, i) => [d, scene.deckColors?.[i] ?? ""]).filter(([d]) => d[0] < 2);
   // Some places leave the color of a bridge with cables to the viewer, which knows it. An empty color here would paint over that.
   const plain = !scene.deckColors && thin.length > 0;
   Object.assign(scene, { roads, decks: [...decks, ...thin.map(([d]) => d)], deckColors: plain ? undefined : [...decks.map(() => ""), ...thin.map(([, c]) => c)], banks, posts });
@@ -34,12 +34,12 @@ export async function refreshRoads(folder, say = () => {}, read = (q) => overpas
 }
 
 /** A scene's roads from the map's ways. */
-export function roadsOf(ways, scene, p, { known = [], seen } = {}) {
+export function roadsOf(ways, scene, p, { known = [], seen, along, held } = {}) {
   const h = Math.round(scene.reach * 1.05) * 2, areas = (list) => (list ?? []).map((f) => { const r = pairs(f); return [boxOf(r), r]; }), within = (list, q) => list.some(([b, r]) => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && inside(q, r));
   const water = areas(scene.water), land = scene.inland ? [] : areas(scene.land), islands = areas(scene.islands), ground = groundFrom(scene.hills);
   const wet = ([x, y]) => { const q = [x * 2, y * 2]; return !within(islands, q) && (within(water, q) || (land.length > 0 && !within(land, q))); };
-  const solved = levels(ways, { to: (q) => p.to(q).map((v) => v / 2), ground: ([x, y]) => ground([x * 2, y * 2]), wet, known, seen: seen && ((x, y, expected) => (Math.max(Math.abs(x), Math.abs(y)) * 2 > h ? undefined : seen(x, y, expected))) });
-  return { ...layOut(solved, { wet, h, clip: clipLine, simplify }), counts: solved.counts };
+  const solved = levels(ways, { to: (q) => p.to(q).map((v) => v / 2), ground: ([x, y]) => ground([x * 2, y * 2]), wet, known, seen: (seen || along) && ((x, y, expected) => along?.(x, y) ?? (!seen || Math.max(Math.abs(x), Math.abs(y)) * 2 > h ? undefined : seen(x, y, expected))) });
+  return { ...layOut(solved, { wet, h, clip: clipLine, simplify, held }), counts: solved.counts };
 }
 /** Looks up the height of some raised roads at a point, picking the closest to what was expected where there are several. */
 export function heightsOf(decks) {
