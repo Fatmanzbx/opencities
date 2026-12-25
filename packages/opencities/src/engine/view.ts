@@ -6,6 +6,7 @@ import { buildCity, type SceneData } from "./build.ts";
 import { sceneryPlan } from "./scenery-plan.ts";
 import { demandFor, prepareDemand } from "./demand.ts";
 import { stream, type Mounted } from "./tiles.ts";
+import { zeroOf } from "./sea.mjs";
 import { bringIn, cut, listed, turnOf, type Rows, type Spot, type Squares } from "./squares.ts";
 import { applyEdits, type Business, type Edits, type Facts, flatten, howKnown, type Place, type Sight } from "./data.ts";
 import type { Time } from "./light.ts";
@@ -168,7 +169,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const fromWhole = async (streaming = false) => {
     const [scene, edits] = await Promise.all([prefetched ?? canonical(streaming ? plan?.sceneIntegrity : undefined), editsHere, factsLoaded()]);
     life.signal.throwIfAborted();
-    return cut(applyEdits(scene, edits, place.center), tiles, (b) => howKnown(b, facts, edits), streaming);
+    return cut(applyEdits(scene, edits, place.center), place.center, tiles, (b) => howKnown(b, facts, edits), streaming);
   };
   const localSquares = () => (local ??= fromWhole());
   let spare: ReturnType<typeof fromWhole> | null = null;
@@ -275,7 +276,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const up = place.view?.lookUp ?? 40, park = place.kind === "park", clear = city.clear ?? CLEAR;
   const home = homeOf(place);
   const next = place.beside?.length ? besides({
-    place: { ...place, beside: place.beside }, low: data.hills?.low ?? 0, renderer, base, rest: breath, gone, wake: () => wake(), eye: () => eyeOf(goal, width, height),
+    place: { ...place, beside: place.beside }, low: zeroOf(data.hills, place), renderer, base, rest: breath, gone, wake: () => wake(), eye: () => eyeOf(goal, width, height),
     get: async <T>(url: string) => { const r = await fetch(url, { signal: life.signal, ...(url.endsWith("place.json") && { cache: "no-cache" }) }); if (!r.ok) throw new Error(`${url} could not be loaded (${r.status}).`); return r.json() as Promise<T>; },
     credit: (sources) => credits(sources),
   }) : null;
@@ -1160,7 +1161,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
     /** The person as another map needs them: where they are on Earth, and everything they are doing. */
     pass(): (Omit<Passing, "x" | "z"> & { at: [lat: number, lon: number] }) | null {
       if (!person || gone()) return null;
-      const { x, z, ...rest } = person.pass(), low = data.hills?.low ?? 0;
+      const { x, z, ...rest } = person.pass(), low = zeroOf(data.hills, place);
       return { ...rest, y: rest.y + low, from: rest.from + low, at: [place.center[0] - z / 111320, place.center[1] + x / (111320 * Math.cos((place.center[0] * Math.PI) / 180))] };
     },
     /** Puts the person on the street nearest to a spot. */
@@ -1178,7 +1179,7 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
         if (ahead) city.resumeTraffic(ahead);
         if (behind) next?.resumeTraffic(from.place.id, behind);
       }
-      const [x, y] = flat(at), low = data.hills?.low ?? 0;
+      const [x, y] = flat(at), low = zeroOf(data.hills, place);
       person?.take({ ...rest, x: x / 2, z: -y / 2, y: rest.y - low, from: rest.from - low });
       wake();
     },

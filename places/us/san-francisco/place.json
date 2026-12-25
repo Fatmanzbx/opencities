@@ -20,6 +20,7 @@
     -122.42493148
   ],
   "reach": 6000,
+  "elevation": 0,
   "population": 873965,
   "populationSource": "2020 US Census",
   "osm": "relation/111968",

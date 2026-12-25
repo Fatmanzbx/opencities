@@ -21,8 +21,8 @@ const scene = applyEdits(originals, edits, place.center), facts = read("facts.js
 const known = (id) => howKnown(id, facts, edits);
 
 test("Philadelphia streams small squares without changing building numbers, sections, or raised roads", () => {
-  const { base, spots, rows } = cut(scene, look.tiles, known, true);
-  const ordinary = cut(scene, look.tiles, known);
+  const { base, spots, rows } = cut(scene, place.center, look.tiles, known, true);
+  const ordinary = cut(scene, place.center, look.tiles, known);
   // Three requests per round. Leave room for up to 22 round trips when someone asks for the whole city.
   assert.ok(spots.length <= 66, `Philadelphia needs ${spots.length} square requests`);
   assert.ok(spots.length > ordinary.spots.length, "split the dense squares further for streaming");
@@ -49,7 +49,7 @@ test("Philadelphia streams small squares without changing building numbers, sect
 });
 
 test("Philadelphia square estimates cover their compact graphics data", () => {
-  const { base, spots, rows } = cut(scene, look.tiles, known, true);
+  const { base, spots, rows } = cut(scene, place.center, look.tiles, known, true);
   const ground = groundOf(base.hills);
   const roads = decksOf(base.decks, look.road, base.deckColors, { ground, banks: base.banks ?? [], posts: base.posts });
   const bytes = (geometry) => {

@@ -4,6 +4,7 @@ import { join, relative } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { area, inside, project } from "./builder/geo.mjs";
 import { MIN_PEOPLE } from "./builder/places.mjs";
+import { NORTHMOST } from "./engine/grid.ts";
 import { CLOSED } from "./sources.mjs";
 
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[wr]\d+$/, NAME = /^[a-z0-9-]+$/;
@@ -254,6 +255,16 @@ export function checkBorder({ source, checked, rings }, { center, reach }) {
   return bad;
 }
 
+/** Maps can only join when it is known how high each one's zero is, and where it is on the world grid. */
+export function checkJoins(place, scene) {
+  const bad = [], low = scene.hills?.low, { elevation } = place, real = (v) => Number.isFinite(v) && v > -430 && v < 9000;
+  if (low === undefined && elevation === undefined) bad.push("doesn't say how high above the sea its zero is. Run \"npm run elevation\" for this place");
+  else if (low !== undefined && elevation !== undefined) bad.push("\"elevation\" is only for a map whose heights don't have their own \"low\". Take it out");
+  else if (!real(low ?? elevation)) bad.push(`its zero can't be ${low ?? elevation} m above the sea`);
+  if (spot(place.center) && Math.abs(place.center[0]) + scene.reach / 111320 > NORTHMOST) bad.push("is too close to a pole for the world map grid, which ends at 85 degrees");
+  return bad;
+}
+
 export function checkPlace(folder) {
   const bad = [], say = (where, m) => bad.push(`${where}: ${m}`), read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8"));
   let place, scene, size = 0;
@@ -279,6 +290,7 @@ export function checkPlace(folder) {
   if (!scene.buildings?.length && place.kind === "city") say("scene.json", "has no buildings");
   if (scene.banks?.some((i) => !Number.isInteger(i) || !(scene.decks?.[i]?.[0] >= 2))) say("scene.json", "\"banks\" must be places in the list of \"decks\". Run \"npm run roads\" again");
   if (scene.posts?.some((p) => p.length !== 5 || !p.every(Number.isFinite))) say("scene.json", "each of \"posts\" needs five numbers. Run \"npm run roads\" again");
+  for (const m of checkJoins(place, scene)) say("place.json", m);
   for (const m of checkWild(scene)) say("scene.json", m);
   const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) };
   for (const [f, test] of [["street.json", checkStreet], ["about.json", checkAbout], ["sights.json", checkSights], ["border.json", checkBorder]]) if (existsSync(join(folder, f))) try { for (const m of test(read(f), about).slice(0, 20)) say(f, m); } catch (e) { say(f, `can't be read: ${e.message}`); }

@@ -1,6 +1,15 @@
 # One shared map: from two cities to the whole Earth
 
-**Status:** a plan, written in December 2026. Nothing here is built yet, and each stage starts only when a maintainer says so. How cities join today is under "Connecting two places" in [BUILDING.md](../BUILDING.md).
+**Status:** a plan, written in December 2026. The current places are prepared for it, as described in the next section. None of the stages is built, and each starts only when a maintainer says so. How cities join today is under "Connecting two places" in [BUILDING.md](../BUILDING.md).
+
+## What happens now
+
+The work for now is preparing the places we already have. The site looks and works the same.
+
+- **Done:** every place is cut into tiles of the world grid (rule 1), and says how high above the sea its zero is. `npm run check` keeps new places that way. See "Keep every place ready for the shared map" in [BUILDING.md](../BUILDING.md).
+- **Later:** connecting regions, such as Philadelphia to New York. Nothing is built out or paid for until William decides.
+- **The aim:** fly, walk or drag from one city to the next, such as Washington, DC to Baltimore, without switching maps.
+- **Known gap:** Washington is drawn flat, though its ground has about 85 m of relief. It needs real ground heights before it can join a neighbor.
 
 ## Context
 
@@ -36,7 +45,7 @@ Where a city exists, it replaces the light map inside its real border.
 
 ### Stage 1. Philadelphia and Camden on shared tiles
 
-- **Build:** `site/scripts/tiles.mjs` cuts both places into tiles, remaking only those whose source changed. Reuse `cut` (`engine/squares.ts`), `ownerOf` (`engine/beside.ts`, the real border decides), clipping (`builder/shapes.mjs`) and `photosFor` (`builder/ground.mjs`). Roads, water and green areas are cut too; today they load whole.
+- **Build:** `site/scripts/tiles.mjs` cuts both places into tiles, remaking only those whose source changed. `cut` (`engine/squares.ts`) already uses the world grid. Reuse it, `ownerOf` (`engine/beside.ts`, the real border decides), clipping (`builder/shapes.mjs`) and `photosFor` (`builder/ground.mjs`). Roads, water and green areas are cut too; today they load whole.
 - **Draw:** `engine/world.ts` picks tiles by distance and view, on top of `stream()` in `engine/tiles.ts`, which already has a memory budget and retries.
 - **Edges:** neighboring tiles share the same corners and heights above the sea, so no cracks show. Photos get one color correction for the region, which should remove the shade change in the river.
 - **Move over** what is measured from a city's center today: camera limits, tapping, collisions, traffic, lamps, shadows, small map, credits and search (`view.ts`, `build.ts`, `detail.ts`, `explore/`).
@@ -60,6 +69,55 @@ Where a city exists, it replaces the light map inside its real border.
 - Move all remaining places to shared tiles, and retire the old path and the joining maps.
 - Zoom out from any street to the whole Earth. The light map covers every country.
 - Detailed areas keep growing where people build them. The whole Earth in full detail is not the goal.
+
+## Storage and hosting
+
+| What | Where |
+| --- | --- |
+| Code, and each city's source "recipe" in `places/` | GitHub, as today |
+| The app | Vercel, as today |
+| Generated map files | A public Cloudflare R2 bucket, under the same license as the map data |
+
+William sets up the storage himself. Until then, generated files stay with the site, as they do today.
+
+**Why R2:** downloads are free there, and they are what grows with visitors.
+
+| What, read on December 25, 2026 | Figure |
+| --- | --- |
+| [GitHub](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github) repo | Ideally under 1 GB, and under 5 GB strongly recommended. Files over 100 MiB are blocked |
+| [Vercel](https://vercel.com/docs/plans/hobby) free plan, each month | 100 GB of data transfer and 1,000,000 CDN requests |
+| [R2](https://developers.cloudflare.com/r2/pricing/) free amount, each month | 10 GB stored, 1 million writes and 10 million reads |
+| R2 storage after that | $0.0185 per GB-month for subscriptions from January 1, 2027. Earlier ones pay $0.015 until March 15, 2027, then $0.0185 |
+| R2 operations after that | $4.50 per million writes, $0.36 per million reads |
+| R2 downloads | Free |
+| [Google Cloud Storage](https://cloud.google.com/storage/pricing) downloads, for comparison | $0.12 per GiB to most of the world, for the first 10 TiB a month. [100 GB a month is free](https://docs.cloud.google.com/free/docs/free-cloud-features), in three US regions only |
+| [Firebase Storage](https://firebase.google.com/pricing), for comparison | Needs the pay-as-you-go plan. The same free amounts, then Google Cloud Storage prices |
+
+- **Today:** `places/` is 288 MB, and the files prepared for the site are 443 MB. A place may download up to 10 MB, so Vercel's 100 GB is about 10,000 openings of a place at that limit.
+- **The live site needs a custom domain on the bucket.** The `r2.dev` address is limited in speed and [meant only for development](https://developers.cloudflare.com/r2/buckets/public-buckets/).
+- **Map files need a cache rule,** because only some file types are cached by default.
+
+## Detailed buildings
+
+A plan only. Nothing here is built. Landmarks already work this way, and it would extend to any building.
+
+- **Two versions of each building,** as two steps on the ladder of detail (rule 3). A simple one is in the tile and is seen from far away. A detailed one is a file of its own that loads up close, and leaves memory when people move away.
+- **A detail budget for each building,** so one building can't slow down a whole street.
+- **A check on every pull request** that names each building over its budget, and by how much. `npm run check` already runs on every pull request, so the check goes there.
+
+The budget starts from the limits we already have:
+
+| What | Limit today |
+| --- | --- |
+| Detailed version, each file in `near/` | 600 KB, 130,000 triangles and 260,000 corners. `npm run landmark` aims for about 120,000 triangles |
+| Simple version of a landmark, in `models/` | 600 KB |
+| Contributed building, in `buildings/` | 400 sections of up to 200 corners. It has no triangle limit, so this is the gap to close first |
+| Whole place | A 10 MB download, and 250 MB of graphics memory for shapes |
+
+**To decide before building it:**
+
+- The most triangles for the simple version. Measure today's contributed buildings first, so that the limit flags the few heavy ones and not the usual ones.
+- How many detailed buildings may be loaded at once, so that a street full of them stays within the 250 MB for shapes and 150 MB for the page under "What each stage must pass".
 
 ## Rough size
 

@@ -14,6 +14,7 @@
     "street": "node packages/opencities/bin/opencities.mjs street",
     "landmark": "node packages/opencities/bin/opencities.mjs landmark",
     "border": "node packages/opencities/bin/opencities.mjs border",
+    "elevation": "node packages/opencities/bin/opencities.mjs elevation",
     "neighbors": "node site/scripts/check-neighbors.mjs",
     "check": "node packages/opencities/bin/opencities.mjs check",
     "speed": "node site/scripts/speed.mjs",

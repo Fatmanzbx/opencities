@@ -7,6 +7,7 @@ import { build } from "esbuild";
 import sharp from "sharp";
 import { area, project } from "../../packages/opencities/src/builder/geo.mjs";
 import { piecesOf } from "../../packages/opencities/src/builder/about.mjs";
+import { zeroOf } from "../../packages/opencities/src/engine/sea.mjs";
 import { STREAMED } from "../../packages/opencities/src/streamed.mjs";
 import { PHOTO_BANDS } from "../../packages/opencities/src/engine/scenery-format.mjs";
 import { shareDecks } from "./shared-decks.mjs";
@@ -80,7 +81,7 @@ for (const [id, folder] of source) {
   const edits = { buildings: Object.fromEntries(read("buildings").map((b) => [b.id, b])), businesses: read("businesses") };
   const own = Object.keys(edits.buildings).length, raw = readFileSync(join(folder, "scene.json")), data = JSON.parse(raw.toString("utf8"));
   // Draw and drive on the same road in both the squares and the whole-map fallback.
-  const scene = shareDecks(id, data, flatten(place.center), spans) ? JSON.stringify(data) : raw;
+  const scene = shareDecks(id, data, flatten(place.center), spans, zeroOf(data.hills, place)) ? JSON.stringify(data) : raw;
   if (scene !== raw) writeFileSync(join(target, "scene.json"), scene);
   const near = shaped.filter((s) => s.id !== id && s.buildings.length && touch(s, place)).flatMap((s) => s.buildings);
   if (near.length) {
@@ -90,13 +91,13 @@ for (const [id, folder] of source) {
   writeFileSync(join(target, "edits.json"), JSON.stringify(edits));
   // A road through a hill: latitude, longitude and meters above the sea at each end.
   if (place.tunnels && !preview) {
-    const [lat, lon] = place.center, low = data.hills.low ?? 0, spot = ([a, b, up]) => [(b - lon) * 111320 * Math.cos(lat * Math.PI / 180), (lat - a) * 111320, up - low];
+    const [lat, lon] = place.center, low = zeroOf(data.hills, place), spot = ([a, b, up]) => [(b - lon) * 111320 * Math.cos(lat * Math.PI / 180), (lat - a) * 111320, up - low];
     data.hills.tunnels = place.tunnels.map(({ from, to, ...rest }) => ({ from: spot(from), to: spot(to), ...rest }));
   }
   // The map in squares, so the first view opens before the rest arrives.
   const facts = existsSync(join(folder, "facts.json")) ? json(join(folder, "facts.json")) : {};
   const stream = preview || STREAMED.has(place.id);
-  const { base, spots, rows } = cut(applyEdits(data, edits, place.center), STYLES[place.style]?.tiles, (id) => howKnown(id, facts, edits), stream);
+  const { base, spots, rows } = cut(applyEdits(data, edits, place.center), place.center, STYLES[place.style]?.tiles, (id) => howKnown(id, facts, edits), stream);
   const baseText = JSON.stringify(base), hash = createHash("sha256");
   const files = [["base", baseText], ...spots.map((spot) => {
     const text = JSON.stringify(rows.get(spot.key));
