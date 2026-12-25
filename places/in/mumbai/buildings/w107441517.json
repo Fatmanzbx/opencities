@@ -1,0 +1,102 @@
+{
+ "id": "w107441517",
+ "name": "Chhatrapati Shivaji Maharaj Terminus, train sheds",
+ "by": "nmscars",
+ "facts": {
+  "use": {
+   "value": "Railway station",
+   "source": "https://whc.unesco.org/document/154660",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/107441517"
+ ],
+ "notes": "The sheds beside the historic building. Their height is estimated. The usual guess for a building this wide was 31 m, taller than the wings in front of it.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.940407,
+     72.8359264
+    ],
+    [
+     18.9401344,
+     72.835955
+    ],
+    [
+     18.9401367,
+     72.8359798
+    ],
+    [
+     18.9401859,
+     72.8365053
+    ],
+    [
+     18.9399942,
+     72.8365284
+    ],
+    [
+     18.939957,
+     72.8365329
+    ],
+    [
+     18.9398636,
+     72.836544
+    ],
+    [
+     18.9398758,
+     72.8366578
+    ],
+    [
+     18.9397828,
+     72.8366689
+    ],
+    [
+     18.939747,
+     72.8363324
+    ],
+    [
+     18.9399324,
+     72.8363103
+    ],
+    [
+     18.9399004,
+     72.8360107
+    ],
+    [
+     18.9394387,
+     72.8360657
+    ],
+    [
+     18.9395344,
+     72.8369624
+    ],
+    [
+     18.9395479,
+     72.8370893
+    ],
+    [
+     18.9400795,
+     72.8370259
+    ],
+    [
+     18.9400676,
+     72.8369143
+    ],
+    [
+     18.9404955,
+     72.8368633
+    ],
+    [
+     18.9404788,
+     72.8366921
+    ]
+   ],
+   "top": 12,
+   "wall": "#b0a48f",
+   "roofColor": "#9a9c9b",
+   "windows": "bands"
+  }
+ ]
+}

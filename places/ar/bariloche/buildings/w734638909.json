@@ -1,0 +1,194 @@
+{
+  "id": "w734638909",
+  "name": "Museo de la Patagonia",
+  "by": "psytechvr",
+  "facts": {},
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/734638909",
+    "https://commons.wikimedia.org/wiki/File:Bariloche_Centro_Civico.jpg",
+    "https://commons.wikimedia.org/wiki/File:Centro_C%C3%ADvico_y_Puerto_San_Carlos_en_Bariloche.jpg"
+  ],
+  "notes": "The Centro Cívico's east wing, which the museum shares with the library. Heights and the split into wings are estimated from two photos, inside the map's outline. No published height was found. Drawn as simple pieces on purpose.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -41.1336784,
+          -71.3096328
+        ],
+        [
+          -41.1336893,
+          -71.3095217
+        ],
+        [
+          -41.1333953,
+          -71.309471
+        ],
+        [
+          -41.1333845,
+          -71.3095821
+        ]
+      ],
+      "top": 10.5,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 4.5
+    },
+    {
+      "outline": [
+        [
+          -41.133732,
+          -71.3096782
+        ],
+        [
+          -41.1337504,
+          -71.3094901
+        ],
+        [
+          -41.1336916,
+          -71.3094799
+        ],
+        [
+          -41.1336732,
+          -71.309668
+        ]
+      ],
+      "top": 10.5,
+      "wall": "#9b9a85",
+      "windows": "none",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 4
+    },
+    {
+      "outline": [
+        [
+          -41.1337575,
+          -71.3096212
+        ],
+        [
+          -41.1337638,
+          -71.3095562
+        ],
+        [
+          -41.1337442,
+          -71.3095528
+        ],
+        [
+          -41.1337379,
+          -71.3096178
+        ]
+      ],
+      "top": 6,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "flat",
+      "roofColor": "#454d58"
+    },
+    {
+      "outline": [
+        [
+          -41.1333845,
+          -71.3095821
+        ],
+        [
+          -41.1333963,
+          -71.3094615
+        ],
+        [
+          -41.1331611,
+          -71.3094209
+        ],
+        [
+          -41.1331493,
+          -71.3095416
+        ]
+      ],
+      "top": 10.5,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 4.5
+    },
+    {
+      "outline": [
+        [
+          -41.1333062,
+          -71.3097058
+        ],
+        [
+          -41.1333194,
+          -71.3095709
+        ],
+        [
+          -41.1331609,
+          -71.3095436
+        ],
+        [
+          -41.1331477,
+          -71.3096784
+        ]
+      ],
+      "top": 3.6,
+      "wall": "#9b9a85",
+      "windows": "separate"
+    },
+    {
+      "outline": [
+        [
+          -41.1333062,
+          -71.3097058
+        ],
+        [
+          -41.1333194,
+          -71.3095709
+        ],
+        [
+          -41.1331609,
+          -71.3095436
+        ],
+        [
+          -41.1331477,
+          -71.3096784
+        ]
+      ],
+      "top": 11,
+      "wall": "#a8713f",
+      "windows": "separate",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "base": 3.6,
+      "roofHeight": 5,
+      "ridge": "short"
+    },
+    {
+      "outline": [
+        [
+          -41.1333767,
+          -71.3096518
+        ],
+        [
+          -41.1333836,
+          -71.309582
+        ],
+        [
+          -41.1333194,
+          -71.3095709
+        ],
+        [
+          -41.1333126,
+          -71.3096407
+        ]
+      ],
+      "top": 8,
+      "wall": "#9b9a85",
+      "windows": "separate",
+      "roof": "gable",
+      "roofColor": "#454d58",
+      "roofHeight": 3
+    }
+  ]
+}

@@ -39,8 +39,9 @@ function matches(deck, a, b) {
 
 const valid = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite) && Math.abs(p[0]) < 90 && Math.abs(p[1]) <= 180;
 
-export function shareDecks(id, scene, flat, spans) {
-  const project = (p) => [...flat(p), (p[2] - (scene.hills?.low ?? 0)) * 2];
+/** `zero` is how many meters above the sea the scene's own zero is. */
+export function shareDecks(id, scene, flat, spans, zero = scene.hills?.low ?? 0) {
+  const project = (p) => [...flat(p), (p[2] - zero) * 2];
   let changed = false;
   for (const { places, from, to } of spans) {
     if (!places.includes(id)) continue;

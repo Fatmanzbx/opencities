@@ -12,6 +12,11 @@ import { cut, slits, piecesOf, roofRow, sharedWalls } from "./mansard.mjs";
 import { cornersOf, coverOf, isOpen, placeModel, replacedBy, roadsOver } from "./models.mjs";
 import { clip, clipLine, join, landFrom } from "./shapes.mjs";
 
+/** Most green areas a map can hold before it opens too slowly. London has 9,800, and Warsaw's mappers drew every lawn, 32,000 in all. */
+const LAWNS = 12000;
+/** Leaves out the smallest lawns when there are too many, more of them farther from the center: under 100 square meters at 1 km, and under 600 at 6 km. `others` is how many green areas are there besides. */
+export const fewLawns = (list, others = 0) => (list.length + others <= LAWNS ? list : list.filter((r) => area(r) > Math.hypot(...[0, 1].map((k) => r.reduce((s, q) => s + q[k], 0) / r.length)) / 20));
+
 const BOAT = /^(boat|houseboat|ship)$/;
 const PATHS = { path: 1.6, footway: 1.6, track: 2.6, cycleway: 2 };
 /** The most buildings a map draws. Past this, the smallest ones far from the center are left out. */
@@ -193,7 +198,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     // Houses from the city's own file that the map doesn't have. They have no map id, so they are always joined.
     for (const [i, q] of more.entries()) {
       const ring = tidy(simplify(q.ring.map(([lon, lat]) => p.to({ lat, lon })), 0.7));
-      if (ring && area(ring) >= 12 && Math.max(...middle(ring).map(Math.abs)) <= h * 0.985) houses.push({ id: 0, n: i, t: { height: String(q.m) }, ring, size: area(ring), box: boxOf(ring) });
+      if (ring && area(ring) >= 12 && Math.max(...middle(ring).map(Math.abs)) <= h * 0.985) houses.push({ id: 0, n: i, t: q.m ? { height: String(q.m) } : {}, ring, size: area(ring), box: boxOf(ring) });
     }
   } else if (found.length > most) {
     // In a city split by water, the shore the map is centered on stays fullest. Elsewhere, small and far goes first.
@@ -249,7 +254,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
   for (const b of found) {
     const { id, t, ring, box } = b;
     if (b.how === 2) recorded++; else if (b.how === 1) floors++;
-    const about = { name: t["name:en"] ?? t.name, height: b.how && !b.typical ? Math.round(b.height * 10) / 10 : undefined, floors: number(t["building:levels"]) ?? undefined, year: t.start_date, architect: t.architect, use: t.building !== "yes" ? t.building : t.amenity ?? t.tourism ?? t.office, website: t.website, wikidata: t.wikidata };
+    const about = { name: t["name:en"] ?? t.name, height: b.how && !b.typical ? Math.round(b.height * 10) / 10 : undefined, year: t.start_date, architect: t.architect, use: t.building !== "yes" ? t.building : t.amenity ?? t.tourism ?? t.office, website: t.website, wikidata: t.wikidata };
     if (about.name || about.year || about.wikidata) facts[id] = Object.fromEntries(Object.entries(about).filter(([, v]) => v !== undefined));
     // A contributed model stands here instead.
     if (replaced.has(id)) continue;
@@ -417,7 +422,7 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
 
   const flat = (rings) => rings.map((r) => r.flat());
   return {
-    scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, green: flat([...woods, ...slopes, ...green]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
+    scene: { reach, buildings, ...(blocks.length && { joinedFrom }), parts, stadiums, roads, green: flat([...woods, ...slopes, ...fewLawns(green, woods.length + slopes.length)]), water: [...flat(water), ...rivers.flatMap(ribbon)], islands: flat(islands), land: land ? flat(land) : [], piers: flat(piers), ...(hills && { hills }), ...(beyond && { beyond }), ...(falls.length && { falls }), ...(decks.length && { decks, deckColors }), ...(banks.length && { banks }), ...(posts.length && { posts }), ...(beams.length && { beams }), ...(shapes.length && { models: shapes }), ...(peaks.length && { peaks: peaks.sort((a, b) => b[4] - a[4] || b[3] - a[3]) }) },
     half,
     facts,
     trees: Buffer.from(list.buffer),

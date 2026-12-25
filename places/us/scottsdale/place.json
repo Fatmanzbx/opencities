@@ -12,7 +12,12 @@
     "pt": {"name": "Scottsdale", "region": "Arizona"},
     "it": {"name": "Scottsdale", "region": "Arizona"},
     "ko": {"name": "스코츠데일", "region": "애리조나주"},
-    "hi": {"name": "स्कॉट्सडेल", "region": "एरिज़ोना"}
+    "hi": {"name": "स्कॉट्सडेल", "region": "एरिज़ोना"},
+    "pl": {"name": "Scottsdale", "region": "Arizona"},
+    "ru": {"name": "Скоттсдейл", "region": "Аризона"},
+    "he": {"name": "Scottsdale", "region": "אריזונה"},
+    "fi": {"name": "Scottsdale", "region": "Arizona"},
+    "ar": {"name": "Scottsdale", "region": "أريزونا"}
   },
   "kind": "city",
   "center": [
@@ -20,6 +25,7 @@
     -111.88236207
   ],
   "reach": 12000,
+  "elevation": 331.4,
   "population": 241361,
   "populationSource": "2020 US Census",
   "osm": "relation/110826",
@@ -54,6 +60,13 @@
     "drawn": 6429,
     "named": 432
   },
+  "landmarks": [
+    {"id":"w552953211","name":"Western Spirit: Scottsdale's Museum of the West","names":{}},
+    {"id":"w780722018","name":"OdySea Aquarium","wikidata":"Q23013752","names":{}},
+    {"id":"w304187717","name":"Butterfly Wonderland"},
+    {"id":"w474542991","name":"Scottsdale Stadium","wikidata":"Q7438198","names":{"zh":"斯科茨代尔体育场","ja":"スコッツデール・スタジアム","de":"Scottsdale Stadium","ko":"스코츠데일 스타디움"}},
+    {"id":"w156290533","name":"Scottsdale Center for the Performing Arts","wikidata":"Q124983860","names":{}}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

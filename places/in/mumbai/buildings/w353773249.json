@@ -1,0 +1,48 @@
+{
+ "id": "w353773249",
+ "name": "Shreepati Arcade Annex-2",
+ "by": "nmscars",
+ "facts": {
+  "floors": {
+   "value": 40,
+   "source": "https://www.openstreetmap.org/way/353773249",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/353773249"
+ ],
+ "notes": "OpenStreetMap says 450 meters above sea level, which can't be right for 40 floors. The height is estimated from the floors.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.9624606,
+     72.8119712
+    ],
+    [
+     18.962383,
+     72.8121752
+    ],
+    [
+     18.9624111,
+     72.8121964
+    ],
+    [
+     18.9624477,
+     72.8122336
+    ],
+    [
+     18.9626718,
+     72.812272
+    ],
+    [
+     18.9627646,
+     72.8120776
+    ]
+   ],
+   "top": 136,
+   "windows": "auto"
+  }
+ ]
+}

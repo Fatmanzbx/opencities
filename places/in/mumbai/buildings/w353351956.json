@@ -1,0 +1,50 @@
+{
+ "id": "w353351956",
+ "name": "Bank of Baroda",
+ "by": "nmscars",
+ "facts": {},
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/353351956"
+ ],
+ "notes": "OpenStreetMap says 116 m, which doesn't fit the floors it records or the low streets around it. No published height was found, so this is an estimate from the neighbouring buildings.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.92933,
+     72.8272208
+    ],
+    [
+     18.9293005,
+     72.8273173
+    ],
+    [
+     18.9294155,
+     72.8273784
+    ],
+    [
+     18.9294039,
+     72.8274701
+    ],
+    [
+     18.929269,
+     72.8274694
+    ],
+    [
+     18.9292351,
+     72.8276004
+    ],
+    [
+     18.9295846,
+     72.8276113
+    ],
+    [
+     18.9296744,
+     72.827373
+    ]
+   ],
+   "top": 20,
+   "windows": "separate"
+  }
+ ]
+}

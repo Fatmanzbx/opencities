@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import type { Picked } from "opencities/engine";
 import { nowIn, openNow, readHours } from "opencities/hours";
 import { type About, aboutBuilding } from "@/lib/about";
 import { type Listed, SITE } from "@/lib/brand";
 import { T, useText } from "./text";
-import type { Key } from "@/lib/language";
+import { type Key, unitsOf } from "@/lib/language";
 import { contributePrompt, usePrompt } from "@/lib/prompts";
 import WORDS from "@/i18n/en.json";
 import { Copy, Share } from "./copy";
@@ -30,11 +30,11 @@ const Prompt = ({ title, text, children }: { title: string; text: string; childr
 export const ContributePanel = ({ subject, places }: { subject: string; places: Listed[] }) => { const text = useText(); return <Prompt title={subject ? text.t("build.title", { name: subject }) : text.t("contribute")} text={contributePrompt(text, { missing: subject })}><Challenge places={places} /></Prompt>; };
 export const UsePanel = ({ place }: { place: Listed }) => { const text = useText(); return <Prompt title={text.t("use")} text={usePrompt(text, place)} />; };
 
-const ORDER = ["year", "architect", "style", "height", "floors", "heritage", "named", "renovated", "material"], FACTS = new Set([...ORDER, "use", "address", "elevation"]), SOME = 5;
+const ORDER = ["year", "height", "floors", "renovated", "material"], HIDDEN = ["architect", "style"], FACTS = new Set([...ORDER, "use", "address", "elevation"]), SOME = 5;
 const words = (s: string) => s.replaceAll("_", " ");
 const web = (u?: string) => (u && /^https?:\/\//.test(u) ? u : undefined);
 
-export function PickedPanel({ picked, place }: { picked: Picked; place: Listed }) {
+export function PickedPanel({ picked, place, children }: { picked: Picked; place: Listed; /** How the tour is going, on the page of a landmark. */ children?: React.ReactNode }) {
   const text = useText(), { t } = text;
   if (picked.type === "business") {
     const b = picked.business;
@@ -46,8 +46,8 @@ export function PickedPanel({ picked, place }: { picked: Picked; place: Listed }
       </>
     );
   }
-  if (picked.type === "sight") return <Wild key={picked.id} picked={picked} place={place} />;
-  return <Building key={picked.id} picked={picked} place={place} />;
+  if (picked.type === "sight") return <Fragment key={picked.id}>{children}<Wild picked={picked} place={place} /></Fragment>;
+  return <Fragment key={picked.id}>{children}<Building picked={picked} place={place} /></Fragment>;
 }
 
 type Row = { k: string; v: string; from?: { source: string; checked: string } };
@@ -70,7 +70,7 @@ const Known = ({ rows }: { rows: Row[] }) => {
 function Wild({ picked: { id, sight: s }, place }: { picked: Extract<Picked, { type: "sight" }>; place: Listed }) {
   const text = useText(), { t, language } = text, [about, setAbout] = useState<About | null>(null), found = useFound(place.id, id, Boolean(about));
   useEffect(() => { let here = true; void aboutBuilding(place.id, id).then((a) => { if (here) setAbout(a); }); return () => { here = false; }; }, [place.id, id]);
-  const meters = (n: number) => `${new Intl.NumberFormat(language).format(n)} m`, site = web(about?.website);
+  const meters = (n: number) => `${new Intl.NumberFormat(language).format(n)} ${unitsOf(language)[0]}`, site = web(about?.website);
   const rows: Row[] = [...(s.height ? [{ k: "height", v: meters(s.height) }] : []), ...(s.elevation ? [{ k: "elevation", v: meters(s.elevation) }] : [])];
   return (
     <>
@@ -98,23 +98,17 @@ function Wild({ picked: { id, sight: s }, place }: { picked: Extract<Picked, { t
 function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extract<Picked, { type: "building" }>; place: Listed }) {
   const text = useText(), { t, language } = text, [about, setAbout] = useState<About | null>(null), [all, setAll] = useState(false), open = useOpen(), found = useFound(place.id, id, Boolean(about && (f.name || about.address)));
   useEffect(() => { let here = true; void aboutBuilding(place.id, id).then((a) => { if (here) setAbout(a); }); return () => { here = false; }; }, [place.id, id]);
-  const a = about ?? {}, given = edit?.facts ?? {}, named = edit?.name ?? f.name, name = named ?? a.address ?? t("unnamed"), says = (list?: Record<string, string>[]) => list?.map((n) => n[language] ?? n.en).join(", ");
-  const use = f.use && f.use !== "yes" ? (`use.${f.use}` in WORDS ? t(`use.${f.use}` as Key) : KINDS.includes(f.use) ? t(`shop.kind.${f.use}` as Key) : words(f.use)) : undefined, height = f.height && (!f.floors || f.height >= f.floors * 2) ? Math.round(f.height) : undefined;
-  const known: Record<string, string | undefined> = {
-    year: !about || a.doubt ? undefined : f.year?.replace(/^(\d{4})-\d\d(-\d\d)?$/, "$1") ?? a.year, architect: says(a.architect) ?? f.architect, style: says(a.style),
-    // Someone checked one of the two, so the other keeps a row of its own.
-    ...(height && f.floors && !given.height && !given.floors ? { height: t("fact.tall", { height, floors: f.floors }) } : { height: height ? `${height} m` : undefined, floors: f.floors ? String(f.floors) : undefined }),
-    heritage: says(a.heritage),
-  };
-  // Checked facts carry their source.
-  const rows = [...new Set([...ORDER, ...Object.keys(given)])].flatMap((k): Row[] => (k in given ? [{ k, v: `${given[k].value}${k === "height" ? " m" : ""}`, from: given[k] }] : known[k] ? [{ k, v: known[k] }] : []));
+  const a = about ?? {}, given = edit?.facts ?? {}, named = edit?.name ?? f.name, name = named ?? a.address ?? t("unnamed");
+  const use = f.use && f.use !== "yes" ? (`use.${f.use}` in WORDS ? t(`use.${f.use}` as Key) : KINDS.includes(f.use) ? t(`shop.kind.${f.use}` as Key) : words(f.use)) : undefined;
+  // Only what a contributor checked, with its source. Everything else about a building comes from Exa when someone opens it, in their language.
+  const rows = [...new Set([...ORDER, ...Object.keys(given)])].filter((k) => k in given && !HIDDEN.includes(k)).map((k): Row => ({ k, v: `${given[k].value}${k === "height" ? ` ${unitsOf(language)[0]}` : ""}`, from: given[k] }));
   const said = found && found !== "busy" && (found.about || found.surprise || found.story || found.inside.length), week = readHours(a.hours), [today, minute] = a.zone ? nowIn(a.zone) : [0, 0], now = week && a.zone ? openNow(week, [today, minute]) : null, inside = a.inside ?? [], address = given.address ? undefined : a.address;
   const highlights = found && found !== "busy" && found.inside.length > 0, list = (shops: NonNullable<About["inside"]>) => (
     <ul className="grid gap-1">
       {shops.map((s, i) => (
         <li key={i} className="flex items-baseline justify-between gap-3">
           <span className="min-w-0 wrap-anywhere">{web(s.website) ? <Out href={s.website!}>{s.name}</Out> : <span className="font-medium">{s.name}</span>}</span>
-          <span className="shrink-0 text-right text-[15px] text-muted">{t(KINDS.includes(s.kind) ? (`shop.kind.${s.kind}` as Key) : "shop.kind.other")}</span>
+          <span className="shrink-0 text-end text-[15px] text-muted">{t(KINDS.includes(s.kind) ? (`shop.kind.${s.kind}` as Key) : "shop.kind.other")}</span>
         </li>
       ))}
     </ul>

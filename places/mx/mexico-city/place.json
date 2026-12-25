@@ -39,6 +39,26 @@
     "hi": {
       "name": "मेक्सिको नगर",
       "region": null
+    },
+    "pl": {
+      "name": "Meksyk",
+      "region": "Ciudad de México"
+    },
+    "ru": {
+      "name": "Мехико",
+      "region": "Ciudad de México"
+    },
+    "he": {
+      "name": "מקסיקו סיטי",
+      "region": "Ciudad de México"
+    },
+    "fi": {
+      "name": "México",
+      "region": "Ciudad de México"
+    },
+    "ar": {
+      "name": "مدينة مكسيكو",
+      "region": "مدينة مكسيكو"
     }
   },
   "kind": "city",
@@ -47,6 +67,7 @@
     -99.151
   ],
   "reach": 3200,
+  "elevation": 2241.2,
   "population": 9209944,
   "populationSource": "https://www.openstreetmap.org/relation/17483459",
   "qualifies": "Mexico City has about 9,209,944 people.",
@@ -71,6 +92,13 @@
   "relief": 22,
   "built": "2026-12-25",
   "added": "2026-12-25",
+  "landmarks": [
+    {"id":"w157051087","name":"Palacio de Bellas Artes","names":{"zh":"艺术宫","es":"Palacio de Bellas Artes","fr":"Palais des beaux-arts de Mexico","ja":"ベジャス・アルテス宮殿","de":"Palacio de Bellas Artes","pt":"Palacio de Bellas Artes","it":"Palacio de Bellas Artes","ko":"베야스 아르테스 궁전","ru":"Дворец изящных искусств","he":"ארמון האמנויות היפות","fi":"Palacio de Bellas Artes","ar":"بالاسيو دي بياس أرتيس"}},
+    {"id":"w862852010","name":"Catedral Metropolitana","names":{"zh":"墨西哥城主教座堂","es":"Catedral Metropolitana de la Ciudad de México","fr":"Cathédrale Métropolitaine de Mexico","ja":"メキシコシティ・メトロポリタン大聖堂","de":"Kathedrale von Mexiko-Stadt","pt":"Catedral Metropolitana da Cidade do México","it":"Cattedrale di Città del Messico","ko":"멕시코시티 메트로폴리타나 대성당","pl":"Katedra Metropolitalna w Meksyku","ru":"Кафедральный собор в Мехико","he":"קתדרלת מטרופולין מקסיקו סיטי","fi":"Catedral Metropolitana de la Asunción de María","ar":"كاتدرائية مكسيكو سيتي"}},
+    {"id":"w1423783282","name":"Templo Mayor","names":{"zh":"主神庙","es":"Templo Mayor","fr":"Templo Mayor","ja":"テンプロ・マヨール","de":"Templo Mayor","pt":"Templo Mayor","it":"Templo Mayor","ko":"템플로 마요르","pl":"Templo Mayor","ru":"Темпло Майор","he":"טמפלו מאיור"}},
+    {"id":"w1095452896","name":"Torre Latinoamericana","wikidata":"Q947870","names":{"zh":"拉丁美洲塔","es":"Torre Latinoamericana","fr":"Torre Latinoamericana","ja":"ラテンアメリカ・タワー","de":"Torre Latinoamericana","pt":"Torre Latinoamericana","it":"Torre Latinoamericana","pl":"Torre Latinoamericana","ru":"Torre Latinoamericana","fi":"Torre Latinoamericana"}},
+    {"id":"r17314437","name":"Castillo de Chapultepec","names":{"zh":"查普尔特佩克城堡","es":"Castillo de Chapultepec","fr":"Château de Chapultepec","ja":"チャプルテペク城","de":"Schloss Chapultepec","pt":"Castelo de Chapultepec","it":"Castello di Chapultepec","ko":"차풀테펙성","ru":"Чапультепекский дворец","ar":"قلعة تشابولتيبيك"}}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

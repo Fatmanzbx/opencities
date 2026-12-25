@@ -21,9 +21,9 @@ export function LanguagePicker() {
         <span className="max-lg:hidden">{LANGUAGES[language]}</span>
       </button>
       {open && (
-        <div role="group" aria-label={t("language")} className="absolute top-full right-0 z-50 mt-2 grid max-h-[calc(100dvh-5.5rem)] min-w-52 overflow-y-auto overscroll-contain rounded-lg border border-line bg-page p-1.5 text-ink shadow-2xl">
+        <div role="group" aria-label={t("language")} className="absolute top-full end-0 z-50 mt-2 grid max-h-[calc(100dvh-5.5rem)] min-w-52 overflow-y-auto overscroll-contain rounded-lg border border-line bg-page p-1.5 text-ink shadow-2xl">
           {(Object.keys(LANGUAGES) as Language[]).map((l) => (
-            <button key={l} lang={l} onClick={() => { setLanguage(l); close(); }} aria-pressed={l === language} className={`min-h-11 rounded-md px-3 text-left font-medium ${l === language ? "bg-ink text-page" : "hover:bg-surface"}`}>{LANGUAGES[l]}</button>
+            <button key={l} lang={l} onClick={() => { setLanguage(l); close(); }} aria-pressed={l === language} className={`min-h-11 rounded-md px-3 text-start font-medium ${l === language ? "bg-ink text-page" : "hover:bg-surface"}`}>{LANGUAGES[l]}</button>
           ))}
           <a href={`${REPO}/tree/main/site/src/i18n`} target="_blank" rel="noopener noreferrer" className="mt-1.5 border-t border-line px-3 pt-3 pb-1.5 text-base text-muted hover:underline">{t("language.fix")}</a>
         </div>

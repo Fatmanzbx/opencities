@@ -1,6 +1,6 @@
 // Which places belong on the shared map, and how to look one up.
 import { boxOf, METERS } from "./geo.mjs";
-import { LANGUAGES } from "./languages.mjs";
+import { LANGUAGES, reads } from "./languages.mjs";
 import { getJson } from "./net.mjs";
 
 export const MIN_PEOPLE = 5000;
@@ -53,7 +53,8 @@ export async function namesOf(osm, languages = LANGUAGES) {
     const [hit] = await getJson(`https://nominatim.openstreetmap.org/lookup?${new URLSearchParams({ osm_ids: `${type[0].toUpperCase()}${id}`, format: "jsonv2", addressdetails: "1", "accept-language": l === "zh" ? "zh-Hans,zh-CN,zh" : l })}`), a = hit?.address ?? {};
     // The free service takes one question a second.
     await new Promise((r) => setTimeout(r, 1100));
-    if (hit?.name) names[l] = { name: hit.name, region: countryOf(a).region };
+    const region = countryOf(a).region;
+    if (hit?.name && reads(hit.name, l)) names[l] = { name: hit.name.replace(/ \([^)]*\)$/, ""), region: reads(region, l) ? region : undefined };
   }
   return names;
 }

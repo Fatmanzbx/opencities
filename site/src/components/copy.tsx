@@ -2,9 +2,9 @@
 import { useState } from "react";
 import { useText } from "./text";
 
-/** A big button that copies a prompt. The prompt shows below it, or folds away behind a link with `fold`. */
+/** A big button that copies a prompt. The prompt shows below it, and with `fold` a link can hide it. */
 export function Copy({ text, label, fold, color = "bg-ink text-page hover:opacity-85" }: { text: string; label: string; fold?: boolean; color?: string }) {
-  const { t } = useText(), [state, setState] = useState<"" | "done" | "failed">(""), [seen, setSeen] = useState(!fold);
+  const { t } = useText(), [state, setState] = useState<"" | "done" | "failed">(""), [seen, setSeen] = useState(true);
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); setState("done"); setTimeout(() => setState(""), 2500); } catch { setState("failed"); setSeen(true); }
   };
