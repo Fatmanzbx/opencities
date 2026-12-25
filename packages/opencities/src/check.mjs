@@ -5,6 +5,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { area, inside, project } from "./builder/geo.mjs";
 import { MIN_PEOPLE } from "./builder/places.mjs";
 import { LANGUAGES } from "./builder/languages.mjs";
+import { NORTHMOST } from "./engine/grid.ts";
 import { CLOSED } from "./sources.mjs";
 
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[wr]\d+$/, NAME = /^[a-z0-9-]+$/;
@@ -180,7 +181,7 @@ const SPOTS = ["camp", "icefall"];
 export const checkNamed = (named) => (Array.isArray(named) ? named : [{}]).filter((n) => !/^n\d+$/.test(n.id ?? "") || !SPOTS.includes(n.kind) || !text(n.name, 60)).map((n) => `"named" ${n.id ?? ""} needs an OpenStreetMap node as "id", a "name", and a "kind": ${SPOTS.join(" or ")}`);
 const LANDMARK = ["id", "name", "names", "also", "wikidata", "shape"], BLOCK = ["ends", "width", "low", "high"];
 /** The blocks that make a landmark clickable when the map has no building for it, such as a bridge. */
-const checkBlocks = (shape) => (Array.isArray(shape) && shape.length > 0 && shape.length <= 20 && shape.every((b) => b && Object.keys(b).every((k) => BLOCK.includes(k)) && Array.isArray(b.ends) && b.ends.length === 2 && b.ends.every(spot) && String(b.ends[0]) !== String(b.ends[1]) && b.width > 0 && b.width <= 300 && b.low >= -20 && b.high > b.low && b.high <= 900) ? null : "needs a \"shape\" of 1 to 20 blocks, each with two \"ends\", a \"width\", and \"low\" and \"high\" in meters above the sea");
+const checkBlocks = (shape) => (Array.isArray(shape) && shape.length > 0 && shape.length <= 20 && shape.every((b) => b && Object.keys(b).every((k) => BLOCK.includes(k)) && Array.isArray(b.ends) && b.ends.length === 2 && b.ends.every(spot) && String(b.ends[0]) !== String(b.ends[1]) && b.width > 0 && b.width <= 300 && b.low >= -20 && b.high > b.low && b.high <= 900) ? null : "needs a \"shape\" of 1 to 20 blocks, each with two \"ends\", a \"width\", and \"low\" and \"high\" in meters above the map's zero");
 /** `landmarks` in `place.json` is the place's tour: its five best-known landmarks. `known` holds every id people can click. */
 export function checkLandmarks(landmarks, known) {
   if (!Array.isArray(landmarks) || landmarks.length !== 5) return ["\"landmarks\" must list the place's top five landmarks for its tour. See \"List its five landmarks\" in AGENTS.md"];
@@ -278,6 +279,16 @@ export function checkBorder({ source, checked, rings }, { center, reach }) {
   return bad;
 }
 
+/** Maps can only join when it is known how high each one's zero is, and where it is on the world grid. */
+export function checkJoins(place, scene) {
+  const bad = [], low = scene.hills?.low, { elevation } = place, real = (v) => Number.isFinite(v) && v > -430 && v < 9000;
+  if (low === undefined && elevation === undefined) bad.push("doesn't say how high above the sea its zero is. Run \"npm run elevation\" for this place");
+  else if (low !== undefined && elevation !== undefined) bad.push("\"elevation\" is only for a map whose heights don't have their own \"low\". Take it out");
+  else if (!real(low ?? elevation)) bad.push(`its zero can't be ${low ?? elevation} m above the sea`);
+  if (spot(place.center) && Math.abs(place.center[0]) + scene.reach / 111320 > NORTHMOST) bad.push("is too close to a pole for the world map grid, which ends at 85 degrees");
+  return bad;
+}
+
 export function checkPlace(folder) {
   const bad = [], say = (where, m) => bad.push(`${where}: ${m}`), read = (f) => JSON.parse(readFileSync(join(folder, f), "utf8"));
   let place, scene, size = 0;
@@ -303,6 +314,7 @@ export function checkPlace(folder) {
   if (!scene.buildings?.length && place.kind === "city") say("scene.json", "has no buildings");
   if (scene.banks?.some((i) => !Number.isInteger(i) || !(scene.decks?.[i]?.[0] >= 2))) say("scene.json", "\"banks\" must be places in the list of \"decks\". Run \"npm run roads\" again");
   if (scene.posts?.some((p) => p.length !== 5 || !p.every(Number.isFinite))) say("scene.json", "each of \"posts\" needs five numbers. Run \"npm run roads\" again");
+  for (const m of checkJoins(place, scene)) say("place.json", m);
   for (const m of checkWild(scene)) say("scene.json", m);
   const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) }, drawn = new Set(about.outlines.keys()), shapes = (Array.isArray(place.landmarks) ? place.landmarks : []).filter((l) => l?.shape && !checkBlocks(l.shape));
   // A bridge isn't a building, but its facts are kept like one's.

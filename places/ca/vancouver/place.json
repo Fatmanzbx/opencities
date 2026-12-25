@@ -21,6 +21,7 @@
     -123.119
   ],
   "reach": 5300,
+  "elevation": 0,
   "population": 662248,
   "populationSource": "City of Vancouver, 2021 Census, https://vancouver.ca/news-calendar/our-city.aspx (checked 2026-12-24)",
   "osm": "relation/1852574",

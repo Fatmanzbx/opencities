@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { buildCity, type SceneData } from "./build.ts";
 import { type Edits, flatten, type Place } from "./data.ts";
 import { type Area, inside, within } from "./area-window.ts";
+import { zeroOf } from "./sea.mjs";
 import { bringIn, type Rows } from "./squares.ts";
 import { STYLES } from "./styles.ts";
 import { drivesLeft } from "./traffic.ts";
@@ -182,7 +183,7 @@ export function besides({ place, low, renderer, base, get, rest, gone, eye, wake
     // The programs are ready before the first picture that needs them.
     await renderer.compileAsync(city.scene, new THREE.PerspectiveCamera()).catch(() => {});
     if (quit()) { coming.stop(); return city.dispose(); }
-    open[i] = { slot, own, city, x, z, y: (data.hills?.low ?? 0) - low, stop: coming.stop };
+    open[i] = { slot, own, city, x, z, y: zeroOf(data.hills, theirPlace) - low, stop: coming.stop };
     credit(theirPlace.sources);
     void coming.whole.then(() => { if (!over() && open[i]?.city === city) { city.shade(); wake(); } });
     wake();
