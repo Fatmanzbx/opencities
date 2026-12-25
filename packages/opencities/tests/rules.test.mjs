@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FURTHEST, qualifies, reachOf, slug } from "../src/builder/places.mjs";
 import { stepFor } from "../src/builder/ground.mjs";
-import { buildScene, halfOf } from "../src/builder/scene.mjs";
+import { buildScene, halfOf, includeCompleted } from "../src/builder/scene.mjs";
 import { clip, join, landFrom } from "../src/builder/shapes.mjs";
 import { area, project, tidy } from "../src/builder/geo.mjs";
 import { treetops } from "../src/builder/canopy.mjs";
@@ -160,4 +160,17 @@ test("large outdoor swimming pools become water, while indoor or tiny ones stay 
   });
   assert.equal(scene.water.length, 1);
   assert.equal(scene.green.length, 0);
+});
+
+test("confirmed completions replace stale construction tags only for the listed buildings", () => {
+  const listed = { type: "way", id: 1, tags: { building: "construction", construction: "apartments", height: "60" } };
+  const listedBuilding = { type: "way", id: 2, tags: { building: "construction", construction: "hospital" } };
+  const elsewhere = { type: "way", id: 3, tags: { building: "construction", construction: "apartments" } };
+  const finished = { type: "way", id: 4, tags: { building: "apartments", height: "32" } };
+  const map = { buildings: [listed, listedBuilding, elsewhere, finished] };
+  includeCompleted(map, ["w1", "w2", "w4"]);
+  assert.deepEqual(listed.tags, { building: "apartments", height: "60" });
+  assert.deepEqual(listedBuilding.tags, { building: "hospital" });
+  assert.equal(elsewhere.tags.building, "construction");
+  assert.deepEqual(finished.tags, { building: "apartments", height: "32" });
 });

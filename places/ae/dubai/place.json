@@ -70,11 +70,11 @@
   },
   "counts": {
     "mapped": 156029,
-    "drawn": 44200,
-    "recorded": 2643,
-    "floors": 2565,
-    "guessed": 38992,
-    "sections": 1569,
+    "drawn": 44206,
+    "recorded": 2647,
+    "floors": 2566,
+    "guessed": 38993,
+    "sections": 1570,
     "bridges": 1607,
     "trees": 17629,
     "mappedTrees": 15452
@@ -142,6 +142,44 @@
     {
       "id": "w386649647",
       "name": "Dubai Frame"
+    }
+  ],
+  "completed": [
+    {
+      "id": "w1534915473",
+      "why": "Included as completed at the project owner’s direction. Latest opened Meraas update reported upper roof works advanced and RERA progress 43.68% in September 2026; OSM still tagged construction.",
+      "source": "https://meraas.com/en/project/citywalk-central-park",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1534915474",
+      "why": "Included as completed at the project owner’s direction. Latest opened Meraas update reported final finishes, testing and preparations for handover; OSM still tagged construction.",
+      "source": "https://meraas.com/en/central-park-laurel",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1534915475",
+      "why": "Included as completed at the project owner’s direction. Meraas reports 99% overall, BCC and DCD received and RERA 100% approved at handover stage; OSM still tagged construction.",
+      "source": "https://meraas.com/en/project/citywalk-central-park",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1534915476",
+      "why": "Included as completed at the project owner’s direction. Latest opened Meraas update reported final finishes and preparations for handover; OSM still tagged construction.",
+      "source": "https://meraas.com/en/central-park-erin",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1534915477",
+      "why": "Included as completed at the project owner’s direction. Latest opened Meraas update reported final approvals and readiness for handover; OSM still tagged construction.",
+      "source": "https://meraas.com/en/central-park-castleton",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "w1534915478",
+      "why": "Included as completed at the project owner’s direction. Latest opened Meraas update reported testing, commissioning and approach to handover; OSM still tagged construction.",
+      "source": "https://meraas.com/en/central-park-fern",
+      "checked": "2026-12-25"
     }
   ]
 }

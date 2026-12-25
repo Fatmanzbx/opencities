@@ -5561,5 +5561,11 @@
 "r20707942":{"name":"Festival City Mall","height":15,"floors":3,"use":"retail","website":"https://www.dubaifestivalcitymall.com/","wikidata":"Q106882588"},
 "r21996515":{"name":"The Biltmore Hotel Villas","use":"hotel","wikidata":"Q142136783"},
 "r22034624":{"name":"Pure Town","use":"terrace"},
-"r23154417":{"name":"Museum Of The Future","use":"museum","website":"https://museumofthefuture.ae/","wikidata":"Q22948398","height":77}
+"r23154417":{"name":"Museum Of The Future","use":"museum","website":"https://museumofthefuture.ae/","wikidata":"Q22948398","height":77},
+"w1534915473":{"name":"Central Park Plaza","use":"apartments"},
+"w1534915474":{"name":"Laurel","height":60,"use":"apartments"},
+"w1534915475":{"name":"Thyme","height":40,"use":"apartments"},
+"w1534915476":{"name":"Erin","height":60,"use":"apartments"},
+"w1534915477":{"name":"Castleton","height":75.4,"use":"apartments"},
+"w1534915478":{"name":"Fern","height":48,"use":"apartments"}
 }

@@ -140,6 +140,18 @@ export function leaveOut(map, ids) {
   map.parts = map.parts.filter((b) => { const line = lineOf(b); return line.length < 4 || !rings.some((r) => inside(middle(line), r)); });
 }
 
+/** Draws buildings mapped as construction when their completion has been confirmed since the map was last checked. */
+export function includeCompleted(map, ids) {
+  const wanted = new Set(ids);
+  for (const b of map.buildings) {
+    if (!wanted.has(b.type[0] + b.id) || !b.tags) continue;
+    const t = b.tags;
+    if (t.building !== "construction" && !t.construction) continue;
+    b.tags = { ...t, building: t.construction && t.construction !== "yes" ? t.construction : "apartments" };
+    delete b.tags.construction;
+  }
+}
+
 /** `canopy` says whether a spot is under a treetop in the aerial photo. Without one, trees fill the mapped woods evenly. */
 export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null, most = mostFor(reach), beyond = null, fame = {}, home, towers = false, more = [], looked = [], treeline = Infinity }) {
   const p = project(center), half = halfOf(reach), h = half * 2, far = reach * 2, known = knownBridges([...bridges, ...roadsOver(models)], p);
