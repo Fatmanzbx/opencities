@@ -1,6 +1,6 @@
 # 参与贡献
 
-[English](../../CONTRIBUTING.md) | 简体中文 | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md)
+[English](../../CONTRIBUTING.md) | 简体中文 | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md)
 
 最简单的方法是让你的 AI 完成设置。从 [opencities.dev](https://opencities.dev) 复制一段提示词，或者让你的编程智能体阅读 [AGENTS.md](../../AGENTS.md)。AGENTS.md 是英文的，但你的智能体可以用中文和你交流。
 

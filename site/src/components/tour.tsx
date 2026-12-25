@@ -2,7 +2,7 @@
 import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { CityView, Landmark } from "opencities/engine";
-import { addressIn } from "@/lib/language";
+import { addressIn, unitsOf } from "@/lib/language";
 import { keeper, landmarkIn, nextOf, type Progress, seenOf, stopOf } from "@/lib/tour";
 import { useText } from "./text";
 
@@ -20,9 +20,9 @@ type Shared = { place: string; stops: Landmark[] | undefined; aim: string | null
 function Onward({ place, stops, onAim, onBadge }: Omit<Shared, "aim">) {
   const { t, language } = useText(), all = useProgress(), seen = seenOf(all, place, stops).length, next = nextOf(all, place, stops);
   return (
-    <button onClick={() => (next ? onAim(next) : onBadge())} onMouseDown={(e) => e.preventDefault()} className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-lg px-4 py-1.5 mt-1.5 text-left leading-tight font-semibold hover:brightness-110 ${next ? "bg-[#f3c56b] text-black" : "bg-[#1d6b4c] text-white"}`}>
+    <button onClick={() => (next ? onAim(next) : onBadge())} onMouseDown={(e) => e.preventDefault()} className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-lg px-4 py-1.5 mt-1.5 text-start leading-tight font-semibold hover:brightness-110 ${next ? "bg-[#f3c56b] text-black" : "bg-[#1d6b4c] text-white"}`}>
       <span className="min-w-0 wrap-anywhere">{next ? t(seen ? "tour.next" : "tour.start", { name: landmarkIn(next, language) }) : t("tour.badge")}</span>
-      <svg className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></svg>
+      <svg className="shrink-0 rtl:-scale-x-100" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5" /></svg>
     </button>
   );
 }
@@ -36,7 +36,7 @@ function Stops({ place, stops, aim, onAim }: Omit<Shared, "onBadge">) {
         const name = landmarkIn(s, language), been = seen.includes(s.id), flew = all[place]?.seen[s.id]?.flew;
         return (
           <li key={s.id}>
-            <button onClick={() => onAim(s)} onMouseDown={(e) => e.preventDefault()} aria-pressed={aim === s.id} title={t("tour.fly", { name })} className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-left leading-tight hover:bg-white/12 ${aim === s.id ? "bg-white/12" : ""}`}>
+            <button onClick={() => onAim(s)} onMouseDown={(e) => e.preventDefault()} aria-pressed={aim === s.id} title={t("tour.fly", { name })} className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1 text-start leading-tight hover:bg-white/12 ${aim === s.id ? "bg-white/12" : ""}`}>
               <Check n={i + 1} seen={been} />
               <span className="min-w-0 flex-1 font-medium wrap-anywhere">{name}{been && <span className="sr-only"> ({t("tour.checked", { name })})</span>}</span>
               {flew && <span className="flex shrink-0 -rotate-3 items-center gap-1 rounded border-2 border-current px-1.5 py-0.5 text-[12px] font-bold text-[#9cc9ee] uppercase">{t("tour.flew")}</span>}
@@ -56,7 +56,7 @@ export function TourNext({ place, stops, id, onAim, onBadge }: Omit<Shared, "aim
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line bg-surface p-3">
       <Check n={stops.indexOf(stop) + 1} seen={been} />
       <span className="flex-1 font-medium whitespace-nowrap">{t("tour.count", { seen, all: stops.length })}</span>
-      <button onClick={() => (!been ? onAim(stop) : next ? onAim(next) : onBadge())} className="min-h-11 rounded-lg bg-[#f3c56b] px-4 text-left leading-tight font-semibold text-black hover:brightness-105">{!been ? t("tour.there") : next ? t("tour.next", { name: landmarkIn(next, language) }) : t("tour.badge")}</button>
+      <button onClick={() => (!been ? onAim(stop) : next ? onAim(next) : onBadge())} className="min-h-11 rounded-lg bg-[#f3c56b] px-4 text-start leading-tight font-semibold text-black hover:brightness-105">{!been ? t("tour.there") : next ? t("tour.next", { name: landmarkIn(next, language) }) : t("tour.badge")}</button>
     </div>
   );
 }
@@ -71,7 +71,8 @@ export function TourButton({ city, roaming, onAgain, ...props }: Shared & { city
       const way = city.current?.toward(to);
       if (!way) return setFar(null);
       if (arrow.current) arrow.current.style.transform = `rotate(${way.turn}deg)`;
-      setFar(way.meters < 1000 ? `${Math.max(10, Math.round(way.meters / 10) * 10)} m` : `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(way.meters / 1000)} km`);
+      const [m, km] = unitsOf(language);
+      setFar(way.meters < 1000 ? `${Math.max(10, Math.round(way.meters / 10) * 10)} ${m}` : `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(way.meters / 1000)} ${km}`);
     };
     look();
     const every = setInterval(look, 150);
@@ -93,7 +94,7 @@ export function TourButton({ city, roaming, onAgain, ...props }: Shared & { city
   return (
     <div ref={box} className={`absolute z-20 ${roaming ? "top-17 left-42 landscape:max-lg:top-34 lg:left-3" : "top-14 left-3 lg:top-22"} ${open ? "z-40" : ""}`}>
       <div className={`flex w-fit glass rounded-lg lg:max-w-96 ${roaming ? "max-w-[calc(100vw-14rem)]" : "max-w-[calc(100vw-5.5rem)] short:max-w-[calc(100vw-8.5rem)]"}`}>
-      <button onClick={press} onMouseDown={(e) => e.preventDefault()} aria-expanded={roaming || !next ? open : undefined} aria-label={`${says}. ${t("tour.open", { seen, all: stops.length })}`} title={t("tour")} className="flex min-h-11 min-w-0 items-center gap-2 px-3 text-left text-[15px] font-semibold">
+      <button onClick={press} onMouseDown={(e) => e.preventDefault()} aria-expanded={roaming || !next ? open : undefined} aria-label={`${says}. ${t("tour.open", { seen, all: stops.length })}`} title={t("tour")} className="flex min-h-11 min-w-0 items-center gap-2 px-3 text-start text-[15px] font-semibold">
         {far && said
           ? <svg ref={arrow} className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="#f3c56b" aria-hidden><path d="M12 2 20 21 12 16.500 4 21Z" /></svg>
           : <svg className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="#f3c56b" aria-hidden><path d="M12 2.200 15 8.700 22 9.500 16.800 14.300 18.200 21.300 12 17.800 5.800 21.300 7.200 14.300 2 9.500 9 8.700Z" /></svg>}
@@ -101,7 +102,7 @@ export function TourButton({ city, roaming, onAgain, ...props }: Shared & { city
         {far && said && <><span className="min-w-0 truncate font-medium max-lg:hidden">{said}</span><span className="font-medium opacity-85 max-lg:truncate lg:shrink-0">{t("tour.away", { distance: far })}</span></>}
       </button>
         {/* The button flies on to the next stop, so the list has its own. */}
-        {!roaming && next && <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={t("tour.five")} title={t("tour.five")} className="grid min-h-11 w-10 shrink-0 place-items-center border-l border-white/20"><svg className={open ? "rotate-180" : ""} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg></button>}
+        {!roaming && next && <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={t("tour.five")} title={t("tour.five")} className="grid min-h-11 w-10 shrink-0 place-items-center border-s border-white/20"><svg className={open ? "rotate-180" : ""} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg></button>}
       </div>
       {open && <section aria-label={t("tour")} className={`absolute top-full mt-1.5 max-h-[min(30rem,70vh)] w-76 overflow-y-auto rounded-lg glass p-2 ${roaming ? "right-0 max-sm:-right-16 lg:right-auto lg:left-0" : "left-0"}`}>
         <h2 className="px-2 pt-1 text-xl">{t("tour")}</h2>

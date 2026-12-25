@@ -1,6 +1,6 @@
 # Mitmachen
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | Deutsch | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | Deutsch | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md)
 
 Am einfachsten überlässt du die Einrichtung deiner KI. Kopiere einen Prompt von [opencities.dev](https://opencities.dev), oder sag deinem Coding-Agenten, er soll [AGENTS.md](../../AGENTS.md) lesen. Die Datei ist auf Englisch, aber dein Agent kann mit dir Deutsch sprechen.
 

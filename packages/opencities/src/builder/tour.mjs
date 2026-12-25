@@ -1,7 +1,7 @@
 // The five landmarks of a place's tour: their names in every language, and where they stand.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { LANGUAGES } from "./languages.mjs";
+import { LANGUAGES, reads } from "./languages.mjs";
 import { ask, standing } from "./wikidata.mjs";
 
 /** Puts new landmarks into the text of `place.json`. The rest of the file keeps the layout its author gave it. */
@@ -29,8 +29,8 @@ export async function nameLandmarks(folder, say) {
   if (lacking.length) {
     const { entities } = await ask("www.wikidata.org", { action: "wbgetentities", ids: [...new Set(lacking.map(entry))].join("|"), props: "labels", languages: [...LANGUAGES, "zh-hans", "zh-cn", "pt-br"].join("|") });
     for (const l of lacking) {
-      const said = entities[entry(l)]?.labels ?? {}, of = (k) => (k === "zh" ? said["zh-hans"] ?? said["zh-cn"] ?? said.zh : k === "pt" ? said["pt-br"] ?? said.pt : said[k])?.value;
-      l.names = Object.fromEntries(LANGUAGES.flatMap((k) => { const n = l.names?.[k] ?? of(k); return n ? [[k, n]] : []; }));
+      const said = entities[entry(l)]?.labels ?? {}, of = (k) => (k === "zh" ? said["zh-hans"] ?? said["zh-cn"] ?? said.zh : k === "pt" ? said["pt-br"] ?? said.pt : said[k])?.value.replaceAll("\u00ad", "").replace(/ \([^)]*\)$/, "");
+      l.names = Object.fromEntries(LANGUAGES.flatMap((k) => { const n = l.names?.[k] ?? of(k); return n && reads(n, k) ? [[k, n]] : []; }));
     }
     writeFileSync(file, withLandmarks(readFileSync(file, "utf8"), landmarks));
   }

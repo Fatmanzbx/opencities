@@ -40,7 +40,7 @@ function Menu<T>({ label, choices, value, onChange, below }: { label: Key; choic
       {open && (
         <div role="group" aria-label={t(label)} className={`absolute ${below ? "right-0 top-[calc(100%+.5rem)] lg:top-0 lg:right-[calc(100%+.5rem)]" : "bottom-0 right-[calc(100%+.5rem)] short:top-0 short:bottom-auto"} grid w-max overflow-hidden rounded-lg border border-white/15 bg-[#0a0a0a]/90 text-[15px]`}>
           {choices.map((s) => (
-            <button key={s.name} onClick={() => { onChange(s.value); close(); }} aria-pressed={s.value === value} className={`flex h-10 items-center gap-2.5 pr-4 pl-3 max-lg:h-11 short:h-10! ${s.value === value ? "bg-[#f3c56b]! text-black" : ""}`}><Icon d={s.d} />{t(s.name)}</button>
+            <button key={s.name} onClick={() => { onChange(s.value); close(); }} aria-pressed={s.value === value} className={`flex h-10 items-center gap-2.5 ps-3 pe-4 max-lg:h-11 short:h-10! ${s.value === value ? "bg-[#f3c56b]! text-black" : ""}`}><Icon d={s.d} />{t(s.name)}</button>
           ))}
         </div>
       )}

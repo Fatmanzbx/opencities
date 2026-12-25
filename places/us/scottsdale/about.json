@@ -1,7 +1,4 @@
 {"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"2026-12-24",
-"names":{
-"Q5604":{"en":"Frank Lloyd Wright","zh":"弗兰克·劳埃德·赖特","ja":"フランク・ロイド・ライト","ko":"프랭크 로이드 라이트","hi":"फ़्रैंक लॉयड राइट"}
-},
 "buildings":{
 "r10114327":{"address":"8850 East Pima Center Parkway"},
 "r10297201":{"address":"9060 East Via Linda"},
@@ -51,7 +48,7 @@
 "r21233829":{"address":"7025 East Via Soleri Drive"},
 "r2168346":{"address":"11000 North Scottsdale Road"},
 "r21788408":{"address":"12400 N Tatum Blvd"},
-"r2451357":{"address":"5212 East Exeter Boulevard","architect":["Q5604"]},
+"r2451357":{"address":"5212 East Exeter Boulevard"},
 "r3586687":{"address":"14301 North 87th Street"},
 "r3839039":{"address":"5636 East McDowell Road"},
 "r3958664":{"address":"9003 East Shea Boulevard"},
@@ -420,7 +417,6 @@
 "w154976509":{"address":"3700 North 75th Street"},
 "w154976510":{"entry":"free"},
 "w156290533":{"address":"7374 East 2nd Street","entry":"ticket"},
-"w1566680388":{"architect":["Q5604"]},
 "w156818027":{"address":"9105 East Del Camino Drive"},
 "w156818028":{"address":"9055 East Del Camino Drive"},
 "w156818029":{"address":"9165 East Del Camino Drive"},
