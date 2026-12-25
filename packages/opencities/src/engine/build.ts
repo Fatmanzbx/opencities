@@ -156,13 +156,13 @@ export function buildingGeometry(data: Pick<SceneData, "buildings" | "stadiums" 
   return all.done();
 }
 
-function flatGeometry(rings: THREE.Vector2[][]) {
+export function flatGeometry(rings: THREE.Vector2[][]) {
   const position: number[] = [];
   for (const ring of rings) for (const tri of THREE.ShapeUtils.triangulateShape(ring, [])) for (const i of tri) position.push(ring[i].x, 0, -ring[i].y);
   return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
 }
 
-function roadGeometry(roads: SceneData["roads"]) {
+export function roadGeometry(roads: SceneData["roads"]) {
   const position: number[] = [];
   for (const [width, ...flat] of roads) {
     const line = pairs(flat);

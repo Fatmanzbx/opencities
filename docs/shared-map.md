@@ -1,12 +1,13 @@
 # One shared map: from two cities to the whole Earth
 
-**Status:** a plan, written in December 2026. The current places are prepared for it, as described in the next section. None of the stages is built, and each starts only when a maintainer says so. How cities join today is under "Connecting two places" in [BUILDING.md](../BUILDING.md).
+**Status:** December 2026. Every place is prepared, and the first half of stage 1 works: Philadelphia and Camden can be cut into shared tiles and looked at on a test page. The live site doesn't use them yet. Each further step starts only when a maintainer says so. How cities join today is under "Connecting two places" in [BUILDING.md](../BUILDING.md).
 
 ## What happens now
 
-The work for now is preparing the places we already have. The site looks and works the same.
+The site looks and works the same as before.
 
 - **Done:** every place is cut into tiles of the world grid (rule 1), and says how high above the sea its zero is. `npm run check` keeps new places that way. See "Keep every place ready for the shared map" in [BUILDING.md](../BUILDING.md).
+- **Works on a test page:** Philadelphia and Camden as one map, described under "How the tiles work".
 - **Later:** connecting regions, such as Philadelphia to New York. Nothing is built out or paid for until William decides.
 - **The aim:** fly, walk or drag from one city to the next, such as Washington, DC to Baltimore, without switching maps.
 - **Known gap:** Washington is drawn flat, though its ground has about 85 m of relief. It needs real ground heights before it can join a neighbor.
@@ -28,6 +29,58 @@ Every stage follows these, starting with the first two cities.
 5. **Build only what changed.** Adding a building remakes the few tiles it touches, never the whole map.
 6. **The repo holds what people make; storage holds what machines make.** `places/` stays the source for cities, landmarks, facts and certificates. Generated tiles live in separate file storage.
 
+## How the tiles work
+
+`npm run tiles -- us/philadelphia us/camden` cuts any list of places, and `/shared-map` shows them beside today's map on your own computer.
+
+| Zoom | What a tile holds | Width at 40 degrees north |
+| --- | --- | --- |
+| 15 | Everything: ground, streets, water, buildings, bridges, trees and a photo as sharp as its source | About 0.9 km |
+| 13 | The ground, the larger parks and roads, and only tall or very wide buildings | About 3.7 km |
+| 11 | The ground and the tallest towers | About 15 km |
+
+**The rules, for anyone who changes this:**
+
+- **No list of cities, anywhere.** `root.json` lists only the zoom 11 tiles, and each simple tile names the ones inside it. A visitor looks up only where they are. When there are thousands of zoom 11 tiles, add zoom 9 to `SIMPLE` in `engine/world-format.mjs`.
+- **Every spot comes from one place.** Where maps overlap, `shares` in `site/scripts/tiles.mjs` divides the ground between them. A building on two maps is matched by its OpenStreetMap id, so it is drawn once.
+- **Neighboring tiles meet exactly.** They share corners, heights above the sea and the points where bridges are cut. Ground heights blend where two maps overlap.
+- **Photos are never sharper or blurrier than their source,** and places next to each other are matched in brightness. Philadelphia's and Camden's differed by 12%.
+- **A file is named after what is in it.** It can be kept forever, and an area whose places haven't changed isn't made again.
+- **Nothing is lost quietly.** A place with something the tiles can't hold yet is refused, with the reason.
+- **Memory has a fixed limit,** 700 MB on a computer and 220 MB on a phone by the viewer's own estimate, however many cities there are.
+
+**What we measured, with both cities:**
+
+| | Result |
+| --- | --- |
+| Tiles | 112, about 15 MB |
+| Time to cut | 18 s, or 0.2 s when nothing changed |
+| Buildings | All 31,350, each in exactly one full tile |
+| Dragging along the same path | 25 ms a frame, the same as today's map |
+
+**What can join now:** Philadelphia, Camden, Oakland, Seattle, Scottsdale, Mexico City, Singapore and Hanover have nothing the tiles can't hold. The others need one of these first:
+
+- **3D landmarks** (`models`): Chicago, Washington, London, Paris, Tokyo, San Francisco, Vancouver and Rio.
+- **Towers and cables from a laser scan** (`tapers`, `beams`): New York, Boston, San Francisco, Tokyo, Sydney, Hong Kong, Vancouver and the Bay Bridge.
+- **Waterfalls and the mountains around a park** (`falls`, `beyond`): the parks and Rio.
+- **Tunnels:** the Bay Bridge.
+
+**Not on the test page yet:** traffic, street lamps, weather, walking, driving, flying, tapping, search, credits, city names and music. They stay the same for visitors, and moving them over is the second half of stage 1. Positions count from where the view opens, so a trip of hundreds of kilometers also needs that point to move along (rule 2).
+
+## Will it hold 500 cities?
+
+The tiles will. What has to change on the way is where files are kept.
+
+| | 24 places, now | 500 places, at the same average |
+| --- | --- | --- |
+| `places/` in the repo | 288 MB | About 6 GB, past GitHub's advice of 5 GB |
+| Files made for the site | 477 MB | About 10 GB, which needs file storage |
+| What a visitor loads | The nearby places, whole | Only the tiles around them |
+
+- **Move generated files to storage** before the first region is built, as under "Storage and hosting".
+- **Move large source files, such as photos and scans, out of Git** before `places/` reaches about 2 GB. Where to is still to be decided.
+- **Make tiles only for changed places** when a pull request is merged. `npm run tiles` already skips the rest, but `site/scripts/prepare.mjs` still makes every place again each time.
+
 ## Where the map comes from
 
 | Layer | Source | Where |
@@ -45,10 +98,8 @@ Where a city exists, it replaces the light map inside its real border.
 
 ### Stage 1. Philadelphia and Camden on shared tiles
 
-- **Build:** `site/scripts/tiles.mjs` cuts both places into tiles, remaking only those whose source changed. `cut` (`engine/squares.ts`) already uses the world grid. Reuse it, `ownerOf` (`engine/beside.ts`, the real border decides), clipping (`builder/shapes.mjs`) and `photosFor` (`builder/ground.mjs`). Roads, water and green areas are cut too; today they load whole.
-- **Draw:** `engine/world.ts` picks tiles by distance and view, on top of `stream()` in `engine/tiles.ts`, which already has a memory budget and retries.
-- **Edges:** neighboring tiles share the same corners and heights above the sea, so no cracks show. Photos get one color correction for the region, which should remove the shade change in the river.
-- **Move over** what is measured from a city's center today: camera limits, tapping, collisions, traffic, lamps, shadows, small map, credits and search (`view.ts`, `build.ts`, `detail.ts`, `explore/`).
+- **Built:** cutting (`site/scripts/tiles.mjs`) and drawing (`engine/world.ts`), as under "How the tiles work".
+- **Next, move over** what is measured from a city's center today: camera limits, tapping, collisions, traffic, lamps, shadows, small map, credits and search (`view.ts`, `build.ts`, `detail.ts`, `explore/`).
 - **Kept:** building colors, page addresses, `?building=` links, and names that change at the real border. Other cities keep today's path until stage 4.
 
 ### Stage 2. Philadelphia to New York
@@ -132,7 +183,7 @@ The repo's `places/` folder is 0.28 GB now. So full detail everywhere is out of 
 
 ## What each stage must pass
 
-- **Looks:** no worse than the live site at the opening view, from above, at street level, at sunset and at night. This is the main risk in stage 1, because our earlier test with tiled photos lost woods and sharpness.
+- **Looks:** no worse than the live site at the opening view, from above, at street level, at sunset and at night. An earlier test with tiled photos lost woods and sharpness. In daylight from above, the shared tiles keep both. Street level, sunset and night are still to be compared.
 - **Speed:** opens in 2 s, freezes 0.2 s at most, 250 MB of shapes, 150 MB for the page, 2.5 MB to open. Memory stays level on a long flight.
 - **Travel:** all crossings and bridge drives pass, starting where a visitor starts.
 - **Tests:** tile edges match, every building is in one full-detail tile, colors match, and a missing tile shows the simpler one.

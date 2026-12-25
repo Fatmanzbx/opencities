@@ -16,6 +16,7 @@
     "border": "node packages/opencities/bin/opencities.mjs border",
     "elevation": "node packages/opencities/bin/opencities.mjs elevation",
     "neighbors": "node site/scripts/check-neighbors.mjs",
+    "tiles": "node site/scripts/tiles.mjs",
     "check": "node packages/opencities/bin/opencities.mjs check",
     "speed": "node site/scripts/speed.mjs",
     "dev": "npm run dev -w site",

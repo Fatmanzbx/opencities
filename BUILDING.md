@@ -193,7 +193,7 @@ For a larger region, keep the cities independently usable. The [Bay crossing exa
 
 #### Keep every place ready for the shared map
 
-One day all places will be one map, as planned in [docs/shared-map.md](docs/shared-map.md). Two things have to be true of each place now, or it can't join later. `npm run new` takes care of both, and `npm run check` tests them.
+One day all places will be one map, as planned in [docs/shared-map.md](docs/shared-map.md). Philadelphia and Camden already work that way on a test page. Two things have to be true of each place now, or it can't join later. `npm run new` takes care of both, and `npm run check` tests them.
 
 - **It is on the world grid.** `cut` names each square after its web map tile, as `zoom_x_y`, so a spot has the same tile on every map it is on. Never divide or name anything by its distance from a city's center. `tileOf` in `engine/grid.ts` gives the tile of any spot.
 - **It says how high its zero is.** Heights in a map count from its own zero.
@@ -201,6 +201,21 @@ One day all places will be one map, as planned in [docs/shared-map.md](docs/shar
   - A flat map has no hills, so `place.json` has `elevation` instead: the middle height of its land. Maps from before `low` existed, such as Scottsdale's, use it too.
   - If the check says it is missing, run `npm run elevation -- places/us/chicago`. It changes only that line. Never add it to a map that has `low`.
   - In code, ask `zeroOf` in `engine/sea.mjs`, and never read `hills.low` yourself.
+
+**To look at places on the shared map:**
+
+1. Run `npm run dev`.
+2. In a second terminal, run `npm run tiles -- us/philadelphia us/camden`, with any places you like.
+3. Open `http://localhost:3517/shared-map`. The buttons switch between the shared map and today's, from the same spot. The page is only on your own computer, and its shortcuts are views of these two cities.
+
+If a place is refused, the message says what the tiles can't hold yet. That isn't a mistake in the place, and it can still be added to the site.
+
+**When you add a new kind of thing to the map,** such as a new shape or layer:
+
+- Give it a real position on Earth, and a height that `zeroOf` can turn into meters above the sea.
+- Keep its OpenStreetMap id, so it is drawn once where two maps have it.
+- Teach `site/scripts/tiles.mjs` to cut it, or add its name to `LATER` there, so a place with it is refused and not drawn without it.
+- Add it to `site/tests/world.test.mjs`.
 
 What we learned:
 
@@ -294,7 +309,7 @@ Watch the drive from behind the car as well. The scenery can change hands before
 
 ## Limits today, and ideas to try
 
-**The next big step** is one shared map in small tiles, from Philadelphia to New York and in time the whole Earth. The plan is in [docs/shared-map.md](docs/shared-map.md). Read it before you change how places are stored, cut or joined.
+**The next big step** is one shared map in small tiles, from Philadelphia to New York and in time the whole Earth. The first two cities work on a test page. The plan and its rules are in [docs/shared-map.md](docs/shared-map.md). Read it before you change how places are stored, cut or joined.
 
 | Limit | Ideas |
 | --- | --- |
