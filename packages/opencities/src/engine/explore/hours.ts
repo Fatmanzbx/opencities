@@ -1,4 +1,4 @@
-/** Reads the common ways OpenStreetMap writes opening hours. Anything else gives null, so nothing is claimed that isn't certain. By Fatmanzbx. */
+/** Reads the common ways OpenStreetMap writes opening hours. Anything else gives null, so nothing is claimed that isn't certain. By zhou-boxuan. */
 export type Span = [open: number, close: number];
 /** Minutes after midnight for each day, Monday first. Closing after midnight goes past 1440. */
 export type Week = Span[][];
