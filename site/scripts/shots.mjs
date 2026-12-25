@@ -25,9 +25,10 @@ if (process.argv[3] === "home") {
 } else if (process.argv[3]) {
   const at = process.argv[3].lastIndexOf("/"), page = await open({ width: 1440, height: 900 }, `/${process.argv[3].slice(0, at)}?building=${process.argv[3].slice(at + 1)}`);
   await loaded(page);
+  const map = page.getByLabel(/^3D map of/);
   for (const side of [1, 2, 3, 4]) {
     await page.screenshot({ path: `${out}/side-${side}.png` });
-    for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Turn", exact: true }).click();
+    for (let i = 0; i < 10; i++) await map.press("Shift+ArrowRight");
     await page.waitForTimeout(1800);
   }
 } else await Promise.all([
