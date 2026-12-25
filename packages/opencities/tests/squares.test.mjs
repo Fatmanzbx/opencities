@@ -15,6 +15,7 @@ import { weightOfPlace } from "../src/weight.mjs";
 
 THREE.ColorManagement.enabled = false;
 const read = (id) => JSON.parse(readFileSync(new URL(`../../../places/${id}/scene.json`, import.meta.url), "utf8"));
+const centerOf = (id) => JSON.parse(readFileSync(new URL(`../../../places/${id}/place.json`, import.meta.url), "utf8")).center;
 const bare = (s) => ({ reach: s.reach, buildings: s.buildings, parts: s.parts, decks: s.decks, posts: s.posts, deckColors: s.deckColors, banks: s.banks, gone: s.gone, joinedFrom: s.joinedFrom, stadiums: [], hills: s.hills });
 /** Every triangle as text, sorted, so two shapes can be compared whatever their order. */
 const triangles = (list) => {
@@ -28,7 +29,7 @@ const triangles = (list) => {
 
 for (const [id, style] of [["us/hanover", "newengland"], ["us/scottsdale", "desert"]]) test(`squares of ${id} hold exactly what the whole map draws`, () => {
   const data = bare(read(id)), look = STYLES[style], ground = groundOf(data.hills), known = () => 0, raised = { ground, banks: data.banks ?? (data.posts && []), posts: data.posts };
-  const { flat, tiled } = pitched(data.buildings, look.tiles), { base, spots, rows } = cut(data, look.tiles);
+  const { flat, tiled } = pitched(data.buildings, look.tiles), { base, spots, rows } = cut(data, centerOf(id), look.tiles);
   const whole = [buildingGeometry({ ...data, buildings: flat }, ground, known, look.glass), partGeometry([...(data.parts ?? []), ...tiled], known, ground, look.glass), decksOf(data.decks ?? [], look.road, data.deckColors, raised)()];
   const roads = decksOf(base.decks ?? [], look.road, base.deckColors, raised), pieces = spots.flatMap((s) => {
     const { b, p, t } = rows.get(s.key);
@@ -59,7 +60,7 @@ test("smaller numbers keep positions and what picks a wall's look exact", () => 
 test("buildings keep their numbers when others are taken out", () => assert.deepEqual(numbersOf(4, [0, 2, 3]), [1, 4, 5, 6]));
 
 test("squares of London hold every landmark once, just as the whole map draws it", () => {
-  const { models } = read("gb/london"), { base, spots, rows } = cut({ ...bare(read("gb/london")), models }, undefined, (id) => (id === models[0].id ? 2 : 0)), all = [...rows.values()], known = () => 0;
+  const { models } = read("gb/london"), { base, spots, rows } = cut({ ...bare(read("gb/london")), models }, centerOf("gb/london"), undefined, (id) => (id === models[0].id ? 2 : 0)), all = [...rows.values()], known = () => 0;
   assert.deepEqual(base.models, []);
   assert.deepEqual(all.flatMap((r) => (r.m ?? []).map(([n]) => n)).sort((a, b) => a - b), models.map((_, i) => i));
   assert.deepEqual(triangles(all.flatMap((r) => (r.m ?? []).map(([n, m]) => modelGeometry([m], known, [n])))), triangles([modelGeometry(models, known)]));

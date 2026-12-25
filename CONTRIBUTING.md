@@ -13,7 +13,8 @@ The easiest way is to let your AI do the setup. Copy a prompt from [opencities.d
 ## Good first contributions
 
 - Click a building you know on the site, then "Refine this building".
-- Add your hometown.
+- Add your hometown. Every new place follows [the same rules](AGENTS.md#the-rules-for-every-new-place).
+- Build a landmark in [as much detail as you like](AGENTS.md#add-a-building-or-improve-one). People see it up close, and a simple version from far away.
 - Fix a height or a roof that looks wrong.
 - Fix a translation, or add a language, in [`site/src/i18n`](site/src/i18n).
 

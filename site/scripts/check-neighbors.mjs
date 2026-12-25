@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { zeroOf } from "../../packages/opencities/src/engine/sea.mjs";
 
 const METERS = 111320, SPOTS = 40, CLEAR = 3;
 /** How far apart two maps may be, in meters, and how much of the wide roads must be on both. */
@@ -18,11 +19,12 @@ const middle = (list) => (list.length ? list.sort((a, b) => a - b)[list.length >
 const wide = (lat) => METERS * Math.cos((lat * Math.PI) / 180);
 
 /** A map's ground, bridges and roads at any latitude and longitude. */
-export function surveyOf({ center: [lat, lon], reach }, scene) {
+export function surveyOf(place, scene) {
+  const { center: [lat, lon], reach } = place, low = zeroOf(scene.hills, place);
   const w = wide(lat), to = ([a, b]) => [(b - lon) * w, (a - lat) * METERS], from = ([x, y]) => [lat + y / METERS, lon + x / w];
-  let ground = () => 0;
+  let ground = () => low;
   if (scene.hills) {
-    const { half, across, steps, low = 0 } = scene.hills, cell = (2 * half) / (across - 1), heights = new Float64Array(across * across);
+    const { half, across, steps } = scene.hills, cell = (2 * half) / (across - 1), heights = new Float64Array(across * across);
     let h = 0;
     for (let i = 0; i < heights.length; i++) heights[i] = (h += steps[i]) / 10;
     ground = ([x, y]) => {
@@ -30,7 +32,7 @@ export function surveyOf({ center: [lat, lon], reach }, scene) {
       return low + (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
     };
   }
-  const low = scene.hills?.low ?? 0, cells = { roads: new Map(), decks: new Map() }, SIZE = 64;
+  const cells = { roads: new Map(), decks: new Map() }, SIZE = 64;
   const lines = { roads: scene.roads.map(([width, ...l]) => ({ width, points: Array.from({ length: l.length / 2 }, (_, i) => [l[i * 2] / 2, l[i * 2 + 1] / 2, 0]) })), decks: (scene.decks ?? []).filter(([width]) => width >= 6).map(([width, ...l]) => ({ width, points: Array.from({ length: l.length / 3 }, (_, i) => [l[i * 3] / 2, l[i * 3 + 1] / 2, l[i * 3 + 2] / 2 + low]) })) };
   for (const kind of ["roads", "decks"]) for (const { width, points } of lines[kind]) for (let i = 1; i < points.length; i++) {
     const a = points[i - 1], b = points[i], r = width / 2 + 8;

@@ -28,7 +28,7 @@ function lump(detail: number, seed: number) {
 }
 
 /** A tree one meter tall. `aLeaf` is 1 on leaves and 0 on the trunk. Normals point out of the whole crown, which lights it softly. */
-function treeGeometry(fine: boolean, conifer = false) {
+export function treeGeometry(fine: boolean, conifer = false) {
   const position: number[] = [], normal: number[] = [], leaf: number[] = [], n = new THREE.Vector3();
   const add = (g: THREE.BufferGeometry, isLeaf: number) => {
     const flat = g.index ? g.toNonIndexed() : g, p = flat.attributes.position, own = flat.attributes.normal;

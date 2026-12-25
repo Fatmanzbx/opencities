@@ -47,6 +47,9 @@ async function tiled([lat0, lon0], half, across, z = 13) {
   return spots.map(([x, y]) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j; return (read(i, j) * (1 - u) + read(i + 1, j) * u) * (1 - v) + (read(i, j + 1) * (1 - u) + read(i + 1, j + 1) * u) * v; });
 }
 
+/** Heights in meters above the sea on a square grid: from the US survey in the US, and from the world's terrain tiles elsewhere. The two differ a little, so one never stands in for the other. */
+export const worldHeights = (center, half, across, { us = false } = {}) => (us ? surveyed : tiled)(center, half, across);
+
 /** Heights as whole decimeters above `low`, each written as the change from the one before it. */
 export function stepsOf(up, low) {
   let before = 0;
@@ -74,7 +77,7 @@ export function raisePeaks(up, across, half, [lat0, lon0], peaks) {
   return Array.from(up, (v, k) => v + rise[k]);
 }
 
-/** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets. With `survey`, the US survey is asked first. `peaks` are summits with a recorded height, for the world's heights only. */
+/** Real ground heights on a square grid. `known` gives the bare ground where a city publishes it: null over water, and undefined where the world's heights should stay. Flat places return null, which draws sharper streets, with the heights in `flat`, so the map can still say how high it is. With `survey`, the US survey is asked first. `peaks` are summits with a recorded height, for the world's heights only. */
 export async function hillsFor(center, half, step = 32, { survey = false, known = null, tall = null, lakes = [], peaks = [], say = () => {} } = {}) {
   const across = Math.round((2 * half) / step) + 1;
   let up = survey ? await surveyed(center, half, across).catch((e) => (say(`The US survey's ground heights couldn't be read, so coarser ones are used: ${e.message}`), null)) : null;
@@ -85,7 +88,7 @@ export async function hillsFor(center, half, step = 32, { survey = false, known 
   if (peaks.length && !sharpest && !known) up = raisePeaks(up, across, half, center, peaks);
   up = Array.from(up, (v) => Math.max(v, -5));
   const sorted = [...up].sort((a, b) => a - b), low = sorted[0], relief = sorted[Math.floor(up.length * 0.98)] - sorted[Math.floor(up.length * 0.02)];
-  if (relief < 25) return { hills: null, relief };
+  if (relief < 25) return { hills: null, relief, flat: { up, half, across } };
   return { relief, survey: sharpest, hills: { half, across, low: Math.round(low * 10) / 10, steps: stepsOf(up, low) } };
 }
 

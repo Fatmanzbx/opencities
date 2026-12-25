@@ -3,7 +3,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect } from "react";
 import type { Listed } from "@/lib/brand";
 import { track } from "@/lib/analytics";
-import { addressIn, PAGES, readAddress } from "@/lib/language";
+import { addressIn, MAPS, readAddress } from "@/lib/language";
 import { Home, type To } from "./home";
 import { useNear } from "./near";
 
@@ -12,7 +12,7 @@ export function Start({ places }: { places: Listed[] }) {
   const at = readAddress(usePathname()), path = at?.rest.slice(1), language = at?.language ?? "en", q = useSearchParams(), asked = q.get("place"), building = q.get("building") ?? undefined;
   // The first place in the list opens by default, or the closest city for a visitor who asked for it.
   const near = useNear(places), first = near ?? places[0].id, plain = first === places[0].id;
-  const id = [path, asked].find((x) => places.some((p) => p.id === x)) ?? first, page = PAGES.find((p) => p === path);
+  const id = [path, asked].find((x) => places.some((p) => p.id === x)) ?? first, page = MAPS.find((p) => p === path);
   const go = useCallback((next: string, { page: to, building: b, replace }: To = {}) => {
     const main = plain && next === places[0].id;
     const url = addressIn(language, to ? `/${to}${main ? "" : `?place=${next}`}` : b ? `/${next}?building=${b}` : main ? "/" : `/${next}`);
@@ -24,5 +24,5 @@ export function Start({ places }: { places: Listed[] }) {
   useEffect(() => { if (path === "" && !plain) history.replaceState(null, "", addressIn(language, `/${first}`)); }, [path, plain, first, language]);
   const opened = building && /^[nwr]\d+$/.test(building) ? building : undefined;
   useEffect(() => { if (opened) track("building opened", { place: id, building: opened }); }, [id, opened]);
-  return <Home places={places} id={id} page={page} building={opened} onGo={go} />;
+  return <Home places={places} id={id} page={page} building={opened} touring={q.get("tour") === "1"} onGo={go} />;
 }

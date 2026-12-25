@@ -4215,5 +4215,6 @@
 "r21008148":{"name":"St Therese Catholic Church","use":"place_of_worship"},
 "r21064072":{"name":"Lane Cove Tunnel Ventilation","use":"industrial"},
 "r21091580":{"name":"Stockland Piccadilly","use":"retail","website":"https://www.stockland.com.au/shopping-centres/centres/stockland-piccadilly"},
-"r21855781":{"name":"Department of Lands","height":14.2,"floors":4,"use":"office","wikidata":"Q5260373"}
+"r21855781":{"name":"Department of Lands","height":14.2,"floors":4,"use":"office","wikidata":"Q5260373"},
+"r3178788":{"name":"Sydney Harbour Bridge","wikidata":"Q54495"}
 }

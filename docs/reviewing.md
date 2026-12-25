@@ -1,0 +1,79 @@
+# Reviewing a new place
+
+For maintainers and their AI agents. This is the order that worked, so a review takes one pass. The rules themselves are in "The rules for every new place" in [AGENTS.md](../AGENTS.md), and this page never repeats their limits.
+
+Main moves quickly, so a pull request often follows older rules than today's. If the work is good, bring it up to date yourself and tell the contributor what you changed. Don't send it back for something you can fix in a few minutes.
+
+## Checklist
+
+Copy this into your notes for each review.
+
+**1. Read before you run**
+
+- [ ] Take the oldest open pull request first: `gh pr list --state open --json number,title,createdAt --jq 'sort_by(.createdAt)'`
+- [ ] Read the description, and every change outside `places/`. Read scripts before you run them, because they are someone else's code
+- [ ] See what changed in the rules since the branch started: `git diff $(git merge-base origin/main <branch>) origin/main -- AGENTS.md BUILDING.md`
+
+**2. Merge main into it, in a separate worktree**
+
+- [ ] Fix conflicts by keeping both sides' intent
+- [ ] Run `npm ci` in the worktree. A link to another folder's `node_modules` tests that folder's code instead
+- [ ] Run `npm run check`, `npm run neighbors`, `npm test` and `npm run typecheck -w site`. They don't depend on each other
+- [ ] A change to shared code leaves the other places as they were
+
+**3. Bring it up to today's rules**
+
+- [ ] Five landmarks, the most famous first, spread over the map
+- [ ] Read every translated landmark name. Look for Traditional Chinese characters, a lowercase first letter, and names left in the local language
+- [ ] Anything else `npm run check` names
+
+**4. Check the facts**
+
+- [ ] Search with Exa, and prefer the best source over Wikipedia. See "Sources" below
+- [ ] Open each source and find the number on the page
+- [ ] A height says what it includes: the roof, the spire or the antenna
+- [ ] Recent towers are finished, and the year is the year they were completed
+- [ ] Where sources disagree, `notes` says so
+- [ ] If a script in `site/scripts/art/` writes the building files, change the script and run it again. Then compare `sections` before and after
+
+**5. Look at it in Chrome**
+
+- [ ] The opening view shows the best-known landmark, and the skyline looks right
+- [ ] Take the whole tour until the badge appears. "Take me there" saves the long flights
+- [ ] Click all five landmarks. Each opens its own page
+- [ ] Close the map, then run `npm run speed -- <place> gb/london` with nothing else running
+
+**6. Merge and finish**
+
+- [ ] Push the fixes to the contributor's branch, so the pull request stays theirs
+- [ ] Merge once the checks on GitHub pass. The Vercel check on a fork fails until someone authorizes it, and that says nothing about the code
+- [ ] Follow "After a merge" in [AGENTS.md](../AGENTS.md): check the live site, thank the contributor and clean up
+
+**7. Give it a tune**
+
+Music is optional for contributors, so never ask for it or hold a merge for it. Until a place has its own tune, it plays the shared tracks. Only William decides what goes live.
+
+- [ ] If the contributor suggested one, check it against "Suggest a tune" in [AGENTS.md](../AGENTS.md), above all the rights, and listen to all of it
+- [ ] If there is none, or it doesn't fit, make one with Higgsfield, about 120 seconds long. Choose a style the place is known for, with a tempo, meter and instruments that no other place has
+- [ ] Set it to -22 LUFS, as AAC in stereo at 44.1 kHz and 112 kbps, like the others
+- [ ] William hears it before it goes live
+- [ ] Put the file in the music store as `music/places/<country>-<place>.m4a`, never in this repository
+- [ ] Add the place to `THEMES` in `site/src/lib/music.ts`, and play it on the live site
+- [ ] If a contributor made it, credit them, and add its terms to "Not included: the music" in [DATA-LICENSE.md](../DATA-LICENSE.md)
+
+## Sources
+
+Use Exa to find a better page than Wikipedia. Wikipedia is fine for finding out what to look for, and as a last resort when nothing else has the fact. Look in this order:
+
+1. The building's own site, its owner, developer or architect
+2. The city, or the country's heritage register, such as zabytek.pl in Poland
+3. For towers, the [Skyscraper Center](https://www.skyscrapercenter.com). It lists the height "to tip" separately from the architectural height, which leaves out antennas
+4. Engineers, builders and the trade press
+
+In Warsaw this replaced every Wikipedia link on 12 buildings, and showed that one tower was finished in 2025, not 2026.
+
+## What slowed us down
+
+Add to this list when a review teaches you something.
+
+- **Warsaw (#21):** it was opened before the landmark tour existed, so the only failed check was the missing list. Eight of Wikidata's names needed correcting.

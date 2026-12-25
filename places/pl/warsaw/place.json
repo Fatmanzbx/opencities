@@ -1,0 +1,173 @@
+{
+  "id": "pl/warsaw",
+  "name": "Warsaw",
+  "region": "Masovian Voivodeship",
+  "country": "Poland",
+  "names": {
+    "zh": {
+      "name": "华沙",
+      "region": "马佐夫舍省"
+    },
+    "es": {
+      "name": "Varsovia",
+      "region": "Voivodato de Mazovia"
+    },
+    "fr": {
+      "name": "Varsovie",
+      "region": "Voïvodie de Mazovie"
+    },
+    "ja": {
+      "name": "ワルシャワ",
+      "region": "マゾフシェ県"
+    },
+    "de": {
+      "name": "Warschau",
+      "region": "Woiwodschaft Masowien"
+    },
+    "pt": {
+      "name": "Varsóvia",
+      "region": "Voivodia da Mazóvia"
+    },
+    "it": {
+      "name": "Varsavia",
+      "region": "Voivodato della Masovia"
+    },
+    "ko": {
+      "name": "바르샤바",
+      "region": "마조프셰주"
+    },
+    "hi": {
+      "name": "वारसॉ",
+      "region": "मासोवियन वोईवोडीशिप"
+    }
+  },
+  "kind": "city",
+  "center": [
+    52.24,
+    21.011
+  ],
+  "reach": 6000,
+  "population": 1863845,
+  "populationSource": "https://www.openstreetmap.org/relation/336075",
+  "qualifies": "Warsaw has about 1,863,845 people.",
+  "osm": "relation/336075",
+  "wikidata": "Q270",
+  "style": "warsaw",
+  "maintainers": [
+    "pablo-mano"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 57775,
+    "drawn": 26000,
+    "recorded": 1012,
+    "floors": 23369,
+    "guessed": 1619,
+    "sections": 4778,
+    "bridges": 806,
+    "trees": 89679,
+    "mappedTrees": 127158
+  },
+  "relief": 43,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      52.2458,
+      21.0125
+    ],
+    "facing": 212,
+    "distance": 1200,
+    "rise": 0.15
+  },
+  "walk": {
+    "at": [
+      52.24738,
+      21.01322
+    ],
+    "facing": 58
+  },
+  "landmarks": [
+    {
+      "id": "r1319250",
+      "name": "Palace of Culture and Science",
+      "names": {
+        "zh": "华沙科学文化宫",
+        "es": "Palacio de la Cultura y la Ciencia",
+        "fr": "Palais de la culture et de la science",
+        "ja": "文化科学宮殿",
+        "de": "Kulturpalast",
+        "pt": "Palácio da Cultura e Ciência",
+        "it": "Palazzo della Cultura e della Scienza",
+        "ko": "문화과학궁전"
+      }
+    },
+    {
+      "id": "r64436",
+      "name": "Royal Castle",
+      "names": {
+        "zh": "皇家城堡",
+        "es": "Castillo Real de Varsovia",
+        "fr": "Palais royal de Varsovie",
+        "ja": "ワルシャワ王宮",
+        "de": "Königliches Schloss Warschau",
+        "pt": "Castelo Real de Varsóvia",
+        "it": "Castello Reale di Varsavia",
+        "ko": "바르샤바 왕궁",
+        "hi": "शाही क़िला"
+      }
+    },
+    {
+      "id": "w1325609735",
+      "name": "Palace on the Isle",
+      "names": {
+        "zh": "瓦津基宫",
+        "es": "Palacio Łazienki",
+        "fr": "Palais Łazienki",
+        "ja": "ラズィエンキ宮殿",
+        "de": "Łazienki-Palast",
+        "pt": "Palácio Łazienki",
+        "it": "Palazzo sull'acqua",
+        "ko": "섬 위의 궁전"
+      }
+    },
+    {
+      "id": "w186141946",
+      "name": "POLIN Museum",
+      "names": {
+        "zh": "波兰犹太人历史博物馆",
+        "es": "Museo POLIN de Historia de los Judíos Polacos",
+        "fr": "Musée de l'Histoire des Juifs polonais",
+        "ja": "ポーランド系ユダヤ人歴史博物館",
+        "de": "Museum der Geschichte der polnischen Juden",
+        "it": "Museo della storia degli ebrei polacchi",
+        "ko": "폴린 폴란드 유대인 역사 박물관"
+      }
+    },
+    {
+      "id": "w504034835",
+      "name": "Copernicus Science Centre",
+      "names": {
+        "zh": "哥白尼科学中心",
+        "fr": "Centre scientifique Copernic",
+        "ja": "コペルニクス科学センター",
+        "de": "Wissenschaftszentrum Kopernikus",
+        "ko": "코페르니쿠스 과학관"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ]
+}
