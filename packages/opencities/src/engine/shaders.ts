@@ -5,7 +5,7 @@ export const LIGHT = { sky: "#4a80b4", mid: "#9dbfd6", horizon: "#ecdcc6", storm
 /** Where the sun is: east, up, south. Shadows on the ground use the same direction. */
 export const SUN = [-0.62, 0.6, 0.5] as const;
 
-export type Look = { walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number; /** How much of the aerial photo shows on streets and roofs, where 1 is all of it. In narrow streets a photo mostly shows leaning buildings. Parks always show it. */ photo?: number; /** The color of bare cliffs in high mountains, where snow in the photo stays white on them. Without it, cliffs are pale granite. */ rock?: string; /** How far the air is clear in a park, in meters, where 11,000 is typical. Thin mountain air is clearer. */ clear?: number };
+export type Look = { walls: string[]; roofs: string[]; ground: string; road: string; green: string; /** The country beyond an inland map's edge. */ wild?: string; /** Colors of pitched tile roofs, where small buildings usually have them. */ tiles?: string[]; /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Country roads: no sidewalks, crossings, street lamps or traffic lights. */ country?: boolean; /** How common glass fronts are, where 1 is typical and 0.5 is half as many. */ glass?: number; /** How much of the aerial photo shows on streets and roofs, where 1 is all of it. In narrow streets a photo mostly shows leaning buildings. Parks always show it. */ photo?: number; /** The color of bare cliffs in high mountains, where snow in the photo stays white on them. Without it, cliffs are pale granite. */ rock?: string; /** How far the air is clear in a park, in meters, where 11,000 is typical. Thin mountain air is clearer. */ clear?: number; /** The far edge of the country around a park fades into the sky, for a map seen from high up in clear air. */ fades?: boolean };
 
 /** The time of day. See light.ts. */
 const day = /* glsl */ `
@@ -20,10 +20,10 @@ export const fog = /* glsl */ `
   vec3 haze(vec3 c, float d) { return mix(c, uHorizon, smoothstep(uFar * 0.32, uFar * 1.25, d)); }
 `;
 
-/** The real ground from above, sharpest near the center. Used only where a city has photos. */
+/** The real ground from above, sharpest near the center, or wherever the sharper photos were taken. Used only where a city has photos. */
 const photo = /* glsl */ `
   #ifdef PHOTO
-  uniform sampler2D uPhotoNear; uniform sampler2D uPhotoMid; uniform sampler2D uPhotoFar; uniform float uPhoto; uniform float uTown; uniform vec3 uWidth;
+  uniform sampler2D uPhotoNear; uniform sampler2D uPhotoMid; uniform sampler2D uPhotoFar; uniform float uPhoto; uniform float uTown; uniform vec3 uWidth; uniform vec2 uNearAt; uniform vec2 uMidAt;
   #ifdef STREAMED_SCENERY
     uniform sampler2D uPhotoAtlas; uniform sampler2D uPhotoLookup; uniform vec3 uPhotoGrid; uniform float uPhotoLookupSize;
     vec3 photoAt(sampler2D base, vec2 uv, float grid, float band) {
@@ -43,15 +43,16 @@ const photo = /* glsl */ `
   #endif
   vec3 fromAbove(vec2 at) {
     vec2 to = vec2(at.x, -at.y);
-    float out1 = max(abs(at.x), abs(at.y));
+    vec2 mid = to - uMidAt, near = to - uNearAt;
+    float outMid = max(abs(mid.x), abs(mid.y)), outNear = max(abs(near.x), abs(near.y));
     #ifdef STREAMED_SCENERY
     vec3 c = photoAt(uPhotoFar, to / (2.0 * uWidth.z) + 0.5, uPhotoGrid.z, 2.0);
-    c = mix(c, photoAt(uPhotoMid, to / (2.0 * uWidth.y) + 0.5, uPhotoGrid.y, 1.0), 1.0 - smoothstep(0.86 * uWidth.y, 0.993 * uWidth.y, out1));
-    return mix(c, photoAt(uPhotoNear, to / (2.0 * uWidth.x) + 0.5, uPhotoGrid.x, 0.0), 1.0 - smoothstep(0.833 * uWidth.x, 0.992 * uWidth.x, out1));
+    c = mix(c, photoAt(uPhotoMid, mid / (2.0 * uWidth.y) + 0.5, uPhotoGrid.y, 1.0), 1.0 - smoothstep(0.86 * uWidth.y, 0.993 * uWidth.y, outMid));
+    return mix(c, photoAt(uPhotoNear, near / (2.0 * uWidth.x) + 0.5, uPhotoGrid.x, 0.0), 1.0 - smoothstep(0.833 * uWidth.x, 0.992 * uWidth.x, outNear));
     #else
     vec3 c = texture2D(uPhotoFar, to / (2.0 * uWidth.z) + 0.5).rgb;
-    c = mix(c, texture2D(uPhotoMid, to / (2.0 * uWidth.y) + 0.5).rgb, 1.0 - smoothstep(0.86 * uWidth.y, 0.993 * uWidth.y, out1));
-    return mix(c, texture2D(uPhotoNear, to / (2.0 * uWidth.x) + 0.5).rgb, 1.0 - smoothstep(0.833 * uWidth.x, 0.992 * uWidth.x, out1));
+    c = mix(c, texture2D(uPhotoMid, mid / (2.0 * uWidth.y) + 0.5).rgb, 1.0 - smoothstep(0.86 * uWidth.y, 0.993 * uWidth.y, outMid));
+    return mix(c, texture2D(uPhotoNear, near / (2.0 * uWidth.x) + 0.5).rgb, 1.0 - smoothstep(0.833 * uWidth.x, 0.992 * uWidth.x, outNear));
     #endif
   }
   #endif
@@ -309,6 +310,9 @@ export const flatFragment = /* glsl */ `
       // Broad, faint variation, so open ground doesn't look like one sheet of paper.
       c *= 1.0 + 0.045 * sin(vPos.x * 0.021 + 1.3 * sin(vPos.z * 0.013)) * sin(vPos.z * 0.027 + sin(vPos.x * 0.017));
     }
+    #ifdef EDGE
+    c = mix(c, uHorizon, smoothstep(EDGE * 0.68, EDGE * 0.98, max(abs(vPos.x), abs(vPos.z))));
+    #endif
     gl_FragColor = vec4(haze(c, vDist), 1.0);
   }
 `;
@@ -424,6 +428,10 @@ export const beyondFragment = /* glsl */ `
     vec3 c = mix(uWild, texture2D(uBeyond, vec2(vPos.x, -vPos.z) / (2.0 * uHalf) + 0.5).rgb, uSeen);
     c = mix(c, vec3(0.90, 0.92, 0.95), uSnow * 0.8);
     c *= mix(1.0, clamp(dot(normalize(vNormal2), uSun) / uSun.y, 0.45, 1.4), 0.55 * (1.0 - uStorm * 0.6)) * uGround;
+    #ifdef EDGE
+    // In clear air the far edge would show, so it fades into the sky.
+    c = mix(c, uHorizon, smoothstep(EDGE * 0.68, EDGE * 0.98, max(abs(vPos.x), abs(vPos.z))));
+    #endif
     gl_FragColor = vec4(haze(c, vDist), 1.0);
   }
 `;

@@ -136,9 +136,11 @@ export function leaveOut(map, ids) {
 }
 
 /** `canopy` says whether a spot is under a treetop in the aerial photo. Without one, trees fill the mapped woods evenly. */
-export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null, most = mostFor(reach), beyond = null, fame = {}, home, towers = false, more = [] }) {
+export function buildScene({ center, reach, kind, map, hills = null, bridges = [], models = [], planted = [], canopy = null, most = mostFor(reach), beyond = null, fame = {}, home, towers = false, more = [], looked = [], treeline = Infinity }) {
   const p = project(center), half = halfOf(reach), h = half * 2, far = reach * 2, known = knownBridges([...bridges, ...roadsOver(models)], p);
   const line = (g) => (g ?? []).filter(Boolean).map(p.to);
+  // On a wide map people look from a few spots, given as [lat, lon], and not from the middle.
+  const eyes = looked.map(([lat, lon]) => p.to({ lat, lon })), fromEyes = ([x, y]) => eyes.reduce((n, q) => Math.min(n, Math.hypot(q[0] - x, q[1] - y)), Infinity) / 2;
   const outers = (e) => (e.type === "way" ? [line(e.geometry)] : join(e.members.filter((m) => m.type === "way" && m.role !== "inner").map((m) => line(m.geometry)))).filter((c) => c.length > 3 && c[0][0] === c.at(-1)[0] && c[0][1] === c.at(-1)[1]).map((c) => c.slice(0, -1));
   const holes = (e) => (e.type === "way" ? [] : join(e.members.filter((m) => m.type === "way" && m.role === "inner").map((m) => line(m.geometry)))).filter((c) => c.length > 3).map((c) => c.slice(0, -1));
   const idOf = (e) => e.type[0] + e.id;
@@ -197,22 +199,25 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     // In a city split by water, the shore the map is centered on stays fullest. Elsewhere, small and far goes first.
     const home = land?.length > 1 ? land.find((r) => inside([0, 0], r)) : null, box = home && boxOf(home);
     const across = (b) => { if (!home) return false; const [x, y] = middle(b.ring); return !(x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3] && inside([x, y], home)); };
-    const loose = found.filter((b) => !b.t.name && !b.t.wikidata).map((b) => ({ b, across: across(b) })).filter(({ b, across }) => across || b.away > far * 0.4);
+    const loose = found.filter((b) => !b.t.name && !b.t.wikidata).map((b) => ({ b, across: across(b) })).filter(({ b, across }) => across || (eyes.length ? fromEyes(middle(b.ring)) > 1200 : b.away > far * 0.4));
     // The streets around a famous sight on another shore stay too, so it doesn't stand alone.
     const sights = found.filter((b) => (b.t.wikidata || b.t["building"] === "stadium") && (b.t.tourism === "attraction" || b.t.historic || (/^stadium$/.test(b.t.building) && b.size > 8000))).map((b) => middle(b.ring));
     const around = (b) => { const [x, y] = middle(b.ring); return sights.some((q) => Math.hypot(q[0] - x, q[1] - y) < 1600); };
-    const worth = ({ b, across }) => (b.size * Math.max(1, (number(b.t.height) ?? 8) / 12)) / (across && !around(b) ? 1 + 3 * (b.away / far) ** 2 : 0.1);
+    const worth = ({ b, across }) => (b.size * Math.max(1, (number(b.t.height) ?? 8) / 12)) / (across && !around(b) ? 1 + 3 * (b.away / far) ** 2 : 0.1) / (eyes.length ? 1 + (fromEyes(middle(b.ring)) / 4000) ** 2 : 1);
     const drop = new Set(loose.map((l) => [worth(l), l.b]).sort((a, b) => a[0] - b[0]).slice(0, found.length - most).map(([, b]) => b));
     found = found.filter((b) => !drop.has(b));
   }
   // Buildings with no recorded height get the usual one for their size here, never a made-up exact number.
+  // In a park, mappers count the floors of hotels first, so a few known heights say little about the rest.
   const bands = [[0, 250, 6.5], [250, 900, 9], [900, Infinity, 12]].map(([lo, hi, usual]) => {
-    const known = [...found, ...houses].filter((b) => b.size >= lo && b.size < hi).map((b) => heightOf(b.t, 0, home)).filter(([, how]) => how).map(([v]) => v);
-    return [hi, known.length >= 20 ? Math.max(3.5, median(known)) : usual];
+    const these = [...found, ...houses].filter((b) => b.size >= lo && b.size < hi), known = these.map((b) => heightOf(b.t, 0, home)).filter(([, how]) => how).map(([v]) => v);
+    return [hi, known.length >= 20 && !(kind === "park" && known.length < these.length * 0.05) ? Math.max(3.5, median(known)) : usual];
   });
   const typical = towers ? typicalBy([...found, ...houses], home) : null, parks = towers ? map.ground.filter((e) => /^(park|garden|pitch)$/.test(e.tags?.leisure ?? "")).flatMap(outers).map((r) => [boxOf(r), insideOf(r)]) : [];
   const inPark = ([x, y]) => parks.some(([b, r]) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3] && r([x, y]));
   for (const b of [...found, ...houses]) [b.height, b.how] = heightOf(b.t, (typical ? (b.size < 900 && inPark(middle(b.ring)) ? 4.5 : typical(b)) : bands.find(([hi]) => b.size < hi)[1]) * (0.85 + 0.3 * roll(b.n, 1)), home);
+  // Huts above the tree line are one low story, to stand against wind and snow.
+  if (hills && treeline < Infinity) { const high = groundFrom(hills); for (const b of found) if (!b.how && high(middle(b.ring)) + hills.low > treeline) b.height = 3.6 + 0.8 * roll(b.n, 1); }
   for (const b of found) if (BOAT.test(b.t.building)) { b.official = null; if (!number(b.t.height)) [b.height, b.how] = [b.t.leisure === "marina" ? 2.5 : 5.5, 0]; }
   for (const b of found) b.pieces = solemn(b.t) || ROOFS[b.t["roof:shape"]] ? [] : piecesOf(b);
   const joined = sharedWalls(found.flatMap((b) => (b.pieces.length ? b.pieces : [b])));
@@ -390,6 +395,19 @@ export function buildScene({ center, reach, kind, map, hills = null, bridges = [
     const all = rank ? [] : [...spots.values()].sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1])), full = all.length > CANOPY ? Math.round(CANOPY * 0.75) : all.length, every = (all.length - full) / (CANOPY - full);
     for (let i = 0; i < all.length; i++) if (i < full || Math.floor((i - full) / every) !== Math.floor((i - full - 1) / every)) trees.push(all[i]);
     counts.canopy ??= spots.size;
+  } else if (eyes.length) {
+    // Forest covers more of a wide map than can be drawn, so it is full where people look from and thins out from there.
+    const APART = 24, spots = new Map();
+    for (const r of woods) {
+      const [x0, y0, x1, y1] = boxOf(r).map((v) => Math.floor(v / APART)), holds = insideOf(r);
+      for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+        const n = i * 7919 + j;
+        if (spots.has(n)) continue;
+        const q = [Math.round((i + 0.15 + 0.7 * roll(n, 3)) * APART), Math.round((j + 0.15 + 0.7 * roll(n, 4)) * APART)], key = -Math.log(1 - roll(n, 7)) * (1 + (fromEyes(q) / 1200) ** 2);
+        if (key < 12 && holds(q) && !taken.has(spot(...q)) && !wetAt(q) && !tooSteep(q, up) && up(q) + (hills?.low ?? 0) < treeline) spots.set(n, [key, ...q, 19 * (0.65 + 0.6 * roll(n, 5))]);
+      }
+    }
+    for (const [, ...q] of [...spots.values()].sort((a, b) => a[0] - b[0]).slice(0, FOREST)) trees.push(q);
   } else {
     spread(woods, 7, kind === "park" ? 19 : 12, 45000);
     if (kind !== "park") spread(green, 22, 9, 9000);

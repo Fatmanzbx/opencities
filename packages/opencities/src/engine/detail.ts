@@ -6,7 +6,7 @@ import { treeFragment, treeShadowVertex, treeVertex } from "./shaders.ts";
 export type { Scenery } from "./scenery.ts";
 
 /** Where a place's photos and trees are, and half the width of each photo in meters. Null means the place has no photos. */
-export type Extras = { /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Traffic drives on the left. */ left?: boolean; /** Tiny photos to show first, which opencities.dev makes for each place. */ first?: boolean; base: string; photos: [near: number, mid: number, far: number] | null; scenery?: Scenery };
+export type Extras = { /** Pines and firs instead of trees with round crowns. */ conifers?: boolean; /** Traffic drives on the left. */ left?: boolean; /** Tiny photos to show first, which opencities.dev makes for each place. */ first?: boolean; base: string; photos: [near: number, mid: number, far: number] | null; /** The middle of the near and the mid photo, in meters east and north of the center. */ spots?: { near?: [east: number, north: number]; mid?: [east: number, north: number] }; /** Where people look from on a map too wide for a phone to plant all of, as east and south. Without any, that is the center. */ focus?: [east: number, south: number][]; scenery?: Scenery };
 /** How far around the center shadows also fall on other buildings, in meters. */
 const SHADED = 1750;
 /** The same for the wider map that hilly cities use. */
@@ -76,12 +76,12 @@ const UNPACKS = () => {
   return typeof createImageBitmap === "function" && safari >= 17 && firefox >= 98;
 };
 
-export function buildDetail({ base, photos, conifers, first, scenery, town = 1 }: Extras & { town?: number }, scene: THREE.Scene, blocks: () => THREE.BufferGeometry[], light: Uniforms, ground: Ground, hilly: boolean, shadowOf: (vertexShader: string, geometry: THREE.BufferGeometry) => THREE.Mesh) {
+export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, first, scenery, town = 1 }: Extras & { town?: number }, scene: THREE.Scene, blocks: () => THREE.BufferGeometry[], light: Uniforms, ground: Ground, hilly: boolean, shadowOf: (vertexShader: string, geometry: THREE.BufferGeometry) => THREE.Mesh) {
   const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
   blank.needsUpdate = true;
   const small = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
   const ready = { value: 0 }, shaded = { value: 0 }, trees = { value: 0 };
-  const uniforms: Uniforms = { uPhotoNear: { value: blank }, uPhotoMid: { value: blank }, uPhotoFar: { value: blank }, uPhoto: ready, uTown: { value: town }, uWidth: { value: new THREE.Vector3(...(photos ?? [1, 2, 3])) }, uSunMap: { value: blank }, uSunView: { value: new THREE.Matrix4() }, uShaded: shaded, ...(hilly && { uWideMap: { value: blank }, uWideView: { value: new THREE.Matrix4() } }) };
+  const uniforms: Uniforms = { uPhotoNear: { value: blank }, uPhotoMid: { value: blank }, uPhotoFar: { value: blank }, uPhoto: ready, uTown: { value: town }, uWidth: { value: new THREE.Vector3(...(photos ?? [1, 2, 3])) }, uNearAt: { value: new THREE.Vector2(...(spots?.near ?? [0, 0])) }, uMidAt: { value: new THREE.Vector2(...(spots?.mid ?? [0, 0])) }, uSunMap: { value: blank }, uSunView: { value: new THREE.Matrix4() }, uShaded: shaded, ...(hilly && { uWideMap: { value: blank }, uWideView: { value: new THREE.Matrix4() } }) };
   const defines: Record<string, number> = hilly ? { PHOTO: 1, HILLS: 1 } : { PHOTO: 1 };
   const owned: { dispose: () => void }[] = [blank], cells = new Set<Cell>();
   let loaded = false, grown = false, gone = false, planted: Int16Array | null = null;
@@ -136,7 +136,7 @@ export function buildDetail({ base, photos, conifers, first, scenery, town = 1 }
     const groups = new Map<string, number[]>(), own: Cell[] = [];
     for (let i = 0; i < list.length; i += 3) {
       const x = list[i] / 2, z = -list[i + 1] / 2;
-      if (!scenery && small && Math.hypot(x, z) > 4500) continue;
+      if (!scenery && small && focus.every(([a, b]) => Math.hypot(x - a, z - b) > 4500)) continue;
       const key = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
       if (!groups.has(key)) groups.set(key, []);
       const variation = scenery ? treeVariation(list[i], list[i + 1]) : (i * 0.137) % 1;

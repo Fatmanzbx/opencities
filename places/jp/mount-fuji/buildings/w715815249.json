@@ -1,0 +1,107 @@
+{
+  "id": "w715815249",
+  "name": "Okumiya, the summit shrine of Fujisan Hongu Sengen Taisha",
+  "by": "william-wei-zhu",
+  "facts": {
+    "year": {
+      "value": "2015",
+      "source": "https://marudai-fuji.co.jp/category/okumiya/",
+      "checked": "2026-12-24"
+    },
+    "material": {
+      "value": "Timber with stone stacked up to the eaves against wind and snow",
+      "source": "https://marudai-fuji.co.jp/category/okumiya/",
+      "checked": "2026-12-24"
+    },
+    "use": {
+      "value": "Shrine, open only in the climbing season",
+      "source": "https://www.city.fujinomiya.lg.jp/1015150000/p001618.html",
+      "checked": "2026-12-24"
+    }
+  },
+  "shapeSources": [
+    "https://marudai-fuji.co.jp/category/okumiya/",
+    "https://www.openstreetmap.org/way/715815249"
+  ],
+  "notes": "The builder says it is one low story with stone walls up to the eaves, rebuilt from 2013 to 2015 in place of one from 1902. The heights and colors are estimates.",
+  "sections": [
+    {
+      "outline": [
+        [
+          35.3596614,
+          138.731136
+        ],
+        [
+          35.3597885,
+          138.7311657
+        ],
+        [
+          35.3598004,
+          138.7310889
+        ],
+        [
+          35.3596734,
+          138.7310592
+        ]
+      ],
+      "top": 4.4,
+      "wall": "#6d625b",
+      "roofColor": "#5a5350",
+      "windows": "none",
+      "roof": "gable",
+      "roofHeight": 1.3
+    },
+    {
+      "outline": [
+        [
+          35.3597159,
+          138.7312676
+        ],
+        [
+          35.3598377,
+          138.7312961
+        ],
+        [
+          35.3598555,
+          138.7311814
+        ],
+        [
+          35.3597338,
+          138.7311529
+        ]
+      ],
+      "top": 4.8,
+      "wall": "#6d625b",
+      "roofColor": "#5a5350",
+      "windows": "none",
+      "roof": "gable",
+      "roofHeight": 1.6
+    },
+    {
+      "outline": [
+        [
+          35.3596396,
+          138.731317
+        ],
+        [
+          35.359847,
+          138.7313656
+        ],
+        [
+          35.3598571,
+          138.7313006
+        ],
+        [
+          35.3596497,
+          138.7312521
+        ]
+      ],
+      "top": 4.2,
+      "wall": "#6d625b",
+      "roofColor": "#5a5350",
+      "windows": "none",
+      "roof": "gable",
+      "roofHeight": 1.2
+    }
+  ]
+}

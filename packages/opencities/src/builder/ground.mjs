@@ -3,6 +3,7 @@ import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { bareGround, levelWater } from "./bare.mjs";
 import { METERS } from "./geo.mjs";
+import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
 import { getBytes } from "./net.mjs";
 import { MILFORD, milfordPhoto, PHOTO } from "./newzealand.mjs";
 
@@ -97,18 +98,18 @@ export function sinkSea(beyond, low, onLand) {
 }
 
 /** The country around a mountain map, seen but never visited: coarse heights that line up with the map's edge, above the same `low`. */
-export async function beyondFor(center, hills, { reach = 20_000, step = 210 } = {}) {
+export async function beyondFor(center, hills, { reach = Math.max(20_000, hills.half + 12_000), step = 210 } = {}) {
   const inner = Math.round((2 * hills.half) / step), cell = (2 * hills.half) / inner, ring = Math.ceil((reach - hills.half) / cell), across = inner + 2 * ring + 1, half = hills.half + ring * cell;
   return { half, across, ring, steps: stepsOf(await tiled(center, half, across, 11), hills.low) };
 }
 
-/** Evens out the color between flights, and takes the blue out of deep shade. A mountain photo is stitched from days with different light. `across` is how much of the far photo's width this one covers. */
+/** Evens out the color between flights, and takes the blue out of deep shade. A mountain photo is stitched from days with different light. `across` is how much of the far photo's width this one covers, and the last pair how far its middle is from the far photo's, east and south, in the same measure. */
 export function toneOf(small, n) {
   const at = (k, c) => small[k * 3 + c] + 1, mean = [0, 2].map((c) => { let s = 0; for (let k = 0; k < n * n; k++) s += at(k, c) / at(k, 1); return s / (n * n); });
   const gain = [0, 2].map((c, i) => Float32Array.from({ length: n * n }, (_, k) => Math.min(1.18, Math.max(0.85, (mean[i] / (at(k, c) / at(k, 1))) ** 0.5))));
-  return (rgb, size, across) => {
+  return (rgb, size, across, [east, south] = [0, 0]) => {
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-      const [u, v] = [x, y].map((p) => Math.min(n - 1.001, Math.max(0, (((p + 0.5) / size - 0.5) * across + 0.5) * n - 0.5))), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * n + i, q = (y * size + x) * 3;
+      const [u, v] = [[x, east], [y, south]].map(([p, off]) => Math.min(n - 1.001, Math.max(0, (((p + 0.5) / size - 0.5) * across + off + 0.5) * n - 0.5))), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * n + i, q = (y * size + x) * 3;
       const [gr, gb] = gain.map((g) => (g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + n] * (1 - a) + g[k + n + 1] * a) * b);
       let r = rgb[q] * gr, bl = rgb[q + 2] * gb;
       const g = rgb[q + 1], dark = Math.min(1, Math.max(0, (105 - (r + g + bl) / 3) / 55)) * 0.85;
@@ -142,6 +143,8 @@ export const PHOTOS = {
     at: (box, size) => `https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Imagens/Mosaico_2024/ImageServer/exportImage?${new URLSearchParams({ bbox: box.join(","), bboxSR: "4326", imageSR: "4326", size: `${size},${size}`, adjustAspectRatio: "false", format: "png32", noData: "255,255,255", noDataInterpretation: "esriNoDataMatchAll", interpolation: "RSP_BilinearInterpolation", f: "image" })}`,
     source: { name: "Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro, Mosaico 2024", license: "CC BY 4.0", url: "https://www.arcgis.com/home/item.html?id=64ca106e893945ce9657af09cc7c34f5" },
   },
+  // Only around Mount Fuji.
+  jp: { area: FUJI, snowy: true, read: fujiPhoto, source: FUJI_PHOTO },
   // Around Milford Sound.
   nz: { box: MILFORD, leaves: true, read: milfordPhoto, source: PHOTO },
   // Only around Everest. A pixel is 10 m, which is enough for mountains and far too coarse for a city. March 18, 2022 had no clouds, short shadows and little fresh snow.
@@ -196,16 +199,18 @@ export async function fillGaps(photo, { onLand = () => false, wooded = () => fal
   return sharp(out, { raw: { width, height, channels: 3 } }).png({ compressionLevel: 1 }).toBuffer();
 }
 
-/** Aerial photos of the ground, where a country shares them openly. */
-export async function photosFor([lat0, lon0], reach, folder, { country = "us", year, beyond = null, onLand, wooded } = {}) {
+/** Aerial photos of the ground, where a country shares them openly. `at` can move the middle of the `near` and `mid` photos to another spot, as [lat, lon]. */
+export async function photosFor([lat0, lon0], reach, folder, { country = "us", year, beyond = null, onLand, wooded, at = {} } = {}) {
   const kx = METERS * Math.cos((lat0 * Math.PI) / 180), widths = [reach * 0.2, reach * 0.46, reach * 1.05].map(Math.round);
+  // Meters east and north of the map's center.
+  const middles = ["near", "mid", "far"].map((name) => (at[name] ? [(at[name][1] - lon0) * kx, (at[name][0] - lat0) * METERS] : [0, 0]));
   const { snowy = false } = PHOTOS[country];
   let brighter = 1;
   const shots = await Promise.all(["near", "mid", "far"].map(async (name, k) => {
     // The widest photo of a large map needs more detail.
     const wide = (name === "far" && (reach > 6000 || country === "fr")) || (name === "mid" && Boolean(beyond)), size = wide ? 4096 : 2048;
     // x and y count pieces from the left and the top, when the photo is asked for in several.
-    const w = widths[k], ask = (net, size, across = 1, x = 0, y = 0) => photoOf(country, [lon0 + (-w + (2 * w * x) / across) / kx, lat0 + (w - (2 * w * (y + 1)) / across) / METERS, lon0 + (-w + (2 * w * (x + 1)) / across) / kx, lat0 + (w - (2 * w * y) / across) / METERS], size, { year }, net);
+    const w = widths[k], [mx, my] = middles[k], ask = (net, size, across = 1, x = 0, y = 0) => photoOf(country, [lon0 + (mx - w + (2 * w * x) / across) / kx, lat0 + (my + w - (2 * w * (y + 1)) / across) / METERS, lon0 + (mx - w + (2 * w * (x + 1)) / across) / kx, lat0 + (my + w - (2 * w * y) / across) / METERS], size, { year }, net);
     const get = (tries, ...what) => ask({ timeout: 45_000, tries }, ...what);
     // A large photo can be slow, so it is asked for again in quarters, and then at half the size.
     const quarters = async () => {
@@ -213,7 +218,7 @@ export async function photosFor([lat0, lon0], reach, folder, { country = "us", y
       for (const [x, y] of at) pieces.push({ input: await get(3, size / 2, 2, x, y), left: (x * size) / 2, top: (y * size) / 2 });
       return sharp({ create: { width: size, height: size, channels: 4, background: "#0000" } }).composite(pieces).png().toBuffer();
     };
-    const got = await (wide ? quarters() : get(1, size).catch(quarters).catch(() => get(2, size))).catch(() => get(3, size / 2)), own = endsAtBorder(PHOTOS[country]), photo = sharp(own ? await fillGaps(got, { onLand: onLand && ((u, v) => onLand([(u * 2 - 1) * w * 2, (1 - v * 2) * w * 2])), wooded: wooded && ((u, v) => wooded([(u * 2 - 1) * w * 2, (1 - v * 2) * w * 2])) }) : got);
+    const got = await (wide ? quarters() : get(1, size).catch(quarters).catch(() => get(2, size))).catch(() => get(3, size / 2)), own = endsAtBorder(PHOTOS[country]), photo = sharp(own ? await fillGaps(got, { onLand: onLand && ((u, v) => onLand([((u * 2 - 1) * w + mx) * 2, ((1 - v * 2) * w + my) * 2])), wooded: wooded && ((u, v) => wooded([((u * 2 - 1) * w + mx) * 2, ((1 - v * 2) * w + my) * 2])) }) : got);
     const { channels } = await photo.stats();
     if (channels[0].stdev < 3) throw new Error("The photo came back blank.");
     // Photos are darker and bluer than the scene's afternoon light.
@@ -224,9 +229,9 @@ export async function photosFor([lat0, lon0], reach, folder, { country = "us", y
   }));
   const EVEN = 40, raw = (b, size) => (size ? sharp(b).resize(size, size, { fit: "fill" }) : sharp(b)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const tone = beyond && !snowy && toneOf((await raw(shots[2].lit, EVEN)).data, EVEN);
-  const toned = async (png, across, even) => { const { data, info } = await raw(png); return sharp(even(data, info.width, across), { raw: { width: info.width, height: info.height, channels: 3 } }); };
+  const toned = async (png, across, even, off) => { const { data, info } = await raw(png); return sharp(even(data, info.width, across, off), { raw: { width: info.width, height: info.height, channels: 3 } }); };
   const saved = await Promise.all(shots.map(async ({ name, wide, lit: png }, k) => {
-    const lit = tone ? await toned(png, widths[k] / widths[2], tone) : sharp(png);
+    const lit = tone ? await toned(png, widths[k] / widths[2], tone, [middles[k][0] / (2 * widths[2]), -middles[k][1] / (2 * widths[2])]) : sharp(png);
     return [name, await lit.clone().resize({ width: 3584, withoutEnlargement: true }).webp({ quality: wide ? 60 : 68 }).toBuffer(), await lit.clone().resize({ width: wide ? 2048 : 1024, withoutEnlargement: true }).webp({ quality: 66 }).toBuffer()];
   }));
   if (beyond && !endsAtBorder(PHOTOS[country])) {

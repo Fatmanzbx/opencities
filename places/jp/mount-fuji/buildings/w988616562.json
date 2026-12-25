@@ -1,0 +1,88 @@
+{
+  "id": "w988616562",
+  "name": "Mount Fuji Miharashi",
+  "by": "william-wei-zhu",
+  "facts": {},
+  "shapeSources": [
+    "https://commons.wikimedia.org/wiki/Category:Fuji_Subaru_Line_5th_Station",
+    "https://www.openstreetmap.org/way/988616562"
+  ],
+  "notes": "The brown front, gray roof and green awnings follow openly licensed photos. No source gives the height, so it is estimated from the three floors in the photos.",
+  "sections": [
+    {
+      "outline": [
+        [
+          35.3943884,
+          138.7331984
+        ],
+        [
+          35.3943535,
+          138.7333107
+        ],
+        [
+          35.3945776,
+          138.7334156
+        ],
+        [
+          35.3946125,
+          138.7333034
+        ]
+      ],
+      "top": 12.4,
+      "wall": "#7b685a",
+      "roofColor": "#8f9290",
+      "windows": "separate",
+      "roof": "gable",
+      "roofHeight": 2.2
+    },
+    {
+      "outline": [
+        [
+          35.3946125,
+          138.7333034
+        ],
+        [
+          35.3945856,
+          138.7333899
+        ],
+        [
+          35.3946099,
+          138.7334013
+        ],
+        [
+          35.3946369,
+          138.7333148
+        ]
+      ],
+      "top": 7,
+      "wall": "#7b685a",
+      "roofColor": "#8f9290",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          35.3943748,
+          138.7331991
+        ],
+        [
+          35.3943434,
+          138.7333
+        ],
+        [
+          35.3943551,
+          138.7333055
+        ],
+        [
+          35.3943865,
+          138.7332046
+        ]
+      ],
+      "base": 3,
+      "top": 3.3,
+      "wall": "#5fae9d",
+      "roofColor": "#5fae9d",
+      "windows": "none"
+    }
+  ]
+}
