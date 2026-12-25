@@ -86,14 +86,14 @@ async function cross({ name, areas: expected, path, span, mode, border, upper })
       const { at: spot, y, turn, ahead } = now.view.pass(), [x, z] = flat(spot), time = performance.now(), who = now.walker;
       trip.gaps.push(time - before); before = time; trip.frames++;
       const apart = (d) => { const [u, v] = at(d); return Math.hypot(u - x, v - z); };
+      while (trip.progress < total && apart(trip.progress + 1) < apart(trip.progress)) trip.progress++;
       if (last) {
         const step = Math.hypot(x - last[0], z - last[1]);
-        if (mode === "drive") steps.push([trip.progress, step, Math.abs(y - last[2])]);
+        if (mode === "drive") steps.push([trip.progress, step, Math.abs(y - last[2]), apart(trip.progress)]);
         trip.jump = Math.max(trip.jump, step);
         trip.rise = Math.max(trip.rise, Math.abs(y - last[2]));
       }
       last = [x, z, y];
-      while (trip.progress < total && apart(trip.progress + 1) < apart(trip.progress)) trip.progress++;
       const p = trip.progress;
       trip.y = y; trip.at = spot; trip.off = Math.max(trip.off, apart(p));
       if (spot[1] >= span[0] && spot[1] <= span[1]) trip.low = Math.min(trip.low, y);
@@ -134,6 +134,9 @@ async function cross({ name, areas: expected, path, span, mode, border, upper })
           assert.deepEqual(next, deck, told);
           if (upper) assert.equal(deck.level, 1, told);
         }
+        // The two Delaware carriageways are only 11 m apart. Check the
+        // approach and exit too, so a return drive can't pass on the wrong road.
+        if (border) assert.ok(steps.every(([, , , off]) => off < 5), told);
         // Catch a jump deferred to the next frame. These roads slope less than 8%.
         assert.ok(steps.length && steps.every(([, run, rise]) => rise <= run * 0.08 + 0.001), told);
       }
