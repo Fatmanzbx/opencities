@@ -1,4 +1,4 @@
-// Drives and walks over real bridges, from one city's map into the next, through the same switch visitors use.
+// Drives, walks and flies over real bridges, from one city's map into the next, through the same switch visitors use.
 // CHANNEL=chrome SITE=http://localhost:3517 node site/scripts/check-travel.mjs [folder for pictures]    ONLY=bay picks trips by name.
 // Only this test knows the routes. It steers with the thumb stick, as a person would.
 import assert from "node:assert/strict";
@@ -6,24 +6,28 @@ import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
 const site = process.env.SITE ?? "http://localhost:3517", out = process.argv[2];
-const bay = JSON.parse(readFileSync(new URL("../../examples/bay/route.json", import.meta.url))).slice(124, 451);
+const bay = JSON.parse(readFileSync(new URL("../../examples/bay/route.json", import.meta.url))).slice(112, 549);
 // I-676, OpenStreetMap ways 62154291 and 45333094.
 const delaware = [[39.954976, -75.1464078], [39.9528789, -75.1343604], [39.9510809, -75.1240876], [39.9506868, -75.1224804]];
-const trips = [
-  // It ends on an Oakland street, a little before that map takes over.
-  { name: "bay drive", from: "us/san-francisco", to: "connector/bay-bridge", path: bay, mode: "drive" },
-  { name: "bay drive back", from: "us/oakland", to: "us/san-francisco", path: bay.toReversed(), mode: "drive" },
-  { name: "delaware drive", from: "us/philadelphia", to: "us/camden", path: delaware, mode: "drive" },
-  { name: "delaware walk back", from: "us/camden", to: "us/philadelphia", path: delaware.toReversed(), mode: "walk" },
-].filter((t) => t.name.includes(process.env.ONLY ?? ""));
+// Check height over the water at fixed longitudes, even when the city approaches change.
+const routes = [
+  { name: "bay", areas: ["us/san-francisco", "connector/bay-bridge", "us/oakland"], path: bay, span: [-122.386, -122.332] },
+  { name: "delaware", areas: ["us/philadelphia", "us/camden"], path: delaware, span: [-75.141, -75.129] },
+];
+const trips = routes.flatMap(({ name, areas, path, span }) => ["drive", "walk", "fly"].flatMap((mode) => [
+  { name: name + " " + mode, areas, path, span, mode },
+  { name: name + " " + mode + " back", areas: areas.toReversed(), path: path.toReversed(), span, mode },
+])).filter((t) => t.name.includes(process.env.ONLY ?? ""));
+assert.ok(trips.length, "No trips matched ONLY");
 const browser = await chromium.launch({ channel: process.env.CHANNEL, args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=metal", "--mute-audio"] });
 
-async function cross({ name, from, to, path, mode }) {
+async function cross({ name, areas: expected, path, span, mode }) {
+  const from = expected[0];
   const page = await browser.newPage({ viewport: { width: 900, height: 560 } }), errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (/THREE.WebGLProgram|WebGL: INVALID/.test(m.text())) errors.push(m.text()); });
   await page.goto(`${site}/places/index.json`);
-  await page.evaluate(async ({ from, to, path, mode }) => {
+  await page.evaluate(async ({ from, path, span, mode }) => {
     document.body.innerHTML = '<main style="position:fixed;inset:0"><div id="first" style="position:absolute;inset:0"></div></main>';
     const { mountCity, regions } = await import("/opencities.js");
     const areas = await (await fetch("/places/regions.json")).json(), [a, b] = path, METERS = 111320, wide = METERS * Math.cos(a[0] * Math.PI / 180);
@@ -33,39 +37,56 @@ async function cross({ name, from, to, path, mode }) {
     const walker = await view.explore("/avatars", "a", a, facing);
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     if (mode === "drive") await walker.use("coupe", "blue", "/drive/car.bin");
-    const trip = window.trip = { crossed: [from], progress: 0, low: Infinity, jump: 0, rise: 0, /** Two maps can hold the same road at slightly different heights. */ shift: 0, off: 0, gaps: [], frames: 0 };
-    let now = { view, walker }, switched = false;
+    if (mode === "fly") {
+      await walker.use("jetpack", "blue", "");
+      walker.hover();
+      for (let i = 0; i < 6; i++) walker.jump();
+    }
+    const trip = window.trip = { crossed: [from], progress: 0, low: Infinity, jump: 0, rise: 0, shift: 0, keptMode: true, off: 0, gaps: [], frames: 0 };
+    let now = { view, walker };
     const roam = regions({ areas, first: { id: from, node, view, walker, remove }, holder: document.querySelector("main"), base: "/places", folder: "/avatars", avatar: "a", car: "/drive/car.bin",
-      onCross: (r, shown) => { now = shown; switched = true; trip.crossed.push(r.id); } });
+      onCross: (r, shown) => {
+        const before = now.view.pass(), after = shown.view.pass();
+        trip.shift = Math.max(trip.shift, Math.abs(after.y - before.y));
+        trip.keptMode &&= mode === "fly" ? after.way === "jetpack" && after.pack : after.way === (mode === "drive" ? "coupe" : "walk");
+        now = shown;
+        trip.crossed.push(r.id);
+      } });
     // The route in meters from where it starts, so both maps are measured the same way.
     const flat = ([y, x]) => [(x - a[1]) * wide, (a[0] - y) * METERS], line = path.map(flat), far = [0];
     for (let i = 1; i < line.length; i++) far.push(far[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
     const total = trip.total = far.at(-1);
     const at = (d) => { let i = 1; while (i < line.length - 1 && far[i] < d) i++; return line[i - 1].map((v, j) => v + (line[i][j] - v) * (d - far[i - 1]) / (far[i] - far[i - 1])); };
     const wrap = (v) => Math.atan2(Math.sin(v), Math.cos(v));
-    let last = null, way = walker.facing(), before = performance.now();
+    let last = null, before = performance.now();
     const tick = () => {
-      const { at: spot, y } = now.view.pass(), [x, z] = flat(spot), time = performance.now(), who = now.walker;
+      const { at: spot, y, turn, ahead } = now.view.pass(), [x, z] = flat(spot), time = performance.now(), who = now.walker;
       trip.gaps.push(time - before); before = time; trip.frames++;
       const apart = (d) => { const [u, v] = at(d); return Math.hypot(u - x, v - z); };
       if (last) {
         const step = Math.hypot(x - last[0], z - last[1]);
-        if (step > 0.02) way = Math.atan2(last[0] - x, last[1] - z);
-        trip.jump = Math.max(trip.jump, step); if (switched) trip.shift = Math.max(trip.shift, Math.abs(y - last[2])); else trip.rise = Math.max(trip.rise, Math.abs(y - last[2]));
+        trip.jump = Math.max(trip.jump, step);
+        trip.rise = Math.max(trip.rise, Math.abs(y - last[2]));
       }
-      last = [x, z, y]; switched = false;
+      last = [x, z, y];
       while (trip.progress < total && apart(trip.progress + 1) < apart(trip.progress)) trip.progress++;
       const p = trip.progress;
       trip.y = y; trip.at = spot; trip.off = Math.max(trip.off, apart(p));
-      if (p > total * 0.3 && p < total * 0.75) trip.low = Math.min(trip.low, y);
+      if (spot[1] >= span[0] && spot[1] <= span[1]) trip.low = Math.min(trip.low, y);
       if (p > total - 8 || apart(p) > 35) { who.push(0, 0); trip.done = true; trip.maps = roam.status(); return; }
-      const [tx, tz] = at(p + (mode === "drive" ? 47 : 19)), want = Math.atan2(x - tx, z - tz);
-      if (mode === "drive") who.push(Math.max(-1, Math.min(1, wrap(way - want) * 0.48)), 0.85);
-      else { who.look(wrap(who.facing() - want) / 0.005, 0); who.push(0, 1); }
+      // Follow the center between traffic lanes. Look farther ahead as the car speeds up.
+      const speed = Math.max(0, ahead), look = mode === "drive" ? 16 + speed * 0.42 : 19;
+      const [tx, tz] = at(p + look), want = Math.atan2(x - tx, z - tz);
+      if (mode === "drive") {
+        // Pure pursuit using the wheelbase, steering range and speed response in drive.step.
+        const bend = 2 * Math.sin(turn - Math.PI - want) / look;
+        const steer = Math.atan(2.76 * bend) * (1 + speed * 0.05) / 0.5;
+        who.push(Math.max(-1, Math.min(1, steer)), speed < 47 ? 0.85 : 0);
+      } else { who.look(wrap(who.facing() - want) / 0.005, 0); who.push(0, 1); }
       requestAnimationFrame(tick);
     };
     tick();
-  }, { from, to, path, mode });
+  }, { from, path, span, mode });
   let far = -1, since = Date.now(), shots = 0;
   for (;;) {
     const s = await page.evaluate(() => { const { gaps, ...rest } = window.trip; return rest; });
@@ -77,16 +98,22 @@ async function cross({ name, from, to, path, mode }) {
       if (out) await page.screenshot({ path: `${out}/${name.replaceAll(" ", "-")}-end.jpg`, quality: 80, type: "jpeg" });
       await page.close();
       assert.ok(s.progress > s.total - 9, `stopped at ${s.at}: ${told}`);
-      assert.equal(s.crossed.at(-1), to, told);
-      assert.ok(s.jump < 15 && s.rise < 3 && s.shift < 8 && s.off < 20, told);
-      assert.ok(s.low > 10, `they left the bridge: ${told}`);
+      assert.deepEqual(s.crossed, expected, told);
+      assert.ok(s.keptMode && !s.maps.failed, told);
+      assert.ok(s.jump < 15 && s.rise < (mode === "fly" ? 10 : 3) && s.shift < 2 && s.off < 20, told);
+      assert.ok(Number.isFinite(s.low) && s.low > (mode === "fly" ? 100 : 10), `they left the bridge: ${told}`);
       return told;
     }
     await page.waitForTimeout(250);
   }
 }
 try {
-  const done = await Promise.allSettled(trips.map(cross));
+  // Each trip can have two WebGL contexts alive. Keep one bridge at a time.
+  const done = [];
+  for (const route of routes) {
+    const group = trips.filter((trip) => trip.name.startsWith(route.name + " "));
+    done.push(...await Promise.allSettled(group.map(cross)));
+  }
   done.forEach((r, i) => console.log(r.status === "fulfilled" ? "✓" : "✗", `${trips[i].name}:`, r.status === "fulfilled" ? r.value : r.reason.message));
   if (done.some((r) => r.status === "rejected")) process.exitCode = 1;
 } finally { await browser.close(); }
