@@ -6486,7 +6486,7 @@
 {"id":"n4920147121","name":"PAM","kind":"supermarket","at":[41.90998,12.49845],"address":"Via Piave","hours":"Mo-Sa 08:00-22:00; Su 09:00-22:00"},
 {"id":"n4920232121","name":"Antica Bottega Artigiana Giuliani","kind":"hardware","at":[41.8986,12.47082],"address":"10 Via di Parione","website":"http://www.infinito.it/"},
 {"id":"n4923989585","name":"The Place to Beer","kind":"pub","at":[41.88105,12.50271],"address":"70 Via Gallia","hours":"Mo-Sa 16:00-01:00"},
-{"id":"n4924127953","name":"Ristorante Stellina Garbatella","kind":"restaurant","at":[41.86438,12.48399],"cuisine":"pizza","address":"35-36 Piazza Augusto Albini","website":"https://info@stellinagarbatella.it/"},
+{"id":"n4924127953","name":"Ristorante Stellina Garbatella","kind":"restaurant","at":[41.86438,12.48399],"cuisine":"pizza","address":"35-36 Piazza Augusto Albini"},
 {"id":"n4926487721","name":"Stella d'oro","kind":"restaurant","at":[41.90584,12.47324],"cuisine":"chinese","address":"3 Via Marianna Dionigi"},
 {"id":"n4927184188","name":"Hostaria Pizzeria all'Orsetto","kind":"restaurant","at":[41.91242,12.47579],"cuisine":"pizza;regional;seafood","address":"14 Via Flaminia","checked":"2026-07-20"},
 {"id":"n4927220652","name":"Il Vinaio","kind":"wine","at":[41.90174,12.47472],"address":"5 Via dei Portoghesi"},

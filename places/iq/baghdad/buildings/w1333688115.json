@@ -1,0 +1,96 @@
+{
+  "id": "w1333688115",
+  "name": "Ministry of Planning",
+  "by": "dark13b",
+  "facts": {
+    "height": {
+      "value": 34,
+      "source": "https://www.openstreetmap.org/way/1333688115",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1333688115"
+  ],
+  "notes": "Modernist Baghdad Ministry of Planning headquarters compound (originally designed by Gio Ponti), upgraded from a 5.5 m flat footprint to realistic stepped podium wings and central 34 m administrative tower.",
+  "sections": [
+    {
+      "outline": [
+        [
+          33.322312,
+          44.401253
+        ],
+        [
+          33.32193,
+          44.400882
+        ],
+        [
+          33.321409,
+          44.401403
+        ],
+        [
+          33.322972,
+          44.403361
+        ],
+        [
+          33.323489,
+          44.40285
+        ]
+      ],
+      "top": 11,
+      "wall": "#d6ccb8",
+      "roofColor": "#c9bfa9",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          33.322091,
+          44.401876
+        ],
+        [
+          33.322638,
+          44.402559
+        ],
+        [
+          33.322807,
+          44.402366
+        ],
+        [
+          33.32226,
+          44.401683
+        ]
+      ],
+      "bottom": 11,
+      "top": 24,
+      "wall": "#dfd6c4",
+      "roofColor": "#c9bfa9",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          33.322241,
+          44.402032
+        ],
+        [
+          33.322514,
+          44.402374
+        ],
+        [
+          33.322657,
+          44.40221
+        ],
+        [
+          33.322384,
+          44.401868
+        ]
+      ],
+      "bottom": 24,
+      "top": 34,
+      "wall": "#e3dbc9",
+      "roofColor": "#bdb4a0",
+      "windows": "bands"
+    }
+  ]
+}
