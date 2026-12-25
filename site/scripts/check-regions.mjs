@@ -25,9 +25,14 @@ async function begin(place, at, facing, { phone, car, block } = {}) {
     await page.waitForTimeout(2500);
     await page.keyboard.press("KeyF");
   }
-  await page.keyboard.press("KeyH");
-  for (let i = 0; i < 3; i++) { await page.waitForTimeout(250); await page.keyboard.press("Space"); }
-  await page.waitForTimeout(1200);
+  // A key pressed while the page is busy can be missed, so this makes sure they are up in the air.
+  const hovering = () => page.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => /^Hover/.test(x.textContent)); return /f3c56b/.test(b?.className ?? ""); });
+  for (let tries = 0; tries < 4 && !await hovering(); tries++) {
+    await page.keyboard.press("KeyH");
+    for (let i = 0; i < 3; i++) { await page.waitForTimeout(250); await page.keyboard.press("Space"); }
+    await page.waitForTimeout(1200);
+  }
+  assert.ok(await hovering(), "nobody took off");
   await page.evaluate(() => { window.gaps = []; let t = performance.now(); const f = () => { const n = performance.now(); gaps.push(n - t); t = n; requestAnimationFrame(f); }; f(); });
   const look = () => page.evaluate(() => {
     const hover = [...document.querySelectorAll("button")].find((b) => /^Hover/.test(b.textContent)), r = hover?.getBoundingClientRect();
@@ -35,9 +40,10 @@ async function begin(place, at, facing, { phone, car, block } = {}) {
   });
   /** Waits until something is true, and checks what must always be true. */
   const until = async (what, ok, seconds) => {
-    for (const end = Date.now() + seconds * 1000; Date.now() < end; await page.waitForTimeout(150)) {
+    for (const end = Date.now() + seconds * 1000; Date.now() < end; await page.waitForTimeout(50)) {
       const now = await look();
       assert.ok(now.maps <= 2, "more than two maps are open");
+      assert.ok(!/Loading/.test(now.said), `a loading message shows (${what}): ${now.said}`);
       assert.ok(now.buttons, `the buttons are covered (${what})`);
       if (ok(now)) return now;
     }

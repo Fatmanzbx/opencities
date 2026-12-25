@@ -28,7 +28,6 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   // What someone searched for stays out of the address. A crafted link could otherwise put words into the prompt people copy.
   const [subject, setSubject] = useState("");
   const [load, setLoad] = useState<{ id: string; state: "loading" | "ready" | "failed" | "no3d"; tileError: boolean }>({ id, state: "loading", tileError: false });
-  const state = load.id === id ? load.state : "loading", tileError = state === "ready" && load.tileError;
   const [attempt, setAttempt] = useState(0);
   const retry = () => { setLoad({ id, state: "loading", tileError: false }); setAttempt((n) => n + 1); };
   const box = useRef<HTMLDivElement>(null), side = useRef<HTMLDivElement>(null), city = useRef<CityView | null>(null), wanted = useRef(building), changed = useRef(onGo), had = useRef(false);
@@ -58,6 +57,8 @@ export function Home({ places: all, id, page, building, onGo }: { places: Listed
   /** The area someone roamed into, when it isn't the city in the address. */
   const [area, setArea] = useState<Region | null>(null), areaNow = useRef(area);
   areaNow.current = area;
+  // The address follows a moment after someone roams into the next city, whose map is already here.
+  const state = load.id === id || load.id === area?.id ? load.state : "loading", tileError = state === "ready" && load.tileError;
   const [roamed, setRoamed] = useState(0);
   useEffect(() => { if (passed.current === null) { setRoamed((n) => n + 1); strollNow.current(null); } }, [id]);
   // Choosing a building closes Contribute or Use, which is no reason to stop walking.
