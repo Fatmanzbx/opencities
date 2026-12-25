@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { sizeOf, tell } from "../src/lib/pull.ts";
+import { plain, sizeOf, tell } from "../src/lib/pull.ts";
 
 const places = [{ id: "ca/vancouver", name: "Vancouver" }, { id: "us/boston", name: "Boston" }];
 const works = { "ca/vancouver/buildings/w1": { name: "Vancouver House", id: "w1", size: 9 }, "ca/vancouver/models/vh": { name: "Vancouver House", id: "w1", size: 50 }, "ca/vancouver/buildings/w2": { name: "The Stack", id: "w2", size: 3 }, "ca/vancouver/buildings/w3": { name: "Canada Place", id: "w3", size: 20 }, "ca/vancouver/bridges/lions-gate": { name: "Lions Gate Bridge", id: "lions-gate", size: 0 }, "us/boston/businesses/cafe": { name: "Example Cafe", id: "cafe", size: 0 } };
@@ -31,4 +31,9 @@ test("long names get smaller letters on a certificate", () => {
   assert.equal(sizeOf("gdilla", "built Vancouver House"), 78);
   assert.ok(sizeOf("ana", "built the Philadelphia Museum of Art and Rodin Sculpture Garden Pavilion") < 78);
   assert.ok(sizeOf("ana", `built ${"x".repeat(30)}`) < 62);
+});
+test("a title loses a programmer's prefix, and nothing else", () => {
+  assert.equal(plain("fix(roam): keep bridge crossings on the road"), "Keep bridge crossings on the road");
+  assert.equal(plain("feat!: add Oakland"), "Add Oakland");
+  for (const title of ["Boston: add shops", "Fix the bridges", "Add a night view", "fix:"]) assert.equal(plain(title), title);
 });

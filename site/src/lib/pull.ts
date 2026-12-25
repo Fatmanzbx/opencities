@@ -9,6 +9,9 @@ const KINDS = { buildings: ["building", "buildings"], models: ["building", "buil
 const short = (t: string, most = 84) => (t.length <= most ? t : `${t.slice(0, most).replace(/\s+\S*$/, "")}…`);
 const list = (names: string[]) => (names.length < 3 ? names.join(" and ") : `${names[0]}, ${names[1]} and ${names.length - 2} more`);
 
+/** A pull request's title without a prefix for programmers, such as `fix(roam):`. */
+export const plain = (title: string) => title.trim().replace(/^(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([^)]*\))?!?:\s*(\S)/i, (_, first: string) => first.toUpperCase());
+
 /** Says what one merged pull request did, from the files it changed. */
 export function tell(user: string, title: string, files: Changed[], works: Works, places: Place[]): Told {
   const kept = files.filter((f) => f.status !== "removed"), done = (did: string, made: string, place: string | null): Told => ({ title: `${user} ${did}`, made, told: `${user} ${did} on OpenCities, the open-source 3D map.`, place });

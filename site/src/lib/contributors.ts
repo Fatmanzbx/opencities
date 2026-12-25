@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type Listed, REPO } from "./brand";
 import { allPlaces } from "./places";
-import { type Changed, tell, type Works } from "./pull";
+import { type Changed, plain, tell, type Works } from "./pull";
 
 type Kind = "added" | "buildings" | "bridges" | "businesses";
 type Credit = { user: string; places: Record<string, Partial<Record<Kind, number>> & { /** The building they shaped in the most detail. */ best?: { name: string } }> };
@@ -57,7 +57,7 @@ export async function contributors(): Promise<Contributor[]> {
   const [credits, places, pulls] = await Promise.all([published("credits.json") as Promise<Credit[]>, allPlaces(), merged()]);
   const people = new Map<string, Contributor>();
   const person = (user: string) => { const k = user.toLowerCase(); if (!people.has(k)) people.set(k, { user, founder: k === FOUNDER, places: [], pulls: [], certificates: [] }); return people.get(k)!; };
-  for (const p of pulls) person(p.user!.login).pulls.push({ number: p.number, title: p.title });
+  for (const p of pulls) person(p.user!.login).pulls.push({ number: p.number, title: plain(p.title) });
   for (const c of credits) if (USER.test(c.user)) for (const p of places) {
     const did = c.places[p.id];
     if (!did) continue;
