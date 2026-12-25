@@ -326,8 +326,6 @@ Watch the drive from behind the car as well. The scenery can change hands before
 - **Places outside the US:** the builder uses the style's ground colors where it has no aerial photos. In Vancouver, we subtracted [LidarBC](https://lidar.gov.bc.ca/) ground heights from surface heights inside each footprint to estimate roofs. The City's [2009 survey](https://opendata.vancouver.ca/explore/dataset/building-footprints-2009/) separates wings of older landmarks. Check newer construction against the scan.
 - **Germany:** Düsseldorf was the first. What it taught us:
   - **A TV tower mapped in pieces can lose its shaft.** OpenStreetMap has 17 pieces for the Rhine Tower, and the map kept only the pod and antenna. Its `buildings/` file now stacks sections with the same widths and heights. Look at every tower from the ground up.
-  - **[baukunst-nrw](https://www.baukunst-nrw.de) is the best first source in North Rhine-Westphalia.** The architects' chamber lists years, architects and materials for each notable building.
-  - **Wikidata may name an altar's designer as a church's architect.** Compare the architect's dates with the building's.
 - **Kazakhstan:** Astana was the first. What it taught us:
   - **Its exception for buildings in public places leaves out commercial use** ([Wikimedia Commons' summary](https://commons.wikimedia.org/wiki/Commons:Copyright_rules_by_territory/Kazakhstan)). So Bayterek, Khan Shatyr and the Nur Alem sphere are simple sections, not detailed models.
   - **Check the floor counts of famous towers.** Transport Tower had 25 floors on the map and has 34, which made it 86 m instead of 155 m. Abu Dhabi Plaza was too tall: 382 m on the map, and 310.8 m when finished.

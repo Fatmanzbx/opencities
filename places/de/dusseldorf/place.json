@@ -39,6 +39,18 @@
     "hi": {
       "name": "डसेलडॉर्फ़",
       "region": "नॉर्थ राइन-वेस्टफेलिया"
+    },
+    "pl": {
+      "name": "Düsseldorf",
+      "region": "Nadrenia Północna-Westfalia"
+    },
+    "ru": {
+      "name": "Дюссельдорф",
+      "region": "Северный Рейн — Вестфалия"
+    },
+    "he": {
+      "name": "דיסלדורף",
+      "region": "נורדריין-וסטפאליה"
     }
   },
   "kind": "city",
@@ -104,7 +116,10 @@
         "pt": "Rheinturm",
         "it": "Rheinturm",
         "ko": "라인 타워",
-        "hi": "राइन टावर"
+        "hi": "राइन टावर",
+        "pl": "Rheinturm",
+        "ru": "Рейнская башня",
+        "he": "מגדל הריין"
       }
     },
     {
@@ -117,9 +132,11 @@
       "names": {
         "zh": "新海关大院",
         "fr": "Neuer Zollhof",
-        "de": "Neuer Zollhof",
         "ja": "ノイアー・ツォルホーフ",
-        "ko": "노이어 촐호프"
+        "de": "Neuer Zollhof",
+        "ko": "노이어 촐호프",
+        "pl": "Neuer Zollhof",
+        "ru": "Новая таможня"
       }
     },
     {
@@ -129,12 +146,14 @@
         "zh": "圣兰伯特圣殿",
         "es": "Basílica de San Lamberto",
         "fr": "Basilique Saint-Lambert",
-        "de": "St. Lambertus",
-        "it": "Basilica di San Lamberto",
-        "hi": "सेंट लैम्बर्टस",
         "ja": "聖ランベルトゥス教会",
+        "de": "St. Lambertus",
         "pt": "Basílica de São Lamberto",
-        "ko": "성 람베르투스 성당"
+        "it": "Basilica di San Lamberto",
+        "ko": "성 람베르투스 성당",
+        "hi": "सेंट लैम्बर्टस",
+        "pl": "Bazylika św. Lamberta",
+        "ru": "Базилика Святого Ламберта"
       }
     },
     {

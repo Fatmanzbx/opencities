@@ -2,29 +2,7 @@
   "id": "w161648930",
   "name": "Rheinturm",
   "by": "kinski69",
-  "facts": {
-    "height": {
-      "value": 240.5,
-      "source": "https://www.mtm-ingenieure.de/rheinturm",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Harald Deilmann",
-      "source": "https://www.mtm-ingenieure.de/rheinturm",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "1982",
-      "source": "https://www.mtm-ingenieure.de/rheinturm",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Reinforced concrete",
-      "source": "https://www.baukunst-nrw.de/objekte/93-fernsehturm-rheinturm",
-      "checked": "2026-12-25"
-    }
-  },
-  "notes": "The height includes the antenna. It was 234.2 m until a new antenna was fitted in 2004. The widths and heights of the shaft, pod and antenna are from OpenStreetMap's 3D pieces. The curve between them and the colors are estimated.",
+  "notes": "240.5 m includes the antenna. The widths and heights of the shaft, pod and antenna are from OpenStreetMap's 3D pieces. The curve between them and the colors are estimated.",
   "sections": [
     {
       "outline": [

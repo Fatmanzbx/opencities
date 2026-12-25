@@ -2,13 +2,6 @@
   "id": "w45774480",
   "name": "Stiftsplatz 3",
   "by": "kinski69",
-  "facts": {
-    "address": {
-      "value": "Stiftsplatz 3, 40213 Düsseldorf",
-      "source": "https://www.openstreetmap.org/way/45774480",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/45774480"
   ],
