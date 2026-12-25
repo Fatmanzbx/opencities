@@ -140,6 +140,11 @@ What we have learned so far about building cities, towns and national parks, and
 - **Lakes:** an aerial photo of a lake is often muddy or dark, so the viewer mixes in a water color on hilly maps.
 
 - **Water is often drawn twice.** Where a river meets the sea, the map may have a coastline, a water shape and a center line for the same water. The builder keeps only one.
+- **A square or a park can be a 3D model.** `site/scripts/art/saski.mjs` lays the paving of Warsaw's Piłsudski Square, and the paths, lawns, flower beds and benches of the Saxon Garden, as detail that loads up close. A map model covers up to 500 m around its spot. Give it a tiny light shape, such as a flagpole or a fountain, or the whole park becomes one block that people bump into.
+- **Paving must follow the drawn ground exactly.** The ground is two flat triangles in each square of its grid, so cut every shape along them. Keep the layers 1 to 8 cm above the ground: at 10 cm, people sink in to their ankles.
+- **Cut a repeating picture at the edge of each copy,** and leave a gap of under a tenth of a percent. Otherwise the simplifier joins the copies and the slabs smear into stripes.
+- **A small landmark can do without a close-up version.** Each one takes 5 MB of a phone's 45 MB for its shadow alone. Eight around one square pushed each other out, and the park's paths vanished. Leave `near` out for simple shapes, such as a cross or a tent.
+- **Check the mapped trees in a park.** A big city can have more mapped trees than the 40,000 the builder keeps, and a park in the middle can lose most of its own.
 - **Photos can fail at full size.** The builder then asks for quarters. If `far.webp` and `far-small.webp` are nearly the same size, the photo came back small, so run the command again later.
 
 ## Overpasses and interchanges
