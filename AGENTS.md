@@ -30,6 +30,7 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm run border -- places/us/camden` | Read a city's border again. `npm run new` already does this |
 | `npm run elevation -- places/us/chicago` | Work out how high above the sea a map's zero is, when its ground heights don't say. `npm run new` already does this |
 | `npm run neighbors -- us/camden` | Check that a place lines up with the maps it overlaps |
+| `npm run tiles -- us/philadelphia us/camden` | Cut places into the tiles of the shared map, for the test page at `/shared-map`. Only needed when you work on the shared map |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -178,6 +179,25 @@ Write `businesses/<name>.json`. `building` is optional and puts the tag on that 
 
 ## Add a place
 
+### The rules for every new place
+
+Every city and park follows the same rules, so they all stay fast and can join into one map of the Earth. The first command below sets up most of this for you.
+
+| Rule | Who checks it |
+| --- | --- |
+| **It qualifies:** 5,000 people or more, a college town, a national or major protected park, or a maintainer's approval | `npm run check` |
+| **It has a real position on Earth:** it sits on the world grid, and says how high above the sea its zero is | `npm run check` |
+| **It is light:** at most 10 MB to open, and within the graphics memory limit | `npm run check` |
+| **It is fast:** within every limit in "Speed" in `BUILDING.md` | You, with `npm run speed` |
+| **It lists its five landmarks,** and a click opens each one | `npm run check` for the list. You, for the clicks |
+| **It lines up with its neighbors:** ground, bridges and wide roads meet where two maps overlap | `npm run neighbors`. Then you, by crossing both ways |
+| **Its facts have sources,** and nothing is copied from Google, Apple, Bing, Yelp or Tripadvisor | `npm run check` for the source and date. A person, for whether they are right |
+| **It looks right:** the opening view shows the best-known landmark, and the skyline matches openly licensed photos | You and the person you are helping |
+
+If a check fails, fix the place. Never change a limit or a check to let a place in. If you think a rule is wrong, open an issue.
+
+### Build it
+
 ```sh
 npm run new -- "Portland, Maine"
 npm run new -- "Yosemite National Park" --at "Yosemite Village"
@@ -201,7 +221,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
 - **Next to a place we already have?** The two maps join by themselves. Follow "When people can't get from one city to the next" in `BUILDING.md` to check it.
 - **List its five landmarks.** Every new place needs them, and `npm run check` fails without them. See "List its five landmarks" below.
-- **Every place must be ready to join one shared map,** as planned in [docs/shared-map.md](docs/shared-map.md). `npm run new` does all of it, and `npm run check` says if something is missing. Never store anything by its distance from a city's center in a new way, and never add a list that grows with every city to what a visitor downloads. See "Keep every place ready for the shared map" in `BUILDING.md`.
+- **Every place must be ready to join one shared map,** as planned in [docs/shared-map.md](docs/shared-map.md). `npm run new` does all of it, and `npm run check` says if something is missing. You don't need to run `npm run tiles`. If you change the code or add a new kind of data, first read "Keep every place ready for the shared map" in `BUILDING.md`.
 - Improve two or three landmarks before opening the pull request.
 - **Every new place must stay within the speed limits** in "Speed" in `BUILDING.md`. With the site running, `npm run speed -- us/portland` measures it. Put the table it prints in the pull request.
 - A place's map, photos and trees can be at most 10 MB, counted after compression. `npm run check` measures it. `street.json`, `about.json` and `sights.json` load later or are tiny on the site, so they don't count, but each can be at most 6 MB before compression.
@@ -257,13 +277,13 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 
 ## Before you open a pull request
 
-1. `npm run check` and `npm test` both pass.
+1. `npm run check`, `npm run neighbors` and `npm test` all pass.
 2. You measured the load speed. With the site running, run `npm run speed -- us/portland gb/london`, with your place first. Show your person the table it prints, and put it in the pull request. If a place is over a limit, fix that first.
 3. You looked at the result on the running site and compared it with your sources.
 4. The person you are helping has seen it and agrees.
 5. The pull request has a picture and lists the sources.
 6. If you learned something the next person should know, it is in `BUILDING.md`.
-7. A new place lists its five landmarks in `place.json`, you took its tour on the running site, and the pull request names all five.
+7. A new place follows every rule in "The rules for every new place". It lists its five landmarks in `place.json`, you took its tour on the running site, and the pull request names all five.
 8. Your person's GitHub username is in `by` on each building, bridge and business, and in `maintainers` in `place.json` for a new place. https://opencities.dev/contributors credits them from these and from the merged pull request, so there is no list to edit. Each merged pull request also gets its own certificate to share, at `/contributors/USERNAME/NUMBER`, which names what it added or improved. So give the pull request a clear title, and put separate work in separate pull requests.
 
 Keep one pull request to one topic. A city, or a group of buildings in one area, is fine.

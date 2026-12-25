@@ -13,7 +13,7 @@ Le plus simple est de laisser votre IA tout préparer. Copiez un prompt sur [ope
 ## Pour une première contribution
 
 - Cliquez sur un bâtiment que vous connaissez sur le site, puis sur « Améliorer ce bâtiment ».
-- Ajoutez votre ville.
+- Ajoutez votre ville. Chaque nouveau lieu suit [les mêmes règles](../../AGENTS.md#the-rules-for-every-new-place).
 - Corrigez une hauteur ou un toit qui semble faux.
 - Corrigez une traduction, ou ajoutez une langue, dans [`site/src/i18n`](../../site/src/i18n).
 

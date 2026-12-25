@@ -28,7 +28,9 @@ Paste the table from `npm run speed -- <your place>`, for a new or changed place
 
 ## Checks
 
-- [ ] `npm run check` and `npm test` pass
+- [ ] `npm run check`, `npm run neighbors` and `npm test` pass, and I changed no limit or check to get there
+- [ ] A new place follows every rule in "The rules for every new place" in `AGENTS.md`
+- [ ] If its map overlaps another, I crossed the border both ways on the running site
 - [ ] `npm run speed` says my place is within every limit
 - [ ] A new place lists its five landmarks, and I clicked all five on the running site
 - [ ] My GitHub username is in the files I added, so the contributors page credits me

@@ -13,7 +13,7 @@ Am einfachsten überlässt du die Einrichtung deiner KI. Kopiere einen Prompt vo
 ## Gute erste Beiträge
 
 - Klicke auf der Website auf ein Gebäude, das du kennst, und dann auf „Dieses Gebäude verbessern“.
-- Füge deine Heimatstadt hinzu.
+- Füge deine Heimatstadt hinzu. Für jeden neuen Ort gelten [dieselben Regeln](../../AGENTS.md#the-rules-for-every-new-place).
 - Korrigiere eine Höhe oder ein Dach, das falsch aussieht.
 - Korrigiere eine Übersetzung oder füge eine Sprache hinzu, in [`site/src/i18n`](../../site/src/i18n).
 
