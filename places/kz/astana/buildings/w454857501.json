@@ -14,8 +14,8 @@
    "checked": "2026-12-25"
   },
   "use": {
-   "value": "Museum, built as the Kazakhstan Pavilion of Expo 2017",
-   "source": "https://smithgill.com/work/kazakhstan_pavilion_science_museum/",
+   "value": "Artificial intelligence center (Alem.ai) with a museum on the ground floor, built as the Kazakhstan Pavilion of Expo 2017",
+   "source": "https://qazexpocongress.kz/en/nur-alem/",
    "checked": "2026-12-25"
   }
  },
@@ -25,7 +25,7 @@
   "https://www.openstreetmap.org/way/1461813335",
   "https://smithgill.com/work/kazakhstan_pavilion_science_museum/"
  ],
- "notes": "The architects give 100 m high and 80 m across, slightly changed from a perfect sphere. OpenStreetMap names this building Alem.ai. The base, the core under the sphere and the colors are estimated. Kept to simple shapes on purpose, because Kazakhstan’s copyright exception for buildings in public places leaves out commercial use.",
+ "notes": "The architects give 100 m high and 80 m across, slightly changed from a perfect sphere. The Future Energy Museum closed in December 2024, and the Alem.ai center is there now, which is the name on OpenStreetMap. The base, the core under the sphere and the colors are estimated. Kept to simple shapes on purpose, because Kazakhstan’s copyright exception for buildings in public places leaves out commercial use.",
  "sections": [
   {
    "outline": [

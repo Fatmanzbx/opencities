@@ -47,6 +47,7 @@
     71.4305
   ],
   "reach": 6000,
+  "elevation": 348.1,
   "population": 814400,
   "populationSource": "https://www.openstreetmap.org/relation/3087156",
   "qualifies": "Astana has about 814,400 people.",
@@ -55,6 +56,84 @@
   "style": "astana",
   "maintainers": [
     "dickinsonre"
+  ],
+  "landmarks": [
+    {
+      "id": "w230401645",
+      "name": "Bayterek",
+      "names": {
+        "zh": "巴伊杰列克观景塔",
+        "es": "Bayterek",
+        "fr": "Bayterek",
+        "ja": "バイテレク",
+        "de": "Bajterek-Turm",
+        "pt": "Bayterek",
+        "it": "Baiterek",
+        "ko": "바이테렉",
+        "hi": "बयतेरेक"
+      }
+    },
+    {
+      "id": "w460703779",
+      "name": "Khan Shatyr",
+      "names": {
+        "zh": "大汗帐篷娱乐中心",
+        "es": "Khan Shatyr",
+        "fr": "Khan Shatyr",
+        "ja": "ハーン・シャティール",
+        "de": "Khan Shatyr",
+        "pt": "Khan Shatyr",
+        "it": "Khan Shatyr",
+        "ko": "칸 샤티르",
+        "hi": "खान शातिर"
+      }
+    },
+    {
+      "id": "w240860325",
+      "name": "Hazrat Sultan Mosque",
+      "names": {
+        "zh": "哈兹拉特苏丹清真寺",
+        "es": "Mezquita Hazrat Sultan",
+        "fr": "Mosquée Hazrat Sultan",
+        "ja": "ハズラト・スルタン・モスク",
+        "de": "Hazrat-Sultan-Moschee",
+        "pt": "Mesquita Hazrat Sultan",
+        "it": "Moschea Hazrat Sultan",
+        "ko": "하즈라트 술탄 모스크",
+        "hi": "हज़रत सुल्तान मस्जिद"
+      },
+      "also": [
+        "w502393085",
+        "w502393086",
+        "w502393087",
+        "w502393088"
+      ]
+    },
+    {
+      "id": "w166197368",
+      "name": "Palace of Peace and Reconciliation",
+      "names": {
+        "zh": "和平与和解宫",
+        "es": "Palacio de la Paz y la Reconciliación",
+        "fr": "Palais de la Paix et de la Réconciliation",
+        "ja": "平和と調和の宮殿",
+        "de": "Pyramide des Friedens und der Eintracht",
+        "pt": "Palácio da Paz e Reconciliação",
+        "it": "Palazzo della Pace e della Riconciliazione",
+        "ko": "평화와 화합의 궁전",
+        "hi": "शांति और सुलह का महल"
+      }
+    },
+    {
+      "id": "w454857501",
+      "name": "Nur Alem",
+      "names": {
+        "zh": "努尔阿列姆",
+        "ja": "ヌール・アレム",
+        "ko": "누르 알렘",
+        "hi": "नूर आलेम"
+      }
+    }
   ],
   "photos": null,
   "counts": {
