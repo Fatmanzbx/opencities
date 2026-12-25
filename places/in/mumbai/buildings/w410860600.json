@@ -1,0 +1,186 @@
+{
+ "id": "w410860600",
+ "name": "The Imperial, Tower 1",
+ "by": "nmscars",
+ "facts": {
+  "height": {
+   "value": 256,
+   "source": "https://www.skyscrapercenter.com/mumbai/the-imperial-i/889/",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 60,
+   "source": "https://www.skyscrapercenter.com/mumbai/the-imperial-i/889/",
+   "checked": "2026-12-25"
+  },
+  "architect": {
+   "value": "Hafeez Contractor",
+   "source": "https://www.hafeezcontractor.com/projects/imperial-towers-mumbai",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2010",
+   "source": "https://www.hafeezcontractor.com/projects/imperial-towers-mumbai",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/410860600",
+  "https://structurae.net/structures/the-imperial-ii"
+ ],
+ "notes": "The roof is at 210 m and the spire reaches 256 m, as published. The shape of the crown and spire is estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     18.970699,
+     72.8126935
+    ],
+    [
+     18.9705511,
+     72.8126979
+    ],
+    [
+     18.9705176,
+     72.812741
+    ],
+    [
+     18.9704414,
+     72.8127442
+    ],
+    [
+     18.9703904,
+     72.8127857
+    ],
+    [
+     18.9703943,
+     72.8128789
+    ],
+    [
+     18.9704522,
+     72.8129214
+    ],
+    [
+     18.9705296,
+     72.8129128
+    ],
+    [
+     18.9705571,
+     72.8129378
+    ],
+    [
+     18.9707171,
+     72.8129295
+    ],
+    [
+     18.9707548,
+     72.8128882
+    ],
+    [
+     18.9708136,
+     72.8128882
+    ],
+    [
+     18.9708605,
+     72.8128317
+    ],
+    [
+     18.9708611,
+     72.81277
+    ],
+    [
+     18.9708113,
+     72.8127299
+    ],
+    [
+     18.9707443,
+     72.8127347
+    ]
+   ],
+   "top": 210,
+   "windows": "separate"
+  },
+  {
+   "outline": [
+    [
+     18.970631,
+     72.8128843
+    ],
+    [
+     18.9706757,
+     72.8128648
+    ],
+    [
+     18.9706943,
+     72.8128178
+    ],
+    [
+     18.9706757,
+     72.8127708
+    ],
+    [
+     18.970631,
+     72.8127514
+    ],
+    [
+     18.9705862,
+     72.8127708
+    ],
+    [
+     18.9705677,
+     72.8128178
+    ],
+    [
+     18.9705862,
+     72.8128648
+    ]
+   ],
+   "base": 210,
+   "top": 226,
+   "roof": "pointed",
+   "roofHeight": 10,
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     18.970631,
+     72.812833
+    ],
+    [
+     18.9706412,
+     72.8128286
+    ],
+    [
+     18.9706454,
+     72.8128178
+    ],
+    [
+     18.9706412,
+     72.8128071
+    ],
+    [
+     18.970631,
+     72.8128026
+    ],
+    [
+     18.9706207,
+     72.8128071
+    ],
+    [
+     18.9706165,
+     72.8128178
+    ],
+    [
+     18.9706207,
+     72.8128286
+    ]
+   ],
+   "base": 210,
+   "top": 256,
+   "roof": "pointed",
+   "roofHeight": 30,
+   "windows": "none"
+  }
+ ]
+}

@@ -2,13 +2,6 @@
   "id": "w47808238",
   "name": "Sofitel Dubai Jumeirah Beach Podium",
   "by": "inikitin",
-  "facts": {
-    "use": {
-      "value": "Luxury beachfront hotel podium",
-      "source": "https://sofitel.accor.com/en/hotels/6146.html",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/47808238",
     "https://sofitel.accor.com/en/hotels/6146.html"

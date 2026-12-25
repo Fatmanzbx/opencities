@@ -1,0 +1,37 @@
+{
+  "id": "r64436",
+  "name": "Royal Castle",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 60,
+      "source": "http://mbc.cyfrowemazowsze.pl/Content/71889/PDF/00077414_-_Biuletyn-Zamek-R-2-1972-nr-34-79-15-XI-_Sygn-Vars-CIM-VI-7-.pdf",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "1619",
+      "source": "https://www.zamek-krolewski.pl/sites/default/files/2023/12/1967/zegary.pdf",
+      "checked": "2026-12-25"
+    },
+    "renovated": {
+      "value": "1971–1984",
+      "source": "https://zamek-krolewski.pl/en/strona/1221-brief-history",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/relation/64436",
+    "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMPT/GRID1/WCS/DigitalSurfaceModel?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=DSM_PL-EVRF2007-NH&FORMAT=image/x-aaigrid&CRS=EPSG:2180&BBOX=637440,488700,637570,488880&WIDTH=260&HEIGHT=360",
+    "https://commons.wikimedia.org/wiki/File:Royal_Castle_Warsaw_Aerial_Toni_Klemm_2025_2500px.jpg",
+    "https://commons.wikimedia.org/wiki/File:Warszawa-Zamek_Kr%C3%B3lewski.jpg",
+    "https://commons.wikimedia.org/wiki/File:Wie%C5%BCa_Zygmuntowska_Zamek_Kr%C3%B3lewski_w_Warszawie_2020.jpg",
+    "https://commons.wikimedia.org/wiki/File:Zamek_kr%C3%B3lewski_fasada_saska_06.jpg",
+    "https://commons.wikimedia.org/wiki/File:Poland-01104_-_Castle_Garden_Side_(30397740244).jpg",
+    "https://commons.wikimedia.org/wiki/File:Panoramic_view_of_Inner_courtyard_of_the_Royal_Castle_in_Warsaw_(cropped)2.jpg",
+    "https://commons.wikimedia.org/wiki/File:Poland-01093_-_Castle_Courtyard_(31183261036).jpg",
+    "https://commons.wikimedia.org/wiki/File:W%C5%82adys%C5%82aw%27s_Tower,_Warsaw_Castle_(50574745898).jpg",
+    "https://commons.wikimedia.org/wiki/File:Grodzka_Tower_of_the_Royal_Castle_in_Warsaw.jpg",
+    "https://commons.wikimedia.org/wiki/File:Zamek_kr%C3%B3lewski_fasada_po%C5%82udniowa.jpg"
+  ],
+  "notes": "60 m is the clock tower, from the bulletin of the committee that rebuilt the castle. 1619 is when the tower and the enlargement were finished. Walls follow OpenStreetMap; roofs, towers and chimneys the survey office's laser scan. Heights are set so the courtyard meets the map's ground, about 2 m above the average around the castle. Windows, spires, ornament and colors are estimated from photos. No photo was found of the north side and the courtyard's west side, so their windows are a guess. Drawn by site/scripts/art/sections.mjs."
+}

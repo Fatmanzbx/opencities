@@ -2,28 +2,6 @@
   "id": "w525404372",
   "name": "The Wharf Waterfront North — BrewDog",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2018",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Waterfront dining and retail",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary coastal",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Glass, limestone, and metal",
-      "source": "https://commons.wikimedia.org/wiki/File:Ferris_Wheel_Ain_Dubai_in_Dubai_01.jpg",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/525404372",
     "https://www.openstreetmap.org/way/1128103215",

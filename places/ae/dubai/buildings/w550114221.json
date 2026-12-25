@@ -2,28 +2,6 @@
   "id": "w550114221",
   "name": "Illusion City Dubai — The Wharf Central",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2018",
-      "source": "https://illusioncity.ae/en/",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Interactive museum and retail",
-      "source": "https://illusioncity.ae/en/",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary coastal",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Glass, limestone, and bronze-toned metal",
-      "source": "https://commons.wikimedia.org/wiki/File:Ain_Dubai_from_Bluewaters_Island.jpg",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/550114221",
     "https://illusioncity.ae/en/",

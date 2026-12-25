@@ -1,0 +1,23 @@
+{
+  "id": "r1319250",
+  "name": "Palace of Culture and Science",
+  "by": "pablo-mano",
+  "facts": {
+    "height": { "value": 237, "source": "https://pkin.pl/trivia/", "checked": "2026-12-25" },
+    "floors": { "value": 44, "source": "https://pkin.pl/trivia/", "checked": "2026-12-25" },
+    "year": { "value": "1955", "source": "https://pkin.pl/trivia/", "checked": "2026-12-25" },
+    "architect": { "value": "Lev Rudnev", "source": "https://zabytek.pl/en/obiekty/palac-kultury-i-nauki-warszawa", "checked": "2026-12-25" }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/relation/1319250",
+    "https://pkin.pl/trivia/",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+    "https://commons.wikimedia.org/wiki/File:Warszawa_-_PKiN_-_zegary_-_23.09.2026_09-58-39.jpg",
+    "https://commons.wikimedia.org/wiki/File:Clockface_on_the_Palace_of_Culture_and_Science.jpg",
+    "https://commons.wikimedia.org/wiki/File:2025_Warszawa_Pa%C5%82ac_Kultury_i_Nauki_z_Placem_Centralnym,_1.jpg",
+    "https://commons.wikimedia.org/wiki/File:Pa%C5%82ac_kultury_i_nauki_w_Warszawie_-_Nocne_zdj%C4%99cia_z_drona.jpg",
+    "https://commons.wikimedia.org/wiki/File:2025_Warszawa_widok_z_Varso_na_PKiN,_3.jpg",
+    "https://commons.wikimedia.org/wiki/File:Warszawa_-_PKiN_-_Sala_Kongresowa_-_23.09.2026_10-29-12.jpg"
+  ],
+  "notes": "237 m includes the antenna base added to the spire in 1994. Of its 46 levels, 2 are underground. The shape is a 3D model in models/. The Palace gives the size of the dials (6.3 m) and of the hands (2.7 m and 3.54 m). Heights are from Poland's public laser scan, which puts the middle of the dials 171 m above the ground. The outline is from OpenStreetMap and the scan. The numerals, windows and stonework were measured on photos, and the sides no photo shows are estimated. The hands always say 10:10. The mermaid on the dials, the carvings and the coat of arms are simplified."
+}

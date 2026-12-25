@@ -2,28 +2,6 @@
   "id": "w525404358",
   "name": "The Wharf North — Brass Monkey & L'ETO",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2018",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Dining and entertainment complex",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary coastal",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Glass, limestone, and bronze-toned metal",
-      "source": "https://commons.wikimedia.org/wiki/File:Ain_Dubai_from_Bluewaters_Island.jpg",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/525404358",
     "https://www.bluewatersdubai.ae/en",

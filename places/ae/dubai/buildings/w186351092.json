@@ -7,31 +7,6 @@
       "value": 413.4,
       "source": "https://en.wikipedia.org/wiki/Princess_Tower",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 101,
-      "source": "https://en.wikipedia.org/wiki/Princess_Tower",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2012",
-      "source": "https://en.wikipedia.org/wiki/Princess_Tower",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Eng. Adnan Saffarini Office",
-      "source": "https://en.wikipedia.org/wiki/Princess_Tower",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Postmodern",
-      "source": "https://en.wikipedia.org/wiki/Princess_Tower",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Residential",
-      "source": "https://en.wikipedia.org/wiki/Princess_Tower",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

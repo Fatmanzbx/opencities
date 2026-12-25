@@ -2,28 +2,6 @@
   "id": "w525404361",
   "name": "The Wharf Plaza North",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2018",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Retail and dining pavilion",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary coastal",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Glass, limestone, and bronze-toned metal",
-      "source": "https://commons.wikimedia.org/wiki/File:Ain_Dubai_from_Bluewaters_Island.jpg",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/525404361",
     "https://www.bluewatersdubai.ae/en",

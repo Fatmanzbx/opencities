@@ -23,7 +23,7 @@ export function useNear(places: Listed[]) {
 
 export type OnNear = (place: Listed | null, spot?: Spot) => void;
 /** Asks the browser where the visitor is, only when they press it, and finds the closest city. */
-export function NearButton({ places, onFound, className = "", short = false }: { places: Listed[]; onFound: OnNear; className?: string; /** Only the icon, where there is little room. */ short?: boolean }) {
+export function NearButton({ places, onFound, className = "", short = false }: { places: Listed[]; onFound: OnNear; className?: string; /** Only the icon, where there is little room, or only on a phone. */ short?: boolean | "phone" }) {
   const { t } = useText(), [busy, setBusy] = useState(false), here = useRef(true), found = useRef(onFound);
   found.current = onFound;
   useEffect(() => { here.current = true; return () => { here.current = false; }; }, []);
@@ -36,7 +36,7 @@ export function NearButton({ places, onFound, className = "", short = false }: {
   return (
     <button type="button" onClick={ask} disabled={busy} aria-busy={busy} aria-label={t("near")} title={t("near")} className={`flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-page px-3 font-medium whitespace-nowrap hover:bg-surface ${className}`}>
       <svg className={busy ? "motion-safe:animate-spin" : ""} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="6.5" /><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3" /><circle cx="12" cy="12" r="1.500" fill="currentColor" /></svg>
-      <span className={short ? "max-xl:hidden" : ""}>{t("near")}</span>
+      <span className={short === "phone" ? "max-lg:hidden" : short ? "max-xl:hidden" : ""}>{t("near")}</span>
     </button>
   );
 }

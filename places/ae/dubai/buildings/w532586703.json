@@ -2,28 +2,6 @@
   "id": "w532586703",
   "name": "The Beach JBR — South Retail Block",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2014",
-      "source": "https://en.wikipedia.org/wiki/Jumeirah_Beach_Residence",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Beachfront retail",
-      "source": "https://www.thebeach.ae/en",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary coastal",
-      "source": "https://www.thebeach.ae/en",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Whitewashed plaster, glass, and timber",
-      "source": "https://commons.wikimedia.org/wiki/File:Ferris_Wheel_Ain_Dubai_in_Dubai_01.jpg",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/532586703",
     "https://www.thebeach.ae/en",

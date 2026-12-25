@@ -2,28 +2,6 @@
   "id": "w495448048",
   "name": "The Green Planet",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2016",
-      "source": "https://www.dubaiholding.com/en/our-business/our-companies/dubai-holding-entertainment",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Grout McTavish Architects",
-      "source": "https://www.linkedin.com/pulse/grout-mctavish-architects-green-planet-dubai-brad-mctavish",
-      "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 4,
-      "source": "https://www.thegreenplanetdubai.com/en/accessibility-guide",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Indoor zoo, garden and tropical-rainforest biodome",
-      "source": "https://en.wikipedia.org/wiki/The_Green_Planet,_Dubai",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/495448048",
     "https://en.wikipedia.org/wiki/The_Green_Planet,_Dubai",

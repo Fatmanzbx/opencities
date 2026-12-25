@@ -2,23 +2,6 @@
   "id": "w1126452475",
   "name": "Rove City Walk",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2021",
-      "source": "https://web.archive.org/web/20211010110657id_/https://www.rovehotels.com/en/hotels/rove-city-walk/",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Contemporary lifestyle hotel",
-      "source": "https://www.rovehotels.com/en/hotels/rove-city-walk/",
-      "checked": "2026-12-25"
-    },
-    "address": {
-      "value": "Al Badaa Street, Al Wasl, Dubai",
-      "source": "https://www.rovehotels.com/en/hotels/rove-city-walk/",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/1126452475",
     "https://www.citywalk.ae/en/stay",

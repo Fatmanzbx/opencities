@@ -2,18 +2,6 @@
   "id": "w196177271",
   "name": "Shams 3 & 4 Terrace Podium",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2007",
-      "source": "https://www.openstreetmap.org/way/196177271",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Residential podium terrace",
-      "source": "https://en.wikipedia.org/wiki/Jumeirah_Beach_Residence",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/196177271",
     "https://en.wikipedia.org/wiki/Jumeirah_Beach_Residence"

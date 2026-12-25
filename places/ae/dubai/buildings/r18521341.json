@@ -2,13 +2,6 @@
   "id": "r18521341",
   "name": "Rimal & The Beach Pedestrian Bridge",
   "by": "inikitin",
-  "facts": {
-    "use": {
-      "value": "Elevated pedestrian bridge",
-      "source": "https://www.openstreetmap.org/relation/18521341",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/relation/18521341",
     "https://en.wikipedia.org/wiki/The_Walk,_Dubai"

@@ -7,21 +7,6 @@
       "value": 194,
       "source": "https://www.openstreetmap.org/way/1585427630",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 42,
-      "source": "https://www.openstreetmap.org/way/1585427630",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2024",
-      "source": "https://luxejbr.fivehotelsandresorts.com/",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Luxury beachfront residences",
-      "source": "https://luxejbr.fivehotelsandresorts.com/",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

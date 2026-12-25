@@ -2,13 +2,6 @@
   "id": "w1164957071",
   "name": "Tamoka Dubai",
   "by": "inikitin",
-  "facts": {
-    "use": {
-      "value": "Beachfront restaurant and lounge",
-      "source": "https://www.ritzcarlton.com/en/hotels/dxbrz-the-ritz-carlton-dubai/overview/",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/1164957071",
     "https://www.ritzcarlton.com/en/hotels/dxbrz-the-ritz-carlton-dubai/overview/"

@@ -2,38 +2,6 @@
   "id": "w550114211",
   "name": "Bluewaters Residences Building 10",
   "by": "inikitin",
-  "facts": {
-    "floors": {
-      "value": 9,
-      "source": "https://www.openstreetmap.org/way/550114211",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2018",
-      "source": "https://bsbgroup.com/portfolio/bluewaters-residences",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Residential",
-      "source": "https://bsbgroup.com/portfolio/bluewaters-residences",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary",
-      "source": "https://bsbgroup.com/portfolio/bluewaters-residences",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Glass, limestone, and dark metal",
-      "source": "https://commons.wikimedia.org/wiki/File:Ain_Dubai_from_Bluewaters_Island.jpg",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "10 Design; Brewer Smith Brewer Group (BSBG)",
-      "source": "https://bsbgroup.com/portfolio/bluewaters-residences",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/550114211",
     "https://bsbgroup.com/portfolio/bluewaters-residences",

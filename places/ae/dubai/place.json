@@ -47,6 +47,7 @@
     55.24
   ],
   "reach": 13500,
+  "elevation": 5,
   "population": 4248200,
   "populationSource": "https://www.openstreetmap.org/node/31248510",
   "qualifies": "Dubai has about 4,248,200 people.",
@@ -119,6 +120,28 @@
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Ground heights"
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "w446646206",
+      "name": "Burj Khalifa"
+    },
+    {
+      "id": "w12700546",
+      "name": "Burj Al Arab"
+    },
+    {
+      "id": "r23154417",
+      "name": "Museum of the Future"
+    },
+    {
+      "id": "w89790675",
+      "name": "Atlantis, The Palm"
+    },
+    {
+      "id": "w386649647",
+      "name": "Dubai Frame"
     }
   ]
 }

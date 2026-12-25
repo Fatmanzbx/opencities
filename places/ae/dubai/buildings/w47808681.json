@@ -2,28 +2,6 @@
   "id": "w47808681",
   "name": "Rimal Plaza — The Walk at JBR",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2008",
-      "source": "https://en.wikipedia.org/wiki/The_Walk,_Dubai",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Retail promenade and elevated residential plaza",
-      "source": "https://en.wikipedia.org/wiki/The_Walk,_Dubai",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Mediterranean-Arabian",
-      "source": "https://commons.wikimedia.org/wiki/File:The_Walk_at_JBR,_Dubai_Marina,_Dubai_(9710295471).jpg",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Golden-ochre sandstone stucco and glass",
-      "source": "https://commons.wikimedia.org/wiki/File:The_Walk_at_JBR,_Dubai_Marina,_Dubai_(9710295471).jpg",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/47808681",
     "https://en.wikipedia.org/wiki/The_Walk,_Dubai",

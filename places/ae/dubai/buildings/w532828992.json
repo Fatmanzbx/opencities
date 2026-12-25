@@ -7,21 +7,6 @@
       "value": 150,
       "source": "https://www.openstreetmap.org/way/532828992",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 34,
-      "source": "https://www.openstreetmap.org/way/532828992",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2016",
-      "source": "https://www.openstreetmap.org/way/532828992",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Commercial",
-      "source": "https://www.openstreetmap.org/way/532828992",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

@@ -2,28 +2,6 @@
   "id": "w525404362",
   "name": "Madame Tussauds Dubai",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2021",
-      "source": "https://www.madametussauds.com/dubai/",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Wax museum and attraction",
-      "source": "https://www.madametussauds.com/dubai/",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary coastal",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Glass, limestone, and bronze-toned metal",
-      "source": "https://commons.wikimedia.org/wiki/File:Ain_Dubai_from_Bluewaters_Island.jpg",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/525404362",
     "https://www.madametussauds.com/dubai/",

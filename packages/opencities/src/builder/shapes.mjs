@@ -96,3 +96,44 @@ export function landFrom(coasts, h) {
   }
   return land;
 }
+
+/** Cuts a ring to a box of [west, south, east, north]. Gives null when nothing is left. */
+export function clipBox(ring, box) {
+  let out = ring;
+  for (const [axis, side, at] of [[0, -1, box[0]], [1, -1, box[1]], [0, 1, box[2]], [1, 1, box[3]]]) {
+    const input = out, ok = (p) => (p[axis] - at) * side <= 0;
+    out = [];
+    input.forEach((a, i) => {
+      const b = input[(i + 1) % input.length];
+      if (ok(a)) out.push(a);
+      if (ok(a) === ok(b)) return;
+      const t = (at - a[axis]) / (b[axis] - a[axis]), p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      p[axis] = at;
+      out.push(p);
+    });
+    if (out.length < 3) return null;
+  }
+  return out;
+}
+
+/** Cuts a line to a box, giving the pieces inside it. Points can carry a height, which is worked out where the line is cut. */
+export function clipPath(line, box) {
+  const pieces = [];
+  let now = null;
+  for (let i = 0; i + 1 < line.length; i++) {
+    const a = line[i], b = line[i + 1];
+    let t0 = 0, t1 = 1;
+    for (const k of [0, 1]) {
+      const d = b[k] - a[k];
+      if (!d) { if (a[k] < box[k] || a[k] > box[k + 2]) t1 = -1; continue; }
+      const [u, v] = [(box[k] - a[k]) / d, (box[k + 2] - a[k]) / d].sort((x, y) => x - y);
+      t0 = Math.max(t0, u); t1 = Math.min(t1, v);
+    }
+    if (t0 >= t1) { now = null; continue; }
+    const at = (t) => (t === 0 ? a : t === 1 ? b : a.map((v, k) => v + (b[k] - v) * t));
+    if (!now || t0 > 0) pieces.push((now = [at(t0)]));
+    now.push(at(t1));
+    if (t1 < 1) now = null;
+  }
+  return pieces;
+}

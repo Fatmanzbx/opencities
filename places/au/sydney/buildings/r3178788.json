@@ -1,0 +1,22 @@
+{
+  "id": "r3178788",
+  "name": "Sydney Harbour Bridge",
+  "by": "william-wei-zhu",
+  "facts": {
+    "height": {
+      "value": 134,
+      "source": "https://en.wikipedia.org/wiki/Sydney_Harbour_Bridge",
+      "checked": "2026-12-25"
+    },
+    "year": {
+      "value": "1932",
+      "source": "https://en.wikipedia.org/wiki/Sydney_Harbour_Bridge",
+      "checked": "2026-12-25"
+    },
+    "material": {
+      "value": "Steel, with concrete pylons faced in granite",
+      "source": "https://en.wikipedia.org/wiki/Sydney_Harbour_Bridge",
+      "checked": "2026-12-25"
+    }
+  }
+}

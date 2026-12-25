@@ -7,21 +7,6 @@
       "value": 53.3,
       "source": "https://www.openstreetmap.org/way/532574150",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 11,
-      "source": "https://www.openstreetmap.org/way/532574150",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "1996",
-      "source": "https://www.openstreetmap.org/way/532574150",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Beachfront hotel resort",
-      "source": "https://en.wikipedia.org/wiki/Jumeirah_Beach_Residence",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

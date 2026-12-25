@@ -7,16 +7,6 @@
       "value": 196.3,
       "source": "https://www.openstreetmap.org/way/532574149",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 50,
-      "source": "https://www.openstreetmap.org/way/532574149",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Beachfront residential and hotel",
-      "source": "https://www.openstreetmap.org/way/525410185",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

@@ -2,28 +2,6 @@
   "id": "w475848632",
   "name": "Dubai Opera",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2016",
-      "source": "https://en.wikipedia.org/wiki/Dubai_Opera",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Janus Rostock (Atkins)",
-      "source": "https://en.wikipedia.org/wiki/Dubai_Opera",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Performing arts centre",
-      "source": "https://en.wikipedia.org/wiki/Dubai_Opera",
-      "checked": "2026-12-25"
-    },
-    "address": {
-      "value": "Sheikh Mohammed bin Rashid Boulevard",
-      "source": "https://en.wikipedia.org/wiki/Dubai_Opera",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/475848632",
     "https://en.wikipedia.org/wiki/Dubai_Opera"

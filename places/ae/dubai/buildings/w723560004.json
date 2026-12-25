@@ -2,33 +2,6 @@
   "id": "w723560004",
   "name": "The Opus by Omniyat",
   "by": "inikitin",
-  "facts": {
-    "floors": {
-      "value": 21,
-      "source": "https://www.openstreetmap.org/way/723560004",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2020",
-      "source": "https://www.openstreetmap.org/way/723560004",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Zaha Hadid",
-      "source": "https://en.wikipedia.org/wiki/List_of_works_by_Zaha_Hadid",
-      "checked": "2026-12-25"
-    },
-    "address": {
-      "value": "5-7 Al A'amal Street",
-      "source": "https://www.openstreetmap.org/way/723560004",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Mixed-use",
-      "source": "https://www.openstreetmap.org/way/723560004",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/723560004",
     "https://en.wikipedia.org/wiki/List_of_works_by_Zaha_Hadid"

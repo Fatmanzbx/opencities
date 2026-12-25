@@ -7,21 +7,6 @@
       "value": 93,
       "source": "https://en.wikipedia.org/wiki/Atlantis%2C_The_Palm",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 22,
-      "source": "https://en.wikipedia.org/wiki/Atlantis%2C_The_Palm",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2008",
-      "source": "https://en.wikipedia.org/wiki/Atlantis%2C_The_Palm",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Hotel",
-      "source": "https://en.wikipedia.org/wiki/Atlantis%2C_The_Palm",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

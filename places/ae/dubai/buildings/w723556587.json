@@ -2,18 +2,6 @@
   "id": "w723556587",
   "name": "Valiant Clinic & Hospital",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2017",
-      "source": "https://web.archive.org/web/20171016131436id_/https://valiantclinic.com/",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Clinic and hospital",
-      "source": "https://valiantclinic.com/about-us/",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/723556587",
     "https://valiantclinic.com/about-us/",

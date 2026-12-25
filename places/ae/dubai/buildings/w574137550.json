@@ -7,26 +7,6 @@
       "value": 377,
       "source": "https://en.wikipedia.org/wiki/Ciel_Dubai_Marina",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 82,
-      "source": "https://en.wikipedia.org/wiki/Ciel_Dubai_Marina",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2025",
-      "source": "https://en.wikipedia.org/wiki/Ciel_Dubai_Marina",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Yahya Jan",
-      "source": "https://en.wikipedia.org/wiki/Ciel_Dubai_Marina",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Hotel",
-      "source": "https://en.wikipedia.org/wiki/Ciel_Dubai_Marina",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

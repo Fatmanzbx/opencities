@@ -7,26 +7,6 @@
       "value": 306,
       "source": "https://en.wikipedia.org/wiki/Cayan_Tower",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 73,
-      "source": "https://en.wikipedia.org/wiki/Cayan_Tower",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2013",
-      "source": "https://en.wikipedia.org/wiki/Cayan_Tower",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Skidmore, Owings & Merrill",
-      "source": "https://en.wikipedia.org/wiki/Cayan_Tower",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Residential",
-      "source": "https://en.wikipedia.org/wiki/Cayan_Tower",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

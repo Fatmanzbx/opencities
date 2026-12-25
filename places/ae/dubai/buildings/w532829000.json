@@ -2,23 +2,6 @@
   "id": "w532829000",
   "name": "DAMAC Maison Cour Jardin",
   "by": "inikitin",
-  "facts": {
-    "floors": {
-      "value": 19,
-      "source": "https://www.openstreetmap.org/way/532829000",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2015",
-      "source": "https://www.openstreetmap.org/way/532829000",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Hotel",
-      "source": "https://www.openstreetmap.org/way/532829000",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/532829000"
   ],

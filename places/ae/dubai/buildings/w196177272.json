@@ -7,31 +7,6 @@
       "value": 89,
       "source": "https://www.openstreetmap.org/way/196177272",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 26,
-      "source": "https://www.openstreetmap.org/way/196177272",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2009",
-      "source": "https://www.openstreetmap.org/way/196177272",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Five-star beachfront hotel",
-      "source": "https://www.jaresortshotels.com/dubai/ja-ocean-view-hotel",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Arabian-Mediterranean Contemporary",
-      "source": "https://commons.wikimedia.org/wiki/File:Jumeirah_Beach_Residence_on_22_June_2007_Pict_1.jpg",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Sandstone stucco, bronze trim, and glass",
-      "source": "https://commons.wikimedia.org/wiki/File:Jumeirah_Beach_Residence_on_22_June_2007_Pict_1.jpg",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

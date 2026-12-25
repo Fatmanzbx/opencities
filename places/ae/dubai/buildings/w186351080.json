@@ -7,26 +7,6 @@
       "value": 380.5,
       "source": "https://en.wikipedia.org/wiki/Elite_Residence",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 87,
-      "source": "https://en.wikipedia.org/wiki/Elite_Residence",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2012",
-      "source": "https://en.wikipedia.org/wiki/Elite_Residence",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Adnan Saffarini",
-      "source": "https://en.wikipedia.org/wiki/Elite_Residence",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Residential",
-      "source": "https://en.wikipedia.org/wiki/Elite_Residence",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

@@ -1,0 +1,312 @@
+{
+ "id": "w240909255",
+ "name": "Triumph of Astana",
+ "by": "dickinsonre",
+ "facts": {
+  "height": {
+   "value": 142,
+   "source": "https://www.skyscrapercenter.com/building/wd/5306",
+   "checked": "2026-12-25"
+  },
+  "floors": {
+   "value": 39,
+   "source": "https://www.skyscrapercenter.com/building/wd/5306",
+   "checked": "2026-12-25"
+  },
+  "year": {
+   "value": "2006",
+   "source": "https://www.skyscrapercenter.com/building/wd/5306",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/240909255",
+  "https://www.openstreetmap.org/way/460703790",
+  "https://www.openstreetmap.org/way/460703791",
+  "https://www.openstreetmap.org/way/460703792",
+  "https://www.openstreetmap.org/way/460703793",
+  "https://www.openstreetmap.org/way/460703794",
+  "https://www.openstreetmap.org/way/460703795",
+  "https://www.openstreetmap.org/way/460703796",
+  "https://www.skyscrapercenter.com/building/wd/5306"
+ ],
+ "notes": "Only the total height of 142 m is sourced. The outlines of the wings and the middle are from OpenStreetMap, and the heights of the wings are worked out from its floor counts. Where the tower steps in, the shape of its top and the colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     51.1399182,
+     71.4147147
+    ],
+    [
+     51.1398471,
+     71.4148385
+    ],
+    [
+     51.1404663,
+     71.4157714
+    ],
+    [
+     51.1405455,
+     71.4156373
+    ],
+    [
+     51.1404535,
+     71.4155018
+    ],
+    [
+     51.1400611,
+     71.4149231
+    ]
+   ],
+   "top": 37,
+   "wall": "#d8c7a6",
+   "windows": "separate",
+   "roofColor": "#7f8785"
+  },
+  {
+   "outline": [
+    [
+     51.1403192,
+     71.414019
+    ],
+    [
+     51.1404613,
+     71.4142261
+    ],
+    [
+     51.1408638,
+     71.4147865
+    ],
+    [
+     51.1409355,
+     71.414891
+    ],
+    [
+     51.1410114,
+     71.4147588
+    ],
+    [
+     51.1408917,
+     71.4145982
+    ],
+    [
+     51.1403959,
+     71.4138856
+    ]
+   ],
+   "top": 37,
+   "wall": "#d8c7a6",
+   "windows": "separate",
+   "roofColor": "#7f8785"
+  },
+  {
+   "outline": [
+    [
+     51.1399885,
+     71.4150612
+    ],
+    [
+     51.1398788,
+     71.4152522
+    ],
+    [
+     51.1397323,
+     71.4150385
+    ],
+    [
+     51.1398471,
+     71.4148385
+    ]
+   ],
+   "top": 54,
+   "wall": "#d8c7a6",
+   "windows": "separate",
+   "roofColor": "#7f8785"
+  },
+  {
+   "outline": [
+    [
+     51.1404663,
+     71.4157714
+    ],
+    [
+     51.1403266,
+     71.4155543
+    ],
+    [
+     51.1402134,
+     71.4157515
+    ],
+    [
+     51.1403568,
+     71.4159606
+    ]
+   ],
+   "top": 54,
+   "wall": "#d8c7a6",
+   "windows": "separate",
+   "roofColor": "#7f8785"
+  },
+  {
+   "outline": [
+    [
+     51.1411333,
+     71.4145466
+    ],
+    [
+     51.141018,
+     71.4143784
+    ],
+    [
+     51.1408917,
+     71.4145982
+    ],
+    [
+     51.1410114,
+     71.4147588
+    ]
+   ],
+   "top": 54,
+   "wall": "#d8c7a6",
+   "windows": "separate",
+   "roofColor": "#7f8785"
+  },
+  {
+   "outline": [
+    [
+     51.1406534,
+     71.4138596
+    ],
+    [
+     51.1405312,
+     71.4140725
+    ],
+    [
+     51.1403959,
+     71.4138856
+    ],
+    [
+     51.1405157,
+     71.4136767
+    ],
+    [
+     51.1405261,
+     71.4136919
+    ],
+    [
+     51.1405318,
+     71.4136821
+    ]
+   ],
+   "top": 54,
+   "wall": "#d8c7a6",
+   "windows": "separate",
+   "roofColor": "#7f8785"
+  },
+  {
+   "outline": [
+    [
+     51.1408638,
+     71.4147865
+    ],
+    [
+     51.1404564,
+     71.4154968
+    ],
+    [
+     51.1404535,
+     71.4155018
+    ],
+    [
+     51.1400611,
+     71.4149231
+    ],
+    [
+     51.1404613,
+     71.4142261
+    ]
+   ],
+   "top": 71,
+   "wall": "#d8c7a6",
+   "windows": "separate",
+   "roofColor": "#7f8785"
+  },
+  {
+   "outline": [
+    [
+     51.1406055,
+     71.4148136
+    ],
+    [
+     51.1404753,
+     71.4146316
+    ],
+    [
+     51.1402865,
+     71.4149748
+    ],
+    [
+     51.1404167,
+     71.4151568
+    ]
+   ],
+   "top": 112,
+   "wall": "#d8c7a6",
+   "windows": "separate",
+   "roofColor": "#7f8785"
+  },
+  {
+   "outline": [
+    [
+     51.1405449,
+     71.4148442
+    ],
+    [
+     51.1404642,
+     71.4147314
+    ],
+    [
+     51.1403471,
+     71.4149442
+    ],
+    [
+     51.1404278,
+     71.415057
+    ]
+   ],
+   "top": 124,
+   "wall": "#d8c7a6",
+   "windows": "separate",
+   "base": 112,
+   "roofColor": "#7f8785"
+  },
+  {
+   "outline": [
+    [
+     51.1405002,
+     71.4148668
+    ],
+    [
+     51.140456,
+     71.4148049
+    ],
+    [
+     51.1403918,
+     71.4149216
+    ],
+    [
+     51.140436,
+     71.4149835
+    ]
+   ],
+   "top": 142,
+   "wall": "#d8c7a6",
+   "windows": "none",
+   "base": 124,
+   "roof": "pointed",
+   "roofHeight": 16,
+   "roofColor": "#7f8785"
+  }
+ ]
+}

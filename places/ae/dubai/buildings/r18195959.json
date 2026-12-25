@@ -2,28 +2,6 @@
   "id": "r18195959",
   "name": "Dubai Mall",
   "by": "inikitin",
-  "facts": {
-    "floors": {
-      "value": 4,
-      "source": "https://en.wikipedia.org/wiki/Dubai_Mall",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2008",
-      "source": "https://en.wikipedia.org/wiki/Dubai_Mall",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "DP Architects",
-      "source": "https://en.wikipedia.org/wiki/Dubai_Mall",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Shopping mall",
-      "source": "https://en.wikipedia.org/wiki/Dubai_Mall",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/relation/18195959",
     "https://en.wikipedia.org/wiki/Dubai_Mall"

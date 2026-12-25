@@ -6,7 +6,7 @@
 
 OpenCities is a **100% open-source** 3D map of real cities and national parks. All of the code and city data is here. You can add to it with the AI you already use, and use any city in your own project for free.
 
-**See it live: [opencities.dev](https://opencities.dev)**. Pick an avatar and roam around any city, on foot or in a car that can jump.
+**See it live: [opencities.dev](https://opencities.dev)**. Pick an avatar and roam around any city, on foot, in a car that can jump, or on a magic carpet. Fly to a city's top five landmarks to earn its badge and a stamp in your passport. The site speaks 18 languages.
 
 ![The OpenCities home page, with Midtown Manhattan in 3D](docs/home.jpg)
 
@@ -26,13 +26,15 @@ Ask me which one I want to do, and suggest a few ideas for each:
 Show me the result before you open a pull request.
 ```
 
+Every new place follows [the same rules](AGENTS.md#the-rules-for-every-new-place): it has a real position on Earth, stays light and fast, lines up with its neighbors, and lists its five best-known landmarks, which become a tour on the site. That is how all the cities can one day join into [one map of the Earth](docs/shared-map.md).
+
 Or click any building on [opencities.dev](https://opencities.dev) to get a prompt for that building.
 
 You can add:
 
 - **A city, town or national park** in any country, built from open map data with one command
 - **An area**, such as a campus, park or downtown
-- **A building**, with its real shape and sourced facts
+- **A building**, with its real shape and height. Its history and facts come live from Exa, so you don't have to write them
 - **A business**, with its website, address and hours
 - **The look** of every city, such as water, trees, light and windows
 
@@ -80,7 +82,7 @@ npm run speed -- us/hanover               # print how fast a place loads, with t
 - Outlines, streets and water come from OpenStreetMap.
 - Many heights in Boston, Chicago, Washington, San Francisco, Scottsdale and Seattle were measured by public laser scans. Most in New York are recorded on the map or by the city. The rest come from the map or are estimated.
 - Window patterns and most wall colors are typical of each place, not a record of each building.
-- A fact counts as checked only when a contributor added its source and date.
+- What you read about a building is found live on the web by Exa, with links to its sources, so it may contain mistakes. A fact counts as checked only when a contributor added its source and date.
 
 ## Keep every place fast
 
@@ -90,7 +92,7 @@ Every city and park uses the same viewer, so these rules apply to all of them:
 - **Stay within the limits.** On a phone, a place opens in about 2 seconds without freezing, and takes at most 250 MB of graphics memory and 150 MB of page memory. `npm run speed -- fr/paris` measures it, and `npm run check` refuses a place that takes too much graphics memory.
 - **Never trade looks for speed.** Pictures before and after a speed change must match.
 - **Keep the whole place light.** Its map, photos and trees add up to at most 10 MB. `npm run check` measures it.
-- **Load detail only up close.** Add a landmark with `npm run landmark`, which makes a light shape for the map and a detailed one that waits until someone comes near.
+- **Add as much detail as you like.** People see it up close, and a simple version from far away. Add a landmark with `npm run landmark`, which makes a light shape for the map and a detailed one that waits until someone comes near.
 - **Store each corner once.** Buildings, bridges and landmarks share the corners of their walls and roofs, which takes about a quarter less memory. `npm test` checks this.
 - **Test the biggest places.** After changing the viewer, measure Paris and London and compare them with the version before.
 

@@ -2,18 +2,6 @@
   "id": "w28743901",
   "name": "Emirates Towers",
   "by": "inikitin",
-  "facts": {
-    "floors": {
-      "value": 2,
-      "source": "https://www.openstreetmap.org/way/28743901",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Retail",
-      "source": "https://www.openstreetmap.org/way/28743901",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/28743901"
   ],

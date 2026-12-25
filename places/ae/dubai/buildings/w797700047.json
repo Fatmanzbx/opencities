@@ -2,13 +2,6 @@
   "id": "w797700047",
   "name": "Dubai Hills Mall",
   "by": "inikitin",
-  "facts": {
-    "use": {
-      "value": "Shopping mall",
-      "source": "https://en.wikipedia.org/wiki/Dubai_Hills",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/797700047",
     "https://en.wikipedia.org/wiki/Dubai_Hills"

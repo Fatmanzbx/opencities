@@ -1,6 +1,6 @@
 # Como contribuir
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | Português (Brasil) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | Português (Brasil) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md)
 
 O jeito mais fácil é deixar sua IA preparar tudo. Copie um prompt de [opencities.dev](https://opencities.dev) ou peça ao seu agente de programação para ler [AGENTS.md](../../AGENTS.md). Esse arquivo está em inglês, mas seu agente pode conversar com você em português.
 
@@ -13,9 +13,12 @@ O jeito mais fácil é deixar sua IA preparar tudo. Copie um prompt de [openciti
 ## Boas primeiras contribuições
 
 - Clique em um edifício que você conhece no site e escolha “Melhorar este edifício”.
-- Adicione sua cidade.
+- Adicione sua cidade. Todo lugar novo segue [as mesmas regras](../../AGENTS.md#the-rules-for-every-new-place).
+- Crie um edifício famoso com [todos os detalhes que quiser](../../AGENTS.md#add-a-building-or-improve-one). De perto, todos aparecem; de longe, aparece uma versão simples.
 - Corrija uma altura ou um telhado que pareça errado.
 - Corrija uma tradução, ou adicione um idioma, em [`site/src/i18n`](../../site/src/i18n).
+
+Você não precisa escrever fatos nem história. [O Exa os encontra na hora](../../AGENTS.md#what-a-buildings-page-says) quando alguém abre um edifício, no idioma dessa pessoa.
 
 ## Cuidar de uma cidade
 

@@ -2,18 +2,6 @@
   "id": "w495448027",
   "name": "Canadian University Dubai — City Walk Campus",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2021",
-      "source": "https://www.cud.ac.ae/news/canadian-university-dubai-inaugurates-cud-hub-national-day-celebration",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Higher-education campus",
-      "source": "https://www.citywalk.ae/en/outlets/canadian-university-dubai",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/495448027",
     "https://www.citywalk.ae/en/outlets/canadian-university-dubai",

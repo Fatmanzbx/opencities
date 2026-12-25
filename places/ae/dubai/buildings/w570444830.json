@@ -7,21 +7,6 @@
       "value": 256,
       "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 63,
-      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2023",
-      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Residential",
-      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

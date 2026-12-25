@@ -39,6 +39,38 @@
     "hi": {
       "name": "Oakland",
       "region": "कैलिफ़ोर्निया"
+    },
+    "pl": {
+      "name": "Oakland",
+      "region": "Kalifornia"
+    },
+    "ru": {
+      "name": "Окленд",
+      "region": "Калифорния"
+    },
+    "he": {
+      "name": "אוקלנד",
+      "region": "קליפורניה"
+    },
+    "fi": {
+      "name": "Oakland",
+      "region": "Kalifornia"
+    },
+    "ar": {
+      "name": "أوكلاند",
+      "region": "كاليفورنيا"
+    },
+    "id": {
+      "name": "Oakland",
+      "region": "California"
+    },
+    "tr": {
+      "name": "Oakland",
+      "region": "Kaliforniya"
+    },
+    "vi": {
+      "name": "Oakland",
+      "region": "California"
     }
   },
   "kind": "city",
@@ -78,6 +110,13 @@
   "relief": 142,
   "built": "2026-12-24",
   "added": "2026-12-24",
+  "landmarks": [
+    {"id":"r10864077","name":"Cathedral of Christ the Light","also":["w26720620"],"names":{"zh":"基督之光大教堂","es":"Catedral de Cristo de la Luz","fr":"Cathédrale du Christ-Lumière","ru":"Собор Христа — Света от Света","id":"Katedral Oakland"}},
+    {"id":"w36977855","name":"Oakland City Hall","names":{"zh":"奥克兰市政厅","es":"Ayuntamiento de Oakland","fr":"Hôtel de ville d'Oakland","de":"Oakland City Hall","it":"Municipio di Oakland"}},
+    {"id":"w91760682","name":"Oakland Tribune Tower","names":{"fr":"Tour Tribune"}},
+    {"id":"w666976181","name":"Paramount Theatre","names":{"zh":"派拉蒙剧院","es":"Paramount Theatre","fr":"Paramount Theatre","ja":"パラマウント・シアター","de":"Paramount Theatre"}},
+    {"id":"w31149191","name":"Fox Oakland Theatre","names":{"zh":"福克斯奥克兰剧院"}}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

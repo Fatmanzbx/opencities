@@ -1,0 +1,40 @@
+{
+  "id": "w1022727142",
+  "name": "Nimrodi Tower",
+  "by": "Jamesberg86",
+  "facts": {
+    "height": {
+      "value": 211.3,
+      "source": "https://www.skyscrapercenter.com/building/b/39929",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1022727142"
+  ],
+  "notes": "The outline and its pieces are OpenStreetMap's. The top was 200 m there, and follows the Skyscraper Center here. The windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          32.0934656,
+          34.8250632
+        ],
+        [
+          32.0932186,
+          34.8251162
+        ],
+        [
+          32.0933309,
+          34.8258425
+        ],
+        [
+          32.0935779,
+          34.8257894
+        ]
+      ],
+      "top": 211.3,
+      "windows": "glass"
+    }
+  ]
+}

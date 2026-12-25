@@ -2,38 +2,6 @@
   "id": "w525404342",
   "name": "The Residences at Delano Dubai",
   "by": "inikitin",
-  "facts": {
-    "floors": {
-      "value": 9,
-      "source": "https://www.openstreetmap.org/way/525404342",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2018",
-      "source": "https://www.openstreetmap.org/way/525404342",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Residential",
-      "source": "https://www.delanohotels.com/dubai/",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary",
-      "source": "https://www.delanohotels.com/dubai/",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Glass, limestone, and dark metal",
-      "source": "https://commons.wikimedia.org/wiki/File:Ain_Dubai_from_Bluewaters_Island.jpg",
-      "checked": "2026-12-25"
-    },
-    "renovated": {
-      "value": "2024",
-      "source": "https://www.delanohotels.com/dubai/",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/525404342",
     "https://www.delanohotels.com/dubai/",

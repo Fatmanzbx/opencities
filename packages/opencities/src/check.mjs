@@ -1,10 +1,14 @@
 // Checks every place, building and business before a pull request. The same checks run on GitHub.
+import { trianglesOf } from "./engine/heavy.ts";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { area, inside, project } from "./builder/geo.mjs";
 import { MIN_PEOPLE } from "./builder/places.mjs";
+import { LANGUAGES } from "./builder/languages.mjs";
+import { NORTHMOST } from "./engine/grid.ts";
 import { CLOSED } from "./sources.mjs";
+import { adviseOn, baseOf, before, changedSince, checkContribution, citesWiki, OWNERS } from "./changed.mjs";
 
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[wr]\d+$/, NAME = /^[a-z0-9-]+$/;
 const FACTS = ["height", "floors", "year", "architect", "style", "use", "address", "material", "renovated"];
@@ -43,7 +47,7 @@ export function checkBuilding(b, file, { center, outlines }) {
   if (!b.sections?.length && !Object.keys(b.facts ?? {}).length) say("needs at least one fact or one section");
   const home = outlines.get(b.id);
   if (!home) say(`${b.id} isn't a building on this map`);
-  if (b.sections && (!Array.isArray(b.sections) || b.sections.length > 400)) return [...bad, "\"sections\" must be a list of at most 400"];
+  if (b.sections && (!Array.isArray(b.sections) || b.sections.length > 2000)) return [...bad, "\"sections\" must be a list of at most 2,000"];
   if (b.notes !== undefined && !text(b.notes, 600)) say("\"notes\" must be text of at most 600 characters");
   if (b.sections?.length && !b.shapeSources?.length) say("needs \"shapeSources\", a list of the pages its shape and colors came from");
   if (b.shapeSources !== undefined && !Array.isArray(b.shapeSources)) say("\"shapeSources\" must be a list");
@@ -64,6 +68,9 @@ export function checkBuilding(b, file, { center, outlines }) {
     if (s.ridge !== undefined && !["long", "short"].includes(s.ridge)) say(`${at}'s ridge must be long or short`);
     for (const c of ["wall", "roofColor"]) if (s[c] !== undefined && !HEX.test(s[c])) say(`${at}'s "${c}" must be a color such as #cdc3b1`);
   });
+  // Up close every section is drawn, on phones too.
+  const triangles = bad.length ? 0 : (b.sections ?? []).reduce((n, s) => n + trianglesOf([0, 0, s.roof === "dome" ? 2 : s.roof === "pointed" ? 1 : 0, 0, 0, 0, "", "", 0, 0, ...s.outline.flat()]), 0);
+  if (triangles > 45_000) say(`has about ${Math.round(triangles / 1000)},000 triangles, over the limit of 45,000. Use a 3D model instead, which can hold more: see "Add a 3D model of a landmark" in AGENTS.md`);
   const said = b.facts?.height?.value, tallest = Math.max(0, ...(b.sections ?? []).map((s) => s.top));
   if (typeof said === "number" && tallest && Math.abs(said - tallest) > Math.max(3, said * 0.05)) say(`the shape is ${tallest} m tall, but the height fact says ${said} m`);
   return bad;
@@ -161,8 +168,8 @@ export function checkStreet({ source, read, shops, timeZone, raised, buried }, {
 }
 const ABOUT = ["address", "hours", "entry", "record", "material", "website", "year", "architect", "style", "heritage", "named", "doubt"];
 export function checkAbout({ license, read, names, buildings, areas, stories }) {
-  if (license !== "ODbL" || !DAY.test(read ?? "") || !names || !buildings || stories) return ["must be made with npm run about"];
-  const bad = Object.entries(names).filter(([q, n]) => !/^Q\d+$/.test(q) || !text(n.en, 300)).map(([q]) => `${q} needs a name in English`);
+  if (license !== "ODbL" || !DAY.test(read ?? "") || !buildings || stories) return ["must be made with npm run about"];
+  const bad = Object.entries(names ?? {}).filter(([q, n]) => !/^Q\d+$/.test(q) || !text(n.en, 300)).map(([q]) => `${q} needs a name in English`);
   for (const a of areas ?? []) if (!text(a.name, 100) || !Array.isArray(a.in) || !a.in.every((id) => ID.test(id))) bad.push("a neighborhood needs a name and its buildings");
   for (const [id, b] of Object.entries(buildings)) {
     const say = (m) => m && bad.push(`${id}: ${m}`);
@@ -177,6 +184,29 @@ export function checkAbout({ license, read, names, buildings, areas, stories }) 
 const SPOTS = ["camp", "icefall"];
 /** `named` in `place.json` lists more spots to name in a park, most important first. */
 export const checkNamed = (named) => (Array.isArray(named) ? named : [{}]).filter((n) => !/^n\d+$/.test(n.id ?? "") || !SPOTS.includes(n.kind) || !text(n.name, 60)).map((n) => `"named" ${n.id ?? ""} needs an OpenStreetMap node as "id", a "name", and a "kind": ${SPOTS.join(" or ")}`);
+const LANDMARK = ["id", "name", "names", "also", "wikidata", "shape"], BLOCK = ["ends", "width", "low", "high"];
+/** The blocks that make a landmark clickable when the map has no building for it, such as a bridge. */
+const checkBlocks = (shape) => (Array.isArray(shape) && shape.length > 0 && shape.length <= 20 && shape.every((b) => b && Object.keys(b).every((k) => BLOCK.includes(k)) && Array.isArray(b.ends) && b.ends.length === 2 && b.ends.every(spot) && String(b.ends[0]) !== String(b.ends[1]) && b.width > 0 && b.width <= 300 && b.low >= -20 && b.high > b.low && b.high <= 900) ? null : "needs a \"shape\" of 1 to 20 blocks, each with two \"ends\", a \"width\", and \"low\" and \"high\" in meters above the map's zero");
+/** `landmarks` in `place.json` is the place's tour: its five best-known landmarks. `known` holds every id people can click. */
+export function checkLandmarks(landmarks, known) {
+  if (!Array.isArray(landmarks) || landmarks.length !== 5) return ["\"landmarks\" must list the place's top five landmarks for its tour. See \"List its five landmarks\" in AGENTS.md"];
+  const bad = [], seen = new Set();
+  landmarks.forEach((l, i) => {
+    const say = (m) => bad.push(`landmark ${i + 1} (${l?.name ?? l?.id ?? "empty"}) ${m}`), ids = [l?.id, ...(Array.isArray(l?.also) ? l.also : [])];
+    if (!text(l?.name, 60)) say("needs a \"name\" of at most 60 letters");
+    for (const k of Object.keys(l ?? {})) if (!LANDMARK.includes(k)) say(`has "${k}", which isn't a field we use`);
+    if (l?.also !== undefined && !Array.isArray(l.also)) say("needs a list of map ids in \"also\"");
+    if (l?.shape !== undefined && checkBlocks(l.shape)) say(checkBlocks(l.shape));
+    if (l?.wikidata !== undefined && !/^Q\d+$/.test(l.wikidata)) say("needs a \"wikidata\" such as Q243");
+    for (const [k, n] of Object.entries(l?.names ?? {})) if (!LANGUAGES.includes(k) || !text(n, 80)) say(`has a name in "${k}" that can't be used`);
+    for (const id of ids) {
+      if (!known.has(id)) say(`can't be clicked, because ${id ?? "it"} isn't a building or a named sight on this map`);
+      if (seen.has(id)) say(`repeats ${id}`);
+      seen.add(id);
+    }
+  });
+  return bad;
+}
 /** `sights.json` holds the pages of a park's peaks, waterfalls and other named spots. */
 export function checkSights({ license, read, sights }) {
   if (license !== "ODbL" || !DAY.test(read ?? "") || !sights || Object.values(sights).some((s) => s.story)) return ["must be made with npm run sights"];
@@ -225,12 +255,14 @@ export function checkNear(ids, files, read) {
   for (const f of wanted) {
     if (!files.includes(f)) { bad.push(`${f} is missing`); continue; }
     const file = read(f), size = file.length;
-    if (size > 600 * 1024) bad.push(`${f} downloads ${Math.round(size / 1024)} KB, over the 600 KB limit. Simplify it`);
+    // A phone gets the small file, so only the other one may be twice as heavy.
+    const more = f.endsWith("-small.bin") ? 1 : 2;
+    if (size > more * 600 * 1024) bad.push(`${f} downloads ${Math.round(size / 1024)} KB, over the ${more * 600} KB limit. Simplify it`);
     try {
-      const bytes = gunzipSync(file, { maxOutputLength: 20 * MB }), long = bytes.readUInt32LE(0), h = JSON.parse(bytes.subarray(4, 4 + long).toString());
-      if (h.faces > 130_000) bad.push(`${f} has ${h.faces} triangles, over the limit of 130,000`);
+      const bytes = gunzipSync(file, { maxOutputLength: 40 * MB }), long = bytes.readUInt32LE(0), h = JSON.parse(bytes.subarray(4, 4 + long).toString());
+      if (h.faces > more * 130_000) bad.push(`${f} has ${h.faces} triangles, over the limit of ${(more * 130_000).toLocaleString("en")}`);
       if (4 + long + h.faces * 9 + h.corners * 15 + h.drawn * 4 + h.picture !== bytes.length) bad.push(`${f} is cut short`);
-      else if (h.corners > 260_000) bad.push(`${f} has ${h.corners} corners, over the limit of 260,000`);
+      else if (h.corners > more * 260_000) bad.push(`${f} has ${h.corners} corners, over the limit of ${(more * 260_000).toLocaleString("en")}`);
     } catch { bad.push(`${f} can't be read`); }
   }
   return bad;
@@ -251,6 +283,16 @@ export function checkBorder({ source, checked, rings }, { center, reach }) {
     near = Math.min(near, Math.hypot(ax + t * dx, ay + t * dy));
   }
   if (!is && !(near < reach / 4)) bad.push("is far from the middle of the map, so it may be another city's");
+  return bad;
+}
+
+/** Maps can only join when it is known how high each one's zero is, and where it is on the world grid. */
+export function checkJoins(place, scene) {
+  const bad = [], low = scene.hills?.low, { elevation } = place, real = (v) => Number.isFinite(v) && v > -430 && v < 9000;
+  if (low === undefined && elevation === undefined) bad.push("doesn't say how high above the sea its zero is. Run \"npm run elevation\" for this place");
+  else if (low !== undefined && elevation !== undefined) bad.push("\"elevation\" is only for a map whose heights don't have their own \"low\". Take it out");
+  else if (!real(low ?? elevation)) bad.push(`its zero can't be ${low ?? elevation} m above the sea`);
+  if (spot(place.center) && Math.abs(place.center[0]) + scene.reach / 111320 > NORTHMOST) bad.push("is too close to a pole for the world map grid, which ends at 85 degrees");
   return bad;
 }
 
@@ -279,9 +321,20 @@ export function checkPlace(folder) {
   if (!scene.buildings?.length && place.kind === "city") say("scene.json", "has no buildings");
   if (scene.banks?.some((i) => !Number.isInteger(i) || !(scene.decks?.[i]?.[0] >= 2))) say("scene.json", "\"banks\" must be places in the list of \"decks\". Run \"npm run roads\" again");
   if (scene.posts?.some((p) => p.length !== 5 || !p.every(Number.isFinite))) say("scene.json", "each of \"posts\" needs five numbers. Run \"npm run roads\" again");
+  for (const m of checkJoins(place, scene)) say("place.json", m);
   for (const m of checkWild(scene)) say("scene.json", m);
-  const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) };
+  const about = { center: place.center, reach: scene.reach, outlines: outlinesOf(scene) }, drawn = new Set(about.outlines.keys()), shapes = (Array.isArray(place.landmarks) ? place.landmarks : []).filter((l) => l?.shape && !checkBlocks(l.shape));
+  // A bridge isn't a building, but its facts are kept like one's.
+  for (const l of shapes) { if (drawn.has(l.id)) say("place.json", `landmark ${l.name} is already a building on this map, so it needs no "shape"`); else about.outlines.set(l.id, []); if (!read("facts.json")[l.id]?.name) say("facts.json", `needs an entry with the "name" of ${l.name}, ${l.id}, because it has a "shape"`); }
   for (const [f, test] of [["street.json", checkStreet], ["about.json", checkAbout], ["sights.json", checkSights], ["border.json", checkBorder]]) if (existsSync(join(folder, f))) try { for (const m of test(read(f), about).slice(0, 20)) say(f, m); } catch (e) { say(f, `can't be read: ${e.message}`); }
+  const shaped = existsSync(join(folder, "buildings")) ? readdirSync(join(folder, "buildings")).filter((f) => f.endsWith(".json")).flatMap((f) => { try { const b = read(`buildings/${f}`); return b.sections?.length ? [b.id] : []; } catch { return []; } }) : [];
+  let sights = [];
+  try { sights = Object.keys(read("sights.json").sights); } catch { /* a city has none */ }
+  const known = new Set([...(scene.buildings ?? []).map((b) => b[0]), ...(scene.parts ?? []).map((p) => p[9]), ...(scene.models ?? []).map((m) => m.id), ...shaped, ...sights, ...shapes.map((l) => l.id)].filter(Boolean));
+  for (const m of checkLandmarks(place.landmarks, known)) say("place.json", m);
+  const names = existsSync(join(folder, "facts.json")) ? read("facts.json") : {};
+  // The site looks a building up by its name.
+  for (const l of Array.isArray(place.landmarks) ? place.landmarks : []) if (known.has(l?.id) && !sights.includes(l.id) && !l.shape && !names[l.id]?.name) say("facts.json", `${l.name} (${l.id}) has no "name", so the site can't look it up. "npm run ready" adds it, or add "name" to that entry yourself`);
   let edits = 0;
   for (const [kind, test] of [["buildings", checkBuilding], ["businesses", checkBusiness], ["bridges", checkBridge], ["models", checkModel]]) {
     if (!existsSync(join(folder, kind))) continue;
@@ -299,14 +352,37 @@ export function checkPlace(folder) {
   return { bad, edits };
 }
 
+/** The stricter checks for the files a pull request changes in one place, and what is worth a look. */
+export function checkChanges(folder, base, files, author) {
+  const bad = [], path = folder.replaceAll("\\", "/"), json = (f) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } };
+  const place = json(join(folder, "place.json")), mine = files.filter((f) => f.startsWith(`${path}/`));
+  if (!place || !mine.length) return { bad, look: [], ideas: [] };
+  const wiki = [];
+  const old = before(base, `${path}/place.json`);
+  if (author && !old && ![author, ...OWNERS].some((n) => place.maintainers?.some((m) => m.toLowerCase() === n.toLowerCase()))) bad.push(`place.json: "maintainers" must list ${author}, who opened the pull request, so the contributors page credits them`);
+  for (const f of mine) if (/\/(buildings|bridges|businesses|models)\/[^/]+\.json$/.test(f)) { const x = json(f); if (!x) continue; const was = before(base, f); if (citesWiki(x, was)) wiki.push(x.name ?? f); for (const m of checkContribution(x, was, { author, maintainers: place.maintainers })) bad.push(`${f.slice(path.length + 1)}: ${m}`); }
+  const cited = wiki.length ? [`Wikipedia or Wikidata is a source for ${wiki.slice(0, 5).join(", ")}${wiki.length > 5 ? ` and ${wiki.length - 5} more` : ""}. That is fine, but if you know a better page, such as the building's own site, link that instead`] : [];
+  if (!mine.some((f) => /\/(place|scene|facts)\.json$/.test(f))) return { bad, look: cited, ideas: [] };
+  const scene = json(join(folder, "scene.json")), list = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))).filter(Boolean) : []);
+  const shaped = new Set([...list("buildings").map((b) => b.id), ...list("models").flatMap((m) => [m.building, ...(m.replaces ?? [])])]);
+  try { const { look, ideas } = adviseOn(place, scene, { facts: json(join(folder, "facts.json")) ?? {}, sights: json(join(folder, "sights.json"))?.sights ?? {}, outlines: outlinesOf(scene), shaped }); return { bad, look: [...cited, ...look], ideas }; } catch (e) { return { bad: [...bad, `can't be compared: ${e.message}`], look: cited, ideas: [] }; }
+}
+
+/** On GitHub, each line also shows on the pull request. */
+const note = (kind, m) => { if (process.env.GITHUB_ACTIONS) console.log(`::${kind}::${m.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")}`); };
+
 export async function check(target) {
   const { MOST, weightOfPlace } = await import("./weight.mjs");
-  let ok = true;
+  let ok = true, base = null, files = [];
+  try { base = baseOf(); if (base) files = changedSince(base); } catch (e) { if (process.env.BASE) throw e; }
   for (const folder of target ? [target.replace(/\/$/, "")] : placeFolders()) {
-    const { bad, edits } = checkPlace(folder);
+    const { bad, edits } = checkPlace(folder), { bad: newer, look, ideas } = base ? checkChanges(folder, base, files, process.env.AUTHOR) : { bad: [], look: [], ideas: [] };
     if (!bad.length) { const size = weightOfPlace(folder); if (size > MOST) bad.push(`size: its shapes take ${Math.round(size / 1e6)} MB of graphics memory, over the ${MOST / 1e6} MB limit. Draw fewer buildings, or simplify the heaviest. See "Speed" in BUILDING.md`); }
+    bad.push(...newer);
     console.log(`${bad.length ? "✗" : "✓"} ${folder}${edits ? ` (${edits} contributed)` : ""}`);
-    for (const m of bad) console.log(`    ${m}`);
+    for (const m of bad) { console.log(`    ${m}`); note("error", `${folder}: ${m}`); }
+    for (const m of look) { console.log(`    ! ${m}`); note("warning", `${folder}: ${m}`); }
+    if (ideas.length) console.log(`    An idea for later, never required: give ${ideas.join(", ")} a shape of their own`);
     if (bad.length) ok = false;
   }
   console.log(ok ? "\nEverything passes. Next, look at it on the running site and run npm test." : "\nFix the lines above, then run it again.");

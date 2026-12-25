@@ -2,18 +2,6 @@
   "id": "w485592624",
   "name": "Bahar Plaza Market Pavilion",
   "by": "inikitin",
-  "facts": {
-    "use": {
-      "value": "Retail and dining pavilion",
-      "source": "https://en.wikipedia.org/wiki/The_Walk,_Dubai",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Mediterranean-Arabian",
-      "source": "https://commons.wikimedia.org/wiki/File:The_Walk_at_JBR,_Dubai_Marina,_Dubai_(9710295471).jpg",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/485592624",
     "https://en.wikipedia.org/wiki/The_Walk,_Dubai",

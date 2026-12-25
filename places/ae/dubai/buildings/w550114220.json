@@ -2,28 +2,6 @@
   "id": "w550114220",
   "name": "The Wharf",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2018",
-      "source": "https://www.openstreetmap.org/way/550114220",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Waterfront retail arcade and promenade",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary coastal",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Glass, corten-toned metal, and limestone",
-      "source": "https://commons.wikimedia.org/wiki/File:Ain_Dubai_from_Bluewaters_Island.jpg",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/550114220",
     "https://www.bluewatersdubai.ae/en",

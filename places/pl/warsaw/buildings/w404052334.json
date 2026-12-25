@@ -1,0 +1,25 @@
+{
+  "id": "w404052334",
+  "name": "St. John's Archcathedral",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 48.6,
+      "source": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMPT/GRID1/WCS/DigitalSurfaceModel?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=DSM_PL-EVRF2007-NH&CRS=EPSG:2180&BBOX=637373,488841,637473,488941&WIDTH=200&HEIGHT=200&FORMAT=image/x-aaigrid",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/404052334",
+    "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMPT/GRID1/WCS/DigitalSurfaceModel?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=DSM_PL-EVRF2007-NH&CRS=EPSG:2180&BBOX=637373,488841,637473,488941&WIDTH=200&HEIGHT=200&FORMAT=image/x-aaigrid",
+    "https://commons.wikimedia.org/wiki/File:Bazylika_archikatedralna_%C5%9Bw._Jana_Chrzciciela_w_Warszawie_2020.jpg",
+    "https://commons.wikimedia.org/wiki/File:Kanonia_Warszawa_(01).jpg",
+    "https://commons.wikimedia.org/wiki/File:Church_of_Saint_John_in_Warsaw_(8121468359).jpg",
+    "https://commons.wikimedia.org/wiki/File:Kanonia_Street_in_Warsaw_-_the_link_between_the_Royal_Castle_and_the_Cathedral_-_02.JPG",
+    "https://commons.wikimedia.org/wiki/File:Ulica_Dziekania_w_Warszawie_5.jpg",
+    "https://commons.wikimedia.org/wiki/File:2023_Warszawa_bazylika_archikatedralna_%C5%9Bw._Jana_Chrzciciela,_wie%C5%BCa,_1.jpg",
+    "https://commons.wikimedia.org/wiki/File:Top_of_St._John's_Cathedral_in_Warsaw_(22408).jpg",
+    "https://commons.wikimedia.org/wiki/File:Plac_Zamkowy_Warszawa_09.jpg"
+  ],
+  "notes": "Height is to the cross on the front gable. Roofs, gables, chapels and the sacristy follow the survey office's laser scan, 0.5 m grid, and the plan follows OpenStreetMap. The scan sees thin tops poorly, so the crosses and the turret's tip are partly estimated. Windows, niches, the frieze and all colors are estimated from photos. No photo showed the low chapels on the north side, so their walls and windows are guesses. Drawn by site/scripts/art/sections.mjs."
+}

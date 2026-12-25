@@ -2,18 +2,6 @@
   "id": "w1047294491",
   "name": "Ain Dubai Plaza Pavilion Northeast",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2021",
-      "source": "https://en.wikipedia.org/wiki/Ain_Dubai",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Plaza pavilion",
-      "source": "https://www.openstreetmap.org/way/1047294491",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/1047294491",
     "https://commons.wikimedia.org/wiki/File:360_deg_bluewater_island.jpg"

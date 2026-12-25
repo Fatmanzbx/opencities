@@ -1,0 +1,27 @@
+{
+  "id": "w186141946",
+  "name": "POLIN Museum of the History of Polish Jews",
+  "by": "pablo-mano",
+  "facts": {
+    "height": {
+      "value": 21.2,
+      "source": "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/186141946",
+    "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-pokrycia-terenu-nmpt/",
+    "https://www.polin.pl/system/files/attachments/zalacznik_nr_02_charakterystyka_budynku.pdf",
+    "https://commons.wikimedia.org/wiki/File:Museum_of_the_History_of_Polish_Jews_in_Warsaw_building_0011.jpg",
+    "https://commons.wikimedia.org/wiki/File:POLIN_Warszawa_06.JPG",
+    "https://commons.wikimedia.org/wiki/File:POLIN_Warszawa_04.JPG",
+    "https://commons.wikimedia.org/wiki/File:J%C3%BCdisches_historisches_Museum_Warschau,_IMG_2800.JPG",
+    "https://commons.wikimedia.org/wiki/File:Muzeum_Historii_%C5%BByd%C3%B3w_Polskich_IMG_2812.JPG",
+    "https://commons.wikimedia.org/wiki/File:Muzeum_Historii_%C5%BByd%C3%B3w_Polskich_IMG_2814.JPG",
+    "https://commons.wikimedia.org/wiki/File:Muzeum_Historii_%C5%BByd%C3%B3w_Polskich_POLIN,_Warszawa_(6).jpg",
+    "https://commons.wikimedia.org/wiki/File:Muzeum_Historii_%C5%BByd%C3%B3w_Polskich_POLIN.jpg",
+    "https://commons.wikimedia.org/wiki/File:2022_Warszawa_Muzeum_Polin,_1.jpg"
+  ],
+  "notes": "21.2 m is the top of the swelling in the roof over the auditorium, above the square in front, measured in GUGiK's surface model. The edge of the roof is 19.2 m high there. A few thin pipes stand slightly higher. The museum's own data sheet says the plan is a square of about 67 m, and the scan agrees, while the outline on OpenStreetMap is 65 m because it leaves out the outer glass. The shape is the 3D model in models/polin-museum.json."
+}

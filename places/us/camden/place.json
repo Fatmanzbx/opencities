@@ -39,6 +39,38 @@
     "hi": {
       "name": "Camden",
       "region": "नया जर्सी"
+    },
+    "pl": {
+      "name": "Camden",
+      "region": "New Jersey"
+    },
+    "ru": {
+      "name": "Камден",
+      "region": "Нью-Джерси"
+    },
+    "he": {
+      "name": "Camden",
+      "region": "ניו ג'רזי"
+    },
+    "fi": {
+      "name": "Camden",
+      "region": "New Jersey"
+    },
+    "ar": {
+      "name": "Camden",
+      "region": "نيو جيرسي"
+    },
+    "id": {
+      "name": "Camden",
+      "region": "New Jersey"
+    },
+    "tr": {
+      "name": "Camden",
+      "region": "New Jersey"
+    },
+    "vi": {
+      "name": "Camden",
+      "region": "New Jersey"
     }
   },
   "kind": "city",
@@ -79,6 +111,13 @@
   "relief": 35,
   "built": "2026-12-24",
   "added": "2026-12-24",
+  "landmarks": [
+    {"id":"w29667862","name":"Battleship New Jersey","also":["w268536664"],"names":{"zh":"新泽西号战列舰","es":"USS New Jersey","fr":"USS New Jersey","ja":"戦艦ニュージャージー","de":"USS New Jersey","pt":"USS New Jersey","it":"USS New Jersey","ko":"USS 뉴저지","pl":"USS New Jersey","ru":"USS New Jersey","he":"ניו ג'רזי","fi":"USS New Jersey","ar":"يو إس إس نيوجيرسي","id":"USS New Jersey","tr":"USS New Jersey","vi":"USS New Jersey"}},
+    {"id":"r14390914","name":"Adventure Aquarium","names":{"ja":"アドベンチャー水族館"}},
+    {"id":"w29876173","name":"Camden City Hall","names":{}},
+    {"id":"w363048993","name":"Walt Whitman House","names":{"fr":"Maison de Walt Whitman à Camden","tr":"Walt Whitman Evi"}},
+    {"id":"r4713434","name":"The Victor","wikidata":"Q12064152","names":{}}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

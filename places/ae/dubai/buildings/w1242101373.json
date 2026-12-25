@@ -7,21 +7,6 @@
       "value": 138,
       "source": "https://www.openstreetmap.org/way/1242101373",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 36,
-      "source": "https://www.openstreetmap.org/way/1242101373",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Luxury beachfront residences",
-      "source": "https://en.wikipedia.org/wiki/Jumeirah_Beach_Residence",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Miami Modernist",
-      "source": "https://www.openstreetmap.org/way/1242101373",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

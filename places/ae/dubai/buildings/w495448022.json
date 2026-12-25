@@ -2,23 +2,6 @@
   "id": "w495448022",
   "name": "La Ville Hotel & Suites City Walk",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2016",
-      "source": "https://web.archive.org/web/20170911220854id_/http://www.livelaville.com:80/newsDetails.aspx?news=Marriott_International_opens_second_boutique_hotel_in_Dubai",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Boutique hotel, suites and serviced apartments",
-      "source": "https://www.citywalk.ae/en/outlets/la-ville-hotel-suites",
-      "checked": "2026-12-25"
-    },
-    "address": {
-      "value": "Al Multaqa Street, City Walk, Dubai",
-      "source": "https://livelaville.com/contact",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/495448022",
     "https://www.citywalk.ae/en/outlets/la-ville-hotel-suites",

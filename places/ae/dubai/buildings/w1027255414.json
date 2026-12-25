@@ -2,13 +2,6 @@
   "id": "w1027255414",
   "name": "The Flying Cup Pavilion",
   "by": "inikitin",
-  "facts": {
-    "use": {
-      "value": "Beachfront cafe and attraction kiosk",
-      "source": "https://www.thebeach.ae/en",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/1027255414",
     "https://www.thebeach.ae/en"

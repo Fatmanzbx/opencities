@@ -2,23 +2,6 @@
   "id": "w47500591",
   "name": "Hilton Dubai Jumeirah",
   "by": "inikitin",
-  "facts": {
-    "floors": {
-      "value": 12,
-      "source": "https://www.openstreetmap.org/way/47500591",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Beachfront hotel resort",
-      "source": "https://en.wikipedia.org/wiki/The_Walk,_Dubai",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Warm cream stucco and glass",
-      "source": "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_12_March_2007_Pict_1.jpg",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/47500591",
     "https://en.wikipedia.org/wiki/The_Walk,_Dubai",

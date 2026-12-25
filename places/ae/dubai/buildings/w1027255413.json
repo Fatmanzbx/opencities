@@ -7,16 +7,6 @@
       "value": 40,
       "source": "https://www.openstreetmap.org/way/1027255413",
       "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Observation and sky-dining tower",
-      "source": "https://www.thebeach.ae/en",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Steel, glass, and composite canopy",
-      "source": "https://www.openstreetmap.org/way/1027255413",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

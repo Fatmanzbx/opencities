@@ -39,6 +39,38 @@
     "hi": {
       "name": "योसेमाइट",
       "region": "कैलिफ़ोर्निया"
+    },
+    "pl": {
+      "name": "Yosemite National Park",
+      "region": "Kalifornia"
+    },
+    "ru": {
+      "name": "Yosemite National Park",
+      "region": "Калифорния"
+    },
+    "he": {
+      "name": "Yosemite National Park",
+      "region": "קליפורניה"
+    },
+    "fi": {
+      "name": "Yosemite National Park",
+      "region": "Kalifornia"
+    },
+    "ar": {
+      "name": "Yosemite National Park",
+      "region": "كاليفورنيا"
+    },
+    "id": {
+      "name": "Taman Nasional Yosemite",
+      "region": "California"
+    },
+    "tr": {
+      "name": "Yosemite Ulusal Parkı",
+      "region": "Kaliforniya"
+    },
+    "vi": {
+      "name": "Vườn quốc gia Yosemite",
+      "region": "California"
     }
   },
   "kind": "park",
@@ -94,6 +126,13 @@
     "facing": 342,
     "rise": -0.2
   },
+  "landmarks": [
+    {"id":"n6256710614","name":"El Capitan","names":{"zh":"伊尔酋长岩","es":"El Capitán","fr":"El Capitan","ja":"エル・キャピタン","de":"El Capitan","pt":"El Capitan","it":"El Capitan","ko":"엘카피탠","pl":"El Capitan","ru":"Эль-Капитан","he":"אל קפיטן","fi":"El Capitan","ar":"إل كابيتان","tr":"El Kapitan","vi":"El Capitan"}},
+    {"id":"n4338669222","name":"Half Dome","names":{"zh":"半圆丘","es":"Half Dome","fr":"Half Dome","ja":"ハーフドーム","de":"Half Dome","pt":"Half Dome","it":"Half Dome","ko":"하프 돔","pl":"Half Dome","ru":"Хаф-Доум","he":"חצי כיפה","fi":"Half Dome","ar":"نصف القبة","id":"Half Dome","tr":"Half Dome"}},
+    {"id":"n2389658224","name":"Upper Yosemite Fall","names":{}},
+    {"id":"n2169177764","name":"Bridalveil Fall","names":{"zh":"新娘面纱瀑布","es":"Salto Bridalveil","fr":"Chute du Voile de la Mariée","ja":"ブライダルベール滝","de":"Bridalveil Fall","pt":"Bridalveil Fall","pl":"Bridalveil Fall","ru":"Брайдлвейл","ar":"شلال برايدالفيل"}},
+    {"id":"w164025859","name":"The Ahwahnee","names":{"zh":"阿瓦尼酒店","es":"Ahwahnee Hotel","fr":"Ahwahnee Hotel","ja":"アワニーホテル","de":"Ahwahnee Hotel","pt":"Ahwahnee Hotel","it":"Ahwahnee Hotel","pl":"Ahwahnee Hotel","fi":"Ahwahnee Hotel","id":"Ahwahnee Hotel","vi":"Ahwahnee Hotel"}}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

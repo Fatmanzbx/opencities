@@ -2,38 +2,6 @@
   "id": "w525404344",
   "name": "Banyan Tree Residences, Bluewaters",
   "by": "inikitin",
-  "facts": {
-    "floors": {
-      "value": 8,
-      "source": "https://www.openstreetmap.org/way/525404344",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2018",
-      "source": "https://www.openstreetmap.org/way/525404344",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Residential",
-      "source": "https://www.banyantree.com/united-arab-emirates/dubai",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary",
-      "source": "https://www.banyantree.com/united-arab-emirates/dubai",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Glass, limestone, and dark metal",
-      "source": "https://commons.wikimedia.org/wiki/File:Ain_Dubai_from_Bluewaters_Island.jpg",
-      "checked": "2026-12-25"
-    },
-    "renovated": {
-      "value": "2023",
-      "source": "https://www.banyantree.com/united-arab-emirates/dubai",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/525404344",
     "https://www.banyantree.com/united-arab-emirates/dubai",

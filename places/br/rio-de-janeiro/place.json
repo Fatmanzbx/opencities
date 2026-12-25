@@ -39,6 +39,38 @@
     "hi": {
       "name": "रियो डि जेनेरो",
       "region": "रियो डि जेनेरो"
+    },
+    "pl": {
+      "name": "Rio de Janeiro",
+      "region": "Rio de Janeiro"
+    },
+    "ru": {
+      "name": "Рио-де-Жанейро",
+      "region": "Рио-де-Жанейро"
+    },
+    "he": {
+      "name": "ריו דה ז'ניירו",
+      "region": "ריו דה ז'ניירו"
+    },
+    "fi": {
+      "name": "Rio de Janeiro",
+      "region": "Rio de Janeiro"
+    },
+    "ar": {
+      "name": "ريو دي جانيرو",
+      "region": "ريو دي جانيرو"
+    },
+    "id": {
+      "name": "Rio de Janeiro",
+      "region": "Rio de Janeiro"
+    },
+    "tr": {
+      "name": "Rio de Janeiro",
+      "region": "Rio de Janeiro"
+    },
+    "vi": {
+      "name": "Rio de Janeiro",
+      "region": "Rio de Janeiro"
     }
   },
   "kind": "city",
@@ -94,6 +126,13 @@
     ],
     "facing": 98
   },
+  "landmarks": [
+    {"id":"w273632542","name":"Sugarloaf Cable Car","also":["w94053123"],"wikidata":"Q1134683","names":{"zh":"糖面包山缆车","es":"Bondinho del Pan de Azúcar","fr":"Téléphérique du Pain de Sucre","de":"Seilbahn auf den Zuckerhut","pt":"Bondinho do Pão de Açucar"}},
+    {"id":"w154966398","name":"Arcos da Lapa","names":{"zh":"卡里奥卡高架渠","es":"Acueducto Carioca","fr":"Aqueduc de Carioca","ja":"カリオカ水道橋","pt":"Aqueduto da Carioca","it":"Archi di Lapa","ru":"Акведук Кариока"}},
+    {"id":"w107748847","name":"Theatro Municipal","names":{"zh":"里约热内卢市立剧院","es":"Teatro Municipal de Río de Janeiro","fr":"Théâtre municipal de Rio de Janeiro","ja":"リオデジャネイロ市立劇場","de":"Theatro Municipal do Rio de Janeiro","pt":"Theatro Municipal do Rio de Janeiro","it":"Theatro Municipal","ru":"Городской театр Рио-де-Жанейро"}},
+    {"id":"r22756127","name":"Copacabana Palace","wikidata":"Q2637352","names":{"zh":"科帕卡瓦纳宫","es":"Copacabana Palace","fr":"Copacabana Palace","ja":"コパカバーナ・パラス","de":"Copacabana Palace","pt":"Copacabana Palace","it":"Copacabana Palace","pl":"Copacabana Palace","ru":"Копакабана Пэлэс","he":"קופקבנה פאלאס","fi":"Copacabana Palace","id":"Copacabana Palace","tr":"Copacabana Palace"}},
+    {"id":"w372720167","name":"Museum of Tomorrow","names":{"zh":"明日博物馆","es":"Museu do Amanhã","fr":"Musée de Demain","de":"Museum von Morgen","pt":"Museu do Amanhã","it":"Museo del Domani","ru":"Музей завтрашнего дня","ar":"متحف الغد"}}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",

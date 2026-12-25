@@ -2,23 +2,6 @@
   "id": "w612395873",
   "name": "Coca-Cola Arena",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2019",
-      "source": "https://populous.com/article/populous-designed-coca-cola-arena-opens-in-dubai",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Populous (concept design); ASGC and DAR Group (delivery)",
-      "source": "https://populous.com/projects/coca-cola-arena",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Multipurpose indoor arena",
-      "source": "https://about.coca-cola-arena.com/",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/612395873",
     "https://populous.com/projects/coca-cola-arena",

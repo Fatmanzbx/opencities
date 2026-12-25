@@ -7,16 +7,6 @@
       "value": 20.5,
       "source": "https://www.openstreetmap.org/way/141041880",
       "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Luxury beachfront resort",
-      "source": "https://www.ritzcarlton.com/en/hotels/dxbrz-the-ritz-carlton-dubai/overview/",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Sandstone stucco and terracotta tile",
-      "source": "https://commons.wikimedia.org/wiki/File:Jumeirah_Beach_Residence_on_22_June_2007_Pict_1.jpg",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

@@ -2,28 +2,6 @@
   "id": "w238284905",
   "name": "JW Marriott Marquis Hotel",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2012",
-      "source": "https://en.wikipedia.org/wiki/JW_Marriott_Marquis_Dubai",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Archgroup Consultants",
-      "source": "https://en.wikipedia.org/wiki/JW_Marriott_Marquis_Dubai",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Postmodern",
-      "source": "https://en.wikipedia.org/wiki/JW_Marriott_Marquis_Dubai",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Hotel",
-      "source": "https://en.wikipedia.org/wiki/JW_Marriott_Marquis_Dubai",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/238284905",
     "https://en.wikipedia.org/wiki/JW_Marriott_Marquis_Dubai"

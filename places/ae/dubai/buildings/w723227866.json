@@ -2,33 +2,6 @@
   "id": "w723227866",
   "name": "Al Tasamuh Mosque",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2018",
-      "source": "https://bsbgroup.com/portfolio/bluewaters-mosque",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Brewer Smith Brewer Group (BSBG)",
-      "source": "https://bsbgroup.com/portfolio/bluewaters-mosque",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Mosque",
-      "source": "https://bsbgroup.com/portfolio/bluewaters-mosque",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary Islamic",
-      "source": "https://bsbgroup.com/portfolio/bluewaters-mosque",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Limestone, glass, and bronze",
-      "source": "https://bsbgroup.com/portfolio/bluewaters-mosque",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/723227866",
     "https://bsbgroup.com/portfolio/bluewaters-mosque"

@@ -2,18 +2,6 @@
   "id": "w47499184",
   "name": "Sheraton Jumeirah Beach Resort Podium",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "1996",
-      "source": "https://www.openstreetmap.org/way/47499184",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Beachfront resort podium",
-      "source": "https://en.wikipedia.org/wiki/Jumeirah_Beach_Residence",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/47499184",
     "https://en.wikipedia.org/wiki/Jumeirah_Beach_Residence"

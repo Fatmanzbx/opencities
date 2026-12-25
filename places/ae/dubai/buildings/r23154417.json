@@ -7,26 +7,6 @@
       "value": 77,
       "source": "https://www.openstreetmap.org/relation/23154417",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 7,
-      "source": "https://en.wikipedia.org/wiki/Museum_of_the_Future",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2022",
-      "source": "https://en.wikipedia.org/wiki/Museum_of_the_Future",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Killa Design",
-      "source": "https://en.wikipedia.org/wiki/Museum_of_the_Future",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Museum",
-      "source": "https://en.wikipedia.org/wiki/Museum_of_the_Future",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

@@ -7,26 +7,6 @@
       "value": 23.8,
       "source": "https://www.openstreetmap.org/way/141041881",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 6,
-      "source": "https://www.openstreetmap.org/way/141041881",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Luxury Mediterranean beachfront resort",
-      "source": "https://www.ritzcarlton.com/en/hotels/dxbrz-the-ritz-carlton-dubai/overview/",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Mediterranean Revival",
-      "source": "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_12_March_2007_Pict_1.jpg",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Sandstone stucco and terracotta tile",
-      "source": "https://commons.wikimedia.org/wiki/File:Jumeirah_Beach_Residence_on_22_June_2007_Pict_1.jpg",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

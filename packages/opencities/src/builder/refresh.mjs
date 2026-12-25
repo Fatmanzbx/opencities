@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { groundFrom, knownBridges } from "./bridges.mjs";
+import { readExtract } from "./extract.mjs";
 import { boxOf, inside, project, simplify } from "./geo.mjs";
 import { isOpen, roadsOver } from "./models.mjs";
 import { overpass, RECENT } from "./net.mjs";
@@ -10,6 +11,9 @@ import { clipLine } from "./shapes.mjs";
 
 const pairs = (f) => Array.from({ length: f.length / 2 }, (_, i) => [f[i * 2], f[i * 2 + 1]]);
 
+/** Reads roads from a downloaded map file instead of asking the free service. */
+export const roadsIn = (file) => async (query, filter, box) => readExtract(file, [[filter]], box)[0];
+
 export async function refreshRoads(folder, say = () => {}, read = (q) => overpass(q, { maxAge: RECENT })) {
   const place = JSON.parse(readFileSync(join(folder, "place.json"), "utf8")), scene = JSON.parse(readFileSync(join(folder, "scene.json"), "utf8"));
   if (place.kind !== "city") throw new Error("Only a city's roads can be read again.");
@@ -17,7 +21,8 @@ export async function refreshRoads(folder, say = () => {}, read = (q) => overpas
   const kept = (kind) => { const from = join(folder, kind); return existsSync(from) ? readdirSync(from).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(from, f), "utf8"))) : []; };
   const written = [...kept("bridges"), ...roadsOver(kept("models"))];
   const known = knownBridges(written, p);
-  const ways = (await read(`[out:json][timeout:180][maxsize:1000000000];way["highway"~"^(${Object.keys(ROADS).join("|")})$"](${[a.lat, a.lon, b.lat, b.lon].map((n) => n.toFixed(5)).join(",")});out body geom;`)).filter((w) => isOpen(w, known, p) && w.tags.area !== "yes");
+  const filter = `way["highway"~"^(${Object.keys(ROADS).join("|")})$"]`, box = [a.lat, a.lon, b.lat, b.lon];
+  const ways = (await read(`[out:json][timeout:180][maxsize:1000000000];${filter}(${box.map((n) => n.toFixed(5)).join(",")});out body geom;`, filter, box)).filter((w) => isOpen(w, known, p) && w.tags.area !== "yes");
   // Heights from a scan are better than worked out ones.
   const old = scene.decks ?? [], seen = /scan|lidar/i.test(place.heights ?? "") && old.length ? heightsOf(old) : undefined;
   const { roads, decks, banks, posts, counts } = roadsOf(ways, scene, p, { known, seen }), thin = old.map((d, i) => [d, scene.deckColors?.[i] ?? ""]).filter(([d]) => d[0] < 2);

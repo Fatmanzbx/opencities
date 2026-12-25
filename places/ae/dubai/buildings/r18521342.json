@@ -2,13 +2,6 @@
   "id": "r18521342",
   "name": "Amwaj & The Beach Pedestrian Bridge",
   "by": "inikitin",
-  "facts": {
-    "use": {
-      "value": "Elevated pedestrian bridge",
-      "source": "https://www.openstreetmap.org/relation/18521342",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/relation/18521342",
     "https://en.wikipedia.org/wiki/The_Walk,_Dubai"

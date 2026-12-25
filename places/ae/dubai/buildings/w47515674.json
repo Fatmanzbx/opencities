@@ -7,26 +7,6 @@
       "value": 306.2,
       "source": "https://en.wikipedia.org/wiki/Address_Downtown",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 63,
-      "source": "https://en.wikipedia.org/wiki/Address_Downtown",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2008",
-      "source": "https://en.wikipedia.org/wiki/Address_Downtown",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Art Deco",
-      "source": "https://en.wikipedia.org/wiki/Address_Downtown",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Hotel and residential",
-      "source": "https://en.wikipedia.org/wiki/Address_Downtown",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

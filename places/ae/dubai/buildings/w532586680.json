@@ -7,26 +7,6 @@
       "value": 147.6,
       "source": "https://www.openstreetmap.org/way/532586680",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 38,
-      "source": "https://www.openstreetmap.org/way/532586680",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2017",
-      "source": "https://www.openstreetmap.org/way/532586680",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Luxury beachfront hotel and residences",
-      "source": "https://www.alfattan.ae/",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary crystal-glass",
-      "source": "https://www.alfattan.ae/",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

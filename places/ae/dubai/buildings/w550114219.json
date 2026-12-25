@@ -2,23 +2,6 @@
   "id": "w550114219",
   "name": "Bluewaters Forum",
   "by": "inikitin",
-  "facts": {
-    "year": {
-      "value": "2018",
-      "source": "https://www.openstreetmap.org/way/550114219",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Conference centre and ballroom",
-      "source": "https://www.openstreetmap.org/way/550114219",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary",
-      "source": "https://www.bluewatersdubai.ae/en",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/550114219",
     "https://www.bluewatersdubai.ae/en"

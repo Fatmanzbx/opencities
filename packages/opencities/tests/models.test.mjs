@@ -78,3 +78,14 @@ test("people walk through a contributed bridge, and can still tap it", () => {
   assert.deepEqual([solids({ ...model, road }, false), solids({ ...model, road }, true)], [1, 0]);
   assert.deepEqual([solids(model, false), solids(model, true)], [1, 1]);
 });
+
+test("sections drawn from Google's pictures are left out, with the rest of that building's sections", () => {
+  const part = (id, x, tags) => ({ type: "way", id, tags: { "building:part": "yes", height: "12", ...tags }, geometry: ring(x, 0, 10) }), wide = { ...block(1, 0, 0, 20), geometry: [[0, 0], [20, 0], [20, 10], [0, 10], [0, 0]].map(([a, b]) => p.from([a * 2, b * 2])) };
+  const made = (tags) => buildScene({ center, reach: 1000, kind: "city", map: { buildings: [wide], parts: [part(8, 0, {}), part(9, 10, tags)], ground: [] }, models: [] }).scene;
+  assert.equal(made({ note: "measured on site" }).parts.filter((q) => q[9] === "w1").length, 2);
+  for (const tags of [{ note: "lähde googlen kuvat" }, { source: "Google Earth" }]) {
+    const scene = made(tags);
+    assert.equal(scene.parts.length, 0);
+    assert.deepEqual(scene.buildings.map((b) => b[0]), ["w1"]);
+  }
+});

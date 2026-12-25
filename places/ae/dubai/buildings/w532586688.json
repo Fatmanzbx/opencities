@@ -2,23 +2,6 @@
   "id": "w532586688",
   "name": "The Beach Dining Pavilion North",
   "by": "inikitin",
-  "facts": {
-    "use": {
-      "value": "Beachfront retail and dining pavilion",
-      "source": "https://www.thebeach.ae/en",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary coastal",
-      "source": "https://commons.wikimedia.org/wiki/File:The_Walk,_JBR.jpg",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Light limestone, glass, and timber",
-      "source": "https://commons.wikimedia.org/wiki/File:The_Walk,_JBR.jpg",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/532586688",
     "https://www.thebeach.ae/en",

@@ -7,31 +7,6 @@
       "value": 303,
       "source": "https://www.openstreetmap.org/way/1013326038",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 77,
-      "source": "https://www.openstreetmap.org/way/1013326038",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2020",
-      "source": "https://www.addresshotels.com/en/resorts/address-beach-resort/",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Luxury beachfront hotel and residences",
-      "source": "https://www.addresshotels.com/en/resorts/address-beach-resort/",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary",
-      "source": "https://www.addresshotels.com/en/resorts/address-beach-resort/",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Glass and light stone",
-      "source": "https://www.openstreetmap.org/way/1013326038",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

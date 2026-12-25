@@ -7,16 +7,6 @@
       "value": 80,
       "source": "https://www.openstreetmap.org/way/923253210",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 19,
-      "source": "https://www.openstreetmap.org/way/923253210",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Residential",
-      "source": "https://www.openstreetmap.org/way/923253210",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [

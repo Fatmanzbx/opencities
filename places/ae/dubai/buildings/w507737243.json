@@ -2,38 +2,6 @@
   "id": "w507737243",
   "name": "Delano Dubai",
   "by": "inikitin",
-  "facts": {
-    "floors": {
-      "value": 5,
-      "source": "https://www.openstreetmap.org/way/507737243",
-      "checked": "2026-12-25"
-    },
-    "year": {
-      "value": "2018",
-      "source": "https://www.openstreetmap.org/way/507737243",
-      "checked": "2026-12-25"
-    },
-    "renovated": {
-      "value": "2024",
-      "source": "https://www.delanohotels.com/dubai/",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Luxury beachfront hotel",
-      "source": "https://www.delanohotels.com/dubai/",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary coastal",
-      "source": "https://www.delanohotels.com/dubai/",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Limestone, glass, and bronze-toned metal",
-      "source": "https://commons.wikimedia.org/wiki/File:The_Ain_Dubai_observation_wheel_from_the_sea,_Dubai.jpg",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/507737243",
     "https://www.delanohotels.com/dubai/",

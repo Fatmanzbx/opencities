@@ -7,21 +7,6 @@
       "value": 219.5,
       "source": "https://www.openstreetmap.org/way/1349218815",
       "checked": "2026-12-25"
-    },
-    "floors": {
-      "value": 53,
-      "source": "https://www.openstreetmap.org/way/1349218815",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Luxury residential",
-      "source": "https://www.openstreetmap.org/way/709693708",
-      "checked": "2026-12-25"
-    },
-    "style": {
-      "value": "Contemporary",
-      "source": "https://www.openstreetmap.org/way/709693708",
-      "checked": "2026-12-25"
     }
   },
   "shapeSources": [
