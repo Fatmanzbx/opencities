@@ -1,0 +1,105 @@
+{
+  "id": "kz/astana",
+  "name": "Astana",
+  "region": "Astana",
+  "country": "Kazakhstan",
+  "names": {
+    "zh": {
+      "name": "阿斯塔纳",
+      "region": "阿斯塔纳"
+    },
+    "es": {
+      "name": "Astaná",
+      "region": "Astaná"
+    },
+    "fr": {
+      "name": "Astana",
+      "region": "Astana"
+    },
+    "ja": {
+      "name": "アスタナ",
+      "region": "アスタナ"
+    },
+    "de": {
+      "name": "Astana",
+      "region": "Astana"
+    },
+    "pt": {
+      "name": "Astana",
+      "region": "Astana"
+    },
+    "it": {
+      "name": "Astana",
+      "region": "Astana"
+    },
+    "ko": {
+      "name": "아스타나",
+      "region": "아스타나"
+    },
+    "hi": {
+      "name": "अस्ताना",
+      "region": "अस्ताना"
+    }
+  },
+  "kind": "city",
+  "center": [
+    51.1283,
+    71.4305
+  ],
+  "reach": 6000,
+  "population": 814400,
+  "populationSource": "https://www.openstreetmap.org/relation/3087156",
+  "qualifies": "Astana has about 814,400 people.",
+  "osm": "relation/3087156",
+  "wikidata": "Q1520",
+  "style": "astana",
+  "maintainers": [
+    "dickinsonre"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 24358,
+    "drawn": 24358,
+    "recorded": 172,
+    "floors": 9286,
+    "guessed": 14900,
+    "sections": 840,
+    "bridges": 98,
+    "trees": 54450,
+    "mappedTrees": 2057
+  },
+  "relief": 22,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ],
+  "view": {
+    "at": [
+      51.1285,
+      71.43
+    ],
+    "facing": 290,
+    "distance": 750,
+    "rise": 0.22
+  },
+  "walk": {
+    "at": [
+      51.12795,
+      71.4327
+    ],
+    "facing": 284,
+    "rise": -0.15
+  }
+}
