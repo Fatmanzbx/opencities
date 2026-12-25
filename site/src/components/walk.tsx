@@ -1,7 +1,7 @@
 "use client";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { isGear, isRide, type Landmark, type PaintName, PAINTS, type Way, WAYS } from "opencities/engine";
-import { headsetReady, type CityView, type Options, neighborsOf, type Region, regions, type ShopCard, type Shown } from "opencities/engine";
+import { type CityView, type Options, neighborsOf, type Region, regions, type ShopCard, type Shown } from "opencities/engine";
 import type { Listed } from "@/lib/brand";
 import type { Key } from "@/lib/language";
 import { Hours, useOpen } from "./hours";
@@ -74,7 +74,7 @@ export const WalkButton = ({ place, onClick }: { place: string; onClick: () => v
 };
 
 /** Choosing a person and an outfit, then walking around the city as them. */
-export function Walk({ places, area: areaId, box, layer, listen, dress, onCross, city, ready, step, reading, stop, onAir, onWorn, onClose, onStep, onSwap }: { /** Whether someone wears a headset. */ onWorn: (on: boolean) => void; /** The tour starts here, right away, with the avatar someone had last. */ stop?: Landmark | null; /** Goes back to choose another avatar. */ onSwap: () => void; /** Whether someone is in the air: hovering, flying or high up. */ onAir: (up: boolean) => void; places: Listed[]; /** The map someone is in now. */ area: string; /** What the maps are stacked in, and the one on the screen. */ box: RefObject<HTMLDivElement | null>; layer: RefObject<{ node: HTMLElement; remove: () => void } | null>; listen: (node: HTMLElement) => Partial<Options>; dress: (view: CityView) => void; onCross: (to: Region, shown: Shown) => void; city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; /** A building's details are open beside the city. */ reading: boolean; onClose: () => void; onStep: (to: "walk" | null) => void }) {
+export function Walk({ places, area: areaId, box, layer, listen, dress, onCross, city, ready, step, reading, stop, headset, onAir, onWorn, onClose, onStep, onSwap }: { /** Whether a headset can show the city, and the keys of the pretend one. */ headset: { ready: boolean; keys: string | null }; /** Whether someone wears a headset. */ onWorn: (on: boolean) => void; /** The tour starts here, right away, with the avatar someone had last. */ stop?: Landmark | null; /** Goes back to choose another avatar. */ onSwap: () => void; /** Whether someone is in the air: hovering, flying or high up. */ onAir: (up: boolean) => void; places: Listed[]; /** The map someone is in now. */ area: string; /** What the maps are stacked in, and the one on the screen. */ box: RefObject<HTMLDivElement | null>; layer: RefObject<{ node: HTMLElement; remove: () => void } | null>; listen: (node: HTMLElement) => Partial<Options>; dress: (view: CityView) => void; onCross: (to: Region, shown: Shown) => void; city: RefObject<CityView | null>; ready: boolean; step: "pick" | "walk"; /** A building's details are open beside the city. */ reading: boolean; onClose: () => void; onStep: (to: "walk" | null) => void }) {
   const { t } = useText(), [person, setPerson] = useState("a"), [outfit, setOutfit] = useState<Outfit>("hoodie"), [state, setState] = useState<"idle" | "loading" | "failed">("idle"), [help, setHelp] = useState(true), [known, setKnown] = useState(false);
   const [way, setWay] = useState<Way>("walk"), [coat, setCoat] = useState<PaintName>("red"), latest = useRef(0), wish = useRef({ way, coat });
   wish.current = { way, coat };
@@ -82,8 +82,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
   const [vr, setVr] = useState<"none" | "ready" | "loading" | "on" | "failed">("none"), vrNow = useRef(vr);
   vrNow.current = vr;
   /** The pretend headset has keys instead of controllers, so it brings its own list. */
-  const [vrKeys, setVrKeys] = useState<string | null>(null), vrHelp = vrKeys ?? t("walk.vr.help"), hoverNow = useRef(hovering);
-  hoverNow.current = hovering;
+  const vrHelp = headset.keys ?? t("walk.vr.help");
   const wornNow = useRef(onWorn), worn = vr === "on";
   wornNow.current = onWorn;
   useEffect(() => { wornNow.current(worn); return () => wornNow.current(false); }, [worn]);
@@ -158,15 +157,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
   };
 
   /** The headset button shows only where one is connected, or where the browser runs in one. */
-  useEffect(() => {
-    let over = false;
-    const look = () => void headsetReady().then((can) => { if (!over) setVr((now) => (now === "none" || now === "ready" || now === "failed" ? (can ? "ready" : "none") : now)); });
-    // On the development server, ?vr=emulator tries VR without a headset.
-    if (process.env.NODE_ENV === "development" && new URLSearchParams(location.search).get("vr") === "emulator") void import("@/lib/vr-emulator").then(({ emulate, KEYS_HELP }) => { if (!over) { emulate(() => hoverNow.current); setVrKeys(KEYS_HELP); look(); } });
-    look();
-    navigator.xr?.addEventListener("devicechange", look);
-    return () => { over = true; navigator.xr?.removeEventListener("devicechange", look); };
-  }, []);
+  useEffect(() => { setVr((now) => (now === "loading" || now === "on" ? now : headset.ready ? "ready" : "none")); }, [headset.ready]);
   const wear = async () => {
     if (vr === "on") return city.current?.unwear();
     setVr("loading");
