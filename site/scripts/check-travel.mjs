@@ -89,7 +89,7 @@ async function cross({ name, areas: expected, path, span, mode, border, upper })
       while (trip.progress < total && apart(trip.progress + 1) < apart(trip.progress)) trip.progress++;
       if (last) {
         const step = Math.hypot(x - last[0], z - last[1]);
-        if (mode === "drive") steps.push([trip.progress, step, Math.abs(y - last[2]), apart(trip.progress)]);
+        if (mode !== "fly") steps.push([trip.progress, step, Math.abs(y - last[2]), apart(trip.progress)]);
         trip.jump = Math.max(trip.jump, step);
         trip.rise = Math.max(trip.rise, Math.abs(y - last[2]));
       }
@@ -127,10 +127,11 @@ async function cross({ name, areas: expected, path, span, mode, border, upper })
       assert.ok(!s.blended, `maps blended at a crossing: ${told}`);
       assert.ok(s.keptMode && !s.maps.failed, told);
       assert.ok(s.jump < 15 && s.rise < (mode === "fly" ? 10 : 3) && s.shift < 2 && s.off < 20, told);
-      if (mode === "drive") {
+      if (mode === "drive" || (mode === "walk" && border)) {
         assert.equal(s.shift, 0, told);
         for (const { deck, next, speed, change } of s.transfers) {
-          assert.ok(deck && speed > 15 && Math.abs(change) < 1e-6, told);
+          assert.ok(deck, told);
+          if (mode === "drive") assert.ok(speed > 15 && Math.abs(change) < 1e-6, told);
           assert.deepEqual(next, deck, told);
           if (upper) assert.equal(deck.level, 1, told);
         }
