@@ -1,6 +1,6 @@
 # 参加するには
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | 日本語 | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | 日本語 | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md)
 
 いちばん簡単なのは、準備をAIに任せることです。[opencities.dev](https://opencities.dev) からプロンプトをコピーするか、コーディングエージェントに [AGENTS.md](../../AGENTS.md) を読むよう伝えてください。AGENTS.md は英語ですが、エージェントとは日本語で話せます。
 
@@ -17,6 +17,8 @@
 - 有名な建物を[好きなだけ細かく](../../AGENTS.md#add-a-building-or-improve-one)作る。近くではすべての細部が見え、遠くでは簡単な形が表示されます。
 - おかしく見える高さや屋根を直す。
 - [`site/src/i18n`](../../site/src/i18n) で翻訳を直す、または言語を追加する。
+
+事実や歴史を書く必要はありません。誰かが建物を開くと、[Exa がその場で探し](../../AGENTS.md#what-a-buildings-page-says)、その人の言語で表示します。
 
 ## 街の管理者になる
 

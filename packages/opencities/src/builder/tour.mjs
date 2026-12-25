@@ -20,6 +20,9 @@ export function withLandmarks(text, landmarks) {
   return text.slice(0, start) + list + text.slice(to + 1);
 }
 
+/** Wikidata writes "tour Eiffel" in some languages. A name that stands alone starts with a capital. */
+export const capital = (name, language) => name && name[0].toLocaleUpperCase(language) + name.slice(1);
+
 /** Reads what each landmark is called in every language from Wikidata, and leaves the names that are already there. */
 export async function nameLandmarks(folder, say) {
   const file = join(folder, "place.json"), json = (f) => (existsSync(join(folder, f)) ? JSON.parse(readFileSync(join(folder, f), "utf8")) : {});
@@ -30,7 +33,7 @@ export async function nameLandmarks(folder, say) {
     const { entities } = await ask("www.wikidata.org", { action: "wbgetentities", ids: [...new Set(lacking.map(entry))].join("|"), props: "labels", languages: [...LANGUAGES, "zh-hans", "zh-cn", "pt-br"].join("|") });
     for (const l of lacking) {
       const said = entities[entry(l)]?.labels ?? {}, of = (k) => (k === "zh" ? said["zh-hans"] ?? said["zh-cn"] ?? said.zh : k === "pt" ? said["pt-br"] ?? said.pt : said[k])?.value.replaceAll("\u00ad", "").replace(/ \([^)]*\)$/, "");
-      l.names = Object.fromEntries(LANGUAGES.flatMap((k) => { const n = l.names?.[k] ?? of(k); return n && reads(n, k) ? [[k, n]] : []; }));
+      l.names = Object.fromEntries(LANGUAGES.flatMap((k) => { const n = capital(l.names?.[k] ?? of(k), k); return n && reads(n, k) ? [[k, n]] : []; }));
     }
     writeFileSync(file, withLandmarks(readFileSync(file, "utf8"), landmarks));
   }

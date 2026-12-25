@@ -1,6 +1,6 @@
 # Как внести вклад
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | Русский | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | Русский | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md)
 
 Проще всего поручить подготовку вашему ИИ. Скопируйте промпт с [opencities.dev](https://opencities.dev/ru) или попросите своего агента прочитать [AGENTS.md](../../AGENTS.md).
 
@@ -17,6 +17,8 @@
 - Постройте известное здание [настолько подробно, насколько хотите](../../AGENTS.md#add-a-building-or-improve-one). Вблизи видны все детали, а издалека простая версия.
 - Исправьте высоту или крышу, которая выглядит неправильно.
 - Исправьте перевод или добавьте язык в [`site/src/i18n`](../../site/src/i18n).
+
+Писать факты или историю не нужно. [Exa находит их сразу](../../AGENTS.md#what-a-buildings-page-says), когда кто-то открывает здание, на языке этого человека.
 
 ## Поддержка города
 

@@ -8,7 +8,7 @@ const FILES: Record<Exclude<Language, "en">, () => Promise<{ default: Words }>> 
   zh: () => import("@/i18n/zh.json"), es: () => import("@/i18n/es.json"), fr: () => import("@/i18n/fr.json"), ja: () => import("@/i18n/ja.json"),
   de: () => import("@/i18n/de.json"), pt: () => import("@/i18n/pt.json"), it: () => import("@/i18n/it.json"), ko: () => import("@/i18n/ko.json"), hi: () => import("@/i18n/hi.json"),
   pl: () => import("@/i18n/pl.json"), ru: () => import("@/i18n/ru.json"), he: () => import("@/i18n/he.json"),
-  fi: () => import("@/i18n/fi.json"), ar: () => import("@/i18n/ar.json"),
+  fi: () => import("@/i18n/fi.json"), ar: () => import("@/i18n/ar.json"), id: () => import("@/i18n/id.json"), tr: () => import("@/i18n/tr.json"), vi: () => import("@/i18n/vi.json"),
 };
 let now: Text = english, asked: Language = "en";
 const listeners = new Set<() => void>();

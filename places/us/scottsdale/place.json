@@ -17,7 +17,10 @@
     "ru": {"name": "Скоттсдейл", "region": "Аризона"},
     "he": {"name": "Scottsdale", "region": "אריזונה"},
     "fi": {"name": "Scottsdale", "region": "Arizona"},
-    "ar": {"name": "Scottsdale", "region": "أريزونا"}
+    "ar": {"name": "Scottsdale", "region": "أريزونا"},
+    "id": { "name": "Scottsdale", "region": "Arizona" },
+    "tr": { "name": "Scottsdale", "region": "Arizona" },
+    "vi": { "name": "Scottsdale", "region": "Arizona" }
   },
   "kind": "city",
   "center": [
