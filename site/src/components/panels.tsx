@@ -5,7 +5,7 @@ import { nowIn, openNow, readHours } from "opencities/hours";
 import { type About, aboutBuilding } from "@/lib/about";
 import { type Listed, SITE } from "@/lib/brand";
 import { T, useText } from "./text";
-import { type Key, unitsOf } from "@/lib/language";
+import { type Key, localeOf, unitsOf } from "@/lib/language";
 import { contributePrompt, usePrompt } from "@/lib/prompts";
 import WORDS from "@/i18n/en.json";
 import { Copy, Share } from "./copy";
@@ -13,6 +13,7 @@ import { Hours, useOpen } from "./hours";
 import { Exa, useFound } from "./more";
 import { KINDS } from "./walk";
 import { Challenge } from "./challenge";
+import { Claims, useClaims } from "./claims";
 
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="text-[2.5rem] leading-none max-sm:text-[2rem]">{children}</h2>;
 
@@ -27,7 +28,7 @@ const Prompt = ({ title, text, children }: { title: string; text: string; childr
   </>;
 };
 /** Names no city unless someone searched for a missing one, so adding and improving both stay open. */
-export const ContributePanel = ({ subject, places }: { subject: string; places: Listed[] }) => { const text = useText(); return <Prompt title={subject ? text.t("build.title", { name: subject }) : text.t("contribute")} text={contributePrompt(text, { missing: subject })}><Challenge places={places} /></Prompt>; };
+export const ContributePanel = ({ subject, places }: { subject: string; places: Listed[] }) => { const text = useText(), claims = useClaims(places); return <Prompt title={subject ? text.t("build.title", { name: subject }) : text.t("contribute")} text={contributePrompt(text, { missing: subject })}><Challenge places={places} /><Claims claims={claims} /></Prompt>; };
 export const UsePanel = ({ place }: { place: Listed }) => { const text = useText(); return <Prompt title={text.t("use")} text={usePrompt(text, place)} />; };
 
 const ORDER = ["year", "height", "floors", "renovated", "material"], HIDDEN = ["architect", "style"], FACTS = new Set([...ORDER, "use", "address", "elevation"]), SOME = 5;
@@ -70,7 +71,7 @@ const Known = ({ rows }: { rows: Row[] }) => {
 function Wild({ picked: { id, sight: s }, place }: { picked: Extract<Picked, { type: "sight" }>; place: Listed }) {
   const text = useText(), { t, language } = text, [about, setAbout] = useState<About | null>(null), found = useFound(place.id, id, Boolean(about));
   useEffect(() => { let here = true; void aboutBuilding(place.id, id).then((a) => { if (here) setAbout(a); }); return () => { here = false; }; }, [place.id, id]);
-  const meters = (n: number) => `${new Intl.NumberFormat(language).format(n)} ${unitsOf(language)[0]}`, site = web(about?.website);
+  const meters = (n: number) => `${new Intl.NumberFormat(localeOf(language)).format(n)} ${unitsOf(language)[0]}`, site = web(about?.website);
   const rows: Row[] = [...(s.height ? [{ k: "height", v: meters(s.height) }] : []), ...(s.elevation ? [{ k: "elevation", v: meters(s.elevation) }] : [])];
   return (
     <>

@@ -34,6 +34,7 @@ async function cityOf(t, { hills, stream = true, stadiums = [] } = {}) {
 
 // Enough of a renderer for the terrain painter. The city uses real Three geometry and scene objects.
 const renderer = {
+  xr: { enabled: false },
   capabilities: { maxTextureSize: 1024, getMaxAnisotropy: () => 1 },
   getRenderTarget: () => null,
   getClearColor: color => color,

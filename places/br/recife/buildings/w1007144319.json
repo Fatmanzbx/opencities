@@ -1,0 +1,105 @@
+{
+  "id": "w1007144319",
+  "name": "Jardins da Ilha, Torre B",
+  "by": "bengalaconstrucoes",
+  "facts": {
+    "height": {
+      "value": 136.6,
+      "source": "https://www.skyscrapercenter.com/building/jardins-da-ilha-torre-joao-batista/38057",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1007144319"
+  ],
+  "notes": "One of the two equal Jardins da Ilha towers in Ilha do Retiro. Matched by the neighborhood, the pair and the 43 floors. The map doesn't say which of the two is Antônio Francisco and which is João Batista, but both are 136.6 m to the architectural top. The outline is from OpenStreetMap, and the color is estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          -8.0655606,
+          -34.9034529
+        ],
+        [
+          -8.0656176,
+          -34.903403
+        ],
+        [
+          -8.0655627,
+          -34.9033389
+        ],
+        [
+          -8.0655516,
+          -34.9033486
+        ],
+        [
+          -8.0655437,
+          -34.9033394
+        ],
+        [
+          -8.065558,
+          -34.9033269
+        ],
+        [
+          -8.0655276,
+          -34.9032914
+        ],
+        [
+          -8.0654979,
+          -34.9033173
+        ],
+        [
+          -8.0654704,
+          -34.9032852
+        ],
+        [
+          -8.0654998,
+          -34.9032595
+        ],
+        [
+          -8.0654469,
+          -34.9031978
+        ],
+        [
+          -8.0652348,
+          -34.9033831
+        ],
+        [
+          -8.0652861,
+          -34.9034429
+        ],
+        [
+          -8.0653143,
+          -34.9034183
+        ],
+        [
+          -8.065345,
+          -34.9034541
+        ],
+        [
+          -8.065398,
+          -34.9034078
+        ],
+        [
+          -8.0654427,
+          -34.90346
+        ],
+        [
+          -8.065479,
+          -34.9034283
+        ],
+        [
+          -8.0655085,
+          -34.9034626
+        ],
+        [
+          -8.065543,
+          -34.9034324
+        ]
+      ],
+      "top": 136.6,
+      "wall": "#e6e2d8",
+      "windows": "separate"
+    }
+  ]
+}

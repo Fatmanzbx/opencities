@@ -56,6 +56,13 @@ test("a model never hides behind a building someone already shaped", async () =>
   await assert.rejects(addLandmark(folder, glb, { ...about, building: "w9" }), /isn't on this map/);
   await assert.rejects(addLandmark(folder, glb, { ...about, license: undefined }), /--license/);
 });
+test("a stadium's model takes the place of the plain bowl under it", async () => {
+  const folder = town(), glb = join(folder, "tower.glb"), file = join(folder, "scene.json"), bowl = (x) => [26, x, -40, x + 100, -40, x + 100, 60, x, 60], read = () => JSON.parse(readFileSync(file));
+  writeFileSync(glb, await boxGlb());
+  writeFileSync(file, JSON.stringify({ ...read(), stadiums: [bowl(60), bowl(400)] }));
+  await addLandmark(folder, glb, about);
+  assert.deepEqual(read().stadiums, [bowl(400)], "the stadium elsewhere stays");
+});
 test("files that can't be read say what to do", async () => {
   await assert.rejects(readGlb(Buffer.from("this is a text file, not a model")), /glTF Binary/);
   await assert.rejects(readGlb(await boxGlb({ extensionsRequired: ["KHR_draco_mesh_compression"] })), /without compression/);

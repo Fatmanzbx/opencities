@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { aside } from "./aside.ts";
 import { APPROACH, CLEARANCE, openings, WALL_HALF, type Tunnel } from "./tunnel.ts";
 import { cornersOf } from "./corners.ts";
 import { picture } from "./detail.ts";
@@ -76,7 +77,7 @@ export function paintFlat(renderer: THREE.WebGLRenderer, paint: Paint, [west, no
   renderer.setRenderTarget(target);
   renderer.setClearColor(0x000000, 0);
   renderer.clear();
-  renderer.render(only, eye);
+  aside(renderer, () => renderer.render(only, eye));
   renderer.setRenderTarget(before);
   renderer.setClearColor(color, alpha);
   used.forEach((m) => m.dispose());

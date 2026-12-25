@@ -16,6 +16,13 @@ test("street request order starts at the player, including behind and an unloade
   assert.equal(streetReady(squares, { x: 0, z: 0 }, (key) => key === "here" || key === "behind"), true);
 });
 
+test("someone fast gets the squares farther ahead too, nearest first", () => {
+  const squares = [square("late", 0, -1000), square("soon", 0, -380), square("here", 0, 0), square("past", 0, 1000)];
+  const keys = (speed) => streetDemand(squares, { x: 0, z: 0, facing: 0, speed }, null).map((s) => s.key);
+  assert.deepEqual(keys(100), ["here", "soon"]);
+  assert.deepEqual(keys(500), ["here", "soon", "late"]);
+});
+
 test("street collision replaces buildings and roof heights without losing raised roads", () => {
   const ring = [[10, 10], [18, 10], [18, 18], [10, 18]].map(([x, z]) => new THREE.Vector2(x, -z));
   const building = { id: "w1", ring, low: 0, high: 12, box: new THREE.Box3(new THREE.Vector3(10, 0, 10), new THREE.Vector3(18, 12, 18)) };

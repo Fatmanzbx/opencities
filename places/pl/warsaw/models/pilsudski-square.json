@@ -1,0 +1,18 @@
+{
+  "id": "pilsudski-square",
+  "name": "Piłsudski Square",
+  "building": "r4580653",
+  "by": "pablo-mano",
+  "at": [
+    52.241137,
+    21.012491
+  ],
+  "source": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/saski.mjs",
+  "license": "ODbL-1.0",
+  "near": true,
+  "partly": true,
+  "replaces": [],
+  "notes": "Outlines, lawns, lamps and the fence are from OpenStreetMap in December 2026. The two digs where the Saxon Palace and Brühl Palace stood are GUGiK's open aerial photo of 27 April 2025, laid flat because the map's ground can't be cut open. The size of the slabs, the boards on the fence, the flag's height and the statues of Piłsudski and Kaczyński are simplified and estimated. Colors and small details are estimated from openly licensed photos on Wikimedia Commons.",
+  "corners": [-1,0,-1,2,0,0,0,121,0,-2,0,0,2,-121,2,0,121,0,-2,-121,0,0,121,0],
+  "faces": [["#dcdedd","plain",0,1,2,0,2,3,1,4,5,1,5,2,4,6,7,4,7,5,6,0,3,6,3,7,3,2,5,3,5,7]]
+}

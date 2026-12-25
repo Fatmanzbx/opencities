@@ -1,0 +1,49 @@
+{
+  "id": "w395163483",
+  "name": "Amal Cinema",
+  "by": "Jamesberg86",
+  "facts": {},
+  "shapeSources": [
+    "https://www.streetSigns.co.il/signDetails.asp?s=3978",
+    "https://www.openstreetmap.org/way/395163483"
+  ],
+  "notes": "The 12.5 m top is the map's estimated height, and the white plaster color is estimated. The outline is OpenStreetMap's.",
+  "sections": [
+    {
+      "outline": [
+        [
+          32.1718299,
+          34.9110897
+        ],
+        [
+          32.1717984,
+          34.911164
+        ],
+        [
+          32.1717535,
+          34.9115355
+        ],
+        [
+          32.1719062,
+          34.9115833
+        ],
+        [
+          32.1719242,
+          34.9114877
+        ],
+        [
+          32.1720185,
+          34.9112383
+        ],
+        [
+          32.1720275,
+          34.9111534
+        ]
+      ],
+      "top": 12.5,
+      "wall": "#f2eee4",
+      "roofColor": "#c9c4b8",
+      "windows": "separate"
+    }
+  ]
+}

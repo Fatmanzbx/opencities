@@ -15,7 +15,13 @@
     "hi": {"name": "स्कॉट्सडेल", "region": "एरिज़ोना"},
     "pl": {"name": "Scottsdale", "region": "Arizona"},
     "ru": {"name": "Скоттсдейл", "region": "Аризона"},
-    "he": {"name": "Scottsdale", "region": "אריזונה"}
+    "he": {"name": "Scottsdale", "region": "אריזונה"},
+    "fi": {"name": "Scottsdale", "region": "Arizona"},
+    "ar": {"name": "Scottsdale", "region": "أريزونا"},
+    "id": {"name": "Scottsdale", "region": "Arizona"},
+    "tr": {"name": "Scottsdale", "region": "Arizona"},
+    "vi": {"name": "Scottsdale", "region": "Arizona"},
+    "ne": {"name": "Scottsdale", "region": "Arizona"}
   },
   "kind": "city",
   "center": [

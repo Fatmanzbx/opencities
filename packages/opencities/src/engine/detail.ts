@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { aside } from "./aside.ts";
 import type { Ground } from "./hills.ts";
 import { sceneryStream, type Scenery } from "./scenery.ts";
 import { treeVariation } from "./scenery-format.mjs";
@@ -14,7 +15,7 @@ const WIDE = 6300;
 const CELL = 800;
 
 type Uniforms = Record<string, THREE.IUniform>;
-type Cell = { middle: THREE.Vector3; near: THREE.Mesh; far: THREE.Mesh; shadow: THREE.Mesh };
+type Cell = { middle: THREE.Vector3; near: THREE.Mesh; far: THREE.Mesh; shadow: THREE.Mesh; /** How much of a simple tree is leaves. */ crown: number };
 
 /** A ball pushed in and out, so a crown isn't round. */
 function lump(detail: number, seed: number) {
@@ -27,7 +28,7 @@ function lump(detail: number, seed: number) {
   return g;
 }
 
-/** A tree one meter tall. `aLeaf` is 1 on leaves and 0 on the trunk. Normals point out of the whole crown, which lights it softly. */
+/** A tree one meter tall. `aLeaf` is 1 on leaves and 0 on the trunk. Normals point out of the whole crown, which lights it softly. A simple tree ends with a plain trunk, which only a headset draws, because there it stands close by. */
 export function treeGeometry(fine: boolean, conifer = false) {
   const position: number[] = [], normal: number[] = [], leaf: number[] = [], n = new THREE.Vector3();
   const add = (g: THREE.BufferGeometry, isLeaf: number) => {
@@ -53,12 +54,16 @@ export function treeGeometry(fine: boolean, conifer = false) {
     add(new THREE.CylinderGeometry(0.014, 0.028, 0.45, 5, 1, true).translate(0, 0.22, 0), 0);
     for (const [x, y, z, r, k] of [[0, 0.74, 0, 0.25, 1], [0.17, 0.58, 0.06, 0.21, 2], [-0.15, 0.6, 0.11, 0.21, 3], [0.02, 0.56, -0.18, 0.2, 4], [-0.08, 0.46, -0.04, 0.2, 5], [0.08, 0.47, 0.17, 0.17, 6]]) add(lump(1, k).scale(r, r * 0.92, r).translate(x, y, z), 1);
   } else add(lump(1, 2).scale(0.33, 0.37, 0.33).translate(0, 0.62, 0), 1);
+  if (!fine) add(new THREE.CylinderGeometry(0.014, 0.028, 0.45, 3, 1, true).translate(0, 0.22, 0), 0);
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(normal, 3));
   g.setAttribute("aLeaf", new THREE.Float32BufferAttribute(leaf, 1));
   return g;
 }
+
+/** How many corners of a tree are leaves. */
+export const leavesOf = (g: THREE.BufferGeometry) => (g.attributes.aLeaf.array as Float32Array).reduce((n, leaf) => n + leaf, 0);
 
 /** Loads a photo, unpacked away from the page's own work where the browser can. */
 export async function picture(url: string): Promise<THREE.Texture> {
@@ -101,7 +106,7 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, f
     const before = renderer.getRenderTarget();
     renderer.setRenderTarget(target);
     renderer.clear();
-    renderer.render(only, camera);
+    aside(renderer, () => renderer.render(only, camera));
     renderer.setRenderTarget(before);
     plain.dispose();
     uniforms[mapName].value = target.depthTexture;
@@ -131,7 +136,7 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, f
     if (hilly) castShadows(drawer, WIDE, "uWideMap", "uWideView");
   };
 
-  let brush: { shapes: THREE.BufferGeometry[]; material: THREE.ShaderMaterial } | undefined;
+  let brush: { shapes: THREE.BufferGeometry[]; crown: number; material: THREE.ShaderMaterial } | undefined;
   const plant = (list: Int16Array) => {
     const groups = new Map<string, number[]>(), own: Cell[] = [];
     for (let i = 0; i < list.length; i += 3) {
@@ -143,10 +148,11 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, f
       groups.get(key)!.push(x, z, list[i + 2] / 10, variation);
     }
     if (!brush) {
-      brush = { shapes: [treeGeometry(true, conifers), treeGeometry(false, conifers)], material: new THREE.ShaderMaterial({ defines, vertexShader: treeVertex, fragmentShader: treeFragment, uniforms: { ...light, ...uniforms, uGrown: trees } }) };
+      const shapes = [treeGeometry(true, conifers), treeGeometry(false, conifers)];
+      brush = { shapes, crown: leavesOf(shapes[1]), material: new THREE.ShaderMaterial({ defines, vertexShader: treeVertex, fragmentShader: treeFragment, uniforms: { ...light, ...uniforms, uGrown: trees } }) };
       owned.push(brush.material, ...brush.shapes);
     }
-    const { shapes, material } = brush;
+    const { shapes, crown, material } = brush;
     for (const [key, numbers] of groups) {
       const [cx, cz] = key.split(",").map((n) => (Number(n) + 0.5) * CELL), spots = new THREE.InstancedBufferAttribute(new Float32Array(numbers), 4);
       const under = new Float32Array((numbers.length / 4) * 3), middle = ground(cx, cz);
@@ -167,8 +173,9 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, f
         scene.add(m);
         return m;
       });
+      far.geometry.setDrawRange(0, crown);
       const shadow = shadowOf(treeShadowVertex, far.geometry);
-      const cell = { middle: new THREE.Vector3(cx, middle + 10, cz), near, far, shadow };
+      const cell = { middle: new THREE.Vector3(cx, middle + 10, cz), near, far, shadow, crown };
       own.push(cell);
       cells.add(cell);
     }
@@ -227,13 +234,16 @@ export function buildDetail({ base, photos, spots, focus = [[0, 0]], conifers, f
       if (photos && loaded) ready.value += (1 - ready.value) * step;
       if (grown) trees.value += (1 - trees.value) * step;
     },
-    follow(eye: THREE.Vector3, target = eye, distance = 0) {
+    /** `worn` is for a headset, which draws everything twice: trees turn simple closer by, because they are most of what a street draws. */
+    follow(eye: THREE.Vector3, target = eye, distance = 0, worn = 0) {
+      const [full, most, shade] = worn ? [180, worn * 0.6, 450] : small ? [700, 3000, 1500] : [1300, 5200, 3000];
       streaming?.follow(eye, target, distance);
       for (const c of cells) {
-        const away = eye.distanceTo(c.middle), close = away < (small ? 700 : 1300);
+        const away = eye.distanceTo(c.middle), close = away < full;
+        c.far.geometry.setDrawRange(0, worn ? Infinity : c.crown);
         c.near.visible = close;
-        c.far.visible = !close && away < (small ? 3000 : 5200);
-        c.shadow.visible = away < (small ? 1500 : 3000);
+        c.far.visible = !close && away < most;
+        c.shadow.visible = away < shade;
       }
     },
     dispose() {

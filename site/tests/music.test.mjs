@@ -8,6 +8,7 @@ test("a place's own tune comes first, then every shared track once", () => {
   assert.equal(round[0], "places/us-chicago");
   assert.deepEqual(round.slice(1).sort(), [...SHARED].sort());
 });
+test("a replaced tune has a new name, so browsers don't play the old one", () => assert.equal(roundOf("us/scottsdale")[0], "places/us-scottsdale-2"));
 test("the shared tracks are shuffled", () => {
   assert.notDeepEqual(roundOf("us/chicago", () => 0), roundOf("us/chicago", () => 0.99));
   assert.deepEqual(SHARED[0], "late-night-city");

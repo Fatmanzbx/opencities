@@ -1,0 +1,53 @@
+{
+  "id": "w232410368",
+  "name": "Sapir Center",
+  "by": "Jamesberg86",
+  "facts": {},
+  "shapeSources": [
+    "https://kfar-saba.muni.il/1173/",
+    "https://www.openstreetmap.org/way/232410368"
+  ],
+  "notes": "The 14.5 m top is the map's estimated height, and the warm plaster color is estimated. The outline is OpenStreetMap's.",
+  "sections": [
+    {
+      "outline": [
+        [
+          32.1780237,
+          34.9051781
+        ],
+        [
+          32.1778126,
+          34.9051039
+        ],
+        [
+          32.1775566,
+          34.9061174
+        ],
+        [
+          32.1777812,
+          34.9061917
+        ],
+        [
+          32.1778935,
+          34.905746
+        ],
+        [
+          32.1781046,
+          34.9058202
+        ],
+        [
+          32.1781675,
+          34.9055815
+        ],
+        [
+          32.1779429,
+          34.9055019
+        ]
+      ],
+      "top": 14.5,
+      "wall": "#cbb59a",
+      "roofColor": "#8a7a68",
+      "windows": "separate"
+    }
+  ]
+}

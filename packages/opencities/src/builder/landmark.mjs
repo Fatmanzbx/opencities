@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { checkModel, outlinesOf } from "../check.mjs";
 import { groundFrom } from "./bridges.mjs";
 import { lightShape, packNear } from "./detail.mjs";
-import { project } from "./geo.mjs";
+import { inside, project } from "./geo.mjs";
 import { readGlb } from "./glb.mjs";
 import { placeModel, replacedBy } from "./models.mjs";
 
@@ -14,9 +14,11 @@ export function addToScene(scene, model, center) {
   // Remember where the blocks were, so every other building keeps its look.
   let at = -1;
   for (const [id] of scene.buildings) { do at++; while (old.has(at)); if (ids.has(id)) gone.push(at); }
+  // An open stadium is drawn as a plain bowl without a map id, so it is found by where the model stands.
+  const [east, north] = [(model.at[1] - center[1]) * 222640 * Math.cos((center[0] * Math.PI) / 180), (model.at[0] - center[0]) * 222640], under = ([, ...r]) => inside([east, north], Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]]));
   const models = [...(scene.models ?? [])], same = models.findIndex((m) => m.name === model.id || (m.id === model.building && !model.partly));
   if (same < 0) models.push(placed); else models[same] = placed;
-  return { ...scene, buildings: scene.buildings.filter(([id]) => !ids.has(id)), ...(scene.parts && { parts: scene.parts.filter((p) => !ids.has(p[9])) }), ...(gone.length && { gone: gone.sort((a, b) => a - b) }), models };
+  return { ...scene, buildings: scene.buildings.filter(([id]) => !ids.has(id)), ...(scene.parts && { parts: scene.parts.filter((p) => !ids.has(p[9])) }), ...(scene.stadiums && !model.partly && !model.road && { stadiums: scene.stadiums.filter((b) => !under(b)) }), ...(gone.length && { gone: gone.sort((a, b) => a - b) }), models };
 }
 
 /** Turns, scales and moves loose triangles. Turning is clockwise, in degrees. */
@@ -43,7 +45,7 @@ export async function addLandmark(folder, file, o, say = () => {}) {
     by = [-(first.low[0] + first.high[0]) / 2, -first.low[1], -(first.low[2] + first.high[2]) / 2];
   }
   const s = moved(turned, { by }), box = boxOf(s.position), size = [0, 1, 2].map((j) => box.high[j] - box.low[j]);
-  const { corners, faces } = await lightShape(s), model = { id, name: o.name, building: o.building, by: o.by, at: at.map((n) => Math.round(n * 1e6) / 1e6), source: o.source, license: o.license, near: true, ...(o.partly && { partly: true }), replaces: o.replaces ?? [], notes: o.notes ?? "Shape from the author's own 3D model, simplified for this map.", corners, faces };
+  const { corners, faces } = await lightShape(s), model = { id, name: o.name, building: o.building, by: o.by, at: at.map((n) => Math.round(n * 1e6) / 1e6), source: o.source, license: o.license, near: true, ...(o.partly && { partly: true }), replaces: o.replaces ?? [], ...(o.road && { road: o.road }), notes: o.notes ?? "Shape from the author's own 3D model, simplified for this map.", corners, faces };
   const bad = checkModel(model, `${id}.json`, { center: place.center, reach: scene.reach, outlines });
   if (bad.length) throw new Error(bad.join("\n"));
   const { full, small, faces: count } = await packNear(s, pictures);

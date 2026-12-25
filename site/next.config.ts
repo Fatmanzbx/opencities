@@ -7,7 +7,7 @@ const counts = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT
 const open = [{ key: "Access-Control-Allow-Origin", value: "*" }];
 
 /** What a tour badge is drawn from. */
-const BADGES = ["./public/places/index.json", "./public/places/*/*/place.json", "./public/places/*/*/preview.jpg", "./public/brand/logo-large.webp", "./assets/*.ttf", "../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf", "../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.ttf", "../node_modules/@expo-google-fonts/noto-serif*/400Regular/*.ttf"];
+const BADGES = ["./public/places/index.json", "./public/places/*/*/place.json", "./public/places/*/*/preview.jpg", "./public/brand/logo-large.webp", "./assets/*.ttf", "../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf", "../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.ttf", "../node_modules/@expo-google-fonts/noto-*/400Regular/*.ttf"];
 const CREDITS = ["./public/places/index.json", "./public/places/credits.json", "./public/places/works.json"];
 
 /** GitHub usernames that changed, from the old one to the new one. */

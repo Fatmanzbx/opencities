@@ -1,0 +1,145 @@
+{
+  "id": "de/dusseldorf",
+  "name": "Dusseldorf",
+  "region": "North Rhine-Westphalia",
+  "country": "Germany",
+  "names": {
+    "zh": {
+      "name": "杜塞尔多夫",
+      "region": "北莱茵-威斯特法伦州"
+    },
+    "es": {
+      "name": "Düsseldorf",
+      "region": "Renania del Norte-Westfalia"
+    },
+    "fr": {
+      "name": "Düsseldorf",
+      "region": "Rhénanie-du-Nord-Westphalie"
+    },
+    "ja": {
+      "name": "デュッセルドルフ",
+      "region": "ノルトライン＝ヴェストファーレン州"
+    },
+    "de": {
+      "name": "Düsseldorf",
+      "region": "Nordrhein-Westfalen"
+    },
+    "pt": {
+      "name": "Düsseldorf",
+      "region": "Renânia do Norte-Vestfália"
+    },
+    "it": {
+      "name": "Düsseldorf",
+      "region": "Renania Settentrionale-Vestfalia"
+    },
+    "ko": {
+      "name": "뒤셀도르프",
+      "region": "노르트라인베스트팔렌"
+    },
+    "hi": {
+      "name": "डसेलडॉर्फ़",
+      "region": "नॉर्थ राइन-वेस्टफेलिया"
+    },
+    "pl": {
+      "name": "Düsseldorf",
+      "region": "Nadrenia Północna-Westfalia"
+    },
+    "ru": {
+      "name": "Дюссельдорф",
+      "region": "Северный Рейн — Вестфалия"
+    },
+    "he": {
+      "name": "דיסלדורף",
+      "region": "נורדריין-וסטפאליה"
+    },
+    "fi": {
+      "name": "Düsseldorf",
+      "region": "Nordrhein-Westfalen"
+    },
+    "ar": {
+      "name": "دوسلدورف",
+      "region": "شمال الراين-وستفاليا"
+    },
+    "id": {
+      "name": "Düsseldorf",
+      "region": "Nordrhein-Westfalen"
+    },
+    "tr": {
+      "name": "Düsseldorf",
+      "region": "Kuzey Ren-Vestfalya"
+    },
+    "vi": {
+      "name": "Düsseldorf",
+      "region": "Nordrhein-Westfalen"
+    },
+    "ne": {
+      "name": "Dusseldorf"
+    }
+  },
+  "kind": "city",
+  "center": [
+    51.2254,
+    6.77631
+  ],
+  "reach": 6000,
+  "population": 653253,
+  "populationSource": "https://www.openstreetmap.org/relation/62539",
+  "qualifies": "Dusseldorf has about 653,253 people.",
+  "osm": "relation/62539",
+  "wikidata": "Q1718",
+  "style": "city",
+  "maintainers": [
+    "kinski69"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 125533,
+    "drawn": 28552,
+    "recorded": 161,
+    "floors": 3144,
+    "guessed": 25247,
+    "sections": 2605,
+    "bridges": 1125,
+    "trees": 77208,
+    "mappedTrees": 26413
+  },
+  "relief": 81,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "kinski69",
+      "license": "MIT",
+      "url": "https://www.wikidata.org/",
+      "used": "Shapes of 14 landmark models, made by the contributor"
+    }
+  ],
+  "landmarks": [
+    {"id":"w161648930","name":"Rhine Tower","names":{"zh":"莱茵塔","es":"Torre del Rin","fr":"Rheinturm","ja":"ライン塔","de":"Rheinturm","pt":"Rheinturm","it":"Rheinturm","ko":"라인 타워","hi":"राइन टावर","pl":"Rheinturm","ru":"Рейнская башня","he":"מגדל הריין","fi":"Rheinturm"}},
+    {"id":"w23442540","name":"Neuer Zollhof","also":["w23442531","w25548488"],"names":{"zh":"新海关大院","fr":"Neuer Zollhof","ja":"ノイアー・ツォルホーフ","de":"Neuer Zollhof","ko":"노이어 촐호프","pl":"Neuer Zollhof","ru":"Новая таможня","ar":"نوير زولهوويرف أو دير نويه زولهوف"}},
+    {"id":"w23445439","name":"St. Lambertus","names":{"zh":"圣兰伯特圣殿","es":"Basílica de San Lamberto","fr":"Basilique Saint-Lambert","ja":"聖ランベルトゥス教会","de":"St. Lambertus","pt":"Basílica de São Lamberto","it":"Basilica di San Lamberto","ko":"성 람베르투스 성당","hi":"सेंट लैम्बर्टस","pl":"Bazylika św. Lamberta","ru":"Базилика Святого Ламберта","id":"Basilika Santo Lambertus, Düsseldorf"}},
+    {"id":"r6817636","name":"Kö-Bogen","wikidata":"Q1795612","names":{"de":"Kö-Bogen","it":"Kö-Bogen"}},
+    {"id":"w300707026","name":"Tonhalle","names":{"zh":"杜塞尔多夫音乐厅","fr":"Tonhalle de Düsseldorf","ja":"トーンハレ","de":"Tonhalle Düsseldorf","ko":"톤할레"}}
+  ],
+  "view": {
+    "at": [
+      51.2178,
+      6.7612
+    ],
+    "facing": 150,
+    "distance": 620,
+    "rise": 0.14
+  }
+}

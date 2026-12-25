@@ -1,0 +1,95 @@
+{
+  "id": "np/itahari",
+  "name": "Itahari",
+  "region": "Koshi Province",
+  "country": "Nepal",
+  "names": {
+    "hi": {
+      "name": "इटहरी",
+      "region": "कोशी प्रदेश"
+    },
+    "pl": {
+      "name": "Itahari"
+    },
+    "ar": {
+      "name": "إيتاهاري"
+    },
+    "ne": {
+      "name": "इटहरी",
+      "region": "कोशी प्रदेश"
+    }
+  },
+  "kind": "city",
+  "center": [
+    26.66225,
+    87.2749
+  ],
+  "reach": 5000,
+  "population": 197241,
+  "populationSource": "https://citypopulation.de/en/nepal/mun/admin/sunsari/0610__itahari/",
+  "qualifies": "Itahari has about 197,241 people.",
+  "osm": "relation/12379916",
+  "wikidata": "Q1675026",
+  "style": "city",
+  "maintainers": [
+    "Aayush0966"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 61034,
+    "drawn": 26000,
+    "recorded": 0,
+    "floors": 40,
+    "guessed": 25960,
+    "sections": 5,
+    "bridges": 3,
+    "trees": 44295,
+    "mappedTrees": 5
+  },
+  "relief": 48,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Streetahari by Aayush Budhathoki",
+      "license": "MIT",
+      "url": "https://streetahari.lowkeybuilds.dev/",
+      "used": "Shape of Itahari Chowk"
+    }
+  ],
+  "view": {
+    "at": [
+      26.6624,
+      87.2745
+    ],
+    "facing": 0,
+    "distance": 150,
+    "rise": 0.3
+  },
+  "walk": {
+    "at": [
+      26.66262,
+      87.2745
+    ],
+    "facing": 0
+  },
+  "landmarks": [
+    {"id":"n4779829038","name":"Itahari Chowk","names":{"ne":"इटहरी चोक"}},
+    {"id":"n9799020766","name":"Shree Krishna Pranami Mandir","names":{"ne":"श्री कृष्ण प्रणामी मन्दिर"},"shape":[{"ends":[[26.66084,87.28511],[26.66124,87.28511]],"width":30,"low":0,"high":25}]},
+    {"id":"w516177686","name":"Itahari Rangasala","names":{"ne":"इटहरी रङ्गशाला"},"shape":[{"ends":[[26.65407,87.2782],[26.65407,87.27915]],"width":70,"low":0,"high":15}]},
+    {"id":"w455059003","name":"Itahari Sub-Metropolitan City Office","names":{"ne":"इटहरी उपमहानगरपालिका कार्यालय"}},
+    {"id":"w993451709","name":"Bhatbhateni Super Market","names":{"ne":"भाटभटेनी सुपर मार्केट"}}
+  ]
+}

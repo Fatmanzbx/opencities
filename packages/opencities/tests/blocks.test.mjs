@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { betweenStreets, grain, mergeHouses, outlineOf } from "../src/builder/blocks.mjs";
 import { area, inside } from "../src/builder/geo.mjs";
+import { buildScene } from "../src/builder/scene.mjs";
 import { deckGeometry } from "../src/engine/hills.ts";
 import { partGeometry } from "../src/engine/parts.ts";
 
@@ -39,4 +40,16 @@ test("raised roads and flat roofs store each corner once", () => {
   const ring = Array.from({ length: 12 }, (_, i) => [Math.round(60 * Math.cos(i * Math.PI / 6)), Math.round(60 * Math.sin(i * Math.PI / 6))]);
   const roof = partGeometry([[30, 0, 0, 0, 0, 4, "", "", 1, "w1", ...ring.flat()]], () => 0, () => 0), up = roof.attributes.normal;
   assert.equal(Array.from({ length: up.count }, (_, i) => up.getY(i)).filter((y) => y === 1).length, ring.length);
+});
+
+test("houses that another map adds stay apart where there is room, and are joined where there isn't", () => {
+  // Four houses of 12 m, 2 m apart, a little north of the center.
+  const M = 1 / 111320, house = (i) => ({ m: 4, ring: [[i * 14, 100], [i * 14 + 12, 100], [i * 14 + 12, 112], [i * 14, 112]].map(([x, y]) => [x * M, y * M]) });
+  const built = (most) => buildScene({ center: [0, 0], reach: 1000, kind: "city", map: { buildings: [], parts: [], ground: [] }, more: [0, 1, 2, 3].map(house), most });
+  const apart = built(4);
+  assert.equal(apart.scene.buildings.length, 4);
+  assert.deepEqual([apart.counts.drawn, apart.counts.recorded, apart.counts.guessed, apart.counts.joined], [4, 4, 0, undefined]);
+  const joined = built(3);
+  assert.ok(joined.scene.buildings.length < 4, `${joined.scene.buildings.length}`);
+  assert.equal(joined.counts.joined, 4);
 });

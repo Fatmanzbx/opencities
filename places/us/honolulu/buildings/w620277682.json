@@ -1,0 +1,40 @@
+{
+ "id": "w620277682",
+ "name": "Keauhou Place",
+ "by": "william-wei-zhu",
+ "facts": {
+  "height": {
+   "value": 121.9,
+   "source": "https://www.skyscrapercenter.com/building/keauhou-place/22610",
+   "checked": "2026-12-25"
+  }
+ },
+ "shapeSources": [
+  "https://www.skyscrapercenter.com/building/keauhou-place/22610",
+  "https://www.openstreetmap.org/way/620277682"
+ ],
+ "notes": "The map had 143.4 m, worked out from its floors. The outline is the map's.",
+ "sections": [
+  {
+   "outline": [
+    [
+     21.3008324,
+     -157.8601951
+    ],
+    [
+     21.3012487,
+     -157.8596431
+    ],
+    [
+     21.3010411,
+     -157.8594575
+    ],
+    [
+     21.3006434,
+     -157.8600328
+    ]
+   ],
+   "top": 121.9
+  }
+ ]
+}

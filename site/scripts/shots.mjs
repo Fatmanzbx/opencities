@@ -1,6 +1,7 @@
 // Takes pictures of the running site.
 //   node site/scripts/shots.mjs OUT_FOLDER                         every city and page
 //   node site/scripts/shots.mjs OUT_FOLDER us/chicago/w380868216   one building, from four sides
+//   node site/scripts/shots.mjs docs home                           the README's picture, docs/home.jpg
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
 
@@ -17,7 +18,11 @@ const open = async (size, path, extra = {}) => {
 };
 const loaded = async (page) => { await page.getByRole("status").waitFor({ state: "detached", timeout: 40_000 }); await page.waitForTimeout(4500); };
 const big = { width: 1440, height: 900 }, phone = { width: 390, height: 844 };
-if (process.argv[3]) {
+if (process.argv[3] === "home") {
+  const page = await open(big, "/", { deviceScaleFactor: 2 });
+  await loaded(page);
+  await page.screenshot({ path: `${out}/home.jpg`, type: "jpeg", quality: 85 });
+} else if (process.argv[3]) {
   const at = process.argv[3].lastIndexOf("/"), page = await open({ width: 1440, height: 900 }, `/${process.argv[3].slice(0, at)}?building=${process.argv[3].slice(at + 1)}`);
   await loaded(page);
   for (const side of [1, 2, 3, 4]) {

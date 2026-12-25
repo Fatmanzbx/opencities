@@ -1,0 +1,67 @@
+{
+  "id": "w31786632",
+  "name": "Tel Aviv City Hall",
+  "by": "Jamesberg86",
+  "facts": {
+    "height": {
+      "value": 61.9,
+      "source": "https://www.skydb.net/building/450992520/tel-aviv-yaffo-city-hall/",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/31786632"
+  ],
+  "notes": "61.9 m is the highest point. The height of the main roof, the size of the set-back top, the concrete color and the window bands are estimated. The outline is OpenStreetMap's.",
+  "sections": [
+    {
+      "outline": [
+        [
+          32.0817112,
+          34.7800924
+        ],
+        [
+          32.0817068,
+          34.7810731
+        ],
+        [
+          32.0819223,
+          34.7810731
+        ],
+        [
+          32.0819223,
+          34.7800924
+        ]
+      ],
+      "top": 54.7,
+      "wall": "#cfc8ba",
+      "roofColor": "#b9b3a6",
+      "windows": "bands"
+    },
+    {
+      "outline": [
+        [
+          32.081753,
+          34.7802395
+        ],
+        [
+          32.0817503,
+          34.780926
+        ],
+        [
+          32.0818796,
+          34.780926
+        ],
+        [
+          32.0818796,
+          34.7802395
+        ]
+      ],
+      "base": 54.7,
+      "top": 61.9,
+      "wall": "#c4bdae",
+      "roofColor": "#b0aa9d",
+      "windows": "none"
+    }
+  ]
+}

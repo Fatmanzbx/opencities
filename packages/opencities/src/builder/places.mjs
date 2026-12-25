@@ -54,7 +54,7 @@ export async function namesOf(osm, languages = LANGUAGES) {
     // The free service takes one question a second.
     await new Promise((r) => setTimeout(r, 1100));
     const region = countryOf(a).region;
-    if (hit?.name && reads(hit.name, l)) names[l] = { name: hit.name, region: reads(region, l) ? region : undefined };
+    if (hit?.name && reads(hit.name, l)) names[l] = { name: hit.name.replace(/ \([^)]*\)$/, ""), region: reads(region, l) ? region : undefined };
   }
   return names;
 }

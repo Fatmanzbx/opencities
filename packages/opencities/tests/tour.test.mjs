@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { placeLandmarks, withLandmarks } from "../src/builder/tour.mjs";
+import { capital, placeLandmarks, withLandmarks } from "../src/builder/tour.mjs";
 import { checkLandmarks } from "../src/check.mjs";
 
 const five = ["w1", "w2", "r3", "w4", "n5"].map((id) => ({ id, name: `The ${id}` })), known = new Set(["w1", "w2", "r3", "w4", "n5", "w6"]);
@@ -39,4 +39,11 @@ test("A landmark that isn't a building brings its own blocks", () => {
 test("A bridge's pin stands in the middle of its first block", () => {
   const [l] = placeLandmarks({ landmarks: [{ id: "w1", name: "Bridge", shape: [{ ends: [[45, 7], [45.02, 7.04]], width: 30, low: 40, high: 50 }] }], center: [45, 7] }, { buildings: [], parts: [] });
   assert.deepEqual(l.at, [45.01, 7.02]);
+});
+
+test("a landmark's name starts with a capital in every language", () => {
+  assert.equal(capital("tour Eiffel", "fr"), "Tour Eiffel");
+  assert.equal(capital("istiklal", "tr"), "İstiklal");
+  assert.equal(capital("برج إيفل", "ar"), "برج إيفل");
+  assert.equal(capital(undefined, "vi"), undefined);
 });
