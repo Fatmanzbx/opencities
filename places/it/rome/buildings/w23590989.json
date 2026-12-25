@@ -1,0 +1,18 @@
+{
+  "id": "w23590989",
+  "name": "Arch of Constantine",
+  "by": "armandParser",
+  "facts": {
+    "height": {
+      "value": 21,
+      "source": "https://en.wikipedia.org/wiki/Arch_of_Constantine",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/23590989",
+    "https://en.wikipedia.org/wiki/Arch_of_Constantine",
+    "https://commons.wikimedia.org/wiki/File:Arch_of_Constantine_(Rome)_-_South_side,_from_Via_triumphalis.jpg"
+  ],
+  "notes": "Wikipedia gives 21 m, the same as the map, and the size of the three openings. Turismo Roma says about 25 m. The columns, statues, panels and colors are estimated from the photo."
+}

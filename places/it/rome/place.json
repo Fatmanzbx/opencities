@@ -1,0 +1,160 @@
+{
+  "id": "it/rome",
+  "name": "Rome",
+  "region": "Lazio",
+  "country": "Italy",
+  "names": {
+    "zh": {
+      "name": "罗马",
+      "region": "拉齐奥大区"
+    },
+    "es": {
+      "name": "Roma",
+      "region": "Lacio"
+    },
+    "fr": {
+      "name": "Rome",
+      "region": "Latium"
+    },
+    "ja": {
+      "name": "ローマ",
+      "region": "ラツィオ州"
+    },
+    "de": {
+      "name": "Rom",
+      "region": "Latium"
+    },
+    "pt": {
+      "name": "Roma",
+      "region": "Lácio"
+    },
+    "it": {
+      "name": "Roma",
+      "region": "Lazio"
+    },
+    "ko": {
+      "name": "로마",
+      "region": "라치오"
+    },
+    "hi": {
+      "name": "रोम",
+      "region": "Lazio"
+    },
+    "pl": {
+      "name": "Rzym",
+      "region": "Lacjum"
+    },
+    "ru": {
+      "name": "Рим",
+      "region": "Лацио"
+    },
+    "he": {
+      "name": "רומא",
+      "region": "Lazio"
+    },
+    "fi": {
+      "name": "Rooma",
+      "region": "Lazio"
+    },
+    "ar": {
+      "name": "روما",
+      "region": "لاتسيو"
+    },
+    "id": {
+      "name": "Roma",
+      "region": "Lazio"
+    },
+    "tr": {
+      "name": "Roma",
+      "region": "Lazio"
+    },
+    "vi": {
+      "name": "Rô-ma",
+      "region": "Lazio"
+    },
+    "ne": {
+      "name": "रोम",
+      "region": "Lazio"
+    }
+  },
+  "kind": "city",
+  "center": [
+    41.8965,
+    12.4823
+  ],
+  "reach": 6000,
+  "population": 2802048,
+  "populationSource": "https://www.openstreetmap.org/relation/41485",
+  "qualifies": "Rome has about 2,802,048 people.",
+  "osm": "relation/41485",
+  "wikidata": "Q220",
+  "style": "rome",
+  "maintainers": [
+    "armandParser"
+  ],
+  "photos": null,
+  "most": 44200,
+  "counts": {
+    "mapped": 60863,
+    "drawn": 44200,
+    "recorded": 41641,
+    "floors": 632,
+    "guessed": 1927,
+    "sections": 10742,
+    "bridges": 721,
+    "trees": 89250,
+    "mappedTrees": 115288
+  },
+  "relief": 106,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      41.8902,
+      12.4922
+    ],
+    "facing": 305,
+    "distance": 900,
+    "rise": 0.3
+  },
+  "walk": {
+    "at": [
+      41.8914,
+      12.4897
+    ],
+    "facing": 123
+  },
+  "landmarks": [
+    {"id":"r1834818","name":"Colosseum","names":{"zh":"罗马斗兽场","es":"Coliseo","fr":"Colisée","ja":"コロッセオ","de":"Kolosseum","pt":"Coliseu de Roma","it":"Colosseo","ko":"콜로세움","hi":"कोलोसियम","pl":"Koloseum","ru":"Колизей","he":"קולוסיאום","fi":"Colosseum","ar":"كولوسيوم","id":"Koloseum","tr":"Kolezyum","vi":"Đấu trường La Mã","ne":"कोलोसियम"}},
+    {"id":"w244159210","name":"St. Peter's Basilica","names":{"zh":"圣彼得大教堂","es":"Basílica de San Pedro","fr":"Basilique Saint-Pierre","ja":"サン・ピエトロ大聖堂","de":"Petersdom","pt":"Basílica de São Pedro","it":"Basilica di San Pietro","ko":"성 베드로 대성전","pl":"Bazylika św. Piotra","ru":"Собор Святого Петра","he":"בזיליקת פטרוס הקדוש","fi":"Pietarinkirkko","ar":"كاتدرائية القديس بطرس","id":"Basilika Santo Petrus","tr":"San Pietro Bazilikası","vi":"Vương cung thánh đường Thánh Phêrô"}},
+    {"id":"r3374342","name":"Pantheon","names":{"zh":"万神庙","es":"Panteón de Agripa","fr":"Panthéon","ja":"パンテオン","de":"Pantheon","pt":"Panteão","it":"Pantheon","ko":"판테온","hi":"विश्व देवालय , रोम","pl":"Panteon w Rzymie","ru":"Пантеон","he":"הפנתאון ברומא","fi":"Pantheon","ar":"بانثيون","id":"Pantheon, Roma","tr":"Panteon","vi":"Đền Pantheon"}},
+    {"id":"w8035487","name":"Castel Sant'Angelo","names":{"zh":"圣天使城堡","es":"Castillo Sant'Angelo","fr":"Château Saint-Ange","ja":"サンタンジェロ城","de":"Engelsburg","pt":"Castelo do Santo Anjo","it":"Castel Sant'Angelo","ko":"산탄젤로성","pl":"Zamek Świętego Anioła","ru":"Замок Святого Ангела","he":"טירת סנטאנג'לו","fi":"Castel Sant’Angelo","ar":"قلعة سانت أنجلو","id":"Kastil Malaikat Kudus","tr":"Sant'Angelo Kalesi","vi":"Lâu đài Thiên Thần"}},
+    {"id":"r1849830","name":"Altare della Patria","also":["r1849831"],"names":{"zh":"维托里亚诺","es":"Monumento a Víctor Manuel II","fr":"Monument à Victor-Emmanuel II","ja":"ヴィットーリオ・エマヌエーレ2世記念堂","de":"Monumento a Vittorio Emanuele II","pt":"Monumento a Vítor Emanuel II da Itália","it":"Vittoriano","pl":"Ołtarz Ojczyzny w Rzymie","ru":"Витториано","he":"אנדרטת ויטוריו אמנואלה השני","fi":"Viktor Emanuel II:n monumentti","ar":"النصب التذكاري لفيتوريو إمانويلي الثاني","id":"Monumen Vittorio Emanuele II","tr":"Vittorio Emanuele II Abidesi"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Regione Lazio, Database Geotopografico 1:5.000 (2014), edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://dati.lazio.it/en/dataset/2014-carta-tecnica-regionale-numerica-scala-1-5-000-provincia-di-roma",
+      "used": "Ground heights, heights of buildings that the map has no height for, up to the gutter, and the tiers of tall ones"
+    },
+    {
+      "name": "Regione Lazio, Database Geotopografico 1:5.000 (2014), edited by OpenCities",
+      "license": "CC BY 4.0",
+      "url": "https://dati.lazio.it/en/dataset/2014-carta-tecnica-regionale-numerica-scala-1-5-000-provincia-di-roma",
+      "used": "Positions of trees. Their heights are typical, not recorded"
+    }
+  ]
+}

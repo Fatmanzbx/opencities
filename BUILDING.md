@@ -70,6 +70,13 @@ What we have learned so far about building cities, towns and national parks, and
   - **Garages can be drawn together with the tower beside them** and read 40 m. A building far above its floors keeps them, unless it is a hall, a silo or a church.
   - **The scan is from 2023,** so newer buildings keep the map's heights.
   - **Floors were a good guess in Warsaw.** Half of the heights worked out from them were within 1.3 m of the laser. The biggest gains are buildings with no floors on the map.
+- **Lazio publishes every building's volumes, its ground and its trees.** The region's [topographic database](https://dati.lazio.it/en/dataset/2014-carta-tecnica-regionale-numerica-scala-1-5-000-provincia-di-roma) (1:5,000, 2014, CC BY 4.0) gave Rome a recorded height for 41,641 of its 44,200 buildings, where OpenStreetMap has a height or floors for 15% of them. `builder/lazio.mjs` reads sheet 374. For another town in the province of Rome, find its sheet, add it to the list and widen the box in `records.mjs`.
+  - **A center full of houses lifts the world's ground.** The world's heights put Rome's streets 8 m too high at the middle value, and up to 19 m around the Quirinal. The region's spot heights fixed that. Use only the ones on open ground, on roads and at the foot of buildings, because the same file has roofs and bridges.
+  - **Its heights stop at the gutter.** So `roof` in the city's entry puts a typical roof on top: clay tiles inside the old walls and on churches, and a terrace elsewhere. The panel never shows the total.
+  - **A dome is its own volume, with its own building number.** Put a church together from its outline on the map, not from the region's numbers. A round volume that stands above the rest is a dome, and that gave Rome its skyline.
+- **Sections need members of type `way`.** `buildScene` reads only those, so sections from a city's own data vanish without an error when the type is missing. Test them through `buildScene`, not only by themselves.
+- **Give a sectioned landmark real materials.** Sections have only colors. `site/scripts/art/rome.mjs` turns the same sections into a `.glb`, names the surface of each color, and `npm run landmark` then draws stone joints, brick, lead and weathering. Round arches and panels, which sections can't make, are added as loose pieces. Look for a photo of the back too: the museum behind Rome's Altare della Patria is brown brick, not white marble.
+- **Ruins aren't houses.** Remains without a recorded height were as tall as the houses around them, with apartment windows. `isRuin` keeps them low and bare.
 
 ## Shapes
 

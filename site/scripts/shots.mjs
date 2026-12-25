@@ -27,7 +27,8 @@ if (process.argv[3] === "home") {
   await loaded(page);
   for (const side of [1, 2, 3, 4]) {
     await page.screenshot({ path: `${out}/side-${side}.png` });
-    for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Turn", exact: true }).click();
+    // A quarter turn, by dragging the map with the right button.
+    await page.mouse.move(600, 450); await page.mouse.down({ button: "right" }); await page.mouse.move(825, 450, { steps: 12 }); await page.mouse.up({ button: "right" });
     await page.waitForTimeout(1800);
   }
 } else await Promise.all([
