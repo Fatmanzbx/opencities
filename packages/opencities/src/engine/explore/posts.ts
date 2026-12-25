@@ -63,7 +63,7 @@ export function streetOf(roads: Roads, [x, , z, wide]: LampSpot) {
   return best;
 }
 
-/** Street lamps with an arm over the road, and traffic lights that change. The shapes are by Fatmanzbx. Lights that would hang over a crossing go out through `dim`. */
+/** Street lamps with an arm over the road, and traffic lights that change. The shapes are by zhou-boxuan. Lights that would hang over a crossing go out through `dim`. */
 export function postsOf(scene: THREE.Scene, roads: Roads, world: World, uniforms: Record<string, THREE.IUniform>, spots: LampSpot[], dim: (which: Set<number>) => void, left: boolean, stand: (list: Post[]) => void, country = false) {
   const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), pole = (h: number, r: number) => new THREE.CylinderGeometry(r * 0.7, r, h + 0.5, 7).translate(0, h / 2 - 0.25, 0);
   const lens = (y: number, c: string, n: number): [THREE.BufferGeometry, string, number] => [new THREE.CylinderGeometry(0.11, 0.11, 0.05, 12).rotateX(Math.PI / 2).translate(0, y, 0.19), c, n];

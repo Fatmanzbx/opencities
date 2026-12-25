@@ -35,7 +35,7 @@ const reach = (solids: Solid[], x: number, y: number, z: number, dx: number, dz:
   return near;
 };
 
-/** Finds a shop's building, and a free stretch of its wall that faces the street. Signs already up are in `taken`. The way it chooses is by Fatmanzbx. */
+/** Finds a shop's building, and a free stretch of its wall that faces the street. Signs already up are in `taken`. The way it chooses is by zhou-boxuan. */
 export function hang(world: World, roads: Roads, shop: Shop, [px, pz]: readonly [x: number, z: number], taken: Map<string, Sign[]>): Sign | null {
   if (!onStreet(shop)) return null;
   const cell = (v: number) => Math.floor(v / 12), around = world.near(px, pz, 22), base = world.ground(px, pz);
