@@ -59,6 +59,18 @@
     "ar": {
       "name": "كفار سابا",
       "region": "المنطقة الوسطى"
+    },
+    "id": {
+      "name": "Kfar Saba",
+      "region": "Distrik Tengah"
+    },
+    "tr": {
+      "name": "Kfar Saba",
+      "region": "Merkez Bölgesi"
+    },
+    "vi": {
+      "name": "Kfar Saba",
+      "region": "Quận Trung tâm"
     }
   },
   "kind": "city",
@@ -119,7 +131,10 @@
         "fr": "Centre Sapir",
         "pt": "Centro Sapir",
         "it": "Centro Sapir",
-        "pl": "Centrum Sapira"
+        "pl": "Centrum Sapira",
+        "id": "Pusat Sapir",
+        "tr": "Sapir Merkezi",
+        "vi": "Trung tâm Sapir"
       }
     },
     {
@@ -137,7 +152,10 @@
         "pl": "Wielka Synagoga",
         "fi": "Suuri synagoga",
         "zh": "大犹太会堂",
-        "ja": "大シナゴーグ"
+        "ja": "大シナゴーグ",
+        "id": "Sinagoga Agung",
+        "tr": "Büyük Sinagog",
+        "vi": "Đại giáo đường Do Thái"
       }
     },
     {
@@ -150,14 +168,18 @@
       ],
       "wikidata": "Q2918928",
       "names": {
-        "he": "מרכז רפואי מאיר",
-        "ru": "Медицинский центр «Меир»",
-        "ar": "مركز مئير الطبي",
         "es": "Centro Médico Meir",
         "fr": "Centre médical Meir",
         "pt": "Centro Médico Meir",
         "it": "Centro medico Meir",
-        "pl": "Centrum Medyczne Meir"
+        "hi": "मीर अस्पताल",
+        "pl": "Centrum Medyczne Meir",
+        "ru": "Медицинский центр «Меир»",
+        "he": "מרכז רפואי מאיר",
+        "ar": "مركز مئير الطبي",
+        "id": "Pusat Medis Meir",
+        "tr": "Meir Tıp Merkezi",
+        "vi": "Trung tâm Y tế Meir"
       }
     },
     {
@@ -165,15 +187,18 @@
       "name": "Amal Cinema",
       "wikidata": "Q20502399",
       "names": {
-        "he": "קולנוע עמל",
-        "ru": "Кинотеатр «Амаль»",
-        "ar": "سينما عمال",
         "es": "Cine Amal",
         "fr": "Cinéma Amal",
         "de": "Amal-Kino",
         "pt": "Cinema Amal",
         "it": "Cinema Amal",
-        "pl": "Kino Amal"
+        "pl": "Kino Amal",
+        "ru": "Кинотеатр «Амаль»",
+        "he": "קולנוע עמל",
+        "ar": "سينما عمال",
+        "id": "Bioskop Amal",
+        "tr": "Amal Sineması",
+        "vi": "Rạp chiếu phim Amal"
       }
     },
     {
