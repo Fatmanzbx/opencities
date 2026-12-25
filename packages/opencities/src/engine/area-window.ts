@@ -9,7 +9,7 @@ const HYSTERESIS = 250;
 const PAST = 100, END = 300;
 
 /** Distance from the nearest edge, negative outside the square. */
-function inside({ center: [lat, lon], reach }: Area, at: Position) {
+export function inside({ center: [lat, lon], reach }: Area, at: Position) {
   const north = Math.abs(at[0] - lat) * METERS;
   const turn = ((at[1] - lon + 180) % 360 + 360) % 360 - 180;
   const east = Math.abs(turn) * Math.cos(lat * Math.PI / 180) * METERS;
@@ -17,7 +17,7 @@ function inside({ center: [lat, lon], reach }: Area, at: Position) {
 }
 
 /** Meters inside a city's border, negative outside it. */
-function within(border: Position[][], [lat, lon]: Position) {
+export function within(border: Position[][], [lat, lon]: Position) {
   const wide = Math.cos(lat * Math.PI / 180) * METERS;
   let is = false, near = Infinity;
   for (const ring of border) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {

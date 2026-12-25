@@ -42,7 +42,7 @@ function findRegions(signal: AbortSignal, found: (areas: Region[]) => void) {
     const attempt = new AbortController(), abort = () => attempt.abort();
     signal.addEventListener("abort", abort, { once: true });
     const deadline = setTimeout(abort, 4000);
-    const areas = await fetch("/places/regions.json", { signal: attempt.signal })
+    const areas = await fetch("/places/regions.json", { signal: attempt.signal, cache: "no-cache" })
       .then((r) => r.ok ? r.json() : null).catch(() => null);
     clearTimeout(deadline);
     signal.removeEventListener("abort", abort);

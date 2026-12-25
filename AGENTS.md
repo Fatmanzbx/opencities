@@ -27,6 +27,8 @@ Accuracy comes first: **if you can't find a source for a fact, leave it out.**
 | `npm run languages -- places/us/boston` | Add names in languages the site has learned since the place was built |
 | `npm run areas -- places/jp/tokyo` | Find the neighborhood of each named building again, in countries where streets have no names. `npm run new` already does this |
 | `npm run speed -- fr/paris` | Measure how fast a place opens and how much memory it takes, with the site running. Says when it is over a limit |
+| `npm run border -- places/us/camden` | Read a city's border again. `npm run new` already does this |
+| `npm run neighbors -- us/camden` | Check that a place lines up with the maps it overlaps |
 | `npm run check` | Check every place. Add `-- places/us/chicago` for one |
 | `npm test` | Run the tests |
 
@@ -195,6 +197,7 @@ npm run new -- "Kyoto, Japan" --reach 3000
 - Set the opening view so people see the best-known landmark first: `"view": { "at": [lat, lon], "facing": 90, "distance": 1500, "rise": 0.3 }`. `facing` is a compass direction in degrees, and `rise` is how far the camera looks down, from 0.07 to 1.45.
 - People start walking in the middle of that view. To choose a better spot, add `"walk": { "at": [lat, lon], "facing": 25 }`, with `"rise": -0.2` to look up at something tall, at a well-known spot in the open where people see the skyline or a landmark right away, never beside a wall or in deep shade.
 - With the site running, `node site/scripts/pictures.mjs us/portland` makes the place's card and share pictures. Run it again after changing the view.
+- **Next to a place we already have?** The two maps join by themselves. Follow "When people can't get from one city to the next" in `BUILDING.md` to check it.
 - Improve two or three landmarks before opening the pull request.
 - **Every new place must stay within the speed limits** in "Speed" in `BUILDING.md`. With the site running, `npm run speed -- us/portland` measures it. Put the table it prints in the pull request.
 - A place's map, photos and trees can be at most 10 MB, counted after compression. `npm run check` measures it. `street.json`, `about.json` and `sights.json` load later or are tiny on the site, so they don't count, but each can be at most 6 MB before compression.
@@ -213,6 +216,7 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 - To add a language, copy `en.json`, translate it, and add it to `LANGUAGES` in `site/src/lib/language.ts` and `FILES` in `site/src/components/text.tsx`. A fluent person should read it before you open a pull request.
 - Then add its code to `packages/opencities/src/builder/languages.mjs` and its name in English to `LANGUAGE` in `site/src/lib/more.ts`. `npm run languages -- places/us/boston` fetches the names of that place, its architects and its styles in it, and changes nothing else. Run it for every place, and check the names, because OpenStreetMap often gives the English one.
 - If the Geist font lacks its letters, add fonts for it in `site/src/app/globals.css`, as Korean and Hindi do. A language that needs more than two forms for counting, such as Polish, or that reads right to left, needs more work first, so open an issue.
+- `node site/scripts/share.mjs ja` makes the picture that a shared link shows in that language. Run it for a new language, or after changing its tagline.
 - Each language gets its own addresses, such as `/zh` and `/zh/us/boston`, from its code in `LANGUAGES`.
 - Keep `{gaps}` and `<a>links</a>` as they are. Names of buildings are never translated. Names of places are, in `names` in `place.json`, and `npm run new` fills them in from OpenStreetMap. Check them.
 
