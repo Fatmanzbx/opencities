@@ -21,9 +21,9 @@
     87.2749
   ],
   "reach": 5000,
-  "population": 74501,
-  "populationSource": "https://www.wikidata.org/wiki/Q1675026",
-  "qualifies": "Itahari has about 74,501 people.",
+  "population": 197241,
+  "populationSource": "https://citypopulation.de/en/nepal/mun/admin/sunsari/0610__itahari/",
+  "qualifies": "Itahari has about 197,241 people.",
   "osm": "relation/12379916",
   "wikidata": "Q1675026",
   "style": "city",
@@ -67,17 +67,17 @@
   ],
   "view": {
     "at": [
-      26.66305,
-      87.27441
+      26.6624,
+      87.2745
     ],
     "facing": 0,
-    "distance": 900,
+    "distance": 150,
     "rise": 0.3
   },
   "walk": {
     "at": [
-      26.6626,
-      87.27441
+      26.66262,
+      87.2745
     ],
     "facing": 0
   },
