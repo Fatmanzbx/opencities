@@ -1,0 +1,41 @@
+{
+  "id": "w532853133",
+  "name": "Al Tayer Tower",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 225.0,
+      "source": "https://www.skyscrapercenter.com/building/al-tayer-tower/1184",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/532853133",
+    "https://www.skyscrapercenter.com/building/al-tayer-tower/1184"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 248 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.1938133,
+          55.2635226
+        ],
+        [
+          25.1936516,
+          55.263731
+        ],
+        [
+          25.1938538,
+          55.2639295
+        ],
+        [
+          25.1940199,
+          55.2637211
+        ]
+      ],
+      "top": 225.0,
+      "windows": "auto"
+    }
+  ]
+}

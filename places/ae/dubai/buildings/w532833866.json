@@ -1,0 +1,91 @@
+{
+  "id": "w532833866",
+  "name": "Burj Residences 5",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 121.9,
+      "source": "https://www.skyscrapercenter.com/building/the-residences-tower-5/33451",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/532833866",
+    "https://www.skyscrapercenter.com/building/the-residences-tower-5/33451"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 160 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.1923491,
+          55.2740978
+        ],
+        [
+          25.192367,
+          55.2739837
+        ],
+        [
+          25.1923311,
+          55.2739737
+        ],
+        [
+          25.1923446,
+          55.2738993
+        ],
+        [
+          25.1922278,
+          55.2738745
+        ],
+        [
+          25.1922323,
+          55.2738497
+        ],
+        [
+          25.1921065,
+          55.2738249
+        ],
+        [
+          25.1920976,
+          55.2738695
+        ],
+        [
+          25.1920796,
+          55.2738646
+        ],
+        [
+          25.1920616,
+          55.2739737
+        ],
+        [
+          25.1920841,
+          55.2739787
+        ],
+        [
+          25.1920706,
+          55.2740531
+        ],
+        [
+          25.19212,
+          55.2740631
+        ],
+        [
+          25.1921155,
+          55.2740928
+        ],
+        [
+          25.192147,
+          55.2740978
+        ],
+        [
+          25.1921559,
+          55.2740631
+        ]
+      ],
+      "top": 121.9,
+      "windows": "auto",
+      "wall": "#ddcbad",
+      "roofColor": "#ddcbad"
+    }
+  ]
+}

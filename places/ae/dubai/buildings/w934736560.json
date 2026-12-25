@@ -1,0 +1,107 @@
+{
+  "id": "w934736560",
+  "name": "Boulevard Plaza Tower 1",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 168.45,
+      "source": "https://www.skyscrapercenter.com/building/boulevard-plaza-1/8722",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/934736560",
+    "https://www.skyscrapercenter.com/building/boulevard-plaza-1/8722"
+  ],
+  "notes": "A simple shape. The outlines are OpenStreetMap's, and the height is the published one, where the map's was 92.5 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.200106,
+          55.2747231
+        ],
+        [
+          25.2001285,
+          55.2754178
+        ],
+        [
+          25.2002363,
+          55.2754129
+        ],
+        [
+          25.2002093,
+          55.2751548
+        ],
+        [
+          25.2001599,
+          55.2747231
+        ]
+      ],
+      "top": 149.33,
+      "roof": "slope",
+      "roofHeight": 13.66,
+      "slopeToward": 350,
+      "windows": "glass",
+      "wall": "#2c3c6d",
+      "roofColor": "#5e6468"
+    },
+    {
+      "outline": [
+        [
+          25.1999982,
+          55.2747281
+        ],
+        [
+          25.1999757,
+          55.2751945
+        ],
+        [
+          25.1999623,
+          55.2754228
+        ],
+        [
+          25.2000701,
+          55.2754228
+        ],
+        [
+          25.2000521,
+          55.2747281
+        ]
+      ],
+      "top": 149.33,
+      "roof": "slope",
+      "roofHeight": 13.66,
+      "slopeToward": 190,
+      "windows": "glass",
+      "wall": "#2c3c6d",
+      "roofColor": "#5e6468"
+    },
+    {
+      "outline": [
+        [
+          25.200106,
+          55.2747231
+        ],
+        [
+          25.2000521,
+          55.2747281
+        ],
+        [
+          25.2000701,
+          55.2754228
+        ],
+        [
+          25.2001285,
+          55.2754178
+        ]
+      ],
+      "top": 168.45,
+      "roof": "slope",
+      "roofHeight": 11.84,
+      "slopeToward": 268,
+      "windows": "glass",
+      "wall": "#2c3c6d"
+    }
+  ]
+}

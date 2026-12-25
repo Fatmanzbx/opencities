@@ -2,18 +2,11 @@
   "id": "w1585427630",
   "name": "Sensoria at FIVE LUXE",
   "by": "inikitin",
-  "facts": {
-    "height": {
-      "value": 194,
-      "source": "https://www.openstreetmap.org/way/1585427630",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/1585427630",
     "https://luxejbr.fivehotelsandresorts.com/"
   ],
-  "notes": "Companion 42-story luxury residential sky-villa tower at FIVE LUXE JBR with matching white cantilevered slab bands and glazed penthouse crown.",
+  "notes": "Companion 42-story luxury residential sky-villa tower at FIVE LUXE JBR with matching white cantilevered slab bands and glazed penthouse crown. The map gives 194 m as an estimate, and no published height was found.",
   "sections": [
     {
       "outline": [

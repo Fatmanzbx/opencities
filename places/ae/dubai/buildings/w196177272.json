@@ -2,20 +2,13 @@
   "id": "w196177272",
   "name": "JA Ocean View Hotel",
   "by": "inikitin",
-  "facts": {
-    "height": {
-      "value": 89,
-      "source": "https://www.openstreetmap.org/way/196177272",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/196177272",
     "https://www.jaresortshotels.com/dubai/ja-ocean-view-hotel",
     "https://commons.wikimedia.org/wiki/File:Jumeirah_Beach_Residence_on_22_June_2007_Pict_1.jpg",
     "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_7_May_2007.jpg"
   ],
-  "notes": "26-story sea-facing hotel on The Walk at JBR in warm cream sandstone with bronze loggia band and stepped rooftop crown.",
+  "notes": "26-story sea-facing hotel on The Walk at JBR in warm cream sandstone with bronze loggia band and stepped rooftop crown. No published height was found, so about 87.8 m is estimated from its 26 floors.",
   "sections": [
     {
       "outline": [
@@ -134,7 +127,7 @@
         ]
       ],
       "base": 14.6,
-      "top": 40.9,
+      "top": 40.48,
       "wall": "#e4d7c1",
       "roofColor": "#ede3d1",
       "windows": "separate"
@@ -174,8 +167,8 @@
           55.129906
         ]
       ],
-      "base": 40.9,
-      "top": 44.1,
+      "base": 40.48,
+      "top": 43.62,
       "wall": "#8d745a",
       "roofColor": "#ede3d1",
       "windows": "bands"
@@ -215,8 +208,8 @@
           55.129917
         ]
       ],
-      "base": 44.1,
-      "top": 69.4,
+      "base": 43.62,
+      "top": 68.52,
       "wall": "#e4d7c1",
       "roofColor": "#ede3d1",
       "windows": "separate"
@@ -256,8 +249,8 @@
           55.129902
         ]
       ],
-      "base": 69.4,
-      "top": 70.8,
+      "base": 68.52,
+      "top": 69.89,
       "wall": "#ede3d1",
       "roofColor": "#ede3d1",
       "windows": "none"
@@ -297,8 +290,8 @@
           55.129977
         ]
       ],
-      "base": 70.8,
-      "top": 79.2,
+      "base": 69.89,
+      "top": 78.16,
       "wall": "#e4d7c1",
       "roofColor": "#ede3d1",
       "windows": "separate"
@@ -338,8 +331,8 @@
           55.129965
         ]
       ],
-      "base": 79.2,
-      "top": 80.3,
+      "base": 78.16,
+      "top": 79.24,
       "wall": "#ede3d1",
       "roofColor": "#ede3d1",
       "windows": "none"
@@ -379,8 +372,8 @@
           55.130044
         ]
       ],
-      "base": 80.3,
-      "top": 85.4,
+      "base": 79.24,
+      "top": 84.26,
       "wall": "#e4d7c1",
       "roofColor": "#8d745a",
       "windows": "separate"
@@ -420,8 +413,8 @@
           55.130128
         ]
       ],
-      "base": 85.4,
-      "top": 89,
+      "base": 84.26,
+      "top": 87.8,
       "wall": "#ede3d1",
       "roofColor": "#8d745a",
       "windows": "none"

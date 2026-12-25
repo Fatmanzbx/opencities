@@ -4,9 +4,9 @@
   "by": "inikitin",
   "facts": {
     "height": {
-      "value": 135.3,
-      "source": "https://www.openstreetmap.org/way/196657183",
-      "checked": "2026-12-25"
+      "value": 110.64,
+      "source": "https://www.skyscrapercenter.com/building/murjan-4/33842",
+      "checked": "2026-12-26"
     }
   },
   "shapeSources": [
@@ -16,7 +16,7 @@
     "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_12_March_2007_Pict_1.jpg",
     "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_7_May_2007.jpg"
   ],
-  "notes": "JBR Murjan cluster residential tower modeled with warm sandstone facade, vertical pilasters, mid-tower bronze mashrabiya loggia break, and three-tier stepped Arabian-Mediterranean penthouse crown from Wikimedia Commons photography.",
+  "notes": "JBR Murjan cluster residential tower modeled with warm sandstone facade, vertical pilasters, mid-tower bronze mashrabiya loggia break, and three-tier stepped Arabian-Mediterranean penthouse crown from Wikimedia Commons photography. The tower follows its published height, 110.64 m. OpenStreetMap's 135.3 m counts more for each floor.",
   "sections": [
     {
       "outline": [
@@ -136,7 +136,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 64.9,
+      "top": 54.87,
       "wall": "#e0cea8",
       "roofColor": "#ece1c9",
       "windows": "separate"
@@ -176,8 +176,8 @@
           55.139987
         ]
       ],
-      "base": 64.9,
-      "top": 68.1,
+      "base": 54.87,
+      "top": 57.4,
       "wall": "#9a7c5d",
       "roofColor": "#ece1c9",
       "windows": "bands"
@@ -217,8 +217,8 @@
           55.13999
         ]
       ],
-      "base": 68.1,
-      "top": 69.1,
+      "base": 57.4,
+      "top": 58.19,
       "wall": "#ece1c9",
       "roofColor": "#ece1c9",
       "windows": "none"
@@ -258,8 +258,8 @@
           55.139979
         ]
       ],
-      "base": 69.1,
-      "top": 104.2,
+      "base": 58.19,
+      "top": 86.0,
       "wall": "#e0cea8",
       "roofColor": "#ece1c9",
       "windows": "separate"
@@ -284,7 +284,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 104.2,
+      "top": 86.0,
       "wall": "#ece1c9",
       "roofColor": "#ece1c9",
       "windows": "none"
@@ -309,7 +309,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 104.2,
+      "top": 86.0,
       "wall": "#ece1c9",
       "roofColor": "#ece1c9",
       "windows": "none"
@@ -334,7 +334,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 104.2,
+      "top": 86.0,
       "wall": "#ece1c9",
       "roofColor": "#ece1c9",
       "windows": "none"
@@ -374,8 +374,8 @@
           55.13999
         ]
       ],
-      "base": 104.2,
-      "top": 105.5,
+      "base": 86.0,
+      "top": 87.03,
       "wall": "#ece1c9",
       "roofColor": "#ece1c9",
       "windows": "none"
@@ -415,8 +415,8 @@
           55.139952
         ]
       ],
-      "base": 105.5,
-      "top": 119.1,
+      "base": 87.03,
+      "top": 97.81,
       "wall": "#e0cea8",
       "roofColor": "#ece1c9",
       "windows": "separate"
@@ -456,8 +456,8 @@
           55.139959
         ]
       ],
-      "base": 119.1,
-      "top": 120.2,
+      "base": 97.81,
+      "top": 98.68,
       "wall": "#ece1c9",
       "roofColor": "#ece1c9",
       "windows": "none"
@@ -497,8 +497,8 @@
           55.139916
         ]
       ],
-      "base": 120.2,
-      "top": 129.2,
+      "base": 98.68,
+      "top": 105.81,
       "wall": "#e0cea8",
       "roofColor": "#ece1c9",
       "windows": "separate"
@@ -538,8 +538,8 @@
           55.139874
         ]
       ],
-      "base": 129.2,
-      "top": 134.5,
+      "base": 105.81,
+      "top": 110.01,
       "wall": "#ece1c9",
       "roofColor": "#e6d6b4",
       "windows": "none"
@@ -579,8 +579,8 @@
           55.139844
         ]
       ],
-      "base": 134.5,
-      "top": 135.3,
+      "base": 110.01,
+      "top": 110.64,
       "wall": "#9a7c5d",
       "roofColor": "#ece1c9",
       "windows": "none"

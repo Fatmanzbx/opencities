@@ -4,16 +4,16 @@
   "by": "inikitin",
   "facts": {
     "height": {
-      "value": 303,
-      "source": "https://www.openstreetmap.org/way/1013326038",
-      "checked": "2026-12-25"
+      "value": 301.0,
+      "source": "https://www.skyscrapercenter.com/building/the-address-beach-resort/27227",
+      "checked": "2026-12-26"
     }
   },
   "shapeSources": [
     "https://www.openstreetmap.org/way/1013326038",
     "https://www.addresshotels.com/en/resorts/address-beach-resort/"
   ],
-  "notes": "Twin 77-story curved towers, beachfront podium (48 m), suspended upper skybridge (255–303 m), horizontal silver-champagne facade articulation, and Zeta Seventy Seven rooftop infinity pool following OpenStreetMap parts and official resort pages.",
+  "notes": "Twin 77-story curved towers, beachfront podium (48 m), suspended upper skybridge (up to 301 m), horizontal silver-champagne facade articulation, and Zeta Seventy Seven rooftop infinity pool following OpenStreetMap parts and official resort pages.",
   "sections": [
     {
       "outline": [
@@ -349,7 +349,7 @@
         ]
       ],
       "base": 11.4,
-      "top": 46.5,
+      "top": 46.26,
       "wall": "#d8d1c4",
       "roofColor": "#cfc8ba",
       "windows": "bands"
@@ -433,8 +433,8 @@
           55.126976
         ]
       ],
-      "base": 46.5,
-      "top": 48.2,
+      "base": 46.26,
+      "top": 47.95,
       "wall": "#e8e4dc",
       "roofColor": "#ddd7cd",
       "windows": "none"
@@ -539,7 +539,7 @@
         ]
       ],
       "base": 0,
-      "top": 48,
+      "top": 47.75,
       "wall": "#607e94",
       "roofColor": "#e2ddd4",
       "windows": "glass"
@@ -643,8 +643,8 @@
           55.126749
         ]
       ],
-      "base": 48,
-      "top": 86.8,
+      "base": 47.75,
+      "top": 86.28,
       "wall": "#6a889e",
       "roofColor": "#d6dce0",
       "windows": "glass"
@@ -748,8 +748,8 @@
           55.126754
         ]
       ],
-      "base": 86.8,
-      "top": 88,
+      "base": 86.28,
+      "top": 87.47,
       "wall": "#e6e2da",
       "roofColor": "#e6e2da",
       "windows": "none"
@@ -853,8 +853,8 @@
           55.126749
         ]
       ],
-      "base": 88,
-      "top": 128.8,
+      "base": 87.47,
+      "top": 127.99,
       "wall": "#7593a8",
       "roofColor": "#d6dce0",
       "windows": "glass"
@@ -958,8 +958,8 @@
           55.126754
         ]
       ],
-      "base": 128.8,
-      "top": 130,
+      "base": 127.99,
+      "top": 129.19,
       "wall": "#e6e2da",
       "roofColor": "#e6e2da",
       "windows": "none"
@@ -1063,8 +1063,8 @@
           55.126749
         ]
       ],
-      "base": 130,
-      "top": 170.8,
+      "base": 129.19,
+      "top": 169.71,
       "wall": "#6a889e",
       "roofColor": "#d6dce0",
       "windows": "glass"
@@ -1168,8 +1168,8 @@
           55.126754
         ]
       ],
-      "base": 170.8,
-      "top": 172,
+      "base": 169.71,
+      "top": 170.9,
       "wall": "#e6e2da",
       "roofColor": "#e6e2da",
       "windows": "none"
@@ -1273,8 +1273,8 @@
           55.126749
         ]
       ],
-      "base": 172,
-      "top": 212.8,
+      "base": 170.9,
+      "top": 211.42,
       "wall": "#7593a8",
       "roofColor": "#d6dce0",
       "windows": "glass"
@@ -1378,8 +1378,8 @@
           55.126754
         ]
       ],
-      "base": 212.8,
-      "top": 214,
+      "base": 211.42,
+      "top": 212.61,
       "wall": "#e6e2da",
       "roofColor": "#e6e2da",
       "windows": "none"
@@ -1483,8 +1483,8 @@
           55.126749
         ]
       ],
-      "base": 214,
-      "top": 253.8,
+      "base": 212.61,
+      "top": 252.14,
       "wall": "#6a889e",
       "roofColor": "#d6dce0",
       "windows": "glass"
@@ -1588,8 +1588,8 @@
           55.126754
         ]
       ],
-      "base": 253.8,
-      "top": 255,
+      "base": 252.14,
+      "top": 253.33,
       "wall": "#e6e2da",
       "roofColor": "#e6e2da",
       "windows": "none"
@@ -1693,8 +1693,8 @@
           55.126752
         ]
       ],
-      "base": 255,
-      "top": 301.2,
+      "base": 253.33,
+      "top": 299.21,
       "wall": "#708fa5",
       "roofColor": "#dfe4e8",
       "windows": "glass"
@@ -1798,8 +1798,8 @@
           55.126755
         ]
       ],
-      "base": 301.2,
-      "top": 303,
+      "base": 299.21,
+      "top": 301.0,
       "wall": "#ece9e2",
       "roofColor": "#e4e0d8",
       "windows": "none"
@@ -1924,7 +1924,7 @@
         ]
       ],
       "base": 0,
-      "top": 48,
+      "top": 47.75,
       "wall": "#607e94",
       "roofColor": "#e2ddd4",
       "windows": "glass"
@@ -2048,8 +2048,8 @@
           55.127054
         ]
       ],
-      "base": 48,
-      "top": 86.8,
+      "base": 47.75,
+      "top": 86.28,
       "wall": "#6a889e",
       "roofColor": "#d6dce0",
       "windows": "glass"
@@ -2173,8 +2173,8 @@
           55.127049
         ]
       ],
-      "base": 86.8,
-      "top": 88,
+      "base": 86.28,
+      "top": 87.47,
       "wall": "#e6e2da",
       "roofColor": "#e6e2da",
       "windows": "none"
@@ -2298,8 +2298,8 @@
           55.127054
         ]
       ],
-      "base": 88,
-      "top": 128.8,
+      "base": 87.47,
+      "top": 127.99,
       "wall": "#7593a8",
       "roofColor": "#d6dce0",
       "windows": "glass"
@@ -2423,8 +2423,8 @@
           55.127049
         ]
       ],
-      "base": 128.8,
-      "top": 130,
+      "base": 127.99,
+      "top": 129.19,
       "wall": "#e6e2da",
       "roofColor": "#e6e2da",
       "windows": "none"
@@ -2548,8 +2548,8 @@
           55.127054
         ]
       ],
-      "base": 130,
-      "top": 170.8,
+      "base": 129.19,
+      "top": 169.71,
       "wall": "#6a889e",
       "roofColor": "#d6dce0",
       "windows": "glass"
@@ -2673,8 +2673,8 @@
           55.127049
         ]
       ],
-      "base": 170.8,
-      "top": 172,
+      "base": 169.71,
+      "top": 170.9,
       "wall": "#e6e2da",
       "roofColor": "#e6e2da",
       "windows": "none"
@@ -2798,8 +2798,8 @@
           55.127054
         ]
       ],
-      "base": 172,
-      "top": 212.8,
+      "base": 170.9,
+      "top": 211.42,
       "wall": "#7593a8",
       "roofColor": "#d6dce0",
       "windows": "glass"
@@ -2923,8 +2923,8 @@
           55.127049
         ]
       ],
-      "base": 212.8,
-      "top": 214,
+      "base": 211.42,
+      "top": 212.61,
       "wall": "#e6e2da",
       "roofColor": "#e6e2da",
       "windows": "none"
@@ -3048,8 +3048,8 @@
           55.127054
         ]
       ],
-      "base": 214,
-      "top": 253.8,
+      "base": 212.61,
+      "top": 252.14,
       "wall": "#6a889e",
       "roofColor": "#d6dce0",
       "windows": "glass"
@@ -3173,8 +3173,8 @@
           55.127049
         ]
       ],
-      "base": 253.8,
-      "top": 255,
+      "base": 252.14,
+      "top": 253.33,
       "wall": "#e6e2da",
       "roofColor": "#e6e2da",
       "windows": "none"
@@ -3298,8 +3298,8 @@
           55.127051
         ]
       ],
-      "base": 255,
-      "top": 301.2,
+      "base": 253.33,
+      "top": 299.21,
       "wall": "#708fa5",
       "roofColor": "#dfe4e8",
       "windows": "glass"
@@ -3423,8 +3423,8 @@
           55.127048
         ]
       ],
-      "base": 301.2,
-      "top": 303,
+      "base": 299.21,
+      "top": 301.0,
       "wall": "#ece9e2",
       "roofColor": "#e4e0d8",
       "windows": "none"
@@ -3508,8 +3508,8 @@
           55.126778
         ]
       ],
-      "base": 253.8,
-      "top": 255.6,
+      "base": 252.14,
+      "top": 253.93,
       "wall": "#48525c",
       "roofColor": "#48525c",
       "windows": "none"
@@ -3593,8 +3593,8 @@
           55.126775
         ]
       ],
-      "base": 255.6,
-      "top": 299.6,
+      "base": 253.93,
+      "top": 297.62,
       "wall": "#7392a8",
       "roofColor": "#e2ddd4",
       "windows": "glass"
@@ -3678,8 +3678,8 @@
           55.126771
         ]
       ],
-      "base": 299.6,
-      "top": 301.5,
+      "base": 297.62,
+      "top": 299.51,
       "wall": "#ece8e0",
       "roofColor": "#e5e0d7",
       "windows": "none"
@@ -3703,8 +3703,8 @@
           55.127053
         ]
       ],
-      "base": 301.3,
-      "top": 302.1,
+      "base": 299.31,
+      "top": 300.11,
       "wall": "#e5dfd4",
       "roofColor": "#eae5db",
       "windows": "none"
@@ -3728,8 +3728,8 @@
           55.127013
         ]
       ],
-      "base": 301.9,
-      "top": 302.5,
+      "base": 299.91,
+      "top": 300.5,
       "wall": "#3aa1bb",
       "roofColor": "#43acc6",
       "windows": "none"

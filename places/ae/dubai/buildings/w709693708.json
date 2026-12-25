@@ -4,16 +4,16 @@
   "by": "inikitin",
   "facts": {
     "height": {
-      "value": 219.5,
-      "source": "https://www.openstreetmap.org/way/1349218815",
-      "checked": "2026-12-25"
+      "value": 219.8,
+      "source": "https://www.skyscrapercenter.com/building/1-jbr/24118",
+      "checked": "2026-12-26"
     }
   },
   "shapeSources": [
     "https://www.openstreetmap.org/way/709693708",
     "https://www.openstreetmap.org/way/1349218815"
   ],
-  "notes": "Sculptural cantilevered beachfront tower and elevated resort podium at the northern gateway of JBR, following OpenStreetMap tower part (220 m / 53 floors) with stacked white balcony overhangs and cantilevered penthouse frame.",
+  "notes": "Sculptural cantilevered beachfront tower and elevated resort podium at the northern gateway of JBR, following OpenStreetMap tower part (53 floors) with stacked white balcony overhangs and cantilevered penthouse frame.",
   "sections": [
     {
       "outline": [
@@ -123,7 +123,7 @@
         ]
       ],
       "base": 1.5,
-      "top": 8,
+      "top": 8.01,
       "wall": "#4a6375",
       "roofColor": "#ded9d0",
       "windows": "glass"
@@ -179,8 +179,8 @@
           55.138806
         ]
       ],
-      "base": 8,
-      "top": 9.4,
+      "base": 8.01,
+      "top": 9.41,
       "wall": "#ece8e1",
       "roofColor": "#e5e0d7",
       "windows": "none"
@@ -236,8 +236,8 @@
           55.138861
         ]
       ],
-      "base": 9.3,
-      "top": 9.8,
+      "base": 9.31,
+      "top": 9.81,
       "wall": "#5d8046",
       "roofColor": "#668a4d",
       "windows": "none"
@@ -261,8 +261,8 @@
           55.138371
         ]
       ],
-      "base": 9.4,
-      "top": 46.5,
+      "base": 9.41,
+      "top": 46.56,
       "wall": "#506c80",
       "roofColor": "#e4e0d8",
       "windows": "glass"
@@ -286,8 +286,8 @@
           55.138347
         ]
       ],
-      "base": 46.5,
-      "top": 48,
+      "base": 46.56,
+      "top": 48.07,
       "wall": "#edeae4",
       "roofColor": "#e7e3dc",
       "windows": "none"
@@ -311,8 +311,8 @@
           55.138371
         ]
       ],
-      "base": 48,
-      "top": 88.5,
+      "base": 48.07,
+      "top": 88.62,
       "wall": "#506c80",
       "roofColor": "#e4e0d8",
       "windows": "glass"
@@ -336,8 +336,8 @@
           55.138357
         ]
       ],
-      "base": 88.5,
-      "top": 90,
+      "base": 88.62,
+      "top": 90.12,
       "wall": "#edeae4",
       "roofColor": "#e7e3dc",
       "windows": "none"
@@ -361,8 +361,8 @@
           55.138371
         ]
       ],
-      "base": 90,
-      "top": 132.5,
+      "base": 90.12,
+      "top": 132.68,
       "wall": "#506c80",
       "roofColor": "#e4e0d8",
       "windows": "glass"
@@ -386,8 +386,8 @@
           55.138337
         ]
       ],
-      "base": 132.5,
-      "top": 134,
+      "base": 132.68,
+      "top": 134.18,
       "wall": "#edeae4",
       "roofColor": "#e7e3dc",
       "windows": "none"
@@ -411,8 +411,8 @@
           55.138371
         ]
       ],
-      "base": 134,
-      "top": 176.5,
+      "base": 134.18,
+      "top": 176.74,
       "wall": "#506c80",
       "roofColor": "#e4e0d8",
       "windows": "glass"
@@ -436,8 +436,8 @@
           55.138351
         ]
       ],
-      "base": 176.5,
-      "top": 178,
+      "base": 176.74,
+      "top": 178.24,
       "wall": "#edeae4",
       "roofColor": "#e7e3dc",
       "windows": "none"
@@ -461,8 +461,8 @@
           55.138371
         ]
       ],
-      "base": 178,
-      "top": 209.5,
+      "base": 178.24,
+      "top": 209.79,
       "wall": "#506c80",
       "roofColor": "#e4e0d8",
       "windows": "glass"
@@ -486,8 +486,8 @@
           55.13835
         ]
       ],
-      "base": 209.5,
-      "top": 211,
+      "base": 209.79,
+      "top": 211.29,
       "wall": "#edeae4",
       "roofColor": "#e7e3dc",
       "windows": "none"
@@ -511,8 +511,8 @@
           55.138412
         ]
       ],
-      "base": 211,
-      "top": 217.5,
+      "base": 211.29,
+      "top": 217.8,
       "wall": "#5d7c92",
       "roofColor": "#3d434b",
       "windows": "glass"
@@ -536,8 +536,8 @@
           55.138342
         ]
       ],
-      "base": 217.5,
-      "top": 219.5,
+      "base": 217.8,
+      "top": 219.8,
       "wall": "#f0ede7",
       "roofColor": "#eae6df",
       "windows": "none"

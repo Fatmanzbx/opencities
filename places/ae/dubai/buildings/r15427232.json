@@ -1,0 +1,134 @@
+{
+  "id": "r15427232",
+  "name": "The Imperial Residence",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 134.02,
+      "source": "https://www.skyscrapercenter.com/building/the-imperial-residence-a/10648",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/relation/15427232",
+    "https://www.skyscrapercenter.com/building/the-imperial-residence-a/10648",
+    "https://www.skyscrapercenter.com/building/the-imperial-residence-b/10649"
+  ],
+  "notes": "Two towers of the same published height over a shared base. The outlines are OpenStreetMap's. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.0483453,
+          55.1952525
+        ],
+        [
+          25.0482016,
+          55.195327
+        ],
+        [
+          25.0481207,
+          55.1953617
+        ],
+        [
+          25.0477479,
+          55.1955503
+        ],
+        [
+          25.0475907,
+          55.1951384
+        ],
+        [
+          25.0476312,
+          55.1951235
+        ],
+        [
+          25.0480489,
+          55.1949349
+        ],
+        [
+          25.0482016,
+          55.195327
+        ],
+        [
+          25.0483453,
+          55.1952525
+        ],
+        [
+          25.0481342,
+          55.1946719
+        ],
+        [
+          25.0475548,
+          55.19493
+        ],
+        [
+          25.0473931,
+          55.1950094
+        ],
+        [
+          25.0474964,
+          55.1956694
+        ],
+        [
+          25.0475683,
+          55.1958778
+        ],
+        [
+          25.0484217,
+          55.1954361
+        ]
+      ],
+      "top": 51.5,
+      "windows": "auto"
+    },
+    {
+      "outline": [
+        [
+          25.0484217,
+          55.1954361
+        ],
+        [
+          25.0483453,
+          55.1952525
+        ],
+        [
+          25.0482016,
+          55.195327
+        ],
+        [
+          25.0481207,
+          55.1953617
+        ],
+        [
+          25.0482061,
+          55.1955453
+        ]
+      ],
+      "top": 134.02,
+      "windows": "auto"
+    },
+    {
+      "outline": [
+        [
+          25.0477479,
+          55.1955503
+        ],
+        [
+          25.0474964,
+          55.1956694
+        ],
+        [
+          25.0475683,
+          55.1958778
+        ],
+        [
+          25.0478288,
+          55.1957438
+        ]
+      ],
+      "top": 134.02,
+      "windows": "auto"
+    }
+  ]
+}

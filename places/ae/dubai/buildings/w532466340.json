@@ -4,9 +4,9 @@
   "by": "inikitin",
   "facts": {
     "height": {
-      "value": 147,
-      "source": "https://www.openstreetmap.org/way/532466340",
-      "checked": "2026-12-25"
+      "value": 133.0,
+      "source": "https://www.skyscrapercenter.com/building/shams-4/15250",
+      "checked": "2026-12-26"
     }
   },
   "shapeSources": [
@@ -16,7 +16,7 @@
     "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_12_March_2007_Pict_1.jpg",
     "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_7_May_2007.jpg"
   ],
-  "notes": "JBR Shams cluster residential tower modeled with warm sandstone facade, vertical pilasters, mid-tower bronze mashrabiya loggia break, and three-tier stepped Arabian-Mediterranean penthouse crown from Wikimedia Commons photography.",
+  "notes": "JBR Shams cluster residential tower modeled with warm sandstone facade, vertical pilasters, mid-tower bronze mashrabiya loggia break, and three-tier stepped Arabian-Mediterranean penthouse crown from Wikimedia Commons photography. The Skyscraper Center lists the 133 m tower at this spot as Shams 4, so the numbers of Shams 3 and Shams 4 may be the other way around.",
   "sections": [
     {
       "outline": [
@@ -112,7 +112,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 70.6,
+      "top": 64.8,
       "wall": "#e3d6be",
       "roofColor": "#efe5d3",
       "windows": "separate"
@@ -144,8 +144,8 @@
           55.129654
         ]
       ],
-      "base": 70.6,
-      "top": 73.8,
+      "base": 64.8,
+      "top": 67.66,
       "wall": "#947c62",
       "roofColor": "#efe5d3",
       "windows": "bands"
@@ -177,8 +177,8 @@
           55.12965
         ]
       ],
-      "base": 73.8,
-      "top": 74.8,
+      "base": 67.66,
+      "top": 68.55,
       "wall": "#efe5d3",
       "roofColor": "#efe5d3",
       "windows": "none"
@@ -210,8 +210,8 @@
           55.129663
         ]
       ],
-      "base": 74.8,
-      "top": 113.2,
+      "base": 68.55,
+      "top": 102.83,
       "wall": "#e3d6be",
       "roofColor": "#efe5d3",
       "windows": "separate"
@@ -236,7 +236,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 113.2,
+      "top": 102.83,
       "wall": "#efe5d3",
       "roofColor": "#efe5d3",
       "windows": "none"
@@ -261,7 +261,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 113.2,
+      "top": 102.83,
       "wall": "#efe5d3",
       "roofColor": "#efe5d3",
       "windows": "none"
@@ -286,7 +286,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 113.2,
+      "top": 102.83,
       "wall": "#efe5d3",
       "roofColor": "#efe5d3",
       "windows": "none"
@@ -318,8 +318,8 @@
           55.12965
         ]
       ],
-      "base": 113.2,
-      "top": 114.5,
+      "base": 102.83,
+      "top": 103.99,
       "wall": "#efe5d3",
       "roofColor": "#efe5d3",
       "windows": "none"
@@ -351,8 +351,8 @@
           55.129665
         ]
       ],
-      "base": 114.5,
-      "top": 129.4,
+      "base": 103.99,
+      "top": 117.29,
       "wall": "#e3d6be",
       "roofColor": "#efe5d3",
       "windows": "separate"
@@ -384,8 +384,8 @@
           55.129663
         ]
       ],
-      "base": 129.4,
-      "top": 130.5,
+      "base": 117.29,
+      "top": 118.27,
       "wall": "#efe5d3",
       "roofColor": "#efe5d3",
       "windows": "none"
@@ -417,8 +417,8 @@
           55.129673
         ]
       ],
-      "base": 130.5,
-      "top": 140.4,
+      "base": 118.27,
+      "top": 127.11,
       "wall": "#e3d6be",
       "roofColor": "#efe5d3",
       "windows": "separate"
@@ -450,8 +450,8 @@
           55.129684
         ]
       ],
-      "base": 140.4,
-      "top": 146.2,
+      "base": 127.11,
+      "top": 132.29,
       "wall": "#efe5d3",
       "roofColor": "#e8dbbe",
       "windows": "none"
@@ -483,8 +483,8 @@
           55.129691
         ]
       ],
-      "base": 146.2,
-      "top": 147,
+      "base": 132.29,
+      "top": 133.0,
       "wall": "#947c62",
       "roofColor": "#efe5d3",
       "windows": "none"

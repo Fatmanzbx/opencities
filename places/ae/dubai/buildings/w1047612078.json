@@ -1,0 +1,83 @@
+{
+  "id": "w1047612078",
+  "name": "Opera Grand",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 266.64,
+      "source": "https://www.skyscrapercenter.com/building/opera-grand/19037",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1047612078",
+    "https://www.skyscrapercenter.com/building/opera-grand/19037"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 288 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.1935663,
+          55.2714974
+        ],
+        [
+          25.1936696,
+          55.2714428
+        ],
+        [
+          25.1937819,
+          55.2713485
+        ],
+        [
+          25.1938403,
+          55.2712642
+        ],
+        [
+          25.1938538,
+          55.2712046
+        ],
+        [
+          25.1938403,
+          55.27115
+        ],
+        [
+          25.1937999,
+          55.2711153
+        ],
+        [
+          25.1937549,
+          55.2711103
+        ],
+        [
+          25.1936651,
+          55.271155
+        ],
+        [
+          25.1935438,
+          55.2712642
+        ],
+        [
+          25.193481,
+          55.2713684
+        ],
+        [
+          25.193472,
+          55.2714279
+        ],
+        [
+          25.1934854,
+          55.2714676
+        ],
+        [
+          25.1935214,
+          55.2714925
+        ]
+      ],
+      "top": 266.64,
+      "windows": "glass",
+      "wall": "#9fb6c3",
+      "roofColor": "#c9c9c6"
+    }
+  ]
+}

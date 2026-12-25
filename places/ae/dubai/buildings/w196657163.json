@@ -4,9 +4,9 @@
   "by": "inikitin",
   "facts": {
     "height": {
-      "value": 164,
-      "source": "https://www.openstreetmap.org/way/196657163",
-      "checked": "2026-12-25"
+      "value": 161.0,
+      "source": "https://www.skyscrapercenter.com/building/bahar-3/3250",
+      "checked": "2026-12-26"
     }
   },
   "shapeSources": [
@@ -86,7 +86,7 @@
         ]
       ],
       "base": 14.6,
-      "top": 75.4,
+      "top": 74.18,
       "wall": "#dfd1b7",
       "roofColor": "#e8dec8",
       "windows": "separate"
@@ -110,8 +110,8 @@
           55.134866
         ]
       ],
-      "base": 75.4,
-      "top": 78.6,
+      "base": 74.18,
+      "top": 77.31,
       "wall": "#91775d",
       "roofColor": "#e8dec8",
       "windows": "bands"
@@ -135,8 +135,8 @@
           55.134874
         ]
       ],
-      "base": 78.6,
-      "top": 127.9,
+      "base": 77.31,
+      "top": 125.62,
       "wall": "#dfd1b7",
       "roofColor": "#e8dec8",
       "windows": "separate"
@@ -160,8 +160,8 @@
           55.134864
         ]
       ],
-      "base": 127.9,
-      "top": 129.3,
+      "base": 125.62,
+      "top": 127.0,
       "wall": "#e8dec8",
       "roofColor": "#e8dec8",
       "windows": "none"
@@ -185,8 +185,8 @@
           55.134889
         ]
       ],
-      "base": 129.3,
-      "top": 146,
+      "base": 127.0,
+      "top": 143.36,
       "wall": "#dfd1b7",
       "roofColor": "#e8dec8",
       "windows": "separate"
@@ -210,8 +210,8 @@
           55.134885
         ]
       ],
-      "base": 146,
-      "top": 147.1,
+      "base": 143.36,
+      "top": 144.44,
       "wall": "#e8dec8",
       "roofColor": "#e8dec8",
       "windows": "none"
@@ -235,8 +235,8 @@
           55.134909
         ]
       ],
-      "base": 147.1,
-      "top": 157.4,
+      "base": 144.44,
+      "top": 154.53,
       "wall": "#dfd1b7",
       "roofColor": "#91775d",
       "windows": "separate"
@@ -260,8 +260,8 @@
           55.134933
         ]
       ],
-      "base": 157.4,
-      "top": 164,
+      "base": 154.53,
+      "top": 161.0,
       "wall": "#e8dec8",
       "roofColor": "#91775d",
       "windows": "none"

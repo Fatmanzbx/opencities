@@ -4,9 +4,9 @@
   "by": "inikitin",
   "facts": {
     "height": {
-      "value": 256,
-      "source": "https://www.openstreetmap.org/way/1349218836",
-      "checked": "2026-12-25"
+      "value": 258.8,
+      "source": "https://www.skyscrapercenter.com/building/five-luxe/27141",
+      "checked": "2026-12-26"
     }
   },
   "shapeSources": [
@@ -34,8 +34,8 @@
           55.136099
         ]
       ],
-      "base": 28,
-      "top": 64.5,
+      "base": 28.31,
+      "top": 65.21,
       "wall": "#4f6f85",
       "roofColor": "#e8e4dc",
       "windows": "glass"
@@ -59,8 +59,8 @@
           55.136078
         ]
       ],
-      "base": 64.5,
-      "top": 66,
+      "base": 65.21,
+      "top": 66.72,
       "wall": "#f0ede7",
       "roofColor": "#eae6df",
       "windows": "none"
@@ -84,8 +84,8 @@
           55.136099
         ]
       ],
-      "base": 66,
-      "top": 104.5,
+      "base": 66.72,
+      "top": 105.64,
       "wall": "#5a7b91",
       "roofColor": "#e8e4dc",
       "windows": "glass"
@@ -109,8 +109,8 @@
           55.136078
         ]
       ],
-      "base": 104.5,
-      "top": 106,
+      "base": 105.64,
+      "top": 107.16,
       "wall": "#f0ede7",
       "roofColor": "#eae6df",
       "windows": "none"
@@ -134,8 +134,8 @@
           55.136099
         ]
       ],
-      "base": 106,
-      "top": 146.5,
+      "base": 107.16,
+      "top": 148.1,
       "wall": "#4f6f85",
       "roofColor": "#e8e4dc",
       "windows": "glass"
@@ -159,8 +159,8 @@
           55.136078
         ]
       ],
-      "base": 146.5,
-      "top": 148,
+      "base": 148.1,
+      "top": 149.62,
       "wall": "#f0ede7",
       "roofColor": "#eae6df",
       "windows": "none"
@@ -184,8 +184,8 @@
           55.136099
         ]
       ],
-      "base": 148,
-      "top": 188.5,
+      "base": 149.62,
+      "top": 190.56,
       "wall": "#5a7b91",
       "roofColor": "#e8e4dc",
       "windows": "glass"
@@ -209,8 +209,8 @@
           55.136078
         ]
       ],
-      "base": 188.5,
-      "top": 190,
+      "base": 190.56,
+      "top": 192.08,
       "wall": "#f0ede7",
       "roofColor": "#eae6df",
       "windows": "none"
@@ -234,8 +234,8 @@
           55.136099
         ]
       ],
-      "base": 190,
-      "top": 226.5,
+      "base": 192.08,
+      "top": 228.98,
       "wall": "#4f6f85",
       "roofColor": "#e8e4dc",
       "windows": "glass"
@@ -259,8 +259,8 @@
           55.136078
         ]
       ],
-      "base": 226.5,
-      "top": 228,
+      "base": 228.98,
+      "top": 230.49,
       "wall": "#f0ede7",
       "roofColor": "#eae6df",
       "windows": "none"
@@ -284,8 +284,8 @@
           55.136099
         ]
       ],
-      "base": 228,
-      "top": 244.5,
+      "base": 230.49,
+      "top": 247.17,
       "wall": "#5a7b91",
       "roofColor": "#e8e4dc",
       "windows": "glass"
@@ -309,8 +309,8 @@
           55.136078
         ]
       ],
-      "base": 244.5,
-      "top": 246,
+      "base": 247.17,
+      "top": 248.69,
       "wall": "#f0ede7",
       "roofColor": "#eae6df",
       "windows": "none"
@@ -334,8 +334,8 @@
           55.13644
         ]
       ],
-      "base": 88.4,
-      "top": 90,
+      "base": 89.37,
+      "top": 90.98,
       "wall": "#f0ede7",
       "roofColor": "#ebe7e0",
       "windows": "none"
@@ -359,8 +359,8 @@
           55.136421
         ]
       ],
-      "base": 89.8,
-      "top": 90.35,
+      "base": 90.78,
+      "top": 91.34,
       "wall": "#3ba2bc",
       "roofColor": "#46aec8",
       "windows": "none"
@@ -384,8 +384,8 @@
           55.136512
         ]
       ],
-      "base": 146.4,
-      "top": 148,
+      "base": 148.0,
+      "top": 149.62,
       "wall": "#f0ede7",
       "roofColor": "#ebe7e0",
       "windows": "none"
@@ -409,8 +409,8 @@
           55.136493
         ]
       ],
-      "base": 147.8,
-      "top": 148.35,
+      "base": 149.42,
+      "top": 149.97,
       "wall": "#3ba2bc",
       "roofColor": "#46aec8",
       "windows": "none"
@@ -434,8 +434,8 @@
           55.13644
         ]
       ],
-      "base": 204.4,
-      "top": 206,
+      "base": 206.64,
+      "top": 208.25,
       "wall": "#f0ede7",
       "roofColor": "#ebe7e0",
       "windows": "none"
@@ -459,8 +459,8 @@
           55.136421
         ]
       ],
-      "base": 205.8,
-      "top": 206.35,
+      "base": 208.05,
+      "top": 208.61,
       "wall": "#3ba2bc",
       "roofColor": "#46aec8",
       "windows": "none"
@@ -484,8 +484,8 @@
           55.136137
         ]
       ],
-      "base": 246,
-      "top": 253.5,
+      "base": 248.69,
+      "top": 256.27,
       "wall": "#628399",
       "roofColor": "#3e444c",
       "windows": "glass"
@@ -509,8 +509,8 @@
           55.136074
         ]
       ],
-      "base": 253.5,
-      "top": 256,
+      "base": 256.27,
+      "top": 258.8,
       "wall": "#f1eee8",
       "roofColor": "#ece8e1",
       "windows": "none"

@@ -1,0 +1,41 @@
+{
+  "id": "w532640150",
+  "name": "Gargash Tower",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 102.65,
+      "source": "https://www.skyscrapercenter.com/building/gargash-tower/33624",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/532640150",
+    "https://www.skyscrapercenter.com/building/gargash-tower/33624"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 72 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.0820679,
+          55.1455226
+        ],
+        [
+          25.0819377,
+          55.1453886
+        ],
+        [
+          25.0816861,
+          55.1456814
+        ],
+        [
+          25.0818209,
+          55.1458105
+        ]
+      ],
+      "top": 102.65,
+      "windows": "auto"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "w532777272",
+  "name": "Jumeirah Bay X2",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 218.0,
+      "source": "https://www.skyscrapercenter.com/building/jumeirah-bay-x2/29887",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/532777272",
+    "https://www.skyscrapercenter.com/building/jumeirah-bay-x2/29887"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 192 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.0795571,
+          55.1527531
+        ],
+        [
+          25.0795481,
+          55.1529814
+        ],
+        [
+          25.0797907,
+          55.1530012
+        ],
+        [
+          25.0798446,
+          55.153026
+        ],
+        [
+          25.0798895,
+          55.1530161
+        ],
+        [
+          25.0799299,
+          55.1529466
+        ],
+        [
+          25.079912,
+          55.1527581
+        ]
+      ],
+      "top": 218.0,
+      "windows": "auto"
+    }
+  ]
+}

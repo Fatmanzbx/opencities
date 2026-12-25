@@ -1,0 +1,59 @@
+{
+  "id": "w532833864",
+  "name": "Burj Residences 6",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 76.0,
+      "source": "https://www.skyscrapercenter.com/building/the-residences-tower-6/33454",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/532833864",
+    "https://www.skyscrapercenter.com/building/the-residences-tower-6/33454"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 125 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.1925782,
+          55.2746784
+        ],
+        [
+          25.1926006,
+          55.2746189
+        ],
+        [
+          25.1926141,
+          55.2745295
+        ],
+        [
+          25.1926096,
+          55.2744055
+        ],
+        [
+          25.1923985,
+          55.2743906
+        ],
+        [
+          25.1923895,
+          55.2746387
+        ],
+        [
+          25.1924075,
+          55.2746387
+        ],
+        [
+          25.1924075,
+          55.2746735
+        ]
+      ],
+      "top": 76.0,
+      "windows": "auto",
+      "wall": "#ddcbad",
+      "roofColor": "#ddcbad"
+    }
+  ]
+}

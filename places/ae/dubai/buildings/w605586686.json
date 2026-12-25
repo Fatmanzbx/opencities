@@ -4,16 +4,19 @@
   "by": "inikitin",
   "facts": {
     "height": {
-      "value": 259,
-      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
-      "checked": "2026-12-25"
+      "value": 258.4,
+      "source": "https://www.skyscrapercenter.com/building/downtown-views-ii-tower-1/32457",
+      "checked": "2026-12-26"
     }
   },
   "shapeSources": [
     "https://www.openstreetmap.org/way/605586686",
-    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai"
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+    "https://www.skyscrapercenter.com/building/downtown-views-ii-tower-1/32457",
+    "https://www.skyscrapercenter.com/building/downtown-views-ii-tower-2/32458",
+    "https://www.skyscrapercenter.com/building/downtown-views-ii-tower-3/32459"
   ],
-  "notes": "Footprints follow OpenStreetMap; tower heights (259 m, 246 m, 216 m) are published. Replaces flat pure-white OpenStreetMap colors with calm silver-blue glass and stepped crowns.",
+  "notes": "The outlines follow OpenStreetMap. Tower 1 in the west is 258.4 m, Tower 2 in the northeast 241.76 m and Tower 3 in the southeast 214.56 m, as published. The stepped crowns and the calm silver-blue glass are estimated.",
   "sections": [
     {
       "outline": [
@@ -111,7 +114,7 @@
         ]
       ],
       "base": 16,
-      "top": 247,
+      "top": 229.76,
       "wall": "#a3b7c4",
       "roofColor": "#c4c9cd",
       "windows": "glass"
@@ -143,8 +146,8 @@
           55.281511
         ]
       ],
-      "base": 247,
-      "top": 259,
+      "base": 229.76,
+      "top": 241.76,
       "wall": "#b4c3cd",
       "roofColor": "#c8cdd0",
       "windows": "glass"
@@ -177,7 +180,7 @@
         ]
       ],
       "base": 16,
-      "top": 235,
+      "top": 203.56,
       "wall": "#aabcc8",
       "roofColor": "#c4c9cd",
       "windows": "glass"
@@ -209,8 +212,8 @@
           55.281225
         ]
       ],
-      "base": 235,
-      "top": 246,
+      "base": 203.56,
+      "top": 214.56,
       "wall": "#b8c6cf",
       "roofColor": "#c8cdd0",
       "windows": "glass"
@@ -243,7 +246,7 @@
         ]
       ],
       "base": 16,
-      "top": 206,
+      "top": 248.4,
       "wall": "#a3b7c4",
       "roofColor": "#c4c9cd",
       "windows": "glass"
@@ -275,8 +278,8 @@
           55.280537
         ]
       ],
-      "base": 206,
-      "top": 216,
+      "base": 248.4,
+      "top": 258.4,
       "wall": "#b4c3cd",
       "roofColor": "#c8cdd0",
       "windows": "glass"

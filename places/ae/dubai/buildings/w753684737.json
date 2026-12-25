@@ -2,18 +2,12 @@
   "id": "w753684737",
   "name": "Address Grand Creek Harbour Tower 2",
   "by": "inikitin",
-  "facts": {
-    "height": {
-      "value": 284,
-      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/753684737",
-    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai"
+    "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
+    "https://www.skyscrapercenter.com/building/address-grand-creek-harbour-tower-2/32479"
   ],
-  "notes": "Footprint follows OpenStreetMap; height and floors follow the published Address Harbour Point / Address Grand Creek Harbour figures (OSM swaps Tower 1 and Tower 2 numbering). Stepped waterfront crown and silver-blue glass colors are estimated.",
+  "notes": "Footprint follows OpenStreetMap; height and floors follow the published Address Harbour Point / Address Grand Creek Harbour figures (OSM swaps Tower 1 and Tower 2 numbering). Stepped waterfront crown and silver-blue glass colors are estimated. The height of about 266 m is an estimate by the Skyscraper Center.",
   "sections": [
     {
       "outline": [
@@ -58,7 +52,7 @@
           55.343075
         ]
       ],
-      "top": 18,
+      "top": 16.86,
       "wall": "#d5cdbf",
       "roofColor": "#c8c1b4",
       "windows": "bands"
@@ -106,8 +100,8 @@
           55.343075
         ]
       ],
-      "base": 18,
-      "top": 253,
+      "base": 16.86,
+      "top": 236.96,
       "wall": "#9cb5c6",
       "roofColor": "#c4c9cd",
       "windows": "glass"
@@ -155,8 +149,8 @@
           55.343108
         ]
       ],
-      "base": 253,
-      "top": 270,
+      "base": 236.96,
+      "top": 252.89,
       "wall": "#aebfcb",
       "roofColor": "#cbd0d4",
       "windows": "glass"
@@ -204,8 +198,8 @@
           55.34315
         ]
       ],
-      "base": 270,
-      "top": 284,
+      "base": 252.89,
+      "top": 266.0,
       "wall": "#c2ccd2",
       "roofColor": "#d0d4d8",
       "windows": "glass"

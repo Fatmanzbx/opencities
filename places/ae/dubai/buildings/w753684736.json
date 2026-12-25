@@ -4,9 +4,9 @@
   "by": "inikitin",
   "facts": {
     "height": {
-      "value": 239,
-      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Dubai",
-      "checked": "2026-12-25"
+      "value": 225.77,
+      "source": "https://www.skyscrapercenter.com/building/address-grand-creek-harbour-tower-1/32478",
+      "checked": "2026-12-26"
     }
   },
   "shapeSources": [
@@ -58,7 +58,7 @@
           55.344003
         ]
       ],
-      "top": 18,
+      "top": 17.0,
       "wall": "#d5cdbf",
       "roofColor": "#c8c1b4",
       "windows": "bands"
@@ -106,8 +106,8 @@
           55.344003
         ]
       ],
-      "base": 18,
-      "top": 213,
+      "base": 17.0,
+      "top": 201.21,
       "wall": "#9cb5c6",
       "roofColor": "#c4c9cd",
       "windows": "glass"
@@ -155,8 +155,8 @@
           55.343981
         ]
       ],
-      "base": 213,
-      "top": 227,
+      "base": 201.21,
+      "top": 214.43,
       "wall": "#aebfcb",
       "roofColor": "#cbd0d4",
       "windows": "glass"
@@ -204,8 +204,8 @@
           55.343954
         ]
       ],
-      "base": 227,
-      "top": 239,
+      "base": 214.43,
+      "top": 225.77,
       "wall": "#c2ccd2",
       "roofColor": "#d0d4d8",
       "windows": "glass"

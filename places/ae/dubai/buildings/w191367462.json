@@ -1,0 +1,41 @@
+{
+  "id": "w191367462",
+  "name": "Tamweel Tower",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 160.0,
+      "source": "https://www.skyscrapercenter.com/building/tamweel-tower/3364",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/191367462",
+    "https://www.skyscrapercenter.com/building/tamweel-tower/3364"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 106 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.0806396,
+          55.1514579
+        ],
+        [
+          25.0803566,
+          55.15118
+        ],
+        [
+          25.08015,
+          55.151433
+        ],
+        [
+          25.080433,
+          55.1517159
+        ]
+      ],
+      "top": 160.0,
+      "windows": "auto"
+    }
+  ]
+}

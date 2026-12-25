@@ -4,9 +4,9 @@
   "by": "inikitin",
   "facts": {
     "height": {
-      "value": 196.3,
-      "source": "https://www.openstreetmap.org/way/532574149",
-      "checked": "2026-12-25"
+      "value": 196.25,
+      "source": "https://www.skyscrapercenter.com/building/al-bateen-residential-tower/5238",
+      "checked": "2026-12-26"
     }
   },
   "shapeSources": [
@@ -14,7 +14,7 @@
     "https://www.openstreetmap.org/way/532574149",
     "https://www.openstreetmap.org/way/532574148"
   ],
-  "notes": "50-story Al Bateen Residences (196.3 m) and companion 25-story DoubleTree by Hilton Jumeirah Beach hotel tower rising over their shared beachfront podium beside Address Beach Resort.",
+  "notes": "50-story Al Bateen Residences (196.25 m) and companion 25-story DoubleTree by Hilton Jumeirah Beach hotel tower rising over their shared beachfront podium beside Address Beach Resort.",
   "sections": [
     {
       "outline": [

@@ -1,0 +1,80 @@
+{
+  "id": "w532848581",
+  "name": "Vision Tower",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 260.0,
+      "source": "https://www.skyscrapercenter.com/building/vision-tower/760",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/532848581",
+    "https://www.skyscrapercenter.com/building/vision-tower/760"
+  ],
+  "notes": "A simple shape. The outlines are OpenStreetMap's, and the height is the published one, where the map's was 230 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.1880552,
+          55.2639295
+        ],
+        [
+          25.1881495,
+          55.2640139
+        ],
+        [
+          25.1880866,
+          55.2640933
+        ],
+        [
+          25.1881585,
+          55.2641578
+        ],
+        [
+          25.188118,
+          55.2642124
+        ],
+        [
+          25.1882079,
+          55.2642967
+        ],
+        [
+          25.1887783,
+          55.2635325
+        ],
+        [
+          25.1885223,
+          55.2632993
+        ]
+      ],
+      "top": 30.0,
+      "windows": "auto"
+    },
+    {
+      "outline": [
+        [
+          25.1884459,
+          55.2637459
+        ],
+        [
+          25.1883112,
+          55.2636218
+        ],
+        [
+          25.1880686,
+          55.2639394
+        ],
+        [
+          25.1882034,
+          55.2640685
+        ]
+      ],
+      "base": 30.0,
+      "top": 260.0,
+      "windows": "auto"
+    }
+  ]
+}

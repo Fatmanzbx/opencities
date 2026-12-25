@@ -2,18 +2,12 @@
   "id": "w532586678",
   "name": "Rixos Premium Dubai (Al Fattan Crystal Tower B)",
   "by": "inikitin",
-  "facts": {
-    "height": {
-      "value": 127.1,
-      "source": "https://www.openstreetmap.org/way/532586678",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/532586678",
-    "https://www.alfattan.ae/"
+    "https://www.alfattan.ae/",
+    "https://www.skyscrapercenter.com/building/crystal-tower-2/19541"
   ],
-  "notes": "Faceted zigzagging crystalline silver-blue glass tower of Rixos Premium Dubai JBR (Al Fattan Crystal Towers) with alternating cantilevered white ribbon tiers and glazed penthouse crown.",
+  "notes": "Faceted zigzagging crystalline silver-blue glass tower of Rixos Premium Dubai JBR (Al Fattan Crystal Towers) with alternating cantilevered white ribbon tiers and glazed penthouse crown. The height of about 127 m is an estimate by the Skyscraper Center.",
   "sections": [
     {
       "outline": [
@@ -39,7 +33,7 @@
         ]
       ],
       "base": 11.4,
-      "top": 32,
+      "top": 31.98,
       "wall": "#5a86a1",
       "roofColor": "#e4eaee",
       "windows": "glass"
@@ -67,8 +61,8 @@
           55.135861
         ]
       ],
-      "base": 32,
-      "top": 33.3,
+      "base": 31.98,
+      "top": 33.28,
       "wall": "#eaeff3",
       "roofColor": "#e3e8ec",
       "windows": "none"
@@ -96,8 +90,8 @@
           55.135873
         ]
       ],
-      "base": 33.3,
-      "top": 54,
+      "base": 33.28,
+      "top": 53.96,
       "wall": "#6c97b0",
       "roofColor": "#e4eaee",
       "windows": "glass"
@@ -125,8 +119,8 @@
           55.135885
         ]
       ],
-      "base": 54,
-      "top": 55.3,
+      "base": 53.96,
+      "top": 55.26,
       "wall": "#eaeff3",
       "roofColor": "#e3e8ec",
       "windows": "none"
@@ -154,8 +148,8 @@
           55.13585
         ]
       ],
-      "base": 55.3,
-      "top": 75.9,
+      "base": 55.26,
+      "top": 75.84,
       "wall": "#5a86a1",
       "roofColor": "#e4eaee",
       "windows": "glass"
@@ -183,8 +177,8 @@
           55.135861
         ]
       ],
-      "base": 75.9,
-      "top": 77.2,
+      "base": 75.84,
+      "top": 77.14,
       "wall": "#eaeff3",
       "roofColor": "#e3e8ec",
       "windows": "none"
@@ -212,8 +206,8 @@
           55.135873
         ]
       ],
-      "base": 77.2,
-      "top": 97.9,
+      "base": 77.14,
+      "top": 97.83,
       "wall": "#6c97b0",
       "roofColor": "#e4eaee",
       "windows": "glass"
@@ -241,8 +235,8 @@
           55.135885
         ]
       ],
-      "base": 97.9,
-      "top": 99.2,
+      "base": 97.83,
+      "top": 99.12,
       "wall": "#eaeff3",
       "roofColor": "#e3e8ec",
       "windows": "none"
@@ -270,8 +264,8 @@
           55.13585
         ]
       ],
-      "base": 99.2,
-      "top": 119.8,
+      "base": 99.12,
+      "top": 119.71,
       "wall": "#5a86a1",
       "roofColor": "#e4eaee",
       "windows": "glass"
@@ -299,8 +293,8 @@
           55.135861
         ]
       ],
-      "base": 119.8,
-      "top": 121.1,
+      "base": 119.71,
+      "top": 121.01,
       "wall": "#eaeff3",
       "roofColor": "#e3e8ec",
       "windows": "none"
@@ -328,8 +322,8 @@
           55.135806
         ]
       ],
-      "base": 121.1,
-      "top": 125.9,
+      "base": 121.01,
+      "top": 125.8,
       "wall": "#749eb7",
       "roofColor": "#46515c",
       "windows": "glass"
@@ -357,8 +351,8 @@
           55.135872
         ]
       ],
-      "base": 125.9,
-      "top": 127.1,
+      "base": 125.8,
+      "top": 127.0,
       "wall": "#edf1f4",
       "roofColor": "#e6ebee",
       "windows": "none"

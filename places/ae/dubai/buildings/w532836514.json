@@ -1,0 +1,99 @@
+{
+  "id": "w532836514",
+  "name": "Boulevard Plaza Tower 2",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 141.13,
+      "source": "https://www.skyscrapercenter.com/building/boulevard-plaza-2/8723",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/532836514",
+    "https://www.skyscrapercenter.com/building/boulevard-plaza-2/8723"
+  ],
+  "notes": "A simple shape. The outlines are OpenStreetMap's, and the height is the published one, where the map's was 75.5 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.1999623,
+          55.2734775
+        ],
+        [
+          25.1996613,
+          55.2739638
+        ],
+        [
+          25.1997646,
+          55.2740234
+        ],
+        [
+          25.2000117,
+          55.2735073
+        ]
+      ],
+      "top": 115.89,
+      "roof": "slope",
+      "roofHeight": 13.08,
+      "slopeToward": 220,
+      "windows": "glass",
+      "wall": "#2c3c6d",
+      "roofColor": "#5e6468"
+    },
+    {
+      "outline": [
+        [
+          25.199814,
+          55.2740531
+        ],
+        [
+          25.1999129,
+          55.2741127
+        ],
+        [
+          25.200115,
+          55.2735668
+        ],
+        [
+          25.2000611,
+          55.273537
+        ]
+      ],
+      "top": 115.89,
+      "roof": "slope",
+      "roofHeight": 13.08,
+      "slopeToward": 15,
+      "windows": "glass",
+      "wall": "#2c3c6d",
+      "roofColor": "#5e6468"
+    },
+    {
+      "outline": [
+        [
+          25.2000117,
+          55.2735073
+        ],
+        [
+          25.1997646,
+          55.2740234
+        ],
+        [
+          25.199814,
+          55.2740531
+        ],
+        [
+          25.2000611,
+          55.273537
+        ]
+      ],
+      "top": 141.13,
+      "roof": "slope",
+      "roofHeight": 11.22,
+      "slopeToward": 300,
+      "windows": "glass",
+      "wall": "#2c3c6d"
+    }
+  ]
+}

@@ -2,21 +2,15 @@
   "id": "w196657217",
   "name": "Rimal 3",
   "by": "inikitin",
-  "facts": {
-    "height": {
-      "value": 164,
-      "source": "https://www.openstreetmap.org/way/196657217",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/196657217",
     "https://en.wikipedia.org/wiki/Jumeirah_Beach_Residence",
     "https://commons.wikimedia.org/wiki/File:Jumeirah_Beach_Residence_on_22_June_2007_Pict_1.jpg",
     "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_12_March_2007_Pict_1.jpg",
-    "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_7_May_2007.jpg"
+    "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_7_May_2007.jpg",
+    "https://www.skyscrapercenter.com/building/rimal-3/15252"
   ],
-  "notes": "JBR Rimal cluster residential tower modeled with warm sandstone facade, vertical pilasters, mid-tower bronze mashrabiya loggia break, and three-tier stepped Arabian-Mediterranean penthouse crown from Wikimedia Commons photography.",
+  "notes": "JBR Rimal cluster residential tower modeled with warm sandstone facade, vertical pilasters, mid-tower bronze mashrabiya loggia break, and three-tier stepped Arabian-Mediterranean penthouse crown from Wikimedia Commons photography. The height of about 133 m is an estimate by the Skyscraper Center.",
   "sections": [
     {
       "outline": [
@@ -136,7 +130,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 78.7,
+      "top": 65.64,
       "wall": "#d8c5a2",
       "roofColor": "#e5d7bc",
       "windows": "separate"
@@ -176,8 +170,8 @@
           55.134286
         ]
       ],
-      "base": 78.7,
-      "top": 81.9,
+      "base": 65.64,
+      "top": 68.17,
       "wall": "#8a7158",
       "roofColor": "#e5d7bc",
       "windows": "bands"
@@ -217,8 +211,8 @@
           55.134289
         ]
       ],
-      "base": 81.9,
-      "top": 82.9,
+      "base": 68.17,
+      "top": 68.96,
       "wall": "#e5d7bc",
       "roofColor": "#e5d7bc",
       "windows": "none"
@@ -258,8 +252,8 @@
           55.13428
         ]
       ],
-      "base": 82.9,
-      "top": 126.3,
+      "base": 68.96,
+      "top": 103.23,
       "wall": "#d8c5a2",
       "roofColor": "#e5d7bc",
       "windows": "separate"
@@ -284,7 +278,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 126.3,
+      "top": 103.23,
       "wall": "#e5d7bc",
       "roofColor": "#e5d7bc",
       "windows": "none"
@@ -309,7 +303,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 126.3,
+      "top": 103.23,
       "wall": "#e5d7bc",
       "roofColor": "#e5d7bc",
       "windows": "none"
@@ -334,7 +328,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 126.3,
+      "top": 103.23,
       "wall": "#e5d7bc",
       "roofColor": "#e5d7bc",
       "windows": "none"
@@ -374,8 +368,8 @@
           55.134289
         ]
       ],
-      "base": 126.3,
-      "top": 127.6,
+      "base": 103.23,
+      "top": 104.26,
       "wall": "#e5d7bc",
       "roofColor": "#e5d7bc",
       "windows": "none"
@@ -415,8 +409,8 @@
           55.134253
         ]
       ],
-      "base": 127.6,
-      "top": 144.3,
+      "base": 104.26,
+      "top": 117.44,
       "wall": "#d8c5a2",
       "roofColor": "#e5d7bc",
       "windows": "separate"
@@ -456,8 +450,8 @@
           55.134259
         ]
       ],
-      "base": 144.3,
-      "top": 145.4,
+      "base": 117.44,
+      "top": 118.31,
       "wall": "#e5d7bc",
       "roofColor": "#e5d7bc",
       "windows": "none"
@@ -497,8 +491,8 @@
           55.134217
         ]
       ],
-      "base": 145.4,
-      "top": 156.6,
+      "base": 118.31,
+      "top": 127.16,
       "wall": "#d8c5a2",
       "roofColor": "#e5d7bc",
       "windows": "separate"
@@ -538,8 +532,8 @@
           55.134175
         ]
       ],
-      "base": 156.6,
-      "top": 163.2,
+      "base": 127.16,
+      "top": 132.37,
       "wall": "#e5d7bc",
       "roofColor": "#e0d0ae",
       "windows": "none"
@@ -579,8 +573,8 @@
           55.134146
         ]
       ],
-      "base": 163.2,
-      "top": 164,
+      "base": 132.37,
+      "top": 133.0,
       "wall": "#8a7158",
       "roofColor": "#e5d7bc",
       "windows": "none"

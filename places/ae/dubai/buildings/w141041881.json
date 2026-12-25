@@ -2,20 +2,13 @@
   "id": "w141041881",
   "name": "The Ritz-Carlton, Dubai",
   "by": "inikitin",
-  "facts": {
-    "height": {
-      "value": 23.8,
-      "source": "https://www.openstreetmap.org/way/141041881",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/141041881",
     "https://www.ritzcarlton.com/en/hotels/dxbrz-the-ritz-carlton-dubai/overview/",
     "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_12_March_2007_Pict_1.jpg",
     "https://commons.wikimedia.org/wiki/File:Jumeirah_Beach_Residence_on_22_June_2007_Pict_1.jpg"
   ],
-  "notes": "Low-rise Mediterranean beachfront palace resort in warm rose-ochre stucco with terracotta clay-tile roof caps and corner turrets, modeled from OpenStreetMap footprint and Wikimedia Commons photos (real OSM beachfront lagoon pools remain unobstructed).",
+  "notes": "Low-rise Mediterranean beachfront palace resort in warm rose-ochre stucco with terracotta clay-tile roof caps and corner turrets, modeled from OpenStreetMap footprint and Wikimedia Commons photos (real OSM beachfront lagoon pools remain unobstructed). The main roof follows the map's 20.5 m. The turrets above it are estimated.",
   "sections": [
     {
       "outline": [

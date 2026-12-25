@@ -2,20 +2,13 @@
   "id": "w1238963526",
   "name": "Amwaj Beachfront Hotel Wing",
   "by": "inikitin",
-  "facts": {
-    "height": {
-      "value": 86,
-      "source": "https://www.openstreetmap.org/way/1238963526",
-      "checked": "2026-12-25"
-    }
-  },
   "shapeSources": [
     "https://www.openstreetmap.org/way/1238963526",
     "https://en.wikipedia.org/wiki/Jumeirah_Beach_Residence",
     "https://commons.wikimedia.org/wiki/File:Jumeirah_Beach_Residence_on_22_June_2007_Pict_1.jpg",
     "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_7_May_2007.jpg"
   ],
-  "notes": "25-story sandstone hotel tower in JBR Amwaj cluster with mid-tower bronze loggia break and stepped crown.",
+  "notes": "25-story sandstone hotel tower in JBR Amwaj cluster with mid-tower bronze loggia break and stepped crown. No published height was found, so about 84.5 m is estimated from its 25 floors.",
   "sections": [
     {
       "outline": [
@@ -134,7 +127,7 @@
         ]
       ],
       "base": 14.6,
-      "top": 39.6,
+      "top": 39.07,
       "wall": "#dfc9ac",
       "roofColor": "#e9d9c2",
       "windows": "separate"
@@ -174,8 +167,8 @@
           55.13089
         ]
       ],
-      "base": 39.6,
-      "top": 42.8,
+      "base": 39.07,
+      "top": 42.21,
       "wall": "#987658",
       "roofColor": "#e9d9c2",
       "windows": "bands"
@@ -215,8 +208,8 @@
           55.13089
         ]
       ],
-      "base": 42.8,
-      "top": 67.1,
+      "base": 42.21,
+      "top": 66.0,
       "wall": "#dfc9ac",
       "roofColor": "#e9d9c2",
       "windows": "separate"
@@ -256,8 +249,8 @@
           55.13089
         ]
       ],
-      "base": 67.1,
-      "top": 68.5,
+      "base": 66.0,
+      "top": 67.37,
       "wall": "#e9d9c2",
       "roofColor": "#e9d9c2",
       "windows": "none"
@@ -297,8 +290,8 @@
           55.130878
         ]
       ],
-      "base": 68.5,
-      "top": 76.5,
+      "base": 67.37,
+      "top": 75.2,
       "wall": "#dfc9ac",
       "roofColor": "#e9d9c2",
       "windows": "separate"
@@ -338,8 +331,8 @@
           55.13088
         ]
       ],
-      "base": 76.5,
-      "top": 77.6,
+      "base": 75.2,
+      "top": 76.28,
       "wall": "#e9d9c2",
       "roofColor": "#e9d9c2",
       "windows": "none"
@@ -379,8 +372,8 @@
           55.130867
         ]
       ],
-      "base": 77.6,
-      "top": 82.6,
+      "base": 76.28,
+      "top": 81.17,
       "wall": "#dfc9ac",
       "roofColor": "#987658",
       "windows": "separate"
@@ -420,8 +413,8 @@
           55.130852
         ]
       ],
-      "base": 82.6,
-      "top": 86,
+      "base": 81.17,
+      "top": 84.5,
       "wall": "#e9d9c2",
       "roofColor": "#987658",
       "windows": "none"

@@ -1,0 +1,86 @@
+{
+  "id": "w532833868",
+  "name": "Burj Residences 4",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 85.0,
+      "source": "https://www.skyscrapercenter.com/building/the-residences-tower-4/33453",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/532833868",
+    "https://www.skyscrapercenter.com/building/the-residences-tower-4/33453"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 120 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.1928252,
+          55.2738149
+        ],
+        [
+          25.1928656,
+          55.2737207
+        ],
+        [
+          25.1928297,
+          55.2736661
+        ],
+        [
+          25.1928027,
+          55.2736412
+        ],
+        [
+          25.1927758,
+          55.2736264
+        ],
+        [
+          25.1927219,
+          55.2736164
+        ],
+        [
+          25.192659,
+          55.2736164
+        ],
+        [
+          25.1926321,
+          55.2736015
+        ],
+        [
+          25.1925871,
+          55.2736958
+        ],
+        [
+          25.1926141,
+          55.2737107
+        ],
+        [
+          25.1926096,
+          55.2737256
+        ],
+        [
+          25.1927129,
+          55.2737802
+        ],
+        [
+          25.1926949,
+          55.2738298
+        ],
+        [
+          25.1927623,
+          55.2738596
+        ],
+        [
+          25.1927848,
+          55.2737951
+        ]
+      ],
+      "top": 85.0,
+      "windows": "auto",
+      "wall": "#ddcbad"
+    }
+  ]
+}

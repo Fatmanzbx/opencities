@@ -1,0 +1,43 @@
+{
+  "id": "w196657204",
+  "name": "Murjan Tower",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 185.0,
+      "source": "https://www.skyscrapercenter.com/building/murjan-tower/2142",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/196657204",
+    "https://www.skyscrapercenter.com/building/murjan-tower/2142"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 148 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.0853557,
+          55.1490758
+        ],
+        [
+          25.0850952,
+          55.1492049
+        ],
+        [
+          25.085239,
+          55.1495622
+        ],
+        [
+          25.0854995,
+          55.1494331
+        ]
+      ],
+      "top": 185.0,
+      "windows": "auto",
+      "wall": "#dfd3be",
+      "roofColor": "#c2c5c8"
+    }
+  ]
+}

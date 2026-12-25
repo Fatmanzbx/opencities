@@ -4,9 +4,9 @@
   "by": "inikitin",
   "facts": {
     "height": {
-      "value": 188.6,
-      "source": "https://www.openstreetmap.org/way/196657196",
-      "checked": "2026-12-25"
+      "value": 151.0,
+      "source": "https://www.skyscrapercenter.com/building/sadaf-8/3901",
+      "checked": "2026-12-26"
     }
   },
   "shapeSources": [
@@ -16,7 +16,7 @@
     "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_12_March_2007_Pict_1.jpg",
     "https://commons.wikimedia.org/wiki/File:Dubai_Marina_from_Beach_on_7_May_2007.jpg"
   ],
-  "notes": "JBR Sadaf cluster residential tower modeled with warm sandstone facade, vertical pilasters, mid-tower bronze mashrabiya loggia break, and three-tier stepped Arabian-Mediterranean penthouse crown from Wikimedia Commons photography.",
+  "notes": "JBR Sadaf cluster residential tower modeled with warm sandstone facade, vertical pilasters, mid-tower bronze mashrabiya loggia break, and three-tier stepped Arabian-Mediterranean penthouse crown from Wikimedia Commons photography. The tower follows its published height, 151 m. OpenStreetMap's 188.6 m counts more for each floor.",
   "sections": [
     {
       "outline": [
@@ -88,7 +88,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 90.5,
+      "top": 74.35,
       "wall": "#e4d5b7",
       "roofColor": "#efe5d1",
       "windows": "separate"
@@ -112,8 +112,8 @@
           55.139367
         ]
       ],
-      "base": 90.5,
-      "top": 93.7,
+      "base": 74.35,
+      "top": 76.85,
       "wall": "#a47858",
       "roofColor": "#efe5d1",
       "windows": "bands"
@@ -137,8 +137,8 @@
           55.139372
         ]
       ],
-      "base": 93.7,
-      "top": 94.7,
+      "base": 76.85,
+      "top": 77.63,
       "wall": "#efe5d1",
       "roofColor": "#efe5d1",
       "windows": "none"
@@ -162,8 +162,8 @@
           55.139358
         ]
       ],
-      "base": 94.7,
-      "top": 145.2,
+      "base": 77.63,
+      "top": 117.09,
       "wall": "#e4d5b7",
       "roofColor": "#efe5d1",
       "windows": "separate"
@@ -188,7 +188,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 145.2,
+      "top": 117.09,
       "wall": "#efe5d1",
       "roofColor": "#efe5d1",
       "windows": "none"
@@ -213,7 +213,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 145.2,
+      "top": 117.09,
       "wall": "#efe5d1",
       "roofColor": "#efe5d1",
       "windows": "none"
@@ -238,7 +238,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 145.2,
+      "top": 117.09,
       "wall": "#efe5d1",
       "roofColor": "#efe5d1",
       "windows": "none"
@@ -263,7 +263,7 @@
         ]
       ],
       "base": 16.6,
-      "top": 145.2,
+      "top": 117.09,
       "wall": "#efe5d1",
       "roofColor": "#efe5d1",
       "windows": "none"
@@ -287,8 +287,8 @@
           55.139372
         ]
       ],
-      "base": 145.2,
-      "top": 146.5,
+      "base": 117.09,
+      "top": 118.1,
       "wall": "#efe5d1",
       "roofColor": "#efe5d1",
       "windows": "none"
@@ -312,8 +312,8 @@
           55.139316
         ]
       ],
-      "base": 146.5,
-      "top": 166,
+      "base": 118.1,
+      "top": 133.34,
       "wall": "#e4d5b7",
       "roofColor": "#efe5d1",
       "windows": "separate"
@@ -337,8 +337,8 @@
           55.139326
         ]
       ],
-      "base": 166,
-      "top": 167.1,
+      "base": 133.34,
+      "top": 134.2,
       "wall": "#efe5d1",
       "roofColor": "#efe5d1",
       "windows": "none"
@@ -362,8 +362,8 @@
           55.139262
         ]
       ],
-      "base": 167.1,
-      "top": 180.1,
+      "base": 134.2,
+      "top": 144.36,
       "wall": "#e4d5b7",
       "roofColor": "#efe5d1",
       "windows": "separate"
@@ -387,8 +387,8 @@
           55.139198
         ]
       ],
-      "base": 180.1,
-      "top": 187.8,
+      "base": 144.36,
+      "top": 150.37,
       "wall": "#efe5d1",
       "roofColor": "#e8dab9",
       "windows": "none"
@@ -412,8 +412,8 @@
           55.139154
         ]
       ],
-      "base": 187.8,
-      "top": 188.6,
+      "base": 150.37,
+      "top": 151.0,
       "wall": "#a47858",
       "roofColor": "#efe5d1",
       "windows": "none"

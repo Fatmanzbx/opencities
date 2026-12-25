@@ -7,7 +7,7 @@
     "https://meraas.com/en/central-park-castleton",
     "https://meraas.com/sites/default/files/2024-06/Central-Park-Master-Plan.pdf"
   ],
-  "notes": "OpenStreetMap maps Castleton as a 22-floor apartment building with grey glass facade tags and a light flat roof, but still tags construction; it is drawn as completed at the project owner’s direction in December 2026. No numeric height or official storey count was found, so the 75.4 m top is estimated from the mapped 22 floors. Silver-grey bands, slate piers, crown and colours are estimates.",
+  "notes": "OpenStreetMap maps Castleton as a 22-floor apartment building with grey glass facade tags and a light flat roof, but still tags construction; its last official update had it nearly finished, so it is drawn as built. No numeric height or official storey count was found, so the 75.4 m top is estimated from the mapped 22 floors. Silver-grey bands, slate piers, crown and colours are estimates.",
   "sections": [
     {
       "outline": [

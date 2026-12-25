@@ -1,0 +1,41 @@
+{
+  "id": "w1064712004",
+  "name": "Vida Residences Creek Beach",
+  "by": "inikitin",
+  "facts": {
+    "height": {
+      "value": 170.0,
+      "source": "https://www.skyscrapercenter.com/building/vida-residences-creek-beach/51135",
+      "checked": "2026-12-26"
+    }
+  },
+  "shapeSources": [
+    "https://www.openstreetmap.org/way/1064712004",
+    "https://www.skyscrapercenter.com/building/vida-residences-creek-beach/51135"
+  ],
+  "notes": "A simple shape. The outline is OpenStreetMap's, and the height is the published one, where the map's was 119.5 m. Colors and windows are estimated.",
+  "sections": [
+    {
+      "outline": [
+        [
+          25.2029042,
+          55.3492857
+        ],
+        [
+          25.2027336,
+          55.3489085
+        ],
+        [
+          25.2024731,
+          55.3490524
+        ],
+        [
+          25.2026482,
+          55.3494296
+        ]
+      ],
+      "top": 170.0,
+      "windows": "auto"
+    }
+  ]
+}
