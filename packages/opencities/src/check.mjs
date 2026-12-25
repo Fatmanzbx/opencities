@@ -8,7 +8,7 @@ import { MIN_PEOPLE } from "./builder/places.mjs";
 import { LANGUAGES } from "./builder/languages.mjs";
 import { NORTHMOST } from "./engine/grid.ts";
 import { CLOSED } from "./sources.mjs";
-import { adviseOn, baseOf, before, changedSince, checkContribution, OWNERS } from "./changed.mjs";
+import { adviseOn, baseOf, before, changedSince, checkContribution, citesWiki, OWNERS } from "./changed.mjs";
 
 const MB = 1024 * 1024, HEX = /^#[0-9a-f]{6}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[wr]\d+$/, NAME = /^[a-z0-9-]+$/;
 const FACTS = ["height", "floors", "year", "architect", "style", "use", "address", "material", "renovated"];
@@ -333,8 +333,8 @@ export function checkPlace(folder) {
   const known = new Set([...(scene.buildings ?? []).map((b) => b[0]), ...(scene.parts ?? []).map((p) => p[9]), ...(scene.models ?? []).map((m) => m.id), ...shaped, ...sights, ...shapes.map((l) => l.id)].filter(Boolean));
   for (const m of checkLandmarks(place.landmarks, known)) say("place.json", m);
   const names = existsSync(join(folder, "facts.json")) ? read("facts.json") : {};
-  // Exa looks a building up by its name, so without one the page stays empty.
-  for (const l of Array.isArray(place.landmarks) ? place.landmarks : []) if (known.has(l?.id) && !sights.includes(l.id) && !l.shape && !names[l.id]?.name) say("facts.json", `${l.name} (${l.id}) has no "name", so its page stays empty. Add its "name" and "wikidata" number to that entry`);
+  // The site looks a building up by its name.
+  for (const l of Array.isArray(place.landmarks) ? place.landmarks : []) if (known.has(l?.id) && !sights.includes(l.id) && !l.shape && !names[l.id]?.name) say("facts.json", `${l.name} (${l.id}) has no "name", so the site can't look it up. "npm run ready" adds it, or add "name" to that entry yourself`);
   let edits = 0;
   for (const [kind, test] of [["buildings", checkBuilding], ["businesses", checkBusiness], ["bridges", checkBridge], ["models", checkModel]]) {
     if (!existsSync(join(folder, kind))) continue;
@@ -357,13 +357,15 @@ export function checkChanges(folder, base, files, author) {
   const bad = [], path = folder.replaceAll("\\", "/"), json = (f) => { try { return JSON.parse(readFileSync(f, "utf8")); } catch { return null; } };
   const place = json(join(folder, "place.json")), mine = files.filter((f) => f.startsWith(`${path}/`));
   if (!place || !mine.length) return { bad, look: [], ideas: [] };
+  const wiki = [];
   const old = before(base, `${path}/place.json`);
   if (author && !old && ![author, ...OWNERS].some((n) => place.maintainers?.some((m) => m.toLowerCase() === n.toLowerCase()))) bad.push(`place.json: "maintainers" must list ${author}, who opened the pull request, so the contributors page credits them`);
-  for (const f of mine) if (/\/(buildings|bridges|businesses|models)\/[^/]+\.json$/.test(f)) { const x = json(f); if (x) for (const m of checkContribution(x, before(base, f), { author, maintainers: place.maintainers })) bad.push(`${f.slice(path.length + 1)}: ${m}`); }
-  if (!mine.some((f) => /\/(place|scene|facts)\.json$/.test(f))) return { bad, look: [], ideas: [] };
+  for (const f of mine) if (/\/(buildings|bridges|businesses|models)\/[^/]+\.json$/.test(f)) { const x = json(f); if (!x) continue; const was = before(base, f); if (citesWiki(x, was)) wiki.push(x.name ?? f); for (const m of checkContribution(x, was, { author, maintainers: place.maintainers })) bad.push(`${f.slice(path.length + 1)}: ${m}`); }
+  const cited = wiki.length ? [`Wikipedia or Wikidata is a source for ${wiki.slice(0, 5).join(", ")}${wiki.length > 5 ? ` and ${wiki.length - 5} more` : ""}. That is fine, but if you know a better page, such as the building's own site, link that instead`] : [];
+  if (!mine.some((f) => /\/(place|scene|facts)\.json$/.test(f))) return { bad, look: cited, ideas: [] };
   const scene = json(join(folder, "scene.json")), list = (kind) => (existsSync(join(folder, kind)) ? readdirSync(join(folder, kind)).filter((f) => f.endsWith(".json")).map((f) => json(join(folder, kind, f))).filter(Boolean) : []);
   const shaped = new Set([...list("buildings").map((b) => b.id), ...list("models").flatMap((m) => [m.building, ...(m.replaces ?? [])])]);
-  try { return { bad, ...adviseOn(place, scene, { facts: json(join(folder, "facts.json")) ?? {}, sights: json(join(folder, "sights.json"))?.sights ?? {}, outlines: outlinesOf(scene), shaped }) }; } catch (e) { return { bad: [...bad, `can't be compared: ${e.message}`], look: [], ideas: [] }; }
+  try { const { look, ideas } = adviseOn(place, scene, { facts: json(join(folder, "facts.json")) ?? {}, sights: json(join(folder, "sights.json"))?.sights ?? {}, outlines: outlinesOf(scene), shaped }); return { bad, look: [...cited, ...look], ideas }; } catch (e) { return { bad: [...bad, `can't be compared: ${e.message}`], look: cited, ideas: [] }; }
 }
 
 /** On GitHub, each line also shows on the pull request. */

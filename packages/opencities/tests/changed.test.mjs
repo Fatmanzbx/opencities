@@ -1,31 +1,47 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import { adviseOn, checkContribution, swellAt } from "../src/changed.mjs";
+import { nameInFacts } from "../src/builder/tour.mjs";
+import { adviseOn, checkContribution, citesWiki, swellAt } from "../src/changed.mjs";
 
 const height = { value: 20, source: "https://example.org/a", checked: "2026-12-25" }, year = { ...height, value: 1931 };
 const b = { id: "w1", name: "Hall", by: "someone", facts: { height }, shapeSources: ["https://commons.wikimedia.org/wiki/File:Hall.jpg"] };
 const said = (x, old, who) => checkContribution(x, old, who).join("; ");
 
-test("new facts are left to Exa, unless they correct it", () => {
+test("new facts are left to the site, unless they correct it", () => {
   assert.equal(said(b), "");
-  assert.match(said({ ...b, facts: { height, year } }), /leave out year/);
-  assert.equal(said({ ...b, facts: { height, year: { ...year, corrects: "Exa said 1913" } } }), "");
-  assert.match(said({ ...b, facts: { height, year: { ...year, corrects: " " } } }), /leave out year/);
+  assert.match(said({ ...b, facts: { height, year } }), /remove year/);
+  assert.equal(said({ ...b, facts: { height, year: { ...year, corrects: "the site said 1913" } } }), "");
+  assert.match(said({ ...b, facts: { height, year: { ...year, corrects: " " } } }), /remove year/);
 });
 
 test("facts from before the rule stay, and a changed one counts as new", () => {
   const old = { ...b, facts: { height, year } };
   assert.equal(said({ ...old, name: "Town Hall" }, old), "");
-  assert.match(said({ ...old, facts: { height, year: { ...year, value: 1932 } } }, old), /leave out year/);
+  assert.match(said({ ...old, facts: { height, year: { ...year, value: 1932 } } }, old), /remove year/);
 });
 
-test("Wikipedia and Wikidata are no source, and Commons photos are", () => {
-  const wiki = "https://en.wikipedia.org/wiki/Hall";
-  assert.match(said({ ...b, facts: { height: { ...height, source: wiki } } }), /source for height can't be Wikipedia/);
-  assert.match(said({ ...b, shapeSources: [wiki] }), /shape's source/);
-  assert.equal(said({ ...b, shapeSources: [wiki], name: "Town Hall" }, { ...b, shapeSources: [wiki] }), "");
-  assert.match(said({ by: "someone", source: "https://www.wikidata.org/wiki/Q1" }), /shape's source/);
-  assert.equal(said({ ...b, facts: { height: { ...height, source: "https://notwikipedia.org/a" } } }), "");
+test("Wikipedia is noticed and never fails", () => {
+  const wiki = "https://en.wikipedia.org/wiki/Hall", cites = { ...b, facts: { height: { ...height, source: wiki } } };
+  assert.equal(said(cites), "");
+  assert.ok(citesWiki(cites));
+  assert.ok(citesWiki({ ...b, shapeSources: [wiki] }));
+  assert.ok(citesWiki({ source: "https://www.wikidata.org/wiki/Q1" }));
+  assert.ok(!citesWiki(cites, cites), "it was there before");
+  assert.ok(!citesWiki(b), "photos on Commons are fine");
+  assert.ok(!citesWiki({ ...b, shapeSources: ["https://notwikipedia.org/a"] }));
+});
+
+test("a landmark without a name gets the one from the tour", () => {
+  const folder = mkdtempSync(join(tmpdir(), "names-")), read = () => JSON.parse(readFileSync(join(folder, "facts.json"), "utf8"));
+  writeFileSync(join(folder, "place.json"), JSON.stringify({ landmarks: [{ id: "w1", name: "Hall", wikidata: "Q1" }, { id: "w2", name: "Tower" }, { id: "w3", name: "Bridge" }] }));
+  writeFileSync(join(folder, "facts.json"), JSON.stringify({ w1: { height: 5 }, w2: { name: "Old Tower" } }));
+  assert.deepEqual(nameInFacts(folder), ["Hall", "Bridge"]);
+  assert.deepEqual(read(), { w1: { name: "Hall", height: 5, wikidata: "Q1" }, w2: { name: "Old Tower" }, w3: { name: "Bridge" } });
+  assert.deepEqual(nameInFacts(folder), []);
+  rmSync(folder, { recursive: true });
 });
 
 test("the author gets the credit", () => {

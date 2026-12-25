@@ -21,14 +21,14 @@ export const before = (base, path) => quiet(() => JSON.parse(git("show", `${base
 
 const isWiki = (url) => WIKI.test(quiet(() => new URL(url).hostname) ?? "");
 
+/** Whether a file newly cites Wikipedia or Wikidata. That is allowed, and a better page is welcome. */
+export const citesWiki = (x, old) => { const had = new Set([old?.source, ...(old?.shapeSources ?? []), ...Object.values(old?.facts ?? {}).map((f) => f?.source)]); return [x.source, ...(x.shapeSources ?? []), ...Object.values(x.facts ?? {}).map((f) => f?.source)].some((s) => isWiki(s) && !had.has(s)); };
+
 /** What is wrong with one contributed file, compared with how it was. */
 export function checkContribution(x, old, { author, maintainers = [] } = {}) {
   const bad = [], fresh = (get) => get(x) !== undefined && JSON.stringify(get(x)) !== JSON.stringify(old ? get(old) : undefined);
   const added = Object.keys(x.facts ?? {}).filter((k) => fresh((b) => b.facts?.[k])), extra = added.filter((k) => k !== "height" && !(typeof x.facts[k]?.corrects === "string" && x.facts[k].corrects.trim()));
-  if (extra.length) bad.push(`leave out ${extra.join(", ")}, because Exa finds facts live. Only if you saw Exa get one wrong, keep it and add "corrects": "what Exa said"`);
-  const wiki = added.filter((k) => !extra.includes(k) && isWiki(x.facts[k]?.source));
-  if (wiki.length) bad.push(`the source for ${wiki.join(", ")} can't be Wikipedia or Wikidata. Link the building's own site, the city, its architect or the Skyscraper Center, or leave it out`);
-  if ((x.shapeSources ?? []).some((s) => isWiki(s) && !old?.shapeSources?.includes(s)) || (isWiki(x.source) && x.source !== old?.source)) bad.push("the shape's source can't be Wikipedia or Wikidata. Link the photo, plan or model itself. Photos on Wikimedia Commons are fine");
+  if (extra.length) bad.push(`please remove ${extra.join(", ")}. The site looks facts up by itself, so you only need to give the height. If the site shows a wrong one, keep yours and add "corrects": "what the site said"`);
   if (author && !old && ![author, ...maintainers, ...OWNERS].some((n) => n.toLowerCase() === x.by?.toLowerCase())) bad.push(`"by" is ${x.by}, but ${author} opened the pull request. Use your GitHub username, or list both people in "maintainers" in place.json`);
   return bad;
 }

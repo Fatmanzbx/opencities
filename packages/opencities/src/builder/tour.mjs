@@ -47,3 +47,13 @@ export function placeLandmarks({ landmarks, center }, scene, sights = {}) {
   const at = standing(scene), wide = 111320 * Math.cos((center[0] * Math.PI) / 180), round = (n) => Math.round(n * 1e6) / 1e6;
   return landmarks?.map((l) => { const s = sights[l.id]?.at ?? middleOf(l.shape?.[0]), p = at.get(l.id); return { ...l, ...(s ? { at: s } : p && { at: [round(center[0] + p[1] / 111320), round(center[1] + p[0] / wide)] }) }; });
 }
+
+/** The site looks a landmark up by its name in `facts.json`. Where the map gives none, the one from the tour's list is used. Returns the names it added. */
+export function nameInFacts(folder) {
+  const file = join(folder, "facts.json"), json = (f) => (existsSync(join(folder, f)) ? JSON.parse(readFileSync(join(folder, f), "utf8")) : {});
+  const facts = json("facts.json"), sights = json("sights.json").sights ?? {}, { landmarks } = json("place.json");
+  const nameless = (Array.isArray(landmarks) ? landmarks : []).filter((l) => /^[wr]\d+$/.test(l?.id ?? "") && l.name && !sights[l.id] && !facts[l.id]?.name);
+  for (const l of nameless) facts[l.id] = { name: l.name, ...facts[l.id], ...(l.wikidata && !facts[l.id]?.wikidata && { wikidata: l.wikidata }) };
+  if (nameless.length) writeFileSync(file, `{\n${Object.entries(facts).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}\n`);
+  return nameless.map((l) => l.name);
+}

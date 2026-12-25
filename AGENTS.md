@@ -11,7 +11,7 @@ Before you add a place, or change how places are made, read [BUILDING.md](BUILDI
 
 Two rules come first:
 
-- **You build the shape, and Exa tells the story.** Never fill in facts about buildings ahead of time. See "What a building's page says".
+- **You build the shape, and the site tells the story.** It looks facts up with Exa, a search service, when someone opens a building. You don't need an Exa account, and you never fill in facts ahead of time. See "What a building's page says".
 - **If you can't find a source for something, leave it out.**
 
 ## Add a city in seven steps
@@ -26,10 +26,10 @@ Two rules come first:
 
 `places/fi/turku` ([#31](https://github.com/william-wei-zhu/opencities/pull/31)) is a good one to copy. What we corrected most often:
 
-- **Facts that Exa finds by itself.** Give only the height. Leave out years, architects, floors and materials.
-- **Wikipedia or Wikidata as a source.** Link the building's own site, the city, the architect or the [Skyscraper Center](https://www.skyscrapercenter.com). Without one, leave the number out.
+- **Facts that the site looks up by itself.** Give only the height. Leave out years, architects, floors and materials.
+- **Heights from Wikipedia that were wrong.** Wikipedia is allowed, but the building's own site, the city, the architect or the [Skyscraper Center](https://www.skyscrapercenter.com) is better. We look for a better page when we review.
 - **The wrong username** in `by` or `maintainers`, so the wrong person gets the credit.
-- **A landmark without a `name` in `facts.json`.** Its page stays empty, because Exa has nothing to look up.
+- **A landmark without a `name` in `facts.json`.** The site can't look it up. `npm run ready` adds the name from your list.
 - **A false hill under tall towers.** `npm run check` says where to look.
 
 ## Commands
@@ -83,7 +83,7 @@ Two rules come first:
 ## Rules on sources
 
 1. **Never copy or trace anything** from Google Maps, Google Earth, Street View, Apple Maps, Bing Maps, Yelp or Tripadvisor. This includes looking at them to draw a shape.
-2. Good sources are the building's or business's own website, city open data, planning and landmark records, and openly licensed photos such as Wikimedia Commons. Search with Exa if you have it. Never cite Wikipedia or Wikidata: follow their links to the page that has the fact, and cite that.
+2. Good sources are the building's or business's own website, city open data, planning and landmark records, and openly licensed photos such as Wikimedia Commons. Any search tool works. Wikipedia and Wikidata are allowed when you find nothing better. Their footnotes often lead to the better page.
 3. Every fact needs the exact page you found it on and the date you looked.
 4. If two good sources disagree, use the more official one and mention it in the pull request.
 5. Never add private phone numbers, home addresses, reviews, ads or anything about private people.
@@ -103,7 +103,7 @@ When someone opens a building, Exa finds its history, facts and what to see insi
 
 - **Never save Exa's answers in this repository,** and never write introductions or translations for buildings.
 - **Don't add a new kind of building fact** to `facts.json`, `about.json` or the commands that make them.
-- **If Exa gets something wrong,** correct that one fact in `facts` in `buildings/<map id>.json`, with its source and `"corrects": "Exa said 1913"`. Without `corrects`, `npm run check` refuses it. It is shown on the page with a link to the source. Do this only for a mistake you saw, not to fill in a page.
+- **If Exa gets something wrong,** correct that one fact in `facts` in `buildings/<map id>.json`, with its source and `"corrects": "the site said 1913"`. Without `corrects`, `npm run check` refuses it. It is shown on the page with a link to the source. Do this only for a mistake you saw, not to fill in a page.
 - Checked facts that people added before this rule stay.
 
 ## Add a building, or improve one
