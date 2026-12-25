@@ -18,9 +18,10 @@
     "he": {"name": "שיקגו", "region": "אילינוי"},
     "fi": {"name": "Chicago", "region": "Illinois"},
     "ar": {"name": "شيكاغو", "region": "إلينوي"},
-    "id": { "name": "Chicago", "region": "Illinois" },
-    "tr": { "name": "Şikago", "region": "Illinois" },
-    "vi": { "name": "Chicago", "region": "Illinois" }
+    "id": {"name": "Chicago", "region": "Illinois"},
+    "tr": {"name": "Şikago", "region": "Illinois"},
+    "vi": {"name": "Chicago", "region": "Illinois"},
+    "ne": {"name": "शिकागो", "region": "Illinois"}
   },
   "kind": "city",
   "center": [

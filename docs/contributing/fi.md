@@ -1,13 +1,13 @@
 # Näin osallistut
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | Suomi | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | Suomi | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md) | [नेपाली](ne.md)
 
 Helpointa on antaa tekoälysi hoitaa valmistelut. Kopioi kehote osoitteesta [opencities.dev](https://opencities.dev/fi) tai pyydä koodausagenttiasi lukemaan [AGENTS.md](../../AGENTS.md).
 
 ## Mitä pull requestillesi tapahtuu
 
 1. **Automaattiset tarkistukset** käyvät läpi muodon, sijainnin, koon ja lähteet.
-2. **Ihminen** vertaa muotoa ja korkeutta lähteisiin ja katsoo tulosta 3D:nä.
+2. **Ihminen** katsoo tulosta 3D:nä.
 3. Yhdistämisen jälkeen muutos julkaistaan osoitteessa opencities.dev, ja GitHub-käyttäjänimesi lisätään tekijöiden sivulle.
 
 ## Hyviä ensimmäisiä töitä

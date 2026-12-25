@@ -138,7 +138,7 @@
   "landmarks": [
     {"id":"n873531353","name":"Summit of Mount Fuji","names":{"zh":"富士山顶","es":"Cima del monte Fuji","fr":"Sommet du mont Fuji","ja":"富士山頂","de":"Gipfel des Fuji","pt":"Cume do Monte Fuji","it":"Vetta del Monte Fuji","ko":"후지산 정상","hi":"माउंट फ़ूजी का शिखर","ar":"قمة كينغامين"}},
     {"id":"w242668128","name":"Chureito Pagoda","names":{"zh":"忠灵塔","ja":"忠霊塔"}},
-    {"id":"n3703211251","name":"Shiraito Falls","names":{"zh":"白丝瀑布","es":"Catarata Shiraito","fr":"Chutes de Shiraito","ja":"白糸の滝","de":"Shiraito-Wasserfall","it":"Cascate Shiraito","ko":"시라이토 폭포","pl":"Shiraito","ru":"Сираито","tr":"Shiraito Şelalesi"}},
+    {"id":"n3703211251","name":"Shiraito Falls","names":{"zh":"白丝瀑布","es":"Catarata Shiraito","fr":"Chutes de Shiraito","ja":"白糸の滝","de":"Shiraito-Wasserfall","it":"Cascate Shiraito","ko":"시라이토 폭포","pl":"Shiraito","ru":"Сираито","tr":"Shiraito Şelalesi","ne":"सिराइतो झरना"}},
     {"id":"w715815249","name":"Okumiya, the summit shrine","names":{"zh":"富士山本宫浅间大社奥宫","ja":"富士山本宮浅間大社 奥宮","ko":"후지산 본궁 센겐타이샤 오쿠미야"}},
     {"id":"r17259559","name":"Fujisan World Heritage Center","names":{"zh":"山梨县立富士山世界遗产中心","fr":"Centre du patrimoine mondial du mont Fuji de la préfecture de Yamanashi","ja":"山梨県立富士山世界遺産センター"}}
   ],

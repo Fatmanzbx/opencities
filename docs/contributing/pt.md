@@ -1,13 +1,13 @@
 # Como contribuir
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | Português (Brasil) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | Português (Brasil) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md) | [नेपाली](ne.md)
 
 O jeito mais fácil é deixar sua IA preparar tudo. Copie um prompt de [opencities.dev](https://opencities.dev) ou peça ao seu agente de programação para ler [AGENTS.md](../../AGENTS.md). Esse arquivo está em inglês, mas seu agente pode conversar com você em português.
 
 ## O que acontece com o seu pull request
 
 1. **Verificações automáticas** conferem o formato, a posição, o tamanho e as fontes.
-2. **Uma pessoa** compara as informações com as fontes e olha o resultado em 3D.
+2. **Uma pessoa** olha o resultado em 3D.
 3. Depois de aceito, ele aparece no opencities.dev, e seu nome de usuário do GitHub entra na página de colaboradores.
 
 ## Boas primeiras contribuições

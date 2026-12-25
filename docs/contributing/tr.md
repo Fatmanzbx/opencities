@@ -1,13 +1,13 @@
 # Nasıl katkıda bulunulur
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | Türkçe | [Tiếng Việt](vi.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | Türkçe | [Tiếng Việt](vi.md) | [नेपाली](ne.md)
 
 En kolay yol, hazırlığı yapay zekâna bırakmaktır. [opencities.dev](https://opencities.dev/tr) adresinden bir istem kopyala veya kodlama aracından [AGENTS.md](../../AGENTS.md) dosyasını okumasını iste.
 
 ## Pull request'ine ne olur
 
 1. **Otomatik kontroller** biçimi, konumu, boyutu ve kaynakları inceler.
-2. **Bir kişi** şekli ve yüksekliği kaynaklarıyla karşılaştırır ve sonuca 3D olarak bakar.
+2. **Bir kişi** sonuca 3D olarak bakar.
 3. Birleştirildikten sonra değişikliğin opencities.dev'de yayımlanır ve GitHub kullanıcı adın katkıda bulunanlar sayfasına eklenir.
 
 ## İyi ilk katkılar

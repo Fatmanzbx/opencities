@@ -377,12 +377,22 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
   };
   const deckShapes = decks.length ? decksOf(decks, look.road, data.deckColors, { ground, banks: data.banks ?? (data.posts && []), posts: data.posts }) : null;
 
+  /** A square full of detailed houses is built a few houses at a time, so a slow phone doesn't freeze. A house stays whole, because its sections share its footing. */
+  const inTurn = (parts: Part[]) => {
+    const out: Part[][] = [];
+    for (let from = 0, to = 0; from < parts.length; from = to) {
+      to = Math.min(from + 1500, parts.length);
+      while (to < parts.length && parts[to][8] === parts[to - 1][8]) to++;
+      out.push(parts.slice(from, to));
+    }
+    return out;
+  };
   const squareSteps = (spot: Spot, { b, p, t, m = [], x = [], k = {} }: Rows, put: (make: Standing["make"], defines: Defines, model?: number) => void) => {
     const known = (id: string | 0) => k[id] ?? 0;
     const steps: (() => void)[] = [], step = (make: Standing["make"], defines: Defines, model?: number) => steps.push(() => put(make, defines, model));
     const own = { ...data, stadiums: [], buildings: b.map(([, ...rest]) => rest as SceneData["buildings"][number]) }, numbers = b.map(([n]) => n), heavy = new Set(x.map(([group]) => group)), sections = [...p.filter((r) => !heavy.has(r[8])), ...t];
     if (b.length) step(() => buildingGeometry(own, ground, known, look.glass, numbers, extras.stream), {});
-    if (sections.length) step(() => partGeometry(sections, known, ground, look.glass), { PAINT: 1 });
+    for (const some of inTurn(sections)) step(() => partGeometry(some, known, ground, look.glass), { PAINT: 1 });
     // These stand alone, so their detailed version can take their place.
     for (const group of heavy) { const simple = p.filter((r) => r[8] === group); step(() => partGeometry(simple, known, ground, look.glass), { PAINT: 1 }, group); }
     if (deckShapes && (spot.d || spot.o)) step(() => deckShapes(spot.d ?? [], spot.o ?? []), { PAINT: 1 });
@@ -633,6 +643,10 @@ export async function buildCity(data: SceneData, look: Look, extras: Extras & { 
         const own = stand(make, defines, fresh, model);
         if (castTo.y) spread(own);
       });
+    },
+    /** Steps that add a square's small pieces to what `square` built. */
+    small(rows: Rows, small: Rows, fresh: boolean) {
+      return inTurn(small.p).map((some) => { const own = new Set(some.map((p) => p[8])), beside = rows.p.filter((p) => own.has(p[8])); return () => { const added = stand(() => partGeometry(some, (id) => rows.k?.[id] ?? 0, ground, look.glass, beside), { PAINT: 1 }, fresh); if (castTo.y) spread(added); }; });
     },
     /** Mounts all of one square together and lets the caller release it again. */
     mountSquare(spot: Spot, rows: Rows, fresh: boolean) {

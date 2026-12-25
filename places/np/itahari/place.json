@@ -5,14 +5,18 @@
   "country": "Nepal",
   "names": {
     "hi": {
-      "name": "\u0907\u091f\u0939\u0930\u0940",
-      "region": "\u0915\u094b\u0936\u0940 \u092a\u094d\u0930\u0926\u0947\u0936"
+      "name": "इटहरी",
+      "region": "कोशी प्रदेश"
     },
     "pl": {
       "name": "Itahari"
     },
     "ar": {
-      "name": "\u0625\u064a\u062a\u0627\u0647\u0627\u0631\u064a"
+      "name": "إيتاهاري"
+    },
+    "ne": {
+      "name": "इटहरी",
+      "region": "कोशी प्रदेश"
     }
   },
   "kind": "city",
@@ -82,59 +86,10 @@
     "facing": 0
   },
   "landmarks": [
-    {
-      "id": "n4779829038",
-      "name": "Itahari Chowk"
-    },
-    {
-      "id": "n9799020766",
-      "name": "Shree Krishna Pranami Mandir",
-      "shape": [
-        {
-          "ends": [
-            [
-              26.66084,
-              87.28511
-            ],
-            [
-              26.66124,
-              87.28511
-            ]
-          ],
-          "width": 30,
-          "low": 0,
-          "high": 25
-        }
-      ]
-    },
-    {
-      "id": "w516177686",
-      "name": "Itahari Rangasala",
-      "shape": [
-        {
-          "ends": [
-            [
-              26.65407,
-              87.2782
-            ],
-            [
-              26.65407,
-              87.27915
-            ]
-          ],
-          "width": 70,
-          "low": 0,
-          "high": 15
-        }
-      ]
-    },
-    {
-      "id": "w455059003",
-      "name": "Itahari Sub-Metropolitan City Office"
-    },
-    {
-      "id": "w993451709",
-      "name": "Bhatbhateni Super Market"
-    }
+    {"id":"n4779829038","name":"Itahari Chowk","names":{"ne":"इटहरी चोक"}},
+    {"id":"n9799020766","name":"Shree Krishna Pranami Mandir","names":{"ne":"श्री कृष्ण प्रणामी मन्दिर"},"shape":[{"ends":[[26.66084,87.28511],[26.66124,87.28511]],"width":30,"low":0,"high":25}]},
+    {"id":"w516177686","name":"Itahari Rangasala","names":{"ne":"इटहरी रङ्गशाला"},"shape":[{"ends":[[26.65407,87.2782],[26.65407,87.27915]],"width":70,"low":0,"high":15}]},
+    {"id":"w455059003","name":"Itahari Sub-Metropolitan City Office","names":{"ne":"इटहरी उपमहानगरपालिका कार्यालय"}},
+    {"id":"w993451709","name":"Bhatbhateni Super Market","names":{"ne":"भाटभटेनी सुपर मार्केट"}}
   ]
 }

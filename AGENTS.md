@@ -27,7 +27,7 @@ Two rules come first:
 `places/fi/turku` ([#31](https://github.com/william-wei-zhu/opencities/pull/31)) is a good one to copy. What we corrected most often:
 
 - **Facts that the site looks up by itself.** Give only the height. Leave out years, architects, floors and materials.
-- **Heights from Wikipedia that were wrong.** Wikipedia is allowed, but the building's own site, the city, the architect or the [Skyscraper Center](https://www.skyscrapercenter.com) is better. We look for a better page when we review.
+- **Heights from Wikipedia that were wrong.** Wikipedia is allowed, but the building's own site, the city, the architect or the [Skyscraper Center](https://www.skyscrapercenter.com) is better.
 - **The wrong username** in `by` or `maintainers`, so the wrong person gets the credit.
 - **A landmark without a `name` in `facts.json`.** The site can't look it up. `npm run ready` adds the name from your list.
 - **A false hill under tall towers.** `npm run check` says where to look.
@@ -234,7 +234,7 @@ Every city and park follows the same rules, so they all stay fast and can join i
 | **It is fast:** within every limit in "Speed" in `BUILDING.md` | You, with `npm run speed` |
 | **It lists its five landmarks,** and a click opens each one | `npm run check` for the list. You, for the clicks |
 | **It lines up with its neighbors:** ground, bridges and wide roads meet where two maps overlap | `npm run neighbors`. Then you, by crossing both ways |
-| **Its shapes and heights have sources,** no other building facts are filled in, and nothing is copied from Google, Apple, Bing, Yelp or Tripadvisor | `npm run check` for the source and date. A person, for whether they are right |
+| **Its shapes and heights have sources,** no other building facts are filled in, and nothing is copied from Google, Apple, Bing, Yelp or Tripadvisor | `npm run check` for the source and date. You, for whether they are right. A reviewer only looks for what is plainly wrong |
 | **It looks right:** the opening view shows the best-known landmark, and the skyline matches openly licensed photos | You and the person you are helping |
 
 **Add as much detail to a building as you like.** People see it up close, and a simple version from far away. The detail that loads up close doesn't count toward the 10 MB. See "Add a building, or improve one".
@@ -339,7 +339,8 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 - If the Geist font lacks its letters, add fonts for it in `site/src/app/globals.css`, as Korean and Arabic do, and to `OWN` in `site/src/lib/badge.ts` and `FONTS` in `site/scripts/share.mjs` for the pictures. Geist already has every letter of Polish, Turkish and Vietnamese.
 - **Counting:** a language with more forms than English adds them beside `_one` and `_other`, such as `places_few` and `places_many` in Polish. `npm test` says which are missing.
 - **Right to left:** add the language to `RTL` in `site/src/lib/language.ts`. Words, lists and pages turn around, while the map, its buttons and the side panel stay where they are. So use `ms-`, `pe-`, `start-` and `text-start` for anything that holds words, and `left-` and `right-` only for what floats over the map. Turn an arrow with `rtl:-scale-x-100`.
-- **Names that change their endings:** in Polish, Russian, Finnish or Turkish, write "Powrót: {place}" instead of putting the name inside a sentence.
+- **Numbers, dates and countries:** Chrome lacks the data for some languages, such as Nepali, and quietly writes English instead, while Node and the tests get it right. Give such a language another one to borrow from in `localeOf` in `site/src/lib/language.ts`, and look at the page in Chrome.
+- **Names that change their endings:** in Polish, Russian, Finnish or Turkish, write "Powrót: {place}" instead of putting the name inside a sentence. Nepali joins its endings to the name, which `textIn` does by itself.
 - `node site/scripts/share.mjs ja` makes the picture that a shared link shows in that language. Run it for a new language, or after changing its name or tagline.
 - Each language gets its own addresses, such as `/zh` and `/zh/us/boston`, from its code in `LANGUAGES`. A code can also be a country's: `/ar` is the site in Arabic, and `/ar/bariloche` is a city in Argentina. Both work.
 - Translate `docs/contributing/` too, and add the language to the line of links at the top of every guide.

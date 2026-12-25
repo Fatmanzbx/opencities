@@ -1,13 +1,13 @@
 # Cara berkontribusi
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | Bahasa Indonesia | [Türkçe](tr.md) | [Tiếng Việt](vi.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | Bahasa Indonesia | [Türkçe](tr.md) | [Tiếng Việt](vi.md) | [नेपाली](ne.md)
 
 Cara termudah adalah membiarkan AI-mu menangani persiapannya. Salin prompt dari [opencities.dev](https://opencities.dev/id), atau minta agen coding-mu membaca [AGENTS.md](../../AGENTS.md).
 
 ## Apa yang terjadi pada pull request-mu
 
 1. **Pemeriksaan otomatis** meninjau format, posisi, ukuran, dan sumber.
-2. **Seseorang** membandingkan bentuk dan tinggi dengan sumbernya, lalu melihat hasilnya dalam 3D.
+2. **Seseorang** melihat hasilnya dalam 3D.
 3. Setelah digabungkan, perubahanmu tayang di opencities.dev, dan nama pengguna GitHub-mu ditambahkan ke halaman kontributor.
 
 ## Kontribusi pertama yang bagus

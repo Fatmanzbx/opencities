@@ -71,6 +71,10 @@
     "vi": {
       "name": "Philadelphia",
       "region": "Pennsylvania"
+    },
+    "ne": {
+      "name": "फिलाडेल्फिया",
+      "region": "Pennsylvania"
     }
   },
   "kind": "city",

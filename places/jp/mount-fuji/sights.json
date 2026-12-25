@@ -1,6 +1,6 @@
 {"source":"OpenStreetMap contributors and Wikidata","license":"ODbL","read":"2026-12-25",
 "sights":{
-"n3703211251":{"kind":"fall","name":"Shiraito Falls","at":[35.312991,138.5872234],"height":20,"wikidata":"Q38411","names":{"zh":"白系瀑布","es":"Catarata Shiraito","fr":"chutes de Shiraito","ja":"白糸の滝","de":"Shiraito-Wasserfall","it":"cascate Shiraito","ko":"시라이토 폭포","pl":"Shiraito","ru":"Сираито","tr":"Shiraito Şelalesi"}},
+"n3703211251":{"kind":"fall","name":"Shiraito Falls","at":[35.312991,138.5872234],"height":20,"wikidata":"Q38411","names":{"zh":"白系瀑布","es":"Catarata Shiraito","fr":"chutes de Shiraito","ja":"白糸の滝","de":"Shiraito-Wasserfall","it":"cascate Shiraito","ko":"시라이토 폭포","pl":"Shiraito","ru":"Сираито","tr":"Shiraito Şelalesi","ne":"सिराइतो झरना"}},
 "n735512257":{"kind":"fall","name":"Otodome Falls","at":[35.3123845,138.5892128],"height":25,"wikidata":"Q38151","names":{"zh":"音止瀑布","fr":"chutes d'Otodome","ja":"音止めの滝","ko":"오토도메 폭포","pl":"Otodome"}},
 "n599156790":{"kind":"peak","name":"Mount Hoei","at":[35.3429392,138.752078],"elevation":2693,"wikidata":"Q19900675","names":{"zh":"寶永山","fr":"mont Hōei","ja":"宝永山","de":"Hōei","ko":"호에이산","pl":"Hōei"}},
 "n6369656489":{"kind":"peak","name":"Mount Omuro","at":[35.440833,138.653611],"elevation":1468,"wikidata":"Q11434369","names":{"zh":"大室山","ja":"大室山","ru":"Омуро"}},

@@ -1,13 +1,13 @@
 # Как внести вклад
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | Русский | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | [हिन्दी](hi.md) | [Polski](pl.md) | Русский | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md) | [नेपाली](ne.md)
 
 Проще всего поручить подготовку вашему ИИ. Скопируйте промпт с [opencities.dev](https://opencities.dev/ru) или попросите своего агента прочитать [AGENTS.md](../../AGENTS.md).
 
 ## Что происходит с вашим pull request
 
 1. **Автоматические проверки** смотрят на формат, положение, размер и источники.
-2. **Человек** сверяет факты с источниками и смотрит на результат в 3D.
+2. **Человек** смотрит на результат в 3D.
 3. После слияния изменение появляется на opencities.dev, а ваше имя пользователя GitHub на странице участников.
 
 ## С чего начать

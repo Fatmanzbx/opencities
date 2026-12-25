@@ -1,13 +1,13 @@
 # 기여하기
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | 한국어 | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | 한국어 | [हिन्दी](hi.md) | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md) | [नेपाली](ne.md)
 
 가장 쉬운 방법은 AI에게 준비를 맡기는 것입니다. [opencities.dev](https://opencities.dev)에서 프롬프트를 복사하거나, 코딩 에이전트에게 [AGENTS.md](../../AGENTS.md)를 읽으라고 하세요. 이 파일은 영어로 되어 있지만 에이전트와는 한국어로 대화할 수 있습니다.
 
 ## 풀 리퀘스트를 보내면
 
 1. **자동 검사**가 형식, 위치, 크기, 출처를 확인합니다.
-2. **사람**이 정보를 출처와 비교하고 결과를 3D로 살펴봅니다.
+2. **사람**이 결과를 3D로 살펴봅니다.
 3. 병합되면 opencities.dev에 공개되고, GitHub 사용자 이름이 기여자 페이지에 올라갑니다.
 
 ## 처음 해 보기 좋은 기여

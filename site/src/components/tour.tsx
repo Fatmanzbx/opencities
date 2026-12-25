@@ -2,7 +2,7 @@
 import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { CityView, Landmark } from "opencities/engine";
-import { addressIn, unitsOf } from "@/lib/language";
+import { addressIn, localeOf, unitsOf } from "@/lib/language";
 import { keeper, landmarkIn, nextOf, type Progress, seenOf, stopOf } from "@/lib/tour";
 import { useText } from "./text";
 
@@ -72,7 +72,7 @@ export function TourButton({ city, roaming, onAgain, ...props }: Shared & { city
       if (!way) return setFar(null);
       if (arrow.current) arrow.current.style.transform = `rotate(${way.turn}deg)`;
       const [m, km] = unitsOf(language);
-      setFar(way.meters < 1000 ? `${Math.max(10, Math.round(way.meters / 10) * 10)} ${m}` : `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(way.meters / 1000)} ${km}`);
+      setFar(way.meters < 1000 ? `${Math.max(10, Math.round(way.meters / 10) * 10)} ${m}` : `${new Intl.NumberFormat(localeOf(language), { maximumFractionDigits: 1 }).format(way.meters / 1000)} ${km}`);
     };
     look();
     const every = setInterval(look, 150);
@@ -92,8 +92,8 @@ export function TourButton({ city, roaming, onAgain, ...props }: Shared & { city
   // On the map itself the button is the way in, until there is nothing left to visit.
   const next = nextOf(all, place, stops), press = () => { if (!roaming && next) { setOpen(false); props.onAim(next); } else setOpen(!open); };
   return (
-    <div ref={box} className={`absolute z-20 ${roaming ? "top-17 left-42 landscape:max-lg:top-34 lg:left-3" : "top-14 left-3 lg:top-22"} ${open ? "z-40" : ""}`}>
-      <div className={`flex w-fit glass rounded-lg lg:max-w-96 ${roaming ? "max-w-[calc(100vw-14rem)]" : "max-w-[calc(100vw-5.5rem)] short:max-w-[calc(100vw-8.5rem)]"}`}>
+    <div ref={box} className={`absolute z-20 ${roaming ? "top-17 left-34 landscape:max-lg:top-34 lg:left-3" : "top-14 left-3 lg:top-22"} ${open ? "z-40" : ""}`}>
+      <div className={`flex w-fit glass rounded-lg lg:max-w-96 ${roaming ? "max-w-[calc(100vw-12rem)]" : "max-w-[calc(100vw-5.5rem)] short:max-w-[calc(100vw-8.5rem)]"}`}>
       <button onClick={press} onMouseDown={(e) => e.preventDefault()} aria-expanded={roaming || !next ? open : undefined} aria-label={`${says}. ${t("tour.open", { seen, all: stops.length })}`} title={t("tour")} className="flex min-h-11 min-w-0 items-center gap-2 px-3 text-start text-[15px] font-semibold">
         {far && said
           ? <svg ref={arrow} className="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="#f3c56b" aria-hidden><path d="M12 2 20 21 12 16.500 4 21Z" /></svg>
@@ -104,7 +104,7 @@ export function TourButton({ city, roaming, onAgain, ...props }: Shared & { city
         {/* The button flies on to the next stop, so the list has its own. */}
         {!roaming && next && <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label={t("tour.five")} title={t("tour.five")} className="grid min-h-11 w-10 shrink-0 place-items-center border-s border-white/20"><svg className={open ? "rotate-180" : ""} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg></button>}
       </div>
-      {open && <section aria-label={t("tour")} className={`absolute top-full mt-1.5 max-h-[min(30rem,70vh)] w-76 overflow-y-auto rounded-lg glass p-2 ${roaming ? "right-0 max-sm:-right-16 lg:right-auto lg:left-0" : "left-0"}`}>
+      {open && <section aria-label={t("tour")} className={`absolute top-full mt-1.5 max-h-[min(30rem,70vh)] w-76 overflow-y-auto rounded-lg glass p-2 ${roaming ? "-left-31 lg:left-0" : "left-0"}`}>
         <h2 className="px-2 pt-1 text-xl">{t("tour")}</h2>
         {seen < stops.length && <p className="px-2 pt-1 pb-1 text-[14px] leading-snug opacity-85">{t("tour.intro")}</p>}
         <Stops {...props} onAim={(s) => { props.onAim(s); setOpen(false); }} />

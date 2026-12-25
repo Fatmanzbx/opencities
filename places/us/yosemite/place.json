@@ -71,6 +71,10 @@
     "vi": {
       "name": "Vườn quốc gia Yosemite",
       "region": "California"
+    },
+    "ne": {
+      "name": "Yosemite",
+      "region": "क्यालिफोर्निया"
     }
   },
   "kind": "park",

@@ -71,6 +71,10 @@
     "vi": {
       "name": "Camden",
       "region": "New Jersey"
+    },
+    "ne": {
+      "name": "Camden",
+      "region": "New Jersey"
     }
   },
   "kind": "city",

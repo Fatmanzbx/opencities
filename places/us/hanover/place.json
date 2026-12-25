@@ -18,9 +18,10 @@
     "he": {"name": "Hanover", "region": "ניו המפשייר"},
     "fi": {"name": "Hanover", "region": "New Hampshire"},
     "ar": {"name": "Hanover", "region": "نيوهامشير"},
-    "id": { "name": "Hanover", "region": "New Hampshire" },
-    "tr": { "name": "Hanover", "region": "New Hampshire" },
-    "vi": { "name": "Hanover", "region": "New Hampshire" }
+    "id": {"name": "Hanover", "region": "New Hampshire"},
+    "tr": {"name": "Hanover", "region": "New Hampshire"},
+    "vi": {"name": "Hanover", "region": "New Hampshire"},
+    "ne": {"name": "Hanover", "region": "New Hampshire"}
   },
   "kind": "city",
   "center": [

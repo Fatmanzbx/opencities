@@ -1,0 +1,174 @@
+{
+  "id": "us/honolulu",
+  "name": "Honolulu",
+  "region": "Hawaii",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "檀香山",
+      "region": "夏威夷州"
+    },
+    "es": {
+      "name": "Honolulu",
+      "region": "Hawái"
+    },
+    "fr": {
+      "name": "Honolulu",
+      "region": "Hawaï"
+    },
+    "ja": {
+      "name": "ホノルル",
+      "region": "ハワイ"
+    },
+    "de": {
+      "name": "Honolulu",
+      "region": "Hawaii"
+    },
+    "pt": {
+      "name": "Honolulu",
+      "region": "Havaí"
+    },
+    "it": {
+      "name": "Honolulu",
+      "region": "Hawaii"
+    },
+    "ko": {
+      "name": "호놀룰루",
+      "region": "하와이"
+    },
+    "hi": {
+      "name": "होनोलूलू",
+      "region": "हवाई"
+    },
+    "pl": {
+      "name": "Honolulu",
+      "region": "Hawaje"
+    },
+    "ru": {
+      "name": "Гонолулу",
+      "region": "Гавайи"
+    },
+    "he": {
+      "name": "הונולולו",
+      "region": "הוואי"
+    },
+    "fi": {
+      "name": "Honolulu",
+      "region": "Havaiji"
+    },
+    "ar": {
+      "name": "هونولولو",
+      "region": "هاواي"
+    },
+    "id": {
+      "name": "Honolulu",
+      "region": "Hawaii"
+    },
+    "tr": {
+      "name": "Honolulu",
+      "region": "Hawaii"
+    },
+    "vi": {
+      "name": "Honolulu",
+      "region": "Hạ Uy Di"
+    },
+    "ne": {
+      "name": "होनोलुलु",
+      "region": "Hawaii"
+    }
+  },
+  "kind": "city",
+  "center": [
+    21.298,
+    -157.84
+  ],
+  "reach": 6000,
+  "population": 350964,
+  "populationSource": "https://www.openstreetmap.org/relation/119231",
+  "qualifies": "Honolulu has about 350,964 people.",
+  "osm": "relation/119231",
+  "wikidata": "Q18094",
+  "style": "honolulu",
+  "maintainers": [
+    "lorecrafting"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "most": 44200,
+  "counts": {
+    "mapped": 22926,
+    "drawn": 38197,
+    "recorded": 11865,
+    "floors": 1096,
+    "guessed": 25236,
+    "sections": 3115,
+    "bridges": 667,
+    "trees": 53522,
+    "mappedTrees": 3743,
+    "measured": 32624,
+    "notMeasured": 5530
+  },
+  "relief": 532,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      21.2715,
+      -157.8205
+    ],
+    "facing": 138,
+    "distance": 2700,
+    "rise": 0.17
+  },
+  "walk": {
+    "at": [
+      21.2716,
+      -157.82325
+    ],
+    "facing": 138
+  },
+  "landmarks": [
+    {"id":"w38547440","name":"Diamond Head","wikidata":"Q944686","shape":[{"ends":[[21.2594,-157.8113],[21.2602,-157.8121]],"width":90,"low":60,"high":234},{"ends":[[21.25974,-157.81171],[21.26181,-157.81161]],"width":160,"low":20,"high":183},{"ends":[[21.26181,-157.81161],[21.26346,-157.81085]],"width":160,"low":20,"high":183},{"ends":[[21.26346,-157.81085],[21.26481,-157.81012]],"width":160,"low":20,"high":152},{"ends":[[21.26481,-157.81012],[21.26667,-157.80775]],"width":160,"low":20,"high":142},{"ends":[[21.26667,-157.80775],[21.26743,-157.80435]],"width":160,"low":20,"high":139},{"ends":[[21.26743,-157.80435],[21.26531,-157.80136]],"width":160,"low":20,"high":139},{"ends":[[21.26531,-157.80136],[21.26173,-157.80031]],"width":160,"low":20,"high":131},{"ends":[[21.26173,-157.80031],[21.25864,-157.80254]],"width":160,"low":20,"high":99},{"ends":[[21.25864,-157.80254],[21.25772,-157.80425]],"width":160,"low":20,"high":99},{"ends":[[21.25772,-157.80425],[21.25772,-157.80815]],"width":160,"low":20,"high":109},{"ends":[[21.25772,-157.80815],[21.25857,-157.80992]],"width":160,"low":20,"high":148},{"ends":[[21.25857,-157.80992],[21.25974,-157.81171]],"width":160,"low":20,"high":169}],"names":{"zh":"钻石头山","es":"Diamond Head","fr":"Diamond Head","ja":"ダイヤモンドヘッド","de":"Diamond Head","pt":"Diamond Head","it":"Diamond Head, Hawaii","ko":"다이아몬드헤드산","pl":"Diamond Head","ru":"Даймонд-Хед","he":"דאימונד הד","id":"Diamond Head, Hawaii"}},
+    {"id":"w67136074","name":"ʻIolani Palace","names":{"zh":"伊奧拉尼宮","es":"Palacio 'Iolani","fr":"Palais ʻIolani","ja":"イオラニ宮殿","de":"ʻIolani-Palast","pt":"Palácio 'Iolani","it":"Iolani Palace","ko":"이올라니궁","pl":"Pałac Iolani","ru":"Дворец Иолани","he":"ארמון איולאני","fi":"ʻIolanin palatsi","id":"Istana ʻIolani"}},
+    {"id":"w61759072","name":"Royal Hawaiian Hotel","names":{"zh":"夏威夷皇家酒店","es":"Royal Hawaiian Hotel","fr":"Royal Hawaiian Hotel","ja":"ロイヤル・ハワイアン","de":"The Royal Hawaiian Hotel","ru":"Royal Hawaiian Hotel"}},
+    {"id":"w61956192","name":"Aloha Tower","names":{"es":"Aloha tower","fr":"Aloha Tower","ja":"アロハ・タワー","de":"Aloha Tower","it":"Aloha Tower","pl":"Wieża Aloha","ru":"Алоха","id":"Menara Aloha"}},
+    {"id":"w832411386","name":"Bishop Museum","wikidata":"Q826520","names":{"zh":"毕夏普博物馆","fr":"Musée Bishop","ja":"バーニス・P・ビショップ博物館","de":"Bishop Museum","it":"Museo Berenice Pauhai Bishop","ko":"비숍 박물관","ru":"Музей имени Бернис П. Бишоп","he":"מוזיאון בישוף","fi":"Bishop Museum"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints",
+      "license": "ODbL-1.0",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and ground heights from the 2020 laser scan"
+    }
+  ],
+  "measured": "2026-12-25",
+  "heights": "Measured by the 2020 laser scan where possible, otherwise from OpenStreetMap or estimated"
+}

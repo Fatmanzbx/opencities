@@ -1,13 +1,13 @@
 # योगदान कैसे दें
 
-[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | हिन्दी | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md)
+[English](../../CONTRIBUTING.md) | [简体中文](zh.md) | [Español](es.md) | [Français](fr.md) | [日本語](ja.md) | [Deutsch](de.md) | [Português (Brasil)](pt.md) | [Italiano](it.md) | [한국어](ko.md) | हिन्दी | [Polski](pl.md) | [Русский](ru.md) | [עברית](he.md) | [Suomi](fi.md) | [العربية](ar.md) | [Bahasa Indonesia](id.md) | [Türkçe](tr.md) | [Tiếng Việt](vi.md) | [नेपाली](ne.md)
 
 सबसे आसान तरीका है कि सारी तैयारी अपने AI को करने दें। [opencities.dev](https://opencities.dev) से प्रॉम्प्ट कॉपी करें, या अपने कोडिंग एजेंट से [AGENTS.md](../../AGENTS.md) पढ़ने को कहें। यह फ़ाइल अंग्रेज़ी में है, लेकिन आपका एजेंट आपसे हिंदी में बात कर सकता है।
 
 ## आपके पुल रिक्वेस्ट का क्या होता है
 
 1. **अपने आप होने वाली जाँच** में फ़ॉर्मैट, स्थान, आकार और स्रोत देखे जाते हैं।
-2. **एक व्यक्ति** जानकारी को उसके स्रोतों से मिलाता है और नतीजे को 3D में देखता है।
+2. **एक व्यक्ति** नतीजे को 3D में देखता है।
 3. स्वीकार होने के बाद वह opencities.dev पर दिखने लगता है, और आपका GitHub यूज़रनेम योगदानकर्ताओं के पेज पर आ जाता है।
 
 ## शुरुआत के लिए अच्छे योगदान

@@ -18,9 +18,13 @@
     "he": {"name": "בוסטון", "region": "מסצ'וסטס"},
     "fi": {"name": "Boston", "region": "Massachusetts"},
     "ar": {"name": "بوسطن", "region": "ماساتشوستس"},
-    "id": { "name": "Boston", "region": "Massachusetts" },
-    "tr": { "name": "Boston", "region": "Massachusetts" },
-    "vi": { "name": "Boston", "region": "Massachusetts" }
+    "id": {"name": "Boston", "region": "Massachusetts"},
+    "tr": {"name": "Boston", "region": "Massachusetts"},
+    "vi": {"name": "Boston", "region": "Massachusetts"},
+    "ne": {
+      "name": "बोस्टन",
+      "region": "Massachusetts"
+    }
   },
   "kind": "city",
   "center": [

@@ -1,0 +1,13 @@
+{
+ "id": "w38547440",
+ "name": "Diamond Head",
+ "by": "lorecrafting",
+ "facts": {
+  "height": {
+   "value": 232,
+   "source": "https://dlnr.hawaii.gov/dsp/files/2025/08/Diamond-Head-Brochure_5MB.pdf",
+   "checked": "2026-12-25"
+  }
+ },
+ "notes": "A volcanic crater, not a building. The height is the summit's elevation above the sea, 761 feet in the state park's brochure. The 2020 laser scan has 232.0 m."
+}
