@@ -35,6 +35,8 @@
   "map.twist": "Tournez-les pour pivoter.",
   "tool.full": "Plein écran",
   "tool.leave": "Quitter le plein écran",
+  "tool.hide": "Masquer les boutons",
+  "tool.show": "Afficher les boutons",
   "tool.in": "Zoom avant",
   "tool.out": "Zoom arrière",
   "tour": "Visite des lieux emblématiques",

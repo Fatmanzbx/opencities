@@ -35,6 +35,8 @@
   "map.twist": "Haritayı döndürmek için parmaklarını çevir.",
   "tool.full": "Tam ekran",
   "tool.leave": "Tam ekrandan çık",
+  "tool.hide": "Düğmeleri gizle",
+  "tool.show": "Düğmeleri göster",
   "tool.in": "Yakınlaştır",
   "tool.out": "Uzaklaştır",
   "tour": "Simge yapılar turu",

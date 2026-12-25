@@ -35,6 +35,8 @@
   "map.twist": "Drehe sie, um die Karte zu drehen.",
   "tool.full": "Vollbild",
   "tool.leave": "Vollbild verlassen",
+  "tool.hide": "Tasten ausblenden",
+  "tool.show": "Tasten einblenden",
   "tool.in": "Vergrößern",
   "tool.out": "Verkleinern",
   "tour": "Tour zu den Wahrzeichen",

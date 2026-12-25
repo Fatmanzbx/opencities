@@ -35,6 +35,8 @@
   "map.twist": "Ruotale per girare la mappa.",
   "tool.full": "Schermo intero",
   "tool.leave": "Esci da schermo intero",
+  "tool.hide": "Nascondi i pulsanti",
+  "tool.show": "Mostra i pulsanti",
   "tool.in": "Ingrandisci",
   "tool.out": "Riduci",
   "tour": "Tour dei luoghi simbolo",

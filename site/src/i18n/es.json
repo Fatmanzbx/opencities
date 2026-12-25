@@ -35,6 +35,8 @@
   "map.twist": "Gíralos para rotar.",
   "tool.full": "Pantalla completa",
   "tool.leave": "Salir de pantalla completa",
+  "tool.hide": "Ocultar botones",
+  "tool.show": "Mostrar botones",
   "tool.in": "Acercar",
   "tool.out": "Alejar",
   "tour": "Ruta por los lugares emblemáticos",

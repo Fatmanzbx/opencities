@@ -35,6 +35,8 @@
   "map.twist": "指をひねると回転します。",
   "tool.full": "全画面",
   "tool.leave": "全画面を終了",
+  "tool.hide": "ボタンを隠す",
+  "tool.show": "ボタンを表示",
   "tool.in": "拡大",
   "tool.out": "縮小",
   "tour": "名所めぐりツアー",

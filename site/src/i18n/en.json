@@ -35,6 +35,8 @@
   "map.twist": "Twist them to turn.",
   "tool.full": "Full screen",
   "tool.leave": "Leave full screen",
+  "tool.hide": "Hide buttons",
+  "tool.show": "Show buttons",
   "tool.in": "Zoom in",
   "tool.out": "Zoom out",
   "tour": "Top landmark tour",

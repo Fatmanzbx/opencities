@@ -35,6 +35,8 @@
   "map.twist": "Gire os dedos para girar o mapa.",
   "tool.full": "Tela cheia",
   "tool.leave": "Sair da tela cheia",
+  "tool.hide": "Ocultar botões",
+  "tool.show": "Mostrar botões",
   "tool.in": "Aproximar",
   "tool.out": "Afastar",
   "tour": "Tour pelos pontos turísticos",

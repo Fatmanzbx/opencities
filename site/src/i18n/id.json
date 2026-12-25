@@ -35,6 +35,8 @@
   "map.twist": "Putar kedua jari untuk memutar peta.",
   "tool.full": "Layar penuh",
   "tool.leave": "Keluar dari layar penuh",
+  "tool.hide": "Sembunyikan tombol",
+  "tool.show": "Tampilkan tombol",
   "tool.in": "Perbesar",
   "tool.out": "Perkecil",
   "tour": "Tur tempat ikonis",

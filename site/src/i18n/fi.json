@@ -35,6 +35,8 @@
   "map.twist": "Käännä karttaa kiertämällä sormia.",
   "tool.full": "Koko näyttö",
   "tool.leave": "Poistu koko näytöstä",
+  "tool.hide": "Piilota painikkeet",
+  "tool.show": "Näytä painikkeet",
   "tool.in": "Lähennä",
   "tool.out": "Loitonna",
   "tour": "Tärkeimpien nähtävyyksien kierros",
