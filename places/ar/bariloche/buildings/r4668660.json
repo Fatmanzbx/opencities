@@ -2,13 +2,7 @@
   "id": "r4668660",
   "name": "Barrio Ada María Elflein (300 Viviendas)",
   "by": "psytechvr",
-  "facts": {
-    "use": {
-      "value": "Homes",
-      "source": "https://www.anbariloche.com.ar/noticias/2016/05/27/53264-ada-maria-elflein-el-barrio-de-los-mil-laberintos",
-      "checked": "2026-12-25"
-    }
-  },
+  "facts": {},
   "shapeSources": [
     "https://www.openstreetmap.org/relation/4668660"
   ],

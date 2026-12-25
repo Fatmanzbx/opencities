@@ -2,13 +2,7 @@
   "id": "w304391117",
   "name": "Complejo Teleférico Cerro Otto",
   "by": "william-wei-zhu",
-  "facts": {
-    "use": {
-      "value": "Cable car summit station and visitor center",
-      "source": "https://barilocheturismo.gob.ar/es/actividades-cerro-otto",
-      "checked": "2026-12-25"
-    }
-  },
+  "facts": {},
   "shapeSources": [
     "https://www.openstreetmap.org/way/304391117",
     "https://commons.wikimedia.org/wiki/File:Complejo_cerro_otto.jpg"

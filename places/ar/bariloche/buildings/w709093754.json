@@ -2,23 +2,7 @@
   "id": "w709093754",
   "name": "Municipalidad de San Carlos de Bariloche",
   "by": "psytechvr",
-  "facts": {
-    "year": {
-      "value": "1940",
-      "source": "https://www.bariloche.gov.ar/?p=21160",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Ernesto de Estrada",
-      "source": "https://www.bariloche.gov.ar/?p=21160",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Green volcanic stone and cypress over reinforced concrete, slate roof",
-      "source": "https://www.bariloche.gov.ar/?p=21160",
-      "checked": "2026-12-25"
-    }
-  },
+  "facts": {},
   "shapeSources": [
     "https://www.openstreetmap.org/way/709093754",
     "https://commons.wikimedia.org/wiki/File:Bariloche_Centro_Civico.jpg",

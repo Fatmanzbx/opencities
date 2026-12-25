@@ -2,23 +2,7 @@
   "id": "w115883804",
   "name": "Bariloche Railway Station",
   "by": "william-wei-zhu",
-  "facts": {
-    "year": {
-      "value": "1934",
-      "source": "https://web.legisrn.gov.ar/legislativa/proyectos/documento?a=2001&c=P&e=original&n=34",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Railway station",
-      "source": "https://web.legisrn.gov.ar/legislativa/proyectos/documento?a=2001&c=P&e=original&n=34",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Masonry faced in stone, under a tiled gable roof",
-      "source": "https://web.legisrn.gov.ar/legislativa/proyectos/documento?a=2001&c=P&e=original&n=34",
-      "checked": "2026-12-25"
-    }
-  },
+  "facts": {},
   "shapeSources": [
     "https://www.openstreetmap.org/way/115883804",
     "https://commons.wikimedia.org/wiki/File:Estaci%C3%B3n-Bariloche-FCGR.jpg"

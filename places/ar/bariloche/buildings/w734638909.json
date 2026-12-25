@@ -2,28 +2,7 @@
   "id": "w734638909",
   "name": "Museo de la Patagonia",
   "by": "psytechvr",
-  "facts": {
-    "year": {
-      "value": "1940",
-      "source": "https://www.bariloche.gov.ar/?p=21160",
-      "checked": "2026-12-25"
-    },
-    "architect": {
-      "value": "Ernesto de Estrada",
-      "source": "https://www.bariloche.gov.ar/?p=21160",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "Green volcanic stone and cypress over reinforced concrete, slate roof",
-      "source": "https://www.bariloche.gov.ar/?p=21160",
-      "checked": "2026-12-25"
-    },
-    "use": {
-      "value": "Museum",
-      "source": "https://nahuelhuapi.gov.ar/museo-de-la-patagonia/",
-      "checked": "2026-12-25"
-    }
-  },
+  "facts": {},
   "shapeSources": [
     "https://www.openstreetmap.org/way/734638909",
     "https://commons.wikimedia.org/wiki/File:Bariloche_Centro_Civico.jpg",

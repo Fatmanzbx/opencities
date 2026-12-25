@@ -2,23 +2,12 @@
   "id": "w304391116",
   "name": "Confitería Giratoria, Cerro Otto",
   "by": "william-wei-zhu",
-  "facts": {
-    "use": {
-      "value": "Revolving restaurant",
-      "source": "https://barilocheturismo.gob.ar/es/actividades-cerro-otto",
-      "checked": "2026-12-25"
-    },
-    "material": {
-      "value": "White plaster, glass and red metal",
-      "source": "https://commons.wikimedia.org/wiki/File:Complejo_cerro_otto.jpg",
-      "checked": "2026-12-25"
-    }
-  },
+  "facts": {},
   "shapeSources": [
     "https://www.openstreetmap.org/way/304391116",
     "https://commons.wikimedia.org/wiki/File:Complejo_cerro_otto.jpg"
   ],
-  "notes": "It stands 1,405 m above the sea, at the top of the Cerro Otto cable car, and turns once in 20 to 40 minutes. The cable car opened in January 1974. Sources disagree on whether the restaurant opened with it or later, so no year is given. No published height was found, so every height is estimated from one photo, inside the map's outline.",
+  "notes": "It stands 1,405 m above the sea, at the top of the Cerro Otto cable car, and turns once in 20 to 40 minutes. No published height was found, so every height is estimated from one photo, inside the map's outline.",
   "sections": [
     {
       "outline": [
