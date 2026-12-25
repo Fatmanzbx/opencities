@@ -6,11 +6,11 @@ import { LEVEL, number } from "./sections.mjs";
 /** Satellites see roofs, and blur them over the streets beside them. The taller the building, the further its false hill reaches. */
 const TALL = 12, NEAR = [70, 190], reachOf = (m) => 30 + m * 0.5;
 
-/** Where tall buildings stand, as [longitude, latitude, height] along their walls and in their middle. Sections count too, because the map often gives a tower's own outline only the height of its base. */
-export function tallSpots(list) {
+/** Where tall buildings stand, as [longitude, latitude, height] along their walls and in their middle. Sections count too, because the map often gives a tower's own outline only the height of its base. `least` is how tall a building must be to count, in meters. */
+export function tallSpots(list, least = TALL) {
   return list.flatMap((b) => {
     const t = b.tags ?? {}, m = Math.max(number(t.height) || 0, (number(t["building:levels"]) || 0) * LEVEL);
-    if (m < TALL) return [];
+    if (m < least) return [];
     const line = (b.geometry ?? b.members?.filter((q) => q.role !== "inner").flatMap((q) => q.geometry ?? []) ?? []).filter(Boolean);
     if (!line.length) return [];
     const mid = ["lon", "lat"].map((k) => line.reduce((s, p) => s + p[k], 0) / line.length);

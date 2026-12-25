@@ -1,0 +1,104 @@
+{
+  "id": "pl/warsaw",
+  "name": "Warsaw",
+  "region": "Masovian Voivodeship",
+  "country": "Poland",
+  "names": {
+    "zh": {
+      "name": "华沙",
+      "region": "马佐夫舍省"
+    },
+    "es": {
+      "name": "Varsovia",
+      "region": "Voivodato de Mazovia"
+    },
+    "fr": {
+      "name": "Varsovie",
+      "region": "Voïvodie de Mazovie"
+    },
+    "ja": {
+      "name": "ワルシャワ",
+      "region": "マゾフシェ県"
+    },
+    "de": {
+      "name": "Warschau",
+      "region": "Woiwodschaft Masowien"
+    },
+    "pt": {
+      "name": "Varsóvia",
+      "region": "Voivodia da Mazóvia"
+    },
+    "it": {
+      "name": "Varsavia",
+      "region": "Voivodato della Masovia"
+    },
+    "ko": {
+      "name": "바르샤바",
+      "region": "마조프셰주"
+    },
+    "hi": {
+      "name": "वारसॉ",
+      "region": "मासोवियन वोईवोडीशिप"
+    }
+  },
+  "kind": "city",
+  "center": [
+    52.24,
+    21.011
+  ],
+  "reach": 6000,
+  "population": 1863845,
+  "populationSource": "https://www.openstreetmap.org/relation/336075",
+  "qualifies": "Warsaw has about 1,863,845 people.",
+  "osm": "relation/336075",
+  "wikidata": "Q270",
+  "style": "warsaw",
+  "maintainers": [
+    "pablo-mano"
+  ],
+  "photos": null,
+  "counts": {
+    "mapped": 57775,
+    "drawn": 26000,
+    "recorded": 1012,
+    "floors": 23369,
+    "guessed": 1619,
+    "sections": 4778,
+    "bridges": 806,
+    "trees": 89679,
+    "mappedTrees": 127158
+  },
+  "relief": 43,
+  "built": "2026-12-25",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      52.2458,
+      21.0125
+    ],
+    "facing": 212,
+    "distance": 1200,
+    "rise": 0.15
+  },
+  "walk": {
+    "at": [
+      52.24738,
+      21.01322
+    ],
+    "facing": 58
+  },
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    }
+  ]
+}
