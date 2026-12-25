@@ -51,6 +51,28 @@
     "he": {
       "name": "בגדד",
       "region": "מחוז בגדאד"
+    },
+    "fi": {
+      "name": "Bagdad",
+      "region": "Bagdad (maakunta)"
+    },
+    "ar": {
+      "name": "بغداد",
+      "region": "محافظة بغداد"
+    },
+    "id": {
+      "name": "Bagdad",
+      "region": "Kegubernuran Bagdad"
+    },
+    "tr": {
+      "name": "Bağdat",
+      "region": "Bağdat ili"
+    },
+    "vi": {
+      "name": "Bagdad"
+    },
+    "ne": {
+      "name": "बगदाद"
     }
   },
   "kind": "city",
@@ -102,81 +124,11 @@
     "rise": -0.1
   },
   "landmarks": [
-    {
-      "id": "w1058585283",
-      "name": "Al-Kadhimiya Mosque",
-      "wikidata": "Q154116",
-      "names": {
-        "zh": "卡济米耶清真寺",
-        "es": "Mezquita Al-Kadhimiya",
-        "fr": "Mausolée d'Al-Kadhimiya",
-        "ja": "カージマイン・モスク",
-        "de": "Al-Kazimiyya-Moschee",
-        "ko": "알 카디미야 사원",
-        "hi": "अल काज़िमिया मस्जिद",
-        "pl": "Meczet Al-Kazimijja",
-        "ru": "Аль-Казимия",
-        "he": "מסגד כאט'מיה"
-      }
-    },
-    {
-      "id": "r1244584",
-      "name": "Al-Mustansiriya Madrasa",
-      "wikidata": "Q15260416",
-      "names": {
-        "es": "Madrasa Mustansiriya",
-        "ja": "ムスタンスィリーヤ学院",
-        "hi": "मुस्तंसिरिया मदरसा",
-        "ru": "Медресе аль-Мустансира",
-        "he": "אוניברסיטת אל-מוסתנסריה"
-      }
-    },
-    {
-      "id": "w1089342601",
-      "name": "Al-Shaheed Monument",
-      "wikidata": "Q310023",
-      "also": [
-        "w1089342602"
-      ],
-      "names": {
-        "zh": "巴格达殉教者纪念碑",
-        "es": "Monumento Al Shaheed",
-        "fr": "Monument Al-Shaheed",
-        "ja": "アルシャヒード・モニュメント",
-        "de": "Al-Schahid-Monument",
-        "pt": "Monumento Al-Shaheed",
-        "hi": "अल-शहीद स्मारक",
-        "ru": "Нусб Аш-Шахид",
-        "he": "אנדרטת השהידים"
-      }
-    },
-    {
-      "id": "w1091808365",
-      "name": "Baghdad Tower",
-      "wikidata": "Q1407266",
-      "names": {
-        "zh": "巴格达塔",
-        "es": "Torre de Bagdad",
-        "fr": "Tour de Bagdad",
-        "de": "Fernsehturm Bagdad",
-        "ko": "바그다드 타워",
-        "ru": "Багдадская башня",
-        "he": "מגדל בגדאד"
-      }
-    },
-    {
-      "id": "r16327620",
-      "name": "Baghdad Central Station",
-      "wikidata": "Q3544831",
-      "names": {
-        "zh": "巴格达中央车站",
-        "es": "Estación Central de Bagdad",
-        "fr": "Gare centrale de Bagdad",
-        "ja": "バグダード・セントラル駅",
-        "hi": "बगदाद रेलवे स्टेशन",
-        "pl": "Bagdad Centralny"
-      }
-    }
+    {"id":"w1058585283","name":"Al-Kadhimiya Mosque","wikidata":"Q154116","names":{"zh":"卡济米耶清真寺","es":"Mezquita Al-Kadhimiya","fr":"Mausolée d'Al-Kadhimiya","ja":"カージマイン・モスク","de":"Al-Kazimiyya-Moschee","ko":"알 카디미야 사원","hi":"अल काज़िमिया मस्जिद","pl":"Meczet Al-Kazimijja","ru":"Аль-Казимия","he":"מסגד כאט'מיה","ar":"العتبة الكاظمية المقدسة","id":"Masjid Al-Kadhimiya","tr":"Musa Kazım Camii"}},
+    {"id":"r1244584","name":"Al-Mustansiriya Madrasa","wikidata":"Q15260416","names":{"es":"Madrasa Mustansiriya","ja":"ムスタンスィリーヤ学院","hi":"मुस्तंसिरिया मदरसा","ru":"Медресе аль-Мустансира","he":"אוניברסיטת אל-מוסתנסריה","ar":"المدرسة المستنصرية","tr":"Müstansıriyye Medresesi"}},
+    {"id":"w1089342601","name":"Al-Shaheed Monument","wikidata":"Q310023","also":["w1089342602"],"names":{"zh":"巴格达殉教者纪念碑","es":"Monumento Al Shaheed","fr":"Monument Al-Shaheed","ja":"アルシャヒード・モニュメント","de":"Al-Schahid-Monument","pt":"Monumento Al-Shaheed","hi":"अल-शहीद स्मारक","ru":"Нусб Аш-Шахид","he":"אנדרטת השהידים","ar":"نصب الشهيد","tr":"Irak Şehitleri Anıtı"}},
+    {"id":"w1091808365","name":"Baghdad Tower","wikidata":"Q1407266","names":{"zh":"巴格达塔","es":"Torre de Bagdad","fr":"Tour de Bagdad","de":"Fernsehturm Bagdad","ko":"바그다드 타워","ru":"Багдадская башня","he":"מגדל בגדאד","ar":"برج بغداد","tr":"Bağdat Kulesi"}},
+    {"id":"r16327620","name":"Baghdad Central Station","wikidata":"Q3544831","names":{"zh":"巴格达中央车站","es":"Estación Central de Bagdad","fr":"Gare centrale de Bagdad","ja":"バグダード・セントラル駅","hi":"बगदाद रेलवे स्टेशन","pl":"Bagdad Centralny","ar":"محطة بغداد المركزية","tr":"Bağdat Garı"}}
   ],
   "unfinished": [
     {
