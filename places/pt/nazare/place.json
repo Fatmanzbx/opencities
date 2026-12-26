@@ -71,6 +71,10 @@
     "vi": {
       "name": "Nazaré",
       "region": null
+    },
+    "ne": {
+      "name": "Nazaré",
+      "region": null
     }
   },
   "kind": "city",
@@ -95,18 +99,18 @@
   ],
   "counts": {
     "mapped": 1885,
-    "drawn": 1885,
+    "drawn": 3623,
     "recorded": 1,
     "floors": 60,
-    "guessed": 1824,
-    "sections": 11,
+    "guessed": 3562,
+    "sections": 12,
     "bridges": 5,
     "trees": 60059,
     "mappedTrees": 59,
-    "canopy": 92992
+    "canopy": 92876
   },
-  "relief": 138,
-  "built": "2026-12-25",
+  "relief": 134,
+  "built": "2026-12-26",
   "added": "2026-12-25",
   "view": {
     "at": [
@@ -124,6 +128,13 @@
     ],
     "facing": 190
   },
+  "landmarks": [
+    {"id":"w463431490","name":"Forte de São Miguel Arcanjo","names":{"es":"Fuerte de San Miguel Arcángel","de":"Forte de São Miguel Arcanjo","pt":"Forte de São Miguel Arcanjo"}},
+    {"id":"r6150268","name":"Praia do Norte","wikidata":"Q10353058","shape":[{"ends":[[39.6085,-9.0842],[39.6125,-9.0849]],"width":110,"low":0,"high":10},{"ends":[[39.6058,-9.084],[39.6085,-9.0842]],"width":90,"low":0,"high":10}],"names":{"fr":"Plage du nord","pt":"Praia do Norte"}},
+    {"id":"w411306655","name":"Santuário de Nossa Senhora da Nazaré","names":{"es":"Santuario de Nuestra Señora de Nazaré","de":"Santuário de Nossa Senhora da Nazaré","pt":"Igreja de Nossa Senhora da Nazaré","it":"Santuario di Nostra Signora di Nazaré","hi":"नाज़रे की अवर लेडी का तीर्थस्थल"}},
+    {"id":"w160327196","name":"Ascensor da Nazaré","wikidata":"Q6983348","shape":[{"ends":[[39.60429,-9.07408],[39.60377,-9.07386]],"width":14,"low":44,"high":80},{"ends":[[39.6049,-9.07433],[39.60429,-9.07408]],"width":14,"low":70,"high":112},{"ends":[[39.60377,-9.07386],[39.60335,-9.07368]],"width":14,"low":25,"high":56},{"ends":[[39.60335,-9.07368],[39.60283,-9.07346]],"width":14,"low":5,"high":34}],"names":{"fr":"Funiculaire de Nazaré","de":"Ascensor de Nazaré","pt":"Ascensor da Nazaré","it":"Funicolare di Nazaré","pl":"Elevador da Nazaré"}},
+    {"id":"r13369966","name":"Praça de Touros","names":{"es":"Plaza de toros de Nazaré","de":"Praça de Toiros da Nazaré","pt":"Praça de Touros da Nazaré"}}
+  ],
   "sources": [
     {
       "name": "OpenStreetMap contributors",
@@ -135,7 +146,19 @@
       "name": "Terrain Tiles (Mapzen, hosted by AWS)",
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
-      "used": "Ground heights"
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "Direção-Geral do Território, LiDAR 2024, through Mapterhorn",
+      "license": "CC BY 4.0",
+      "url": "https://dados.gov.pt/pt/datasets/dados-lidar-de-portugal-continental/",
+      "used": "Ground heights on land"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints",
+      "license": "ODbL-1.0",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
     },
     {
       "name": "Direção-Geral do Território, Ortofotos 25 cm, Portugal Continental, 2025",
@@ -143,12 +166,5 @@
       "url": "https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/",
       "used": "Aerial photos, and where trees stand in parks"
     }
-  ],
-  "landmarks": [
-    {"id":"w463431490","name":"Forte de São Miguel Arcanjo","names":{"es":"Fuerte de San Miguel Arcángel","de":"Forte de São Miguel Arcanjo","pt":"Forte de São Miguel Arcanjo"}},
-    {"id":"w411306655","name":"Santuário de Nossa Senhora da Nazaré","names":{"es":"Santuario de Nuestra Señora de Nazaré","de":"Santuário de Nossa Senhora da Nazaré","pt":"Igreja de Nossa Senhora da Nazaré","it":"Santuario di Nostra Signora di Nazaré","hi":"नाज़रे की अवर लेडी का तीर्थस्थल"}},
-    {"id":"w151964427","name":"Ermida da Memória","names":{"es":"Ermita de la Memoria","de":"Ermida da Memória","pt":"Ermida da Memória","it":"Eremo della memoria"}},
-    {"id":"w152066443","name":"Mercado Municipal"},
-    {"id":"r13369966","name":"Praça de Touros","names":{"es":"Plaza de toros de Nazaré","de":"Praça de Toiros da Nazaré","pt":"Praça de Touros da Nazaré"}}
   ]
 }
