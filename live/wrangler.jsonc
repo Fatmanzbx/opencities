@@ -1,0 +1,11 @@
+{
+  "name": "opencities-live",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": { "bindings": [{ "name": "Room", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  // The sites that may connect, separated by commas.
+  "vars": { "ORIGINS": "https://opencities.dev" },
+  // How often one address may join a room. Schools and offices share one, so it is generous.
+  "ratelimits": [{ "name": "JOINS", "namespace_id": "3517", "simple": { "limit": 60, "period": 60 } }]
+}

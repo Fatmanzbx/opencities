@@ -1,0 +1,66 @@
+import type { CityView } from "opencities/engine";
+import { EMOJI, FLOOD, type Heard, pack, ROOMS, type Said, unpack } from "opencities-live/rules";
+
+/** The small server in `live/`. Without it, as in every fork and local copy, nobody else is seen and nothing is sent. */
+const SERVER = process.env.NEXT_PUBLIC_LIVE_URL?.replace(/\/$/, "");
+export const LIVE = Boolean(SERVER);
+const KEY = "opencities-live", EVERY = 250, HIDDEN = 30_000, PING = 30_000;
+
+/** Seeing others is on, unless someone turned it off here. */
+export const wantsLive = () => { try { return localStorage.getItem(KEY) !== "off"; } catch { return true; /* storage is blocked */ } };
+export const rememberLive = (on: boolean) => { try { if (on) localStorage.removeItem(KEY); else localStorage.setItem(KEY, "off"); } catch { /* storage is blocked */ } };
+
+export type Live = ReturnType<typeof goLive>;
+/** Shows other people who roam the same map, and shows them this person's avatar. Only where someone stands in the 3D city is sent, and never anything typed. `count` hears how many people are here, or null while not connected. */
+export function goLive({ view, place, avatar, car, count }: { view: CityView; place: string; avatar: string; car: string; count: (people: number | null) => void }) {
+  type Socket = InstanceType<typeof import("partysocket/ws").default>;
+  let now = { view, place }, socket: Socket | null = null, turn = 0, room = 1, last = "", said = 0, over = false, worn = false, hide: ReturnType<typeof setTimeout> | undefined;
+  /** Everybody here, with their avatar. */
+  const people = new Map<string, string>();
+  const send = (m: Said) => socket?.send(JSON.stringify(m)), tell = () => count(socket?.readyState === 1 ? people.size + 1 : null);
+  const empty = () => { people.clear(); now.view.walker()?.part(); };
+  const close = () => { turn++; socket?.close(); socket = null; empty(); tell(); };
+  const open = async () => {
+    close();
+    if (over || worn || document.hidden) return;
+    const mine = turn;
+    const { default: Socket } = await import("partysocket/ws");
+    if (mine !== turn) return;
+    room = 1;
+    // After a few tries it stays quiet until the next map, so a server that is down costs nothing.
+    const s = socket = new Socket(() => `${SERVER}/${now.place}/${room}`, [], { maxRetries: 4, minReconnectionDelay: 1000, maxReconnectionDelay: 15_000, maxEnqueuedMessages: 0 });
+    s.addEventListener("open", () => { if (mine !== turn) return; last = ""; send({ t: "join", avatar }); s.send("ping"); });
+    s.addEventListener("close", (e) => { if (mine !== turn) return; empty(); tell(); if (e.code === FLOOD) close(); });
+    s.addEventListener("message", (e) => {
+      if (mine !== turn || e.data === "pong") return;
+      let m: Heard;
+      try { m = JSON.parse(e.data); } catch { return; }
+      if (m.t === "full") { if (room >= ROOMS) return close(); room++; return s.reconnect(); }
+      if (m.t === "hello") { empty(); for (const p of m.people) { people.set(p.id, p.avatar); now.view.meet(p.id, p.avatar, unpack(p.at), car); } tell(); }
+      else if (m.t === "at") { const a = m.avatar ?? people.get(m.id); if (!a) return; const fresh = !people.has(m.id); people.set(m.id, a); now.view.meet(m.id, a, unpack(m.at), car); if (fresh) tell(); }
+      else if (m.t === "gone") { if (people.delete(m.id)) { now.view.walker()?.part(m.id); tell(); } }
+      else if (m.t === "emoji") now.view.walker()?.say(EMOJI[m.n], m.id);
+    });
+  };
+  const steps = setInterval(() => {
+    const p = now.view.presence();
+    // Whoever puts on a headset leaves the room until they take it off.
+    if (!p) { if (socket) { worn = true; close(); } return; }
+    if (worn) { worn = false; void open(); }
+    if (socket?.readyState !== 1) return;
+    const next = JSON.stringify({ t: "at", at: pack(p) } satisfies Said);
+    if (next !== last) { last = next; socket.send(next); }
+  }, EVERY);
+  const pings = setInterval(() => { if (socket?.readyState === 1) socket.send("ping"); }, PING);
+  /** Whoever looks at something else for a while leaves the room, and comes back with the page. */
+  const seen = () => { clearTimeout(hide); if (document.hidden) hide = setTimeout(close, HIDDEN); else if (!socket) void open(); };
+  document.addEventListener("visibilitychange", seen);
+  void open();
+  return {
+    /** The person went on to another map. */
+    move(view: CityView, place: string) { empty(); now = { view, place }; void open(); },
+    /** One a second, as the server allows. */
+    say(n: number) { if (performance.now() - said < 1050) return; said = performance.now(); now.view.walker()?.say(EMOJI[n]); if (socket?.readyState === 1) send({ t: "emoji", n }); },
+    stop() { over = true; clearInterval(steps); clearInterval(pings); clearTimeout(hide); document.removeEventListener("visibilitychange", seen); close(); },
+  };
+}

@@ -7,6 +7,9 @@ import type { Deck } from "../hills.ts";
 import { pick, type Solid } from "../pick.ts";
 import { type Body, stopsOf } from "../traffic.ts";
 import { loadAvatar } from "./avatar.ts";
+import { aboveHead, bubbleOf, labelOf } from "./bubble.ts";
+import { lampOf } from "./lamp.ts";
+import { type Other, othersOf } from "./others.ts";
 import { isGear, isRide, type PaintName, type RideName, type Way } from "./kit.ts";
 import { loadRide, type Ride } from "./rides/index.ts";
 import { worldOf } from "./collide.ts";
@@ -64,6 +67,9 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
   let pack = false, carry = false, driving = false, car: Ride | null = null, ride: RideName | null = null, coat: PaintName = "red", now: Way = "walk", asked = 0, gone = false, alone = 0, tell: (d: Doing) => void = () => {};
   /** Someone with a headset, who sees through the person's own eyes. */
   let roam: Roam | null = null;
+  /** The light on everybody, what this person says, and the other people here, once there are any. */
+  const lamp = lampOf(city.light), bubble = bubbleOf(), label = labelOf(), head = new THREE.Vector3();
+  let others: ReturnType<typeof othersOf> | null = null;
   const drive = driveOf(world), say = () => tell({ driving, hovering: pack, high, diving });
   const closed = () => gone || cancelled();
   const ready = () => !closed() && (!street || street.ready(at.x, at.z));
@@ -194,7 +200,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
   pitch = start.rise ?? pitch;
   if (start.high !== undefined) aloft(start.high, start.facing);
   avatar.group.position.copy(at);
-  addTraveler(city.scene, avatar.group, avatar.jets);
+  addTraveler(city.scene, avatar.group, avatar.jets, lamp.group, bubble.sprite, label.sprite);
   const streets = streetsOf(city.scene, roads, green, city.ground, city.skin, city.country), surface = { ...city.skin.uniforms, ...city.light }, posts = postsOf(city.scene, net, walls, surface, city.spots, city.dim, left, things.stand, city.country);
   const who: Body[] = [];
   // Traffic follows the same lights that people see.
@@ -239,7 +245,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
   const poseAvatar = (dt: number) => {
     if (driving && car!.seat) { car!.seat.getWorldPosition(avatar.group.position); car!.seat.getWorldQuaternion(avatar.group.quaternion); }
     else { avatar.group.position.copy(at); avatar.group.rotation.set(0, turn, 0); }
-    avatar.step(dt, city.light);
+    avatar.step(dt);
   };
 
   return {
@@ -322,6 +328,14 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
     },
     /** Tells someone each time driving or hovering starts or stops. */
     watch(f: (d: Doing) => void) { tell = f; say(); },
+    /** Another person is here, or has moved. `car` is the file of the car. */
+    meet(id: string, name: string, step: Other, car: string) { if (!closed()) (others ??= othersOf({ scene: city.scene, light: city.light, renderer, ground: world.ground, folder, car })).set(id, name, step); },
+    /** They left. Without an id, everybody did. */
+    part(id?: string) { if (id === undefined) others?.clear(); else others?.remove(id); },
+    /** A name over this person, only on this screen. */
+    name: label.name,
+    /** An emoji over someone's head, or over this person's own. */
+    say(emoji: string, id?: string) { if (id === undefined) bubble.say(emoji); else others?.say(id, emoji); },
     /** The shop whose sign is at a spot on the screen, from -1 to 1 each way. */
     shop(x: number, y: number) {
       if (!shops || !lens) return null;
@@ -448,8 +462,12 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
       posts.follow(at.x, at.z, dt);
       shops?.follow(renderer, at.x, at.z, street ? contact : undefined);
       lens = camera;
+      const coupe = driving && !car!.seat;
+      lamp.step(coupe);
       if (roam) {
         avatar.group.visible = false;
+        others?.step(dt, at, camera.position, 1);
+        bubble.sprite.visible = label.sprite.visible = false;
         return aim.set(at.x, at.y + 1.5, at.z);
       }
 
@@ -491,9 +509,13 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
       camera.updateProjectionMatrix();
       camera.lookAt(hit.copy(aim));
       camera.updateMatrixWorld();
+      others?.step(dt, at, eye, coupe ? 1.7 : 1);
+      head.set(at.x, at.y + aboveHead(now), at.z);
+      head.y += label.step(head, eye, away > 1.5);
+      bubble.step(dt, head, eye);
       return aim;
     },
-    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; city.obey(null); avatar.dispose(); car?.dispose(); streets.dispose(); posts.dispose(); shops?.dispose(); },
+    leave() { if (gone) return; finish(false); gone = true; moving++; asked++; city.obey(null); others?.dispose(); bubble.dispose(); label.dispose(); lamp.dispose(); avatar.dispose(); car?.dispose(); streets.dispose(); posts.dispose(); shops?.dispose(); },
   };
 }
 
