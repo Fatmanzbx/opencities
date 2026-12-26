@@ -146,7 +146,7 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 - Above about 5,000 triangles, the full shape loads only within about 600 meters. From farther away people see a simple version with the same height, outline and colors, and its small pieces joined together. It may look different, and that is fine.
 - Every section must stay within 15 meters of the building's outline on the map.
 - **Finding heights:** public laser scans are the best source for the height of each wing and tower. In the US, `npm run measure` reads the USGS 3D Elevation Program for every building at once, and in Turku the city's own scan. Many cities elsewhere publish their own, and `builder/turku.mjs` shows how to add one.
-- **See it up close:** with the site running, `node site/scripts/shots.mjs pictures us/chicago/w123456` takes a picture from four sides. It needs a browser, as described under "Improve the look".
+- **See it up close:** with the site running, `node site/scripts/shots.mjs pictures us/chicago/w123456` takes a picture from four sides. Add `night` at the end for the same four after dark. It needs a browser, as described under "Improve the look".
 
 ## Add a famous bridge
 
@@ -313,6 +313,7 @@ Each place can open with its own music. **Nobody has to add any.** A place witho
 | | What we look for |
 | --- | --- |
 | **Style** | Music the place is known for, such as mariachi for Mexico City. Cheerful or calm, and pleasant to hear again |
+| **Speed** | Slow is always fine. Never faster than 120 beats per minute, and no double-time drums that make a slower tune feel rushed |
 | **Different** | A rhythm, speed and group of instruments that no other place has. Listen to a few on the site first |
 | **Length** | About 2 minutes, and between 1:30 and 2:30 |
 | **Instrumental** | No singing, speech or sound effects |

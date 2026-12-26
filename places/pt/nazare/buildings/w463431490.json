@@ -1,0 +1,139 @@
+{
+  "id": "w463431490",
+  "name": "Forte de São Miguel Arcanjo",
+  "by": "kovashikawa",
+  "facts": {
+    "height": {
+      "value": 8,
+      "source": "https://imovel.patrimoniocultural.gov.pt/detalhes.php?code=73954",
+      "checked": "2026-12-25"
+    }
+  },
+  "shapeSources": [
+    "http://www.monumentos.gov.pt/site/app_pagesuser/SIPA.aspx?id=3294",
+    "https://commons.wikimedia.org/wiki/File%3AForte_da_Nazar%C3%A9.jpg",
+    "https://www.openstreetmap.org/way/463431490"
+  ],
+  "notes": "The height is that of the light, as the heritage records give it. The walls are 6 m on OpenStreetMap. The lantern's width and the colors are estimated from photos.",
+  "sections": [
+    {
+      "outline": [
+        [
+          39.604631,
+          -9.084921
+        ],
+        [
+          39.604529,
+          -9.085144
+        ],
+        [
+          39.604553,
+          -9.085181
+        ],
+        [
+          39.604518,
+          -9.085237
+        ],
+        [
+          39.604473,
+          -9.085355
+        ],
+        [
+          39.604411,
+          -9.085291
+        ],
+        [
+          39.60431,
+          -9.085274
+        ],
+        [
+          39.604334,
+          -9.085163
+        ],
+        [
+          39.604337,
+          -9.085058
+        ],
+        [
+          39.604387,
+          -9.084971
+        ],
+        [
+          39.604411,
+          -9.084819
+        ],
+        [
+          39.604441,
+          -9.084853
+        ],
+        [
+          39.604474,
+          -9.084905
+        ],
+        [
+          39.604463,
+          -9.084932
+        ],
+        [
+          39.604494,
+          -9.084948
+        ],
+        [
+          39.604514,
+          -9.084964
+        ],
+        [
+          39.604523,
+          -9.084933
+        ]
+      ],
+      "top": 6,
+      "wall": "#b9a68b",
+      "roofColor": "#b5a78f",
+      "windows": "none"
+    },
+    {
+      "outline": [
+        [
+          39.6044654,
+          -9.0853072
+        ],
+        [
+          39.6044703,
+          -9.0853135
+        ],
+        [
+          39.6044703,
+          -9.0853225
+        ],
+        [
+          39.6044654,
+          -9.0853288
+        ],
+        [
+          39.6044586,
+          -9.0853288
+        ],
+        [
+          39.6044537,
+          -9.0853225
+        ],
+        [
+          39.6044537,
+          -9.0853135
+        ],
+        [
+          39.6044586,
+          -9.0853072
+        ]
+      ],
+      "base": 6,
+      "top": 8,
+      "roof": "dome",
+      "roofHeight": 0.7,
+      "wall": "#b3322b",
+      "roofColor": "#a92e28",
+      "windows": "none"
+    }
+  ]
+}

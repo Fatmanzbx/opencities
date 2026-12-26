@@ -58,9 +58,9 @@ Every stage follows these, starting with the first two cities.
 | Buildings | All 31,350, each in exactly one full tile |
 | Dragging along the same path | 25 ms a frame, the same as today's map |
 
-**What can join, in December 2026:** `npm run tiles` says it for any place. Philadelphia, Camden, Oakland, Seattle, Scottsdale, Mexico City, Singapore, Hanover, Warsaw and Astana have nothing the tiles can't hold. The others need one of these first:
+**What can join, in December 2026:** `npm run tiles` says it for any place. Camden, Oakland, Seattle, Scottsdale, Mexico City, Singapore, Hanover, Warsaw and Astana have nothing the tiles can't hold. The others need one of these first:
 
-- **3D landmarks** (`models`): Chicago, Washington, London, Paris, Tokyo, San Francisco, Vancouver, Rio, Mumbai and Düsseldorf.
+- **3D landmarks** (`models`): Chicago, Washington, London, Paris, Tokyo, San Francisco, Vancouver, Rio, Mumbai, Düsseldorf and, since the Rocky Steps, Philadelphia. Its steps also cut the ground open (`pits`).
 - **Towers and cables from a laser scan** (`tapers`, `beams`): New York, Boston, San Francisco, Tokyo, Sydney, Hong Kong, Vancouver and the Bay Bridge.
 - **Waterfalls and the mountains around a park** (`falls`, `beyond`): the parks, Rio and Bariloche.
 - **Tunnels:** the Bay Bridge.

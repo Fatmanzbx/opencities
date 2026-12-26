@@ -1,11 +1,13 @@
 // Takes pictures of the running site.
 //   node site/scripts/shots.mjs OUT_FOLDER                         every city and page
 //   node site/scripts/shots.mjs OUT_FOLDER us/chicago/w380868216   one building, from four sides
+//   node site/scripts/shots.mjs OUT_FOLDER us/chicago/w380868216 night   the same four sides after dark
 //   node site/scripts/shots.mjs docs home                           the README's picture, docs/home.jpg
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
 
-const out = process.argv[2] ?? "shots", site = process.env.SITE ?? "http://localhost:3517";
+const out = process.argv[2] ?? "shots", site = process.env.SITE ?? "http://localhost:3517", night = process.argv[4] === "night";
+if (process.argv[4] && !night) throw new Error(`"${process.argv[4]}" is not an option. Add "night" for pictures after dark, or nothing for daylight.`);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.CHANNEL, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const problems = [];
@@ -26,8 +28,15 @@ if (process.argv[3] === "home") {
   const at = process.argv[3].lastIndexOf("/"), page = await open({ width: 1440, height: 900 }, `/${process.argv[3].slice(0, at)}?building=${process.argv[3].slice(at + 1)}`);
   await loaded(page);
   const map = page.getByLabel(/^3D map of/);
+  if (night) {
+    await page.getByRole("button", { name: /^Time of day:/ }).click();
+    await page.getByRole("button", { name: "Night", exact: true }).click();
+    await page.getByRole("button", { name: "Time of day: Night" }).waitFor();
+    // The sun fades out before the moon and the lights come up.
+    await page.waitForTimeout(4000);
+  }
   for (const side of [1, 2, 3, 4]) {
-    await page.screenshot({ path: `${out}/side-${side}.png` });
+    await page.screenshot({ path: `${out}/${night ? "night" : "side"}-${side}.png` });
     for (let i = 0; i < 10; i++) await map.press("Shift+ArrowRight");
     await page.waitForTimeout(1800);
   }

@@ -227,7 +227,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
   const cite = (text: string, url: string) => {
     if (cited.has(text)) return;
     const a = document.createElement("a");
-    Object.assign(a, { textContent: text, href: url, target: "_blank", rel: "noopener" });
+    a.textContent = text;
+    // The link comes from a contributor's file, so only a web address can be opened.
+    if (/^https?:\/\//i.test(url)) Object.assign(a, { href: url, target: "_blank", rel: "noopener" });
     a.style.cssText = "color:inherit;text-decoration:none";
     if (cited.size) credit.append(" | ");
     cited.add(text);
