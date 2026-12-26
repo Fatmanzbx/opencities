@@ -152,6 +152,12 @@
       "license": "Various open licenses",
       "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
       "used": "Ground heights"
+    },
+    {
+      "name": "Singaride by Rajiv Cheriyan",
+      "license": "MIT",
+      "url": "https://github.com/rajivjc/singaride",
+      "used": "Shape of Lau Pa Sat"
     }
   ]
 }
