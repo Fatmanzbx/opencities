@@ -6,6 +6,7 @@ import { buildingGeometry } from "../src/engine/build.ts";
 import { compact } from "../src/engine/corners.ts";
 import { applyEdits, howKnown } from "../src/engine/data.ts";
 import { decksOf, groundOf } from "../src/engine/hills.ts";
+import { modelGeometry } from "../src/engine/models.ts";
 import { partGeometry } from "../src/engine/parts.ts";
 import { cut } from "../src/engine/squares.ts";
 import { STYLES } from "../src/engine/styles.ts";
@@ -60,11 +61,12 @@ test("Philadelphia square estimates cover their compact graphics data", () => {
   };
   let total = 0;
   for (const spot of spots) {
-    const { b, p, t } = rows.get(spot.key);
+    const { b, p, t, m = [] } = rows.get(spot.key);
     const blocks = { ...base, stadiums: [], buildings: b.map(([, ...row]) => row) };
     const actual = bytes(buildingGeometry(blocks, ground, known, look.glass, b.map(([n]) => n), true))
       + bytes(partGeometry([...p, ...t], known, ground, look.glass))
-      + bytes(roads(spot.d ?? [], spot.o ?? []));
+      + bytes(roads(spot.d ?? [], spot.o ?? []))
+      + m.reduce((n, [index, model]) => n + bytes(modelGeometry([model], known, [index])), 0);
     total += actual;
     assert.ok(spot.bytes >= actual, `${spot.key} estimates ${spot.bytes} but needs ${actual} bytes`);
     assert.ok(actual <= 2_100_000, `${spot.key} has ${actual} bytes of geometry to build`);
