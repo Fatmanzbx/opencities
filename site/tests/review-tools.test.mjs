@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { changesOf, privateIn, sharedOf } from "../scripts/findings.mjs";
+import { mergeOf, must } from "../scripts/pull-request.mjs";
 import { nameOf, withTune } from "../scripts/tune-list.mjs";
 
 test("only what other cities can feel is shared", () => {
@@ -33,4 +36,17 @@ test("a tune is added once, and a replaced one gets a new name", () => {
 test("the real list of tunes can still be read", () => {
   const text = readFileSync(new URL("../src/lib/music.ts", import.meta.url), "utf8");
   assert.equal(nameOf(withTune(text, "xx/nowhere"), "xx/nowhere"), "xx-nowhere");
+});
+test("the merge on main is found, also when main moved after the review", async () => {
+  const cwd = mkdtempSync(join(tmpdir(), "merge-of-")), git = (...a) => must("git", ["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...a], { cwd }), save = async (m) => { await git("commit", "-q", "--allow-empty", "-m", m); return git("rev-parse", "HEAD"); };
+  try {
+    await git("init", "-q", "-b", "main"); await save("start");
+    await git("checkout", "-q", "-b", "review"); const head = await save("their work");
+    assert.equal(await mergeOf(head, "main", cwd), null);
+    await git("checkout", "-q", "main"); await save("main moves");
+    await git("checkout", "-q", "review"); await git("merge", "-q", "--no-edit", "main");
+    await git("checkout", "-q", "main"); await git("merge", "-q", "--no-ff", "-m", "the merge", "review"); const merge = await git("rev-parse", "HEAD");
+    await save("later");
+    assert.equal(await mergeOf(head, "main", cwd), merge);
+  } finally { rmSync(cwd, { recursive: true, force: true }); }
 });

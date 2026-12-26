@@ -7,7 +7,7 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { changesOf } from "./findings.mjs";
-import { checks, must, REPO, run } from "./pull-request.mjs";
+import { checks, mergeOf, must, REPO, run } from "./pull-request.mjs";
 
 const SITE = "https://opencities.dev", HOUR = 3600_000, stop = (m) => { console.error(m); process.exit(1); }, wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 const { values, positionals: [number, ...more] } = parseArgs({ allowPositionals: true, options: { thanks: { type: "string" }, trailer: { type: "string", multiple: true } } });
@@ -54,9 +54,10 @@ if (pr.state === "OPEN") {
   if (pr.state !== "MERGED") stop("It is on main, but GitHub hasn't closed the pull request yet. Run this again in a minute.");
 }
 
-const commit = pr.mergeCommit?.oid;
+await must("git", ["fetch", "-q", "origin", "main", `pull/${number}/head`], top);
+// A squashed pull request has no such commit, and then GitHub's answer is right.
+const commit = (await mergeOf(pr.headRefOid, "origin/main", root)) ?? pr.mergeCommit?.oid;
 if (!commit) stop("GitHub doesn't name the merge yet. Run this again in a minute.");
-await must("git", ["fetch", "-q", "origin", "main"], top);
 const files = (await must("git", ["diff", "--name-only", "-z", `${commit}^1`, commit], top)).split("\0"), places = [...new Set(files.map((f) => /^places\/([^/]+\/[^/]+)\//.exec(f)?.[1]).filter(Boolean))];
 const api = async (path, pick) => (await run("gh", ["api", `repos/${REPO}/commits/${commit}/${path}`, "--jq", pick], top)).said;
 /** Asks again until there is an answer, or the time is up. */
