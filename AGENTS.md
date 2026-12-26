@@ -146,7 +146,7 @@ Find its map id by clicking it on the site, or search `facts.json` for its name.
 - Above about 5,000 triangles, the full shape loads only within about 600 meters. From farther away people see a simple version with the same height, outline and colors, and its small pieces joined together. It may look different, and that is fine.
 - Every section must stay within 15 meters of the building's outline on the map.
 - **Finding heights:** public laser scans are the best source for the height of each wing and tower. In the US, `npm run measure` reads the USGS 3D Elevation Program for every building at once, and in Turku the city's own scan. Many cities elsewhere publish their own, and `builder/turku.mjs` shows how to add one.
-- **See it up close:** with the site running, `node site/scripts/shots.mjs pictures us/chicago/w123456` takes a picture from four sides. It needs a browser, as described under "Improve the look".
+- **See it up close:** with the site running, `node site/scripts/shots.mjs pictures us/chicago/w123456` takes a picture from four sides. Add `night` at the end for the same four after dark. It needs a browser, as described under "Improve the look".
 
 ## Add a famous bridge
 
