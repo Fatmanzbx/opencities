@@ -42,7 +42,7 @@ The background music on opencities.dev is not in this repository and is not cove
 - **Prague:** roof heights, bare ground, trees, the orthophoto of June 8, 2024, and the shapes of 14 landmarks from the 3D models of buildings and bridges, from the [open data](https://geoportalpraha.cz/en/data-and-services/open-data) of IPR Praha, the city's Institute of Planning and Development, under CC BY 4.0. Data base © IPR Praha. OpenCities edited them: heights were moved to fit the map, and windows, wall colors, clock dials, spire tips and the figures on Charles Bridge were added.
 - **Laser scans and US ground heights:** US Geological Survey, public domain.
 - **Ground heights in places made with `npm run new`:** [Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md), which combines several open sources.
-- **Landmark shapes** in San Francisco, Chicago, London and Itahari come from the four MIT projects below, changed to fit this map.
+- **Landmark shapes** in San Francisco, Chicago, London, Itahari and Singapore come from the five MIT projects below, changed to fit this map.
 
 ## Slop San Francisco (github.com/unable12/slop-sanfrancisco)
 
@@ -122,6 +122,30 @@ SOFTWARE.
 MIT License
 
 Copyright (c) 2026 Aayush Budhathoki
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Singaride (github.com/rajivjc/singaride)
+
+MIT License
+
+Copyright (c) 2026 Rajiv Cheriyan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
