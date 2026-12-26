@@ -10,6 +10,7 @@ import { getJson } from "./net.mjs";
 import { overturePieces } from "./overture.mjs";
 import { plateau, plateauGround } from "./plateau.mjs";
 import { doubtful, polandBlocks } from "./poland.mjs";
+import { PORTUGAL, portugalGround } from "./portugal.mjs";
 import { IPR, PRAGUE, pragueGround, pragueRoofs, pragueTrees } from "./prague.mjs";
 import { rioGround, rioPieces, setbacks, unmapped } from "./rio.mjs";
 
@@ -122,6 +123,12 @@ export const CITIES = [
   },
   // Tel Aviv, Kfar Saba and the cities between them. The world's heights put a false hill of 112 m under the Azrieli Center, on a coast that is nearly flat.
   { box: [31.98, 34.7, 32.26, 35.0], bare: 40 },
+  // Nazaré, whose old town stands on a sea cliff 110 m high, so it needs bare rock although it has no mountains, and a height every 10 m, or the cliff becomes a slope. The laser scan covers all of mainland Portugal, and another town only needs a box of its own.
+  // The map lacks about half of its houses.
+  {
+    box: [39.55, -9.12, 39.66, -9.0], ground: portugalGround, groundSource: PORTUGAL, outlines: overturePieces, houses: unmapped, mountains: true, step: 10,
+    source: { name: "Overture Maps Foundation, from Microsoft Global ML Building Footprints", license: "ODbL-1.0", url: "https://docs.overturemaps.org/attribution/", used: "Houses that OpenStreetMap doesn't have" },
+  },
   // Honolulu climbs from the beach into the Koʻolau Range, which goes on past the map's edge. The map lacks most houses in neighborhoods such as Kaimukī.
   {
     box: [21.22, -157.97, 21.42, -157.7], outlines: overturePieces, houses: unmapped, mountains: true,
@@ -138,6 +145,9 @@ export async function cityTrees(center, box) {
 
 /** Whether mountains stand inside this city, so it needs finer ground and the country around it. */
 export const hasMountains = (center) => Boolean(cityAt(center)?.mountains);
+
+/** How far apart this city's ground heights are, in meters, where a cliff needs them closer than usual. */
+export const groundStep = (center) => cityAt(center)?.step ?? null;
 
 /** Whether this city's hills are kept although they cover little of its map. */
 export const keepsHills = (center) => Boolean(cityAt(center)?.hilly);

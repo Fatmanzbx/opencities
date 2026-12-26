@@ -1,0 +1,170 @@
+{
+  "id": "pt/nazare",
+  "name": "Nazaré",
+  "region": "Leiria",
+  "country": "Portugal",
+  "names": {
+    "zh": {
+      "name": "Nazaré",
+      "region": "莱里亚"
+    },
+    "es": {
+      "name": "Nazaré",
+      "region": "Leiría"
+    },
+    "fr": {
+      "name": "Nazaré",
+      "region": "Leiria"
+    },
+    "ja": {
+      "name": "Nazaré",
+      "region": "レイリア"
+    },
+    "de": {
+      "name": "Nazaré",
+      "region": "Leiria"
+    },
+    "pt": {
+      "name": "Nazaré",
+      "region": "Leiria"
+    },
+    "it": {
+      "name": "Nazaré",
+      "region": "Leiria"
+    },
+    "ko": {
+      "name": "Nazaré",
+      "region": "레이리아"
+    },
+    "hi": {
+      "name": "Nazaré",
+      "region": "लेइरिया"
+    },
+    "pl": {
+      "name": "Nazaré",
+      "region": null
+    },
+    "ru": {
+      "name": "Nazaré",
+      "region": null
+    },
+    "he": {
+      "name": "Nazaré",
+      "region": null
+    },
+    "fi": {
+      "name": "Nazaré",
+      "region": null
+    },
+    "ar": {
+      "name": "Nazaré",
+      "region": null
+    },
+    "id": {
+      "name": "Nazaré",
+      "region": null
+    },
+    "tr": {
+      "name": "Nazaré",
+      "region": null
+    },
+    "vi": {
+      "name": "Nazaré",
+      "region": null
+    },
+    "ne": {
+      "name": "Nazaré",
+      "region": null
+    }
+  },
+  "kind": "city",
+  "center": [
+    39.605,
+    -9.0765
+  ],
+  "reach": 3000,
+  "population": 14885,
+  "populationSource": "https://www.openstreetmap.org/relation/5399255",
+  "qualifies": "Nazaré has about 14,885 people.",
+  "osm": "relation/5399255",
+  "wikidata": "Q497179",
+  "style": "portugal",
+  "maintainers": [
+    "kovashikawa"
+  ],
+  "photos": [
+    600,
+    1380,
+    3150
+  ],
+  "counts": {
+    "mapped": 1885,
+    "drawn": 3623,
+    "recorded": 1,
+    "floors": 60,
+    "guessed": 3562,
+    "sections": 12,
+    "bridges": 5,
+    "trees": 60059,
+    "mappedTrees": 59,
+    "canopy": 92876
+  },
+  "relief": 134,
+  "built": "2026-12-26",
+  "added": "2026-12-25",
+  "view": {
+    "at": [
+      39.6046,
+      -9.0815
+    ],
+    "facing": 50,
+    "distance": 1150,
+    "rise": 0.25
+  },
+  "walk": {
+    "at": [
+      39.6044,
+      -9.0759
+    ],
+    "facing": 190
+  },
+  "landmarks": [
+    {"id":"w463431490","name":"Forte de São Miguel Arcanjo","names":{"es":"Fuerte de San Miguel Arcángel","de":"Forte de São Miguel Arcanjo","pt":"Forte de São Miguel Arcanjo"}},
+    {"id":"r6150268","name":"Praia do Norte","wikidata":"Q10353058","shape":[{"ends":[[39.6085,-9.0842],[39.6125,-9.0849]],"width":110,"low":0,"high":10},{"ends":[[39.6058,-9.084],[39.6085,-9.0842]],"width":90,"low":0,"high":10}],"names":{"fr":"Plage du nord","pt":"Praia do Norte"}},
+    {"id":"w411306655","name":"Santuário de Nossa Senhora da Nazaré","names":{"es":"Santuario de Nuestra Señora de Nazaré","de":"Santuário de Nossa Senhora da Nazaré","pt":"Igreja de Nossa Senhora da Nazaré","it":"Santuario di Nostra Signora di Nazaré","hi":"नाज़रे की अवर लेडी का तीर्थस्थल"}},
+    {"id":"w160327196","name":"Ascensor da Nazaré","wikidata":"Q6983348","shape":[{"ends":[[39.60429,-9.07408],[39.60377,-9.07386]],"width":14,"low":44,"high":80},{"ends":[[39.6049,-9.07433],[39.60429,-9.07408]],"width":14,"low":70,"high":112},{"ends":[[39.60377,-9.07386],[39.60335,-9.07368]],"width":14,"low":25,"high":56},{"ends":[[39.60335,-9.07368],[39.60283,-9.07346]],"width":14,"low":5,"high":34}],"names":{"fr":"Funiculaire de Nazaré","de":"Ascensor de Nazaré","pt":"Ascensor da Nazaré","it":"Funicolare di Nazaré","pl":"Elevador da Nazaré"}},
+    {"id":"r13369966","name":"Praça de Touros","names":{"es":"Plaza de toros de Nazaré","de":"Praça de Toiros da Nazaré","pt":"Praça de Touros da Nazaré"}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights along the water"
+    },
+    {
+      "name": "Direção-Geral do Território, LiDAR 2024, through Mapterhorn",
+      "license": "CC BY 4.0",
+      "url": "https://dados.gov.pt/pt/datasets/dados-lidar-de-portugal-continental/",
+      "used": "Ground heights on land"
+    },
+    {
+      "name": "Overture Maps Foundation, from Microsoft Global ML Building Footprints",
+      "license": "ODbL-1.0",
+      "url": "https://docs.overturemaps.org/attribution/",
+      "used": "Houses that OpenStreetMap doesn't have"
+    },
+    {
+      "name": "Direção-Geral do Território, Ortofotos 25 cm, Portugal Continental, 2025",
+      "license": "CC BY 4.0",
+      "url": "https://dados.gov.pt/pt/datasets/ortofotos-25-cm-portugal-continental-2025/",
+      "used": "Aerial photos, and where trees stand in parks"
+    }
+  ]
+}
