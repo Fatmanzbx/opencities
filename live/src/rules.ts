@@ -17,6 +17,15 @@ export const EMOJI = [
 
 /** The most people in one room, and the most rooms one map can fill. */
 export const FULL = 40, ROOMS = 10;
+/** The most people from one internet address in one room. The next one goes on to another room, so a class on one network still gets in, and nobody can fill a room alone. */
+export const EACH = 5;
+/** The part of an internet address that belongs to one home or office. With IPv6 that is the first half, because each home has the rest to itself. */
+export function homeOf(ip: string) {
+  if (!ip.includes(":")) return ip;
+  const [a, b] = ip.toLowerCase().split("::"), front = a ? a.split(":") : [], back = b ? b.split(":") : [];
+  const all = b === undefined ? front : [...front, ...Array<string>(Math.max(0, 8 - front.length - back.length)).fill("0"), ...back];
+  return all.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":");
+}
 /** The server closes a connection with this when it was sent too much. */
 export const FLOOD = 4002;
 /** A message is never longer than this. */

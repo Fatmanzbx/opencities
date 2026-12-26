@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { EMOJI, FULL, isAvatar, limits, LONGEST, pack, read, roomIn, ROOMS, unpack } from "../src/rules.ts";
+import { EMOJI, FULL, isAvatar, limits, LONGEST, pack, read, roomIn, ROOMS, unpack, homeOf } from "../src/rules.ts";
 
 const here = { lat: 40.7061234, lon: -73.9969876, y: 41.25, turn: 1.5, air: true, hover: true, way: "coupe", coat: "blue" };
 const at = pack(here), say = (m) => read(JSON.stringify(m));
@@ -51,4 +51,11 @@ test("a flood ends", () => {
   let ended = false;
   for (let i = 0; i < 400 && !ended; i++) ended = steady("at", i * 25) === "flood";
   assert.ok(ended, "40 a second doesn't go on");
+});
+test("one home counts as one address", () => {
+  assert.equal(homeOf("203.0.113.7"), "203.0.113.7");
+  assert.equal(homeOf("2001:db8:1:2:aaaa:bbbb:cccc:dddd"), homeOf("2001:0DB8:1:2::5"));
+  assert.notEqual(homeOf("2001:db8:1:2::5"), homeOf("2001:db8:1:3::5"));
+  assert.equal(homeOf("2001:db8::1"), "2001:db8:0:0");
+  assert.equal(homeOf("::1"), "0:0:0:0");
 });
