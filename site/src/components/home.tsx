@@ -5,14 +5,14 @@ import { type CityView, type Landmark, mountCity, type Options, type Picked, typ
 import { Music } from "./music";
 import { NearButton, type OnNear, remember } from "./near";
 import { track } from "@/lib/analytics";
-import { type Listed } from "@/lib/brand";
+import { fullName, type Listed, where } from "@/lib/brand";
 import { Divider, WIDTH } from "./divider";
 import { Footer, Header } from "./header";
 import { ContributePanel, PickedPanel, UsePanel } from "./panels";
 import { Contributors, Explorers } from "./explorers";
 import { Search } from "./search";
-import { addressIn, readAddress } from "@/lib/language";
-import { Back, usePlaces, useText, useWhere } from "./text";
+import { addressIn, pathOf, readAddress } from "@/lib/language";
+import { Back, usePlaces, useText } from "./text";
 import { Handle, type Height, HEIGHTS } from "./sheet";
 import { badgeOf, landmarkIn, nextOf, seenOf } from "@/lib/tour";
 import { type Burst, Confetti } from "./confetti";
@@ -32,7 +32,7 @@ export type To = { page?: Page; building?: string; /** Goes on from the last pag
 const beside = () => matchMedia("(min-width: 64rem)").matches;
 
 export function Home({ places: all, id, page, building, touring, onGo }: { places: Listed[]; id: string; page?: Page; building?: string; /** A link asked for the tour, so it starts right away. */ touring?: boolean; onGo: (id: string, to?: To) => void }) {
-  const { t, language } = useText(), { where } = useWhere(), said = useRef("");
+  const { t, language } = useText(), said = useRef("");
   const places = usePlaces(all);
   const [picked, setPicked] = useState<Picked | null>(null), exploring = page === "explore", world = page === "contribute", away = exploring || world, panel = page === "contribute" ? "add" : page === "use" ? "use" : picked ? "picked" : "home";
   // What someone searched for stays out of the address. A crafted link could otherwise put words into the prompt people copy.
@@ -280,7 +280,7 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
     waiting.current = { id: p.id, spot };
     // "/" is about to mean the new city, so the page being left gets its own address and Back returns to it.
     const at = readAddress(location.pathname);
-    if (at?.rest === "/") history.replaceState(null, "", addressIn(at.language ?? "en", `/${id}`));
+    if (at?.rest === "/") history.replaceState(null, "", addressIn(at.language ?? "en", pathOf(id)));
   }, [id]);
   const add = useCallback((name: string) => { setSubject(name); show("contribute"); }, [show]);
   const close = useCallback(() => onGo(id), [id, onGo]);
@@ -346,9 +346,9 @@ export function Home({ places: all, id, page, building, touring, onGo }: { place
             <p role="status" className="label">{t("map.tilesFailed")}</p>
             <button type="button" onClick={() => city.current?.retryTiles()} className="min-h-11 rounded-e-lg px-3 text-[15px] font-medium underline">{t("map.retry")}</button>
           </div>}
-          <button hidden={walk === "walk"} onClick={() => show("explore")} aria-label={t("map.choose", { place: place.name, where: where(place) })} className="absolute top-3 left-3 flex [&[hidden]]:hidden max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-start max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
+          <button hidden={walk === "walk"} onClick={() => show("explore")} aria-label={t("map.choose", { place: fullName(place) })} className="absolute top-3 left-3 flex [&[hidden]]:hidden max-w-[calc(100%-5.5rem)] short:max-w-[calc(100%-8.25rem)] items-center gap-2.5 glass rounded-lg px-4 py-2 text-start max-lg:min-h-9 max-lg:gap-1.5 max-lg:px-2.5 max-lg:py-1">
             <span className="max-lg:hidden"><Ball /></span>
-            <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b><span className="label block truncate max-lg:hidden">{where(place)}</span></span>
+            <span className="min-w-0"><b className="block truncate text-xl leading-tight font-semibold max-lg:text-[15px]">{place.name}</b>{where(place) && <span className="label block truncate max-lg:hidden">{where(place)}</span>}</span>
             <svg className="shrink-0 max-lg:size-3" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 9l7 7 7-7" /></svg>
           </button>
           {state === "ready" && !world && !worn && <TourButton key={tour.id} city={city} roaming={walk === "walk"} place={tour.id} stops={tour.stops} aim={aim} onAim={lead} onAgain={() => { progress.again(tour.id, tour.stops ?? []); city.current?.restart(); settled.current = false; setAim(null); setCheer(null); }} onBadge={() => setParty({ id: tour.id, fresh: false })} />}

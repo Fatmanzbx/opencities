@@ -25,7 +25,7 @@ if (process.argv[3] === "home") {
   await loaded(page);
   await page.screenshot({ path: `${out}/home.jpg`, type: "jpeg", quality: 85 });
 } else if (process.argv[3]) {
-  const at = process.argv[3].lastIndexOf("/"), page = await open({ width: 1440, height: 900 }, `/${process.argv[3].slice(0, at)}?building=${process.argv[3].slice(at + 1)}`);
+  const at = process.argv[3].lastIndexOf("/"), page = await open({ width: 1440, height: 900 }, `/${process.argv[3].slice(0, at).split("/").at(-1)}?building=${process.argv[3].slice(at + 1)}`);
   await loaded(page);
   const map = page.getByLabel(/^3D map of/);
   if (night) {
@@ -41,7 +41,7 @@ if (process.argv[3] === "home") {
     await page.waitForTimeout(1800);
   }
 } else await Promise.all([
-  ...["us/chicago", "us/washington", "us/san-francisco", "us/scottsdale", "us/hanover"].map(async (id) => { const p = await open(big, `/${id}`); await loaded(p); await p.screenshot({ path: `${out}/${id.slice(3)}.png` }); }),
+  ...["us/chicago", "us/washington", "us/san-francisco", "us/scottsdale", "us/hanover"].map(async (id) => { const p = await open(big, `/${id.split("/").at(-1)}`); await loaded(p); await p.screenshot({ path: `${out}/${id.slice(3)}.png` }); }),
   (async () => {
     const p = await open(big, "/");
     await loaded(p);

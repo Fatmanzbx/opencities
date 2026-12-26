@@ -18,9 +18,9 @@ export function useClaims(places: Listed[], wanted = true): Claim[] {
   return useMemo(() => claims.filter((c) => !search(places, c.name).length), [claims, places]);
 }
 /** The claims that match what was typed. */
-export const claimed = (claims: Claim[], typed: string) => { const q = plain(typed); return q.length < 3 ? [] : claims.filter((c) => ` ${plain(c.name)}`.includes(` ${q}`)); };
+export const claimed = (claims: Claim[], typed: string) => { const q = plain(typed); return q.length < 3 ? [] : claims.filter((c) => ` ${plain(`${c.name} ${c.full}`)}`.includes(` ${q}`)); };
 /** Whether someone typed the whole name of a claimed place, with or without its country. */
-export const taken = (claims: Claim[], typed: string) => claims.some((c) => [c.name, c.name.split(",")[0]].some((n) => plain(n) === plain(typed)));
+export const taken = (claims: Claim[], typed: string) => claims.some((c) => [c.name, c.full, c.name.split(",")[0]].some((n) => plain(n) === plain(typed)));
 
 /** Closed at first, so a long list doesn't push the places on the map down. */
 export function Claims({ claims }: { claims: Claim[] }) {

@@ -68,7 +68,7 @@ const deploy = await until(8, async () => { const s = await api("status", ".stat
 console.log(deploy === "success" ? "✓ deployed" : `! The deploy says "${deploy ?? "nothing yet"}". A newer push can replace it, so the live pages decide.`);
 
 const get = async (path) => { try { const r = await fetch(`${SITE}/${path}`, { signal: AbortSignal.timeout(20_000), headers: { "cache-control": "no-cache" } }); return { ok: r.ok, text: path.startsWith("music/") ? (await r.body?.cancel(), "") : await r.text() }; } catch { return { ok: false, text: "" }; } };
-const { THEMES, roundOf } = await import("../src/lib/music.ts"), certificate = `contributors/${user}/${number}`, live = [...places, certificate, ...places.filter((p) => THEMES.includes(p)).map((p) => `music/${roundOf(p)[0]}.m4a`)];
+const { THEMES, roundOf } = await import("../src/lib/music.ts"), certificate = `contributors/${user}/${number}`, live = [...places.map((p) => p.split("/").at(-1)), certificate, ...places.filter((p) => THEMES.includes(p)).map((p) => `music/${roundOf(p)[0]}.m4a`)];
 let good = true;
 for (const path of live) { const ok = await until(2, async () => { const r = await get(path); return r.ok && (path !== certificate || r.text.includes(user)); }); good &&= Boolean(ok); console.log(`${ok ? "✓" : "✗"} ${SITE}/${path}`); }
 console.log((await get("contributors")).text.includes(`${user}/${number}`) ? "✓ on the contributors page" : "! Not on the contributors page yet. It updates itself, usually within an hour.");

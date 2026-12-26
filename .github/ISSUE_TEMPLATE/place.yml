@@ -3,7 +3,7 @@ description: A city or park to add, one you are building now, or a small place t
 body:
   - type: input
     id: name
-    attributes: { label: Place and country }
+    attributes: { label: "Place, with its state or province", description: "Such as Portland, Maine. Leave out the country" }
     validations: { required: true }
   - type: dropdown
     id: who

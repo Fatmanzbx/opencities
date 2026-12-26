@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type Listed, REPO } from "./brand";
+import { withoutCountry } from "./countries.ts";
+import { pathOf } from "./language.ts";
 import { allPlaces } from "./places";
 import { type Changed, plain, tell, type Works } from "./pull";
 
@@ -57,7 +59,7 @@ export async function contributors(): Promise<Contributor[]> {
   const [credits, places, pulls] = await Promise.all([published("credits.json") as Promise<Credit[]>, allPlaces(), merged()]);
   const people = new Map<string, Contributor>();
   const person = (user: string) => { const k = user.toLowerCase(); if (!people.has(k)) people.set(k, { user, founder: k === FOUNDER, places: [], pulls: [], certificates: [] }); return people.get(k)!; };
-  for (const p of pulls) person(p.user!.login).pulls.push({ number: p.number, title: plain(p.title) });
+  for (const p of pulls) person(p.user!.login).pulls.push({ number: p.number, title: withoutCountry(plain(p.title)) });
   for (const c of credits) if (USER.test(c.user)) for (const p of places) {
     const did = c.places[p.id];
     if (!did) continue;
@@ -74,8 +76,8 @@ export async function contributors(): Promise<Contributor[]> {
       const other = [...count(total("buildings"), "building", "buildings"), ...count(total("bridges"), "bridge", "bridges"), ...count(total("businesses"), "business", "businesses")][0];
       return {
         // The first place keeps the short address, so links already shared never change.
-        user: c.user, path: i && main ? `${c.user}/${main.id}` : c.user, name: main?.name ?? "OpenCities",
-        link: main ? `/${main.id}` : "/", place: main ?? null, picture: main?.picture ? main.id : null,
+        user: c.user, path: i && main ? `${c.user}${pathOf(main.id)}` : c.user, name: main?.name ?? "OpenCities",
+        link: main ? pathOf(main.id) : "/", place: main ?? null, picture: main?.picture ? main.id : null,
         title: `${c.user} ${c.founder ? "started OpenCities" : !main ? "helped build OpenCities" : put ? `put ${main.name} on the map` : `improved ${main.name}`}`,
         made: best ? `${best.name}${rest > 0 ? ` and ${rest} more ${rest === 1 ? "building" : "buildings"}` : ""}, in 3D` : other ? `${other}, in 3D` : "The open-source 3D map",
         told: `${c.user} ${c.founder ? "started" : !main ? "helped build" : put ? `put ${main.name} on` : `improved ${main.name} on`} OpenCities, the open-source 3D map.`,
@@ -94,14 +96,14 @@ export async function generalOf(c: Contributor) {
   return c.certificates.filter((w) => w.place && !own.has(w.place.id));
 }
 
-/** The certificate at an address such as `gdilla`, `gdilla/3` (a pull request) or `gdilla/ca/vancouver`. */
+/** The certificate at an address such as `gdilla`, `gdilla/3` (a pull request) or `gdilla/vancouver`. */
 export async function findCertificate(path: string): Promise<Certificate | undefined> {
   const [user, ...place] = path.toLowerCase().split("/"), person = (await contributors()).find((c) => c.user.toLowerCase() === user), all = person?.certificates;
-  if (person && place.length === 1) {
+  if (person && place.length === 1 && /^\d+$/.test(place[0])) {
     const pull = person.pulls.find((p) => String(p.number) === place[0]);
     if (!pull) return undefined;
     const [files, works, places] = await Promise.all([changed(pull.number), published("works.json") as Promise<Works>, allPlaces()]), { place: id, ...words } = tell(person.user, pull.title, files, works, places), main = places.find((p) => p.id === id) ?? null;
-    return { user: person.user, path: `${person.user}/${pull.number}`, name: main?.name ?? "OpenCities", ...words, link: main ? `/${main.id}` : "/", place: main, picture: main?.picture ? main.id : null };
+    return { user: person.user, path: `${person.user}/${pull.number}`, name: main?.name ?? "OpenCities", ...words, link: main ? pathOf(main.id) : "/", place: main, picture: main?.picture ? main.id : null };
   }
   return place.length ? all?.find((w) => w.link === `/${place.join("/")}`) : all?.[0];
 }

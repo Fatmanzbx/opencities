@@ -1,14 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SITE, type Listed } from "@/lib/brand";
-import { english } from "@/lib/language";
+import { english, pathOf } from "@/lib/language";
 import { contributePrompt } from "@/lib/prompts";
 
 // A read-only MCP server. It answers from the files in this repo, so it needs no keys and stores nothing.
 type Facts = Record<string, { name?: string; year?: string; architect?: string; wikidata?: string; height?: number }>;
 const read = async <T>(path: string) => JSON.parse(await readFile(join(process.cwd(), "public/places", path), "utf8")) as T;
 const places = () => read<Listed[]>("index.json");
-const find = async (id: unknown) => { const p = (await places()).find((q) => q.id === id); if (!p) throw new Error(`No place "${String(id).slice(0, 60)}". Call list_places for the ids.`); return p; };
+const find = async (id: unknown) => { const p = (await places()).find((q) => q.id === id || pathOf(q.id) === `/${id}`); if (!p) throw new Error(`No place "${String(id).slice(0, 60)}". Call list_places for the ids.`); return p; };
 const place = { type: "string", description: "Place id, such as us/chicago" };
 
 const TOOLS = [
@@ -19,13 +19,13 @@ const TOOLS = [
 ] as const;
 
 async function call(name: string, a: Record<string, unknown>) {
-  if (name === "list_places") return (await places()).map((p) => ({ ...p, data: `${SITE}/places/${p.id}/`, view: `${SITE}/${p.id}` }));
+  if (name === "list_places") return (await places()).map(({ country: _, ...p }) => ({ ...p, data: `${SITE}/places/${p.id}/`, view: `${SITE}${pathOf(p.id)}` }));
   if (name === "how_to_contribute") {
     return contributePrompt(english, { place: a.place ? await find(a.place) : undefined, subject: typeof a.subject === "string" ? a.subject.slice(0, 200) : undefined });
   }
   if (name !== "find_buildings" && name !== "find_work") throw new Error(`No tool called ${name}.`);
   const p = await find(a.place), facts = await read<Facts>(`${p.id}/facts.json`), edits = await read<{ buildings: Record<string, unknown> }>(`${p.id}/edits.json`);
-  const rows = Object.entries(facts).filter(([, f]) => f.name).map(([id, f]) => ({ id, ...f, improved: id in edits.buildings, view: `${SITE}/${p.id}?building=${id}` }));
+  const rows = Object.entries(facts).filter(([, f]) => f.name).map(([id, f]) => ({ id, ...f, improved: id in edits.buildings, view: `${SITE}${pathOf(p.id)}?building=${id}` }));
   if (name === "find_work") return rows.filter((r) => !r.improved).sort((x, y) => (y.height ?? 0) - (x.height ?? 0)).slice(0, 20);
   const q = String(a.query ?? "").toLowerCase().trim();
   if (!q) throw new Error("\"query\" is empty.");

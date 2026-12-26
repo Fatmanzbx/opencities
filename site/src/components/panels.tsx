@@ -5,7 +5,7 @@ import { nowIn, openNow, readHours } from "opencities/hours";
 import { type About, aboutBuilding } from "@/lib/about";
 import { type Listed, SITE } from "@/lib/brand";
 import { T, useText } from "./text";
-import { type Key, localeOf, unitsOf } from "@/lib/language";
+import { type Key, localeOf, pathOf, unitsOf } from "@/lib/language";
 import { contributePrompt, usePrompt } from "@/lib/prompts";
 import WORDS from "@/i18n/en.json";
 import { Copy, Share } from "./copy";
@@ -78,7 +78,7 @@ function Wild({ picked: { id, sight: s }, place }: { picked: Extract<Picked, { t
       <div className="grid gap-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0"><H>{s.name}</H></div>
-          <Share url={`${SITE}/${place.id}?building=${id}`} title={`${s.name}, ${place.name}`} />
+          <Share url={`${SITE}${pathOf(place.id)}?building=${id}`} title={`${s.name}, ${place.name}`} />
         </div>
         <p className="text-muted">{[s.names?.[language], t(`sight.${s.kind}`)].filter(Boolean).join(" · ")}</p>
       </div>
@@ -120,7 +120,7 @@ function Building({ picked: { facts: f, edit, id, at }, place }: { picked: Extra
       <div className="grid gap-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0"><H>{name}</H></div>
-          <Share url={`${SITE}/${place.id}?building=${id}`} title={`${name}, ${place.name}`} />
+          <Share url={`${SITE}${pathOf(place.id)}?building=${id}`} title={`${name}, ${place.name}`} />
         </div>
         {under && <p className="text-muted first-letter:uppercase">{under}</p>}
         {about && !under && !edit && found !== "busy" && !said && !rows.length && <p className="text-muted">{t("known.0")}</p>}

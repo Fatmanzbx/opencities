@@ -37,7 +37,7 @@ mkdirSync(out, { recursive: true });
 const file = join(out, "pull-request.md");
 writeFileSync(file, `## What this adds
 
-${place.name}, ${place.country}: ${c.drawn ?? "?"} buildings, ${c.recorded ?? "?"} with a recorded height, ${c.floors ?? "?"} from their floors and ${c.guessed ?? "?"} estimated.
+${[place.name, place.region].filter(Boolean).join(", ")}: ${c.drawn ?? "?"} buildings, ${c.recorded ?? "?"} with a recorded height, ${c.floors ?? "?"} from their floors and ${c.guessed ?? "?"} estimated.
 
 <!-- Anything a reviewer should know: what you improved, what you changed outside places/ and why, and what you weren't sure of. -->
 

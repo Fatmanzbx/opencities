@@ -6,22 +6,14 @@ import type { Listed } from "@/lib/brand";
 const D = Math.PI / 180;
 const at = ([lat, lon]: [number, number], r = 1) => new THREE.Vector3(Math.cos(lat * D) * Math.sin(lon * D), Math.sin(lat * D), Math.cos(lat * D) * Math.cos(lon * D)).multiplyScalar(r);
 
-/** NASA's satellite picture of the earth (public domain), with faint country borders on top. */
+/** NASA's satellite picture of the earth (public domain). No borders are drawn, so the map takes no side on them. */
 async function earth() {
   const c = document.createElement("canvas"), small = innerWidth < 700, w = (c.width = small ? 2048 : 4096), h = (c.height = w / 2), g = c.getContext("2d")!;
   const photo = new Image();
   photo.src = small ? "/earth-small.webp" : "/earth.webp";
-  const [land] = await Promise.all([fetch("/globe.json").then((r) => r.json()) as Promise<number[][][]>, photo.decode()]);
+  await photo.decode();
   g.drawImage(photo, 0, 0, w, h);
-  g.lineJoin = "round";
-  g.strokeStyle = "rgba(255,255,255,.34)";
   g.lineWidth = w / 4096;
-  g.beginPath();
-  for (const rings of land) for (const r of rings) {
-    let x = 0, y = 0;
-    for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; g[i ? "lineTo" : "moveTo"](((x / 20 + 180) / 360) * w, ((90 - y / 20) / 180) * h); }
-  }
-  g.stroke();
   // A faint grid, every 15 degrees.
   g.strokeStyle = "rgba(255,255,255,.1)";
   g.beginPath();

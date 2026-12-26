@@ -143,4 +143,4 @@ SOFTWARE.
 
 ## The globe
 
-The globe on the site uses NASA's Blue Marble picture and Natural Earth's country borders. Both are public domain.
+The globe on the site uses NASA's Blue Marble picture, which is public domain.

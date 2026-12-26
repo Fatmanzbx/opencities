@@ -9,10 +9,21 @@ OpenCities is an open-source 3D map of real cities and national parks. People ca
 
 Before you add a place, or change how places are made, read [BUILDING.md](BUILDING.md). It has the lessons so far, the current limits and ideas to try. Add what you learn to it.
 
-Two rules come first:
+Three rules come first:
 
 - **You build the shape, and the site tells the story.** It looks facts up with Exa, a search service, when someone opens a building. You don't need an Exa account, and you never fill in facts ahead of time. See "What a building's page says".
 - **If you can't find a source for something, leave it out.**
+- **Never show a country.** A place is its city, and its state or province: "Boston, Massachusetts" or "Hong Kong". See "Name places without a country".
+
+## Name places without a country
+
+OpenCities takes no side on which country a place belongs to. The same rule holds for every place, so none is singled out.
+
+- **On the site,** show the city, and its state or province when it has one. Never a country's name, code, flag or border. Use `where` and `fullName` in `site/src/lib/brand.ts`.
+- **In issues and pull request titles,** write "Add Portland, Maine". The contributors page shows those titles.
+- **Behind the scenes** a place still has its country, in its folder and in `country` in `place.json`. Search uses it, so "Japan" finds Tokyo, and so do the builder and the cars, which need the right side of the road.
+- **A page's address is the last part of the folder's name:** `places/us/boston` is at `/boston`, and `/boston/zh` in Chinese. It must be the only one, so a second Portland is `places/us/portland-maine`. `npm run check` says when an address is taken.
+- **Old addresses** such as `/us/boston` and `/zh/us/boston` lead to the new ones, through `site/src/lib/moved.ts`. Never remove them, because people have shared them.
 
 ## Add a city in seven steps
 
@@ -257,7 +268,7 @@ npm run new -- "Yosemite National Park" --at "Yosemite Village"
 npm run new -- "Kyoto, Japan" --reach 3000
 ```
 
-- **What qualifies:** towns of 5,000 people or more, college towns, and national or major protected parks, in any country. For anything else, open an issue first. If a maintainer agrees, add `--approved "issue link"`.
+- **What qualifies:** towns of 5,000 people or more, college towns, and national or major protected parks, anywhere in the world. For anything else, open an issue first. If a maintainer agrees, add `--approved "issue link"`.
 - `--at` centers the map on a landmark or on `"lat, lon"`. Parks usually need it. South of the equator, join it with an equals sign, as in `--at="-33.861,151.2153"`.
 - **National parks** also get their mountains beyond the edge, waterfalls and the names of peaks. Tapping a name opens its page, like a building's, and `?building=n6256710614` links to it. `places/us/yosemite` is the example, and `BUILDING.md` has what it taught us.
 - **Name a camp or an icefall in a park** with `"named": [{ "id": "n5225912921", "kind": "camp", "name": "Everest Base Camp" }]` in `place.json`, the most important first. `kind` is `camp` or `icefall`, and `id` is its OpenStreetMap node. Then run `npm run sights`, which reads where it is and how high. `places/np/sagarmatha-everest` has six.
@@ -351,7 +362,7 @@ A change to walls, trees, cars or the ground is also seen from the street. Press
 - **Numbers, dates and countries:** Chrome lacks the data for some languages, such as Nepali, and quietly writes English instead, while Node and the tests get it right. Give such a language another one to borrow from in `localeOf` in `site/src/lib/language.ts`, and look at the page in Chrome.
 - **Names that change their endings:** in Polish, Russian, Finnish or Turkish, write "Powrót: {place}" instead of putting the name inside a sentence. Nepali joins its endings to the name, which `textIn` does by itself.
 - `node site/scripts/share.mjs ja` makes the picture that a shared link shows in that language. Run it for a new language, or after changing its name or tagline.
-- Each language gets its own addresses, such as `/zh` and `/zh/us/boston`, from its code in `LANGUAGES`. A code can also be a country's: `/ar` is the site in Arabic, and `/ar/bariloche` is a city in Argentina. Both work.
+- Each language gets its own addresses, from its code in `LANGUAGES`. The code comes first for a page, as in `/zh` and `/zh/use`, and last for a place, as in `/boston/zh`. Before a place it would look like the country in an old address: `/fr/paris` was Paris in English.
 - Translate `docs/contributing/` too, and add the language to the line of links at the top of every guide.
 - Keep `{gaps}` and `<a>links</a>` as they are. Names of buildings are never translated, except a tour's five landmarks, in `landmarks` in `place.json`. Names of places are translated, in `names` in `place.json`, and `npm run new` fills them in from OpenStreetMap.
 

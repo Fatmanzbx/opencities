@@ -32,7 +32,7 @@ Or click any building on [opencities.dev](https://opencities.dev) to get a promp
 
 You can add:
 
-- **A city, town or national park** in any country, built from open map data with one command
+- **A city, town or national park** anywhere in the world, built from open map data with one command
 - **An area**, such as a campus, park or downtown
 - **A building**, with its real shape and height. Its history and facts come live from Exa, so you don't have to write them
 - **A business**, with its website, address and hours

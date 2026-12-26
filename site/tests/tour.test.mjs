@@ -52,8 +52,8 @@ test("A landmark without a translation keeps its name on the map", () => {
   assert.equal(landmarkIn(STOPS[0], "ja"), "A");
 });
 test("The address of a badge gives its place and language back", () => {
-  for (const l of ["en", "ja"]) assert.deepEqual(readBadge(badgeOf(l, "jp/tokyo").page.split("/").slice(2), ["en", "ja"]), { language: l, id: "jp/tokyo" });
-  for (const bad of ["en/jp/tokyo", "xx/jp/tokyo", "tokyo", "a/b/c/d"]) assert.equal(readBadge(bad.split("/"), ["en", "ja"]), null, bad);
+  for (const l of ["en", "ja"]) assert.deepEqual(readBadge(badgeOf(l, "jp/tokyo").page.split("/").slice(2), ["en", "ja"]), { language: l, place: "tokyo" });
+  for (const bad of ["tokyo/en", "tokyo/xx", "", "a/b/c/d"]) assert.equal(readBadge(bad.split("/"), ["en", "ja"]), null, bad);
 });
 test("Setting off is counted once in each place, and a visit counts as setting off", () => {
   const store = box(), k = keeper(() => store);

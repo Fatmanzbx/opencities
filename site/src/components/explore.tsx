@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type Listed, plain, search } from "@/lib/brand";
 import { addressIn } from "@/lib/language";
 import { LanguagePicker } from "./language";
-import { Back, useText, useWhere } from "./text";
+import { Back, useText } from "./text";
 import { PlaceCard } from "./card";
 import { claimed, Claims, taken, useClaims } from "./claims";
 import { Globe } from "./globe";
@@ -21,13 +21,12 @@ const PassportIcon = () => <svg width="22" height="22" viewBox="0 0 24 24" fill=
 
 /** Every place, on a globe and as pictures. On a phone the pictures are in a panel that pulls up over the globe. */
 export function Explore({ places, current, onPick, onNear, onAdd, onClose }: { places: Listed[]; current: Listed; onPick: (p: Listed) => void; onNear: OnNear; onAdd: (name: string) => void; onClose: () => void }) {
-  const { t, count, language } = useText(), { country: named } = useWhere();
-  const [query, setQuery] = useState(""), [kind, setKind] = useState<(typeof KINDS)[number]>("all"), [country, setCountry] = useState(""), [hover, setHover] = useState<string | null>(null), [dive, setDive] = useState<Listed | null>(null), [lost, setLost] = useState(false), [height, setHeight] = useState<Height>("open");
+  const { t, count, language } = useText();
+  const [query, setQuery] = useState(""), [kind, setKind] = useState<(typeof KINDS)[number]>("all"), [hover, setHover] = useState<string | null>(null), [dive, setDive] = useState<Listed | null>(null), [lost, setLost] = useState(false), [height, setHeight] = useState<Height>("open");
   const typed = useDeferredValue(query), box = useRef<HTMLDivElement>(null), claims = useClaims(places);
-  const countries = useMemo(() => [...new Map(places.map((p) => [p.country, named(p)]))].sort((a, b) => a[1].localeCompare(b[1], language)), [places, named, language]);
-  const shown = useMemo(() => search(places, typed).filter((p) => (kind === "all" || p.kind === kind) && (!country || p.country === country)), [places, typed, kind, country]);
+  const shown = useMemo(() => search(places, typed).filter((p) => (kind === "all" || p.kind === kind)), [places, typed, kind]);
   // A new search or filter starts at its first page.
-  const looked = `${typed}|${kind}|${country}`, [turned, setTurned] = useState({ looked, page: 0 }), page = turned.looked === looked ? turned.page : 0, list = useRef<HTMLDivElement>(null);
+  const looked = `${typed}|${kind}`, [turned, setTurned] = useState({ looked, page: 0 }), page = turned.looked === looked ? turned.page : 0, list = useRef<HTMLDivElement>(null);
   const turn = (to: number) => { setTurned({ looked, page: to }); list.current?.scrollTo(0, 0); };
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -67,16 +66,10 @@ export function Explore({ places, current, onPick, onNear, onAdd, onClose }: { p
           {lost && <p role="alert" className="text-base landscape:max-lg:col-span-2">{t("near.failed")}</p>}
           <div className="flex items-center gap-2 max-lg:gap-1.5 max-lg:-mx-4 max-lg:overflow-x-auto max-lg:px-4 max-lg:[scrollbar-width:none] lg:flex-wrap">
             {KINDS.map((id) => <button key={id} aria-pressed={kind === id} onClick={() => setKind(id)} className={`min-h-10 shrink-0 rounded-lg border px-3 font-medium max-lg:px-2.5 ${kind === id ? "border-ink bg-ink text-page" : "border-line hover:border-ink"}`}>{t(`kind.${id}`)}</button>)}
-            {countries.length > 1 && (
-              <select value={country} onChange={(e) => setCountry(e.target.value)} aria-label={t("country")} className="min-h-10 w-40 rounded-lg border border-line bg-page px-3 font-medium max-lg:min-w-32 max-lg:flex-1 max-lg:px-2">
-                <option value="">{t("country.all")}</option>
-                {countries.map((c) => <option key={c[0]} value={c[0]}>{c[1]}</option>)}
-              </select>
-            )}
           </div>
         </div>
         <div ref={list} onScroll={(e) => { if (height === "open" && e.currentTarget.scrollTop > 8) setHeight("tall"); }} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin] sm:p-5 ${hidden}`}>
-          {page === 0 && kind === "all" && !country && <div className="mb-4 empty:hidden"><Claims claims={typed.trim() ? claimed(claims, typed) : claims} /></div>}
+          {page === 0 && kind === "all" && <div className="mb-4 empty:hidden"><Claims claims={typed.trim() ? claimed(claims, typed) : claims} /></div>}
           {missing && <Missing name={typed.trim()} onAdd={onAdd} />}
           <p className={shown.length === places.length || !shown.length ? "sr-only" : "label mb-3 text-muted"} role="status">{count("places", shown.length)}</p>
           <div className="grid grid-cols-2 gap-3 sm:max-lg:grid-cols-3">{shown.slice(page * PAGE, (page + 1) * PAGE).map((p) => <PlaceCard key={p.id} place={p} current={p.id === current.id} lit={p.id === hover} onPick={pick} onHover={setHover} />)}</div>

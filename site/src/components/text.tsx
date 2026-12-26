@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { Fragment, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
-import { type Listed, placeIn, where } from "@/lib/brand";
-import { addressIn, choose, dirOf, english, fill, KEY, localeOf, readAddress, type Key, type Language, type Text, textIn, type Values, type Words } from "@/lib/language";
+import { Fragment, useEffect, useMemo, useSyncExternalStore } from "react";
+import { type Listed, placeIn } from "@/lib/brand";
+import { addressIn, choose, dirOf, english, fill, KEY, readAddress, type Key, type Language, type Text, textIn, type Values, type Words } from "@/lib/language";
 
 const FILES: Record<Exclude<Language, "en">, () => Promise<{ default: Words }>> = {
   zh: () => import("@/i18n/zh.json"), es: () => import("@/i18n/es.json"), fr: () => import("@/i18n/fr.json"), ja: () => import("@/i18n/ja.json"),
@@ -65,17 +65,3 @@ export function T({ k, values, links = {}, className = a }: { k: Key; values?: V
 
 /** Every place, named in the visitor's language where we know it. */
 export function usePlaces(places: Listed[]) { const { language } = useText(); return useMemo(() => places.map((p) => placeIn(p, language)), [places, language]); }
-
-/** Names a place's country in the visitor's language. */
-export function useWhere() {
-  const { language } = useText();
-  const names = useMemo(() => (language === "en" ? null : new Intl.DisplayNames(localeOf(language), { type: "region" })), [language]);
-  const country = useCallback((p: Listed) => {
-    try {
-      const code = p.id.split("/")[0].toUpperCase();
-      // Browsers call this region just "Hong Kong", which would repeat the city's name.
-      return names?.of(code === "HK" ? "CN" : code) ?? p.country;
-    } catch { return p.country; }
-  }, [names]);
-  return { country, where: useCallback((p: Listed) => (where(p) === p.country ? country(p) : where(p)), [country]) };
-}

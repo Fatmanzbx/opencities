@@ -2,16 +2,16 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Landmark } from "opencities/engine";
-import type { Listed } from "@/lib/brand";
-import { addressIn } from "@/lib/language";
+import { type Listed, where } from "@/lib/brand";
+import { addressIn, pathOf } from "@/lib/language";
 import { badgeOf, earned, seenOf } from "@/lib/tour";
 import { Footer, Header } from "./header";
-import { usePlaces, useText, useWhere } from "./text";
+import { usePlaces, useText } from "./text";
 import { progress, useProgress } from "./tour";
 
 /** Every place as a page to stamp. The finished ones come first, then those someone has started. */
 export function Passport({ places: all, stops }: { places: Listed[]; stops: Record<string, Pick<Landmark, "id">[]> }) {
-  const { t, language } = useText(), { where } = useWhere(), told = useProgress();
+  const { t, language } = useText(), told = useProgress();
   const pages = usePlaces(all).filter((p) => stops[p.id]?.length).map((place) => { const of = stops[place.id].length, seen = seenOf(told, place.id, stops[place.id]).length; return { place, of, seen, done: earned(told, place.id, stops[place.id]) }; }).sort((a, b) => Number(b.done) - Number(a.done) || b.seen / b.of - a.seen / a.of);
   const done = pages.filter((p) => p.done).length;
   return (
@@ -29,13 +29,13 @@ export function Passport({ places: all, stops }: { places: Listed[]; stops: Reco
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {pages.map(({ place, of, seen, done }) => (
             <li key={place.id}>
-              <Link href={done ? badgeOf(language, place.id).page : addressIn(language, `/${place.id}?tour=1`)} prefetch={false} className={`group relative block aspect-[4/5] overflow-hidden rounded-xl border-4 bg-[#102638] text-white ${done ? "border-[#f3c56b]" : seen ? "border-[#7fb2dc]" : "border-line"}`}>
+              <Link href={done ? badgeOf(language, place.id).page : addressIn(language, `${pathOf(place.id)}?tour=1`)} prefetch={false} className={`group relative block aspect-[4/5] overflow-hidden rounded-xl border-4 bg-[#102638] text-white ${done ? "border-[#f3c56b]" : seen ? "border-[#7fb2dc]" : "border-line"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {place.picture && <img src={`/places/${place.id}/preview-small.webp`} alt="" loading="lazy" className={`absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none ${seen ? "" : "opacity-55 grayscale group-hover:opacity-100 group-hover:grayscale-0"}`} />}
                 {seen > 0 && <Stamp done={done}>{done ? "✓" : `${seen}/${of}`}</Stamp>}
                 <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/55 to-transparent px-3 pt-10 pb-3">
                   <span className="block text-xl leading-tight font-semibold wrap-anywhere">{place.name}</span>
-                  <span className="block truncate text-[15px] leading-tight">{where(place)}</span>
+                  {where(place) && <span className="block truncate text-[15px] leading-tight">{where(place)}</span>}
                   <span className="sr-only">. {t("tour.count", { seen, all: of })}.</span>
                 </span>
               </Link>

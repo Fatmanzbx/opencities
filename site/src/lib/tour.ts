@@ -68,10 +68,10 @@ export function keeper(store: () => Store) {
   };
 }
 
-/** Where the badge of a place is, as a page and as a picture. English has the short address. */
-export const badgeOf = (language: string, place: string) => { const path = `${language === "en" ? "" : `${language}/`}${place}`; return { page: `/tours/${path}`, image: `/badges/${path}.jpg` }; };
-/** Splits the end of those addresses into the language and the place. */
+/** Where the badge of a place is, as a page and as a picture: /tours/tokyo, or /tours/tokyo/ja in Japanese. */
+export const badgeOf = (language: string, place: string) => { const path = `${place.split("/").at(-1)}${language === "en" ? "" : `/${language}`}`; return { page: `/tours/${path}`, image: `/badges/${path}.jpg` }; };
+/** Splits the end of those addresses into the language and the last part of the place's id. */
 export function readBadge(path: string[], languages: readonly string[]) {
-  const [language, ...rest] = path.length === 3 ? path : ["en", ...path];
-  return rest.length === 2 && languages.includes(language) && !(path.length === 3 && language === "en") ? { language, id: rest.join("/") } : null;
+  const [place, language = "en"] = path;
+  return place && path.length < 3 && languages.includes(language) && path[1] !== "en" ? { language, place } : null;
 }

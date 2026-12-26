@@ -66,15 +66,16 @@ test("counting and filling gaps", () => {
 test("the address decides the language first", () => {
   const says = (...a) => { const d = { lang: "en", setAttribute() {}, removeAttribute() {} }; early(d, ...a); return d.lang; }, k = "opencities-language";
   assert.equal(says("/zh", ["en-US"], { [k]: "fr" }), "zh");
-  assert.equal(says("/zh/us/boston", ["en-US"]), "zh");
+  assert.equal(says("/boston/zh", ["en-US"]), "zh");
   assert.equal(says("/", ["en-US"], {}, { [k]: "zh" }), "en");
   assert.equal(says("/about", ["en-US"], {}, { [k]: "zh" }), "zh");
-  assert.equal(says("/es/madrid", ["en-US"]), "en");
+  assert.equal(says("/madrid", ["en-US"], {}, { [k]: "zh" }), "en");
 });
 test("addresses keep their page in every language", () => {
-  for (const [path, language, rest] of [["/", null, "/"], ["/zh", "zh", "/"], ["/zh/", "zh", "/"], ["/fr/use", "fr", "/use"], ["/ja/us/new-york", "ja", "/us/new-york"], ["/es/madrid", null, "/es/madrid"], ["/es/es/madrid", "es", "/es/madrid"]]) assert.deepEqual(readAddress(path), { language, rest }, path);
-  for (const path of ["/about", "/contributors", "/contributors/someone/us/boston"]) assert.equal(readAddress(path), null, path);
+  for (const [path, language, rest] of [["/", null, "/"], ["/zh", "zh", "/"], ["/zh/", "zh", "/"], ["/fr/use", "fr", "/use"], ["/new-york/ja", "ja", "/new-york"], ["/madrid", null, "/madrid"], ["/madrid/es", "es", "/madrid"], ["/ar", "ar", "/"]]) assert.deepEqual(readAddress(path), { language, rest }, path);
+  for (const path of ["/about", "/contributors", "/contributors/someone/boston", "/tours/tokyo", "/fr/paris"]) assert.equal(readAddress(path), null, path);
   assert.equal(addressIn("zh", "/"), "/zh");
-  assert.equal(addressIn("zh", "/use?place=us/boston"), "/zh/use?place=us/boston");
-  assert.equal(addressIn("en", "/us/boston"), "/us/boston");
+  assert.equal(addressIn("zh", "/use?place=boston"), "/zh/use?place=boston");
+  assert.equal(addressIn("en", "/boston"), "/boston");
+  assert.equal(addressIn("fr", "/paris?building=w1"), "/paris/fr?building=w1");
 });

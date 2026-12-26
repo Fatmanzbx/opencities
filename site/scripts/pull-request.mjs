@@ -59,7 +59,7 @@ export async function pictures(site, place, landmarks, out, { opening = true, ar
     for (const [i, l] of [...(opening ? [{ name: "Opening view" }] : []), ...landmarks].entries()) {
       const file = `${i}.jpg`;
       try {
-        await page.goto(`${site}/${place}${l.id ? `?building=${encodeURIComponent(l.id)}` : ""}`);
+        await page.goto(`${site}/${place.split("/").at(-1)}${l.id ? `?building=${encodeURIComponent(l.id)}` : ""}`);
         await page.getByRole("status").first().waitFor({ state: "detached", timeout: 40_000 });
         await wait(4500);
         await page.screenshot({ path: join(out, file), type: "jpeg", quality: 80 });
@@ -86,7 +86,7 @@ export async function tour(site, place, stops, out) {
   const shot = async () => { try { await page.screenshot({ path: join(out, "tour.jpg"), type: "jpeg", quality: 80 }); } catch { /* the page is gone */ } };
   try {
     page = await (await browser.newContext({ viewport: { width: 1200, height: 750 } })).newPage();
-    await page.goto(`${site}/${place}`);
+    await page.goto(`${site}/${place.split("/").at(-1)}`);
     await page.getByRole("button", { name: /^Tour the top 5 landmarks/ }).click({ timeout: 60_000 });
     for (; seen < stops; seen++) {
       await page.getByText(`${seen + 1} of ${stops} visited`, { exact: true }).first().waitFor({ timeout: 45_000 });

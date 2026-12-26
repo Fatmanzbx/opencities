@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useText, useWhere } from "./text";
+import { useText } from "./text";
 import type { Facts, Sight } from "opencities/engine";
-import { type Listed, plain, search } from "@/lib/brand";
+import { type Listed, plain, search, where } from "@/lib/brand";
 import { claimed, taken, useClaims } from "./claims";
 
 type Row = { key: string; name: string; note: string; go: () => void; build?: boolean };
 type Props = { places: Listed[]; place: Listed; /** Named buildings of the city on screen. */ buildings: () => Record<string, Facts>; /** Peaks and waterfalls of the park on screen. */ sights: () => Record<string, Sight>; onPlace: (p: Listed) => void; onBuilding: (id: string) => void; onAdd: (name: string) => void; className?: string };
 
 export function Search({ places, place, buildings, sights, onPlace, onBuilding, onAdd, className = "" }: Props) {
-  const { t, language } = useText(), { where } = useWhere();
+  const { t, language } = useText();
   const [query, setQuery] = useState(""), [open, setOpen] = useState(false), [at, setAt] = useState(0), input = useRef<HTMLInputElement>(null), list = useId(), claims = useClaims(places, open);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey) && input.current?.offsetParent) { e.preventDefault(); input.current.focus(); input.current.select(); } };
@@ -24,13 +24,13 @@ export function Search({ places, place, buildings, sights, onPlace, onBuilding, 
     // By its own name, or by what the visitor's language calls it.
     const wild = Object.entries(sights()).filter(([, s]) => [s.name, s.names?.[language]].some((n) => n && ` ${plain(n)}`.includes(` ${q}`)));
     return [
-      ...found.slice(0, 5).map((p) => ({ key: p.id, name: p.name, note: p.kind === "park" ? t("search.park", { where: where(p) }) : where(p), go: () => onPlace(p) })),
+      ...found.slice(0, 5).map((p) => ({ key: p.id, name: p.name, note: p.kind === "park" ? (where(p) ? t("search.park", { where: where(p) }) : t("search.park.only")) : where(p), go: () => onPlace(p) })),
       ...wild.slice(0, 4).map(([id, s]) => ({ key: id, name: s.name, note: t(`sight.${s.kind}`), go: () => onBuilding(id) })),
       ...near.slice(0, 4).map(([id, f]) => ({ key: id, name: f.name!, note: t("search.building", { place: place.name }), go: () => onBuilding(id) })),
       ...claimed(claims, q).slice(0, 3).map((c) => ({ key: c.url + c.name, name: c.name.split(",")[0], note: t("claims.by", { user: c.user }), go: () => { window.open(c.url, "_blank", "noopener"); } })),
       ...(taken(claims, q) || found.some((p) => [p.name, p.english ?? ""].some((n) => plain(n) === q) || plain(`${p.name} ${p.region}`) === q) || near.some(([, f]) => plain(f.name!) === q) || wild.some(([, s]) => plain(s.name) === q) || q.length < 3 ? [] : [{ key: "build", name: t("search.add", { name: title }), note: t("search.build"), go: () => onAdd(title), build: true }]),
     ];
-  }, [t, language, where, query, places, place, buildings, sights, claims, onPlace, onBuilding, onAdd]);
+  }, [t, language, query, places, place, buildings, sights, claims, onPlace, onBuilding, onAdd]);
   const choose = (r?: Row) => { if (!r) return; setQuery(""); setOpen(false); input.current?.blur(); r.go(); };
   const show = open && rows.length > 0;
 

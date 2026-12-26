@@ -15,7 +15,7 @@ async function begin(place, at, facing, { phone, car, block, ground, regionList 
   const gate = { shut: Boolean(block) };
   if (block) await page.route(`**/places/${block}/**`, (route) => (gate.shut ? route.abort() : route.continue()));
   if (regionList) await page.route("**/places/regions.json", regionList);
-  await page.goto(`${site}/${place}`);
+  await page.goto(`${site}/${place.split("/").at(-1)}`);
   await page.getByRole("button", { name: /Roam/ }).first().click();
   await page.getByRole("button", { name: /Start/ }).last().click();
   await page.getByRole("application").last().waitFor();
@@ -67,7 +67,7 @@ async function arrive(place, phone) {
   const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1200, height: 750 } });
   const page = await context.newPage(), errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(`${site}/${place}`);
+  await page.goto(`${site}/${place.split("/").at(-1)}`);
   await page.getByRole("button", { name: /Roam/ }).first().click();
   await page.getByRole("button", { name: /Start/ }).last().click();
   await page.getByRole("application").last().waitFor();
@@ -88,7 +88,7 @@ async function arrive(place, phone) {
   const click = async ([x, y]) => { const b = await map.boundingBox(); await page.mouse.click(b.x + b.width * x, b.y + b.height * y); };
   const there = async (to, seconds = 20) => {
     const from = Date.now();
-    await page.waitForFunction((to) => location.pathname === `/${to}`, to, { timeout: seconds * 1000, polling: 50 });
+    await page.waitForFunction((to) => location.pathname === `/${to.split("/").at(-1)}`, to, { timeout: seconds * 1000, polling: 50 });
     const took = Date.now() - from;
     await page.waitForTimeout(1500);
     assert.equal(await page.locator("section canvas").count(), 1);
@@ -103,7 +103,7 @@ const slide = (from, to, facing, most = 14) => async () => {
   const context = await browser.newContext({ viewport: { width: 1200, height: 750 } }), page = await context.newPage(), errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const { view } = await (await fetch(`${site}/places/${from}/place.json`)).json();
-  await page.goto(`${site}/${from}`);
+  await page.goto(`${site}/${from.split("/").at(-1)}`);
   await page.getByRole("button", { name: /Roam/ }).first().waitFor();
   await page.waitForTimeout(3500);
   await page.evaluate(() => { window.gaps = []; let t = performance.now(); const f = () => { const n = performance.now(); gaps.push(n - t); t = n; requestAnimationFrame(f); }; f(); });
@@ -115,11 +115,11 @@ const slide = (from, to, facing, most = 14) => async () => {
   await page.mouse.move(800, 380);
   await page.mouse.wheel(0, 250);
   let moves = 0;
-  for (; moves < most && !page.url().endsWith(to); moves++) { await drag(0, 240); await page.waitForTimeout(1100); if (out && moves % 4 === 2) await page.screenshot({ path: `${out}/way-${to.split("/")[1]}-${moves}.png` }); }
+  for (; moves < most && !page.url().endsWith(`/${to.split("/").at(-1)}`); moves++) { await drag(0, 240); await page.waitForTimeout(1100); if (out && moves % 4 === 2) await page.screenshot({ path: `${out}/way-${to.split("/")[1]}-${moves}.png` }); }
   if (out) await page.screenshot({ path: `${out}/arrive-${to.split("/")[1]}.png` });
   await page.waitForTimeout(2500);
   if (out) await page.screenshot({ path: `${out}/slide-${to.split("/")[1]}.png` });
-  assert.ok(page.url().endsWith(to), `still in ${page.url()} after ${moves} drags`);
+  assert.ok(page.url().endsWith(`/${to.split("/").at(-1)}`), `still in ${page.url()} after ${moves} drags`);
   assert.equal(await page.locator("canvas[role=application]").count(), 1);
   assert.deepEqual(errors, []);
   const g = await page.evaluate(() => Math.round(Math.max(...window.gaps)));

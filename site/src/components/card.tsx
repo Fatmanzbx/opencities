@@ -1,5 +1,4 @@
-import type { Listed } from "@/lib/brand";
-import { useWhere } from "./text";
+import { type Listed, where } from "@/lib/brand";
 
 const roll = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return () => ((h = (h * 1664525 + 1013904223) >>> 0) / 4294967296); };
 
@@ -18,7 +17,6 @@ function Drawing({ place }: { place: Listed }) {
 }
 
 export function PlaceCard({ place, current, onPick, onHover, lit }: { place: Listed; current?: boolean; onPick: (p: Listed) => void; onHover?: (id: string | null) => void; lit?: boolean }) {
-  const { where } = useWhere();
   return (
     <button
       onClick={() => onPick(place)} aria-current={current || undefined}
@@ -31,7 +29,7 @@ export function PlaceCard({ place, current, onPick, onHover, lit }: { place: Lis
       </span>
       <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 via-black/40 to-transparent px-3.5 pt-7 pb-2.5 text-white">
         <span className="block truncate text-lg leading-tight font-medium">{place.name}</span>
-        <span className="block truncate text-[15px] leading-tight">{where(place)}</span>
+        {where(place) && <span className="block truncate text-[15px] leading-tight">{where(place)}</span>}
       </span>
     </button>
   );
