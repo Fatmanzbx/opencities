@@ -3,7 +3,7 @@ export const THEMES = ["us/new-york", "us/chicago", "us/san-francisco", "us/wash
 /** Tunes that were replaced, and which version plays now. Browsers keep a tune for a year, so a new one needs a new name: `us-scottsdale-2.m4a`. */
 const VERSIONS: Record<string, number> = { "us/scottsdale": 2, "gb/london": 2 };
 /** Tracks for everywhere, each with a different rhythm. */
-export const SHARED = ["late-night-city", "bossa-nova", "solo-piano", "rooftop-house", "jazz-waltz", "dub-jazz", "cool-swing", "midnight-no-drums", "latin-bolero", "slow-soul"];
+export const SHARED = ["late-night-city", "bossa-nova", "solo-piano", "rooftop-house", "jazz-waltz", "dub-jazz", "cool-swing", "midnight-no-drums", "latin-bolero", "slow-soul", "foggy-violin"];
 
 /** One round of music for a place: its own tune first, then the shared tracks in a random order. */
 export function roundOf(place: string, random: () => number = Math.random) {
