@@ -5,13 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { roundedDown, stepsTo } from "@/lib/explorers";
 import { localeOf } from "@/lib/language";
 import { still } from "./confetti";
-import { useHere } from "./here";
 import { useText } from "./text";
 
 let known: number | null = null, played = false;
 /** How many people have explored OpenCities, on a board of flaps like an old station clock. Nothing shows until the number is there, or if it can't be reached. */
 export function Explorers() {
-  const { t, language } = useText(), { total } = useHere(), [people, setPeople] = useState(known), [run, setRun] = useState(played), board = useRef<HTMLDivElement>(null);
+  const { t, language } = useText(), [people, setPeople] = useState(known), [run, setRun] = useState(played), board = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (known !== null) return;
     let here = true;
@@ -27,11 +26,10 @@ export function Explorers() {
   }, [people]);
   if (people === null) return null;
   const number = new Intl.NumberFormat(localeOf(language)), says = number.format(people), digits = Array.from({ length: 10 }, (_, n) => number.format(n));
-  const online = total > 0 && ` (${t("home.online", { count: number.format(total) })})`;
   let place = 0;
   return (
     <div ref={board} className="relative flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg bg-[#f8dfc6] px-3 py-1.5 text-black">
-      <p className="sr-only">{says}+ {t("home.explorers")}{online}</p>
+      <p className="sr-only">{says}+ {t("home.explorers")}</p>
       {/* Numbers read from left to right in every language. */}
       <div aria-hidden dir="ltr" className="flex items-center gap-0.5 tabular-nums text-base leading-none font-semibold">
         {[...says, "+"].map((c, i) => {
@@ -39,7 +37,7 @@ export function Explorers() {
           return d < 0 ? <span key={i} className={c === "+" ? "ms-0.5" : "self-end pb-[0.1em]"}>{c}</span> : <Flap key={i} digit={d} place={place++} digits={digits} run={run} />;
         })}
       </div>
-      <p aria-hidden className="text-center text-sm leading-snug">{t("home.explorers")}{online}</p>
+      <p aria-hidden className="text-center text-sm leading-snug">{t("home.explorers")}</p>
     </div>
   );
 }
