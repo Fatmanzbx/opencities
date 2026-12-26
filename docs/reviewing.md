@@ -140,7 +140,7 @@ Do this after the merge, for several places at once if more are waiting.
 Music is optional for contributors, so never ask for it or hold a merge for it. Until a place has its own tune, it plays the shared tracks. **Put the tune live without asking William first.** Then tell him the style and send him the file, so he can ask for another.
 
 - [ ] If the contributor suggested one, check it against "Suggest a tune" in [AGENTS.md](../AGENTS.md), above all the rights, and listen to all of it
-- [ ] If there is none, or it doesn't fit, make one with Higgsfield, about 120 seconds long. Choose a style the place is known for, with a tempo, meter and instruments that no other place has
+- [ ] If there is none, or it doesn't fit, make one with Higgsfield, about 120 seconds long. Choose a style the place is known for, with a tempo, meter and instruments that no other place has. Slow is always fine, but never go above 120 beats per minute, and name the tempo in the prompt
 - [ ] Run `npm run tune -- it/rome tune.mp3` in a folder with the newest `main`. It sets the loudness and format (-22 LUFS, AAC in stereo at 44.1 kHz and 112 kbps), checks the length and looks for silence, uploads the file, and adds the place to `THEMES`. `--dry` only makes the file. Don't wait for approval
 - [ ] The file belongs in the music store, never in this repository. To replace a tune, add `--replace`, which gives it a new name, because browsers keep the old file for a year
 - [ ] Commit `site/src/lib/music.ts`, push it, and check that the live file answers

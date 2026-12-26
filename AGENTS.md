@@ -313,6 +313,7 @@ Each place can open with its own music. **Nobody has to add any.** A place witho
 | | What we look for |
 | --- | --- |
 | **Style** | Music the place is known for, such as mariachi for Mexico City. Cheerful or calm, and pleasant to hear again |
+| **Speed** | Slow is always fine. Never faster than 120 beats per minute, and no double-time drums that make a slower tune feel rushed |
 | **Different** | A rhythm, speed and group of instruments that no other place has. Listen to a few on the site first |
 | **Length** | About 2 minutes, and between 1:30 and 2:30 |
 | **Instrumental** | No singing, speech or sound effects |
