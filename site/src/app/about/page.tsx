@@ -4,6 +4,7 @@ import { Footer, Header } from "@/components/header";
 import { Part, Point } from "@/components/part";
 import { T } from "@/components/text";
 import { BUILDERS, REPO } from "@/lib/brand";
+import { LIVE } from "@/lib/live";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -36,6 +37,14 @@ export default function About() {
               <Point icon="search"><T k="about.real.web" links={{ a: "https://exa.ai" }} /></Point>
             </ul>
           </Part>
+          {LIVE && <Part wide icon="people" tone="blue" title="about.meet">
+            <ul className="grid gap-x-12 gap-y-3.5 md:grid-cols-2">
+              <Point icon="people"><T k="about.meet.see" /></Point>
+              <Point icon="shield"><T k="about.meet.emoji" /></Point>
+              <Point icon="press"><T k="about.meet.choice" /></Point>
+              <Point icon="github"><T k="about.meet.code" links={{ a: `${REPO}/tree/main/live` }} /></Point>
+            </ul>
+          </Part>}
           <Part icon="place" tone="gold" title="about.places">
             <p><T k="about.places.text" /></p>
           </Part>

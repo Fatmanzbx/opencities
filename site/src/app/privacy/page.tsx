@@ -51,6 +51,8 @@ export default function Privacy() {
             <ul className="grid gap-x-12 gap-y-3.5 md:grid-cols-2">
               <Point icon="people"><T k="privacy.live.see" /></Point>
               <Point icon="never"><T k="privacy.live.never" /></Point>
+              <Point icon="flag"><T k="privacy.live.far" /></Point>
+              <Point icon="chart"><T k="privacy.live.count" /></Point>
               <Point icon="forget"><T k="privacy.live.keep" /></Point>
               <Point icon="server"><T k="privacy.live.host" /></Point>
               <Point icon="press"><T k="privacy.live.off" /></Point>

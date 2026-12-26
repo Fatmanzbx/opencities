@@ -6,7 +6,7 @@
 
 OpenCities is a **100% open-source** 3D map of real cities and national parks. All of the code and city data is here. You can add to it with the AI you already use, and use any city in your own project for free.
 
-**See it live: [opencities.dev](https://opencities.dev)**. Pick an avatar and roam around any city, on foot, in a car that can jump, or on a magic carpet. Fly to a city's top five landmarks to earn its badge and a stamp in your passport. The site speaks 18 languages.
+**See it live: [opencities.dev](https://opencities.dev)**. Pick an avatar and roam around any city, on foot, in a car that can jump, or on a magic carpet. Meet other people who are roaming the same city, and greet them with an emoji. Fly to a city's top five landmarks to earn its badge and a stamp in your passport. The site speaks 19 languages.
 
 ![The OpenCities home page, with Midtown Manhattan in 3D](docs/home.jpg)
 
@@ -76,6 +76,8 @@ npm run check                             # check places before a pull request
 npm test
 npm run speed -- us/hanover               # print how fast a place loads, with the site running
 ```
+
+Your copy works without other people in it. To let visitors see each other, run the small open-source server in [live/](live/README.md), which fits Cloudflare's free plan. Visitors can choose to stay private, and nobody can type a message.
 
 ## What is accurate, and what isn't yet
 
