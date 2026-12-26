@@ -1,0 +1,44 @@
+{
+  "id": "w151964427",
+  "name": "Ermida da Memória",
+  "by": "kovashikawa",
+  "facts": {},
+  "shapeSources": [
+    "https://imovel.patrimoniocultural.gov.pt/detalhes.php?code=73957",
+    "https://commons.wikimedia.org/wiki/File%3AErmida_da_Mem%C3%B3ria_Nazar%C3%A9_06.jpg",
+    "https://www.openstreetmap.org/way/151964427"
+  ],
+  "notes": "A small square chapel with a tiled roof of four slopes, as the heritage record describes. Its height is estimated from photos. The roof's blue and yellow tiles are drawn in one average color.",
+  "sections": [
+    {
+      "outline": [
+        [
+          39.604615,
+          -9.076159
+        ],
+        [
+          39.604621,
+          -9.076136
+        ],
+        [
+          39.604627,
+          -9.076114
+        ],
+        [
+          39.604594,
+          -9.0761
+        ],
+        [
+          39.604583,
+          -9.076144
+        ]
+      ],
+      "top": 6,
+      "roof": "pointed",
+      "roofHeight": 1.5,
+      "wall": "#f0eeea",
+      "roofColor": "#7d8794",
+      "windows": "none"
+    }
+  ]
+}
