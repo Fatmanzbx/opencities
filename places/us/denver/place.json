@@ -1,0 +1,169 @@
+{
+  "id": "us/denver",
+  "name": "Denver",
+  "region": "Colorado",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "丹佛",
+      "region": "科罗拉多州"
+    },
+    "es": {
+      "name": "Denver",
+      "region": "Colorado"
+    },
+    "fr": {
+      "name": "Denver",
+      "region": "Colorado"
+    },
+    "ja": {
+      "name": "デンバー",
+      "region": "コロラド州"
+    },
+    "de": {
+      "name": "Denver",
+      "region": "Colorado"
+    },
+    "pt": {
+      "name": "Denver",
+      "region": "Colorado"
+    },
+    "it": {
+      "name": "Denver",
+      "region": "Colorado"
+    },
+    "ko": {
+      "name": "덴버",
+      "region": "콜로라도"
+    },
+    "hi": {
+      "name": "डेनवर",
+      "region": "कोलोराडो"
+    },
+    "pl": {
+      "name": "Denver",
+      "region": "Kolorado"
+    },
+    "ru": {
+      "name": "Денвер",
+      "region": "Колорадо"
+    },
+    "he": {
+      "name": "דנוור",
+      "region": "קולורדו"
+    },
+    "fi": {
+      "name": "Denver",
+      "region": "Colorado"
+    },
+    "ar": {
+      "name": "دنفر",
+      "region": "كولورادو"
+    },
+    "id": {
+      "name": "Denver",
+      "region": "Colorado"
+    },
+    "tr": {
+      "name": "Denver",
+      "region": "Kolorado"
+    },
+    "vi": {
+      "name": "Denver",
+      "region": "Colorado"
+    },
+    "ne": {
+      "name": "Denver",
+      "region": "Colorado"
+    }
+  },
+  "kind": "city",
+  "center": [
+    39.7475,
+    -104.995
+  ],
+  "reach": 6000,
+  "population": 715522,
+  "populationSource": "https://www.openstreetmap.org/relation/1411339",
+  "qualifies": "Denver has about 715,522 people.",
+  "osm": "relation/1411339",
+  "wikidata": "Q16554",
+  "style": "city",
+  "maintainers": [
+    "zhou-boxuan"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "counts": {
+    "mapped": 142901,
+    "drawn": 26000,
+    "recorded": 5720,
+    "floors": 3229,
+    "guessed": 17051,
+    "sections": 6041,
+    "bridges": 1092,
+    "trees": 100000,
+    "mappedTrees": 155411,
+    "canopy": 172989,
+    "measured": 25449,
+    "notMeasured": 524
+  },
+  "relief": 92,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and ground heights from the 2020 laser scan"
+    }
+  ],
+  "measured": "2026-12-26",
+  "heights": "Measured by the 2020 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "view": {
+    "at": [
+      39.7415,
+      -104.9868
+    ],
+    "facing": 315,
+    "distance": 1250,
+    "rise": 0.22
+  },
+  "walk": {
+    "at": [
+      39.7393,
+      -104.9869
+    ],
+    "facing": 90,
+    "rise": -0.1
+  },
+  "landmarks": [
+    {"id":"w34008043","name":"Colorado State Capitol","wikidata":"Q1111402","names":{"zh":"科罗拉多州议会大厦","es":"Capitolio del Estado de Colorado","fr":"Capitole de l'État du Colorado","ja":"コロラド州会議事堂","de":"Colorado State Capitol","pt":"Capitólio Estadual do Colorado","it":"Campidoglio","ru":"Капитолий штата Колорадо","fi":"Colorado State Capitol"}},
+    {"id":"w25650822","name":"Union Station","wikidata":"Q3550021","names":{"zh":"聯合車站","es":"Denver Union Station","fr":"Denver Union","ja":"ユニオン駅","it":"Stazione di Denver Union","hi":"यूनियन स्टेशन","pl":"Denver Union Station"}},
+    {"id":"w36729544","name":"Daniels & Fisher Tower","wikidata":"Q901770","names":{}},
+    {"id":"w35205743","name":"Denver Art Museum","also":["w35205641"],"wikidata":"Q1189960","names":{"zh":"丹佛美術館","es":"Museo de Arte de Denver","fr":"Musée d'Art de Denver","ja":"デンバー美術館","de":"Denver Art Museum","pt":"Denver Art Museum","it":"Denver Art Museum","ko":"덴버 미술관","pl":"Muzeum Sztuki w Denver","ru":"Денверский художественный музей","he":"המוזיאון לאמנות","ar":"متحف دنفر للفنون","tr":"Denver Sanat Müzesi"}},
+    {"id":"w34414979","name":"Denver Museum of Nature & Science","wikidata":"Q3330052","names":{"zh":"丹佛自然歷史博物館","fr":"Musée de la nature et des sciences de Denver","ja":"デンバー自然科学博物館"}}
+  ]
+}
