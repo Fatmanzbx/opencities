@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { EMOJI, isAvatar, limits, LONGEST, pack, read, roomIn, unpack, homeOf } from "../src/rules.ts";
+import { EMOJI, isAvatar, limits, LONGEST, pack, read, roomIn, unpack, homeOf, deviceIn, EACH, CROWD } from "../src/rules.ts";
 
 const here = { lat: 40.7061234, lon: -73.9969876, y: 41.25, turn: 1.5, air: true, hover: true, way: "coupe", coat: "blue" };
 const at = pack(here), say = (m) => read(JSON.stringify(m));
@@ -63,3 +63,10 @@ test("a name is a number from the list, never words", () => {
   assert.equal(join(99).name, 99);
   for (const bad of ["Panda", "5", -1, 100, 1.5, null, [1], {}]) assert.deepEqual(join(bad), { t: "join", avatar: "a" });
 });
+test("a browser's id is 32 hex digits, or nothing", () => {
+  const id = "0123456789abcdef0123456789abcdef";
+  assert.equal(deviceIn(`?d=${id}`), id);
+  assert.equal(deviceIn(`?x=1&d=${id}`), id);
+  for (const search of ["", "?d=", `?d=${id}0`, `?d=${id.slice(1)}`, `?d=${id.toUpperCase()}`, "?d=<script>", `?e=${id}`, `?d=${id.slice(0, 31)}%0a`]) assert.equal(deviceIn(search), null, search);
+});
+test("a classroom fits behind one address, and a browser gets two avatars", () => { assert.equal(EACH, 2); assert.equal(CROWD, 100); });

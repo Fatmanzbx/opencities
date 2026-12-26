@@ -354,6 +354,7 @@
   "privacy.live.never": "To nigdy nie jest twoja prawdziwa lokalizacja. Imiona i emoji pochodzą ze stałych list i nikt nie może pisać wiadomości.",
   "privacy.live.keep": "Każda wizyta dostaje nowy losowy identyfikator, który znika, gdy wychodzisz. Odwiedzone miejsca i wysłane emoji nigdy nie są zapisywane.",
   "privacy.live.host": "Połączenie działa przez Cloudflare, które przetwarza twój adres IP, aby cię połączyć. W czasie połączenia nasz serwer przechowuje też krótki kod utworzony z tego adresu, wspólny dla setek adresów, aby jeden adres nie wysłał zbyt wielu awatarów.",
+  "privacy.live.device": "Aby jedno urządzenie nie wysłało zbyt wielu awatarów, twoja przeglądarka przechowuje losowy identyfikator i wysyła go przy połączeniu. Nasz serwer przechowuje tylko utworzony z niego kod, i tylko w czasie połączenia. Nikt inny go nie widzi i nie służy on do niczego innego. Aby dostać nowy, usuń dane tej witryny w przeglądarce.",
   "privacy.live.off": "Aby to wyłączyć, wybierz „Prywatnie” przy wyborze awatara albo naciśnij podczas spaceru przycisk „Publicznie” u góry. Wtedy nikt cię nie widzi i ty nie widzisz nikogo. Przeglądarka to zapamięta.",
   "privacy.services": "Usługi, z których korzystamy",
   "privacy.services.host": "Stronę hostuje Vercel, który przetwarza podstawowe dane żądań, takie jak adres IP, aby dostarczać strony i dbać o ich bezpieczeństwo.",

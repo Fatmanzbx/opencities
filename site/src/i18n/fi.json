@@ -344,6 +344,7 @@
   "privacy.live.never": "Se ei ole koskaan oikea sijaintisi. Nimet ja emojit tulevat valmiista luetteloista, eikä kukaan voi kirjoittaa viestejä.",
   "privacy.live.keep": "Jokainen käynti saa uuden satunnaisen tunnuksen, joka katoaa, kun lähdet. Kulkemaasi reittiä ja lähettämiäsi asioita ei koskaan tallenneta.",
   "privacy.live.host": "Yhteys toimii Cloudflaren kautta, joka käsittelee IP-osoitettasi yhdistääkseen sinut. Yhteyden aikana palvelimemme säilyttää myös osoitteesta tehtyä lyhyttä koodia, joka on yhteinen sadoille osoitteille, jottei yhdestä osoitteesta tule liikaa avatareja.",
+  "privacy.live.device": "Jottei yhdestä laitteesta tule liikaa avatareja, selaimesi säilyttää satunnaisen tunnisteen ja lähettää sen, kun yhdistät. Palvelimemme säilyttää vain siitä tehtyä koodia, ja vain yhteyden ajan. Kukaan muu ei näe sitä, eikä sitä käytetä mihinkään muuhun. Saat uuden tyhjentämällä tämän sivuston tiedot selaimestasi.",
   "privacy.live.off": "Voit poistaa sen käytöstä valitsemalla Yksityinen, kun valitset avatarin, tai painamalla yläreunan Julkinen-painiketta, kun kuljet kaupungissa. Silloin kukaan ei näe sinua etkä sinä näe muita. Selaimesi muistaa tämän.",
   "privacy.services": "Käyttämämme palvelut",
   "privacy.services.host": "Sivustoa ylläpidetään Vercelissä, joka käsittelee pyyntöjen perustietoja, kuten IP-osoitteesi, näyttääkseen sivut ja pitääkseen ne turvallisina.",

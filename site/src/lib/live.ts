@@ -4,11 +4,26 @@ import { EMOJI, FLOOD, type Heard, pack, type Said, unpack } from "opencities-li
 /** The small server in `live/`. Without it, as in every fork and local copy, nobody else is seen and nothing is sent. */
 const SERVER = process.env.NEXT_PUBLIC_LIVE_URL?.replace(/\/$/, "");
 export const LIVE = Boolean(SERVER);
-const KEY = "opencities-live", EVERY = 250, HIDDEN = 30_000, PING = 30_000;
+const KEY = "opencities-live", DEVICE = "opencities-device", EVERY = 250, HIDDEN = 30_000, PING = 30_000;
 
 /** Seeing others is on, unless someone turned it off here. */
 export const wantsLive = () => { try { return localStorage.getItem(KEY) !== "off"; } catch { return true; /* storage is blocked */ } };
 export const rememberLive = (on: boolean) => { try { if (on) localStorage.removeItem(KEY); else localStorage.setItem(KEY, "off"); } catch { /* storage is blocked */ } };
+
+/**
+ * A random id for this browser, made the first time it connects and kept on the device. The server allows each id two avatars, so a whole classroom on one network gets in.
+ * It is no name and no fingerprint: clearing the site's data gives a new one. When storage is blocked, it lasts as long as the page.
+ */
+let device = "";
+function deviceId() {
+  if (device) return device;
+  try { device = localStorage.getItem(DEVICE) ?? ""; } catch { /* storage is blocked */ }
+  if (!/^[0-9a-f]{32}$/.test(device)) {
+    device = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    try { localStorage.setItem(DEVICE, device); } catch { /* storage is blocked */ }
+  }
+  return device;
+}
 
 export type Live = ReturnType<typeof goLive>;
 /** Shows other people who roam the same map, and shows them this person's avatar. Only where someone stands in the 3D city is sent, and never anything typed. `count` hears how many people are here, null while not connected, or "full" when there is no free place. Then it asks again after 4 seconds, and once a minute. */
@@ -27,7 +42,7 @@ export function goLive({ view, place, avatar, name, names, car, count }: { view:
     const { default: Socket } = await import("partysocket/ws");
     if (mine !== turn) return;
     // After a few tries it stays quiet until the next map, so a server that is down costs nothing.
-    const s = socket = new Socket(() => `${SERVER}/${now.place}`, [], { maxRetries: 4, minReconnectionDelay: 1000, maxReconnectionDelay: 15_000, maxEnqueuedMessages: 0 });
+    const s = socket = new Socket(() => `${SERVER}/${now.place}?d=${deviceId()}`, [], { maxRetries: 4, minReconnectionDelay: 1000, maxReconnectionDelay: 15_000, maxEnqueuedMessages: 0 });
     s.addEventListener("open", () => { if (mine !== turn) return; last = ""; send({ t: "join", avatar, ...(name !== null && { name }) }); s.send("ping"); });
     s.addEventListener("close", (e) => { if (mine !== turn) return; empty(); tell(); if (e.code === FLOOD) close(); });
     s.addEventListener("message", (e) => {

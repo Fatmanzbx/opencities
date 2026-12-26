@@ -344,6 +344,7 @@
   "privacy.live.never": "Itu tidak pernah lokasi Anda yang sebenarnya. Nama dan emoji berasal dari daftar tetap, dan tidak ada yang bisa mengetik pesan.",
   "privacy.live.keep": "Setiap kunjungan mendapat ID acak baru, yang hilang saat Anda pergi. Ke mana Anda pergi dan apa yang Anda kirim tidak pernah disimpan.",
   "privacy.live.host": "Koneksi berjalan di Cloudflare, yang memproses alamat IP Anda untuk menghubungkan Anda. Selama Anda terhubung, server kami juga menyimpan kode pendek dari alamat itu, yang dipakai bersama oleh ratusan alamat, agar satu alamat tidak mengirim terlalu banyak avatar.",
+  "privacy.live.device": "Agar satu perangkat tidak mengirim terlalu banyak avatar, browser Anda menyimpan ID acak dan mengirimkannya saat terhubung. Server kami hanya menyimpan kode yang dibuat dari ID itu, dan hanya selama Anda terhubung. Tidak ada orang lain yang melihatnya, dan ID itu tidak dipakai untuk hal lain. Untuk mendapat yang baru, hapus data situs ini di browser Anda.",
   "privacy.live.off": "Untuk mematikannya, pilih Privat saat memilih avatar, atau tekan tombol Publik di bagian atas saat berkeliling. Lalu tidak ada yang melihat Anda, dan Anda tidak melihat siapa pun. Browser Anda mengingatnya.",
   "privacy.services": "Layanan yang kami pakai",
   "privacy.services.host": "Situs ini di-host oleh Vercel, yang memproses detail permintaan dasar, seperti alamat IP-mu, untuk menampilkan halaman dan menjaganya tetap aman.",

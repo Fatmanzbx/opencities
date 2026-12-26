@@ -1,25 +1,28 @@
 import { DurableObject } from "cloudflare:workers";
 import { type Connection, type ConnectionContext, getServerByName, Server } from "partyserver";
-import { EACH, FLOOD, FULL, type Heard, homeOf, limits, read, roomIn, type Said } from "./rules.ts";
+import { CROWD, deviceIn, EACH, FLOOD, FULL, type Heard, homeOf, limits, read, roomIn, type Said } from "./rules.ts";
 
-type Env = { Room: DurableObjectNamespace<Room>; Door: DurableObjectNamespace<Door>; Board: DurableObjectNamespace<Board>; ORIGINS: string; /** Another limit than `EACH`, to try a crowd on one computer. */ EACH?: string; JOINS: RateLimit };
+type Env = { Room: DurableObjectNamespace<Room>; Door: DurableObjectNamespace<Door>; Board: DurableObjectNamespace<Board>; ORIGINS: string; JOINS: RateLimit };
 /** All that is known about someone. It is kept with their connection, and is gone when they leave. */
-type Who = { /** Came when there was no free place, and is about to be closed. */ full?: true; /** The mark of the address they came from, to tell its door when they leave. */ home?: string; avatar?: string; name?: number; at?: Extract<Said, { t: "at" }>["at"] };
+type Who = { /** Came when there was no free place, and is about to be closed. */ full?: true; /** The doors they came through, of their browser and of their address, with a comma between, to tell them when they leave. */ home?: string; avatar?: string; name?: number; at?: Extract<Said, { t: "at" }>["at"] };
 
 /** Browsers say this now and then. Cloudflare answers by itself, without waking the room. */
 const PING = "ping", PONG = "pong", QUIET = 100_000, HOME = "x-home", REFUSED = "x-refused", HOUR = 3_600_000, AGAIN = 300_000;
 
-/** Who came in from one address: the map of each id, and when. */
+/** Who came in through one door: the map of each id, and when. */
 type Inside = Record<string, { room: string; since: number }>;
 
-/** Counts the people from one internet address, on all maps together. Its name is a mark that hundreds of addresses share, so it leads back to none. It keeps only random ids and their maps, and forgets them when they leave. */
+/**
+ * Counts the people from one internet address, or the avatars of one browser, on all maps together.
+ * The name of an address's door is a mark that hundreds of addresses share, so it leads back to none. A browser's door is named after a code made from the random id it sent, which is kept nowhere else.
+ * A door keeps only random ids and their maps, and forgets them when they leave.
+ */
 export class Door extends DurableObject<Env> {
   #in() { return this.ctx.storage.kv.get<Inside>("in") ?? {}; }
   #keep(all: Inside) { this.ctx.storage.kv.put("in", all); }
 
-  /** Whether one more may come in. */
-  async enter(id: string, room: string) {
-    const most = Number(this.env.EACH ?? EACH);
+  /** Whether one more may come in, where `most` fit. */
+  async enter(id: string, room: string, most: number) {
     if (Object.keys(this.#in()).length >= most) await this.#sweep();
     const all = this.#in();
     if (Object.keys(all).length >= most) return false;
@@ -115,7 +118,7 @@ export class Room extends Server<Env> {
   holds(id: string) { const c = this.getConnection<Who>(id); return Boolean(c && !c.state?.full && !this.#asleep(c)); }
   /** Someone whose computer went to sleep never said goodbye. */
   #asleep(c: Connection<Who>) { const heard = this.ctx.getWebSocketAutoResponseTimestamp(c)?.getTime(); return heard !== undefined && Date.now() - heard > QUIET; }
-  #leave(id: string, home: string) { this.ctx.waitUntil(this.env.Door.get(this.env.Door.idFromName(home)).leave(id)); }
+  #leave(id: string, home: string) { for (const door of home.split(",").filter(Boolean)) this.ctx.waitUntil(this.env.Door.get(this.env.Door.idFromName(door)).leave(id)); }
   #gone(who: Connection<Who>) {
     this.#limits.delete(who.id);
     if (who.state?.home) this.#leave(who.id, who.state.home);
@@ -124,9 +127,12 @@ export class Room extends Server<Env> {
   #tell(what: Heard, except: Connection) { this.broadcast(JSON.stringify(what), [except.id]); }
 }
 
+/** A code made from a text: the first bytes of its SHA-256, in hex. */
+const codeOf = async (text: string, bytes: number) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].slice(0, bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url), room = roomIn(pathname);
+    const { pathname, search } = new URL(request.url), room = roomIn(pathname);
     // The site asks how many people roam each map, about twice a minute for everybody together.
     if (pathname === "/" && request.method === "GET") return Response.json({ people: await env.Board.get(env.Board.idFromName("all")).all() });
     if (!room) return new Response("Not found", { status: 404 });
@@ -137,9 +143,13 @@ export default {
     // Only what is needed to connect goes on to the room: no address, no id that a browser chose.
     const headers = new Headers();
     for (const [k, v] of request.headers) if (k === "upgrade" || k === "connection" || k.startsWith("sec-websocket-")) headers.set(k, v);
-    const mark = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(home)))].slice(0, 3).map((b) => b.toString(16).padStart(2, "0")).join(""), id = crypto.randomUUID();
-    headers.set(HOME, mark);
-    if (!(await env.Door.get(env.Door.idFromName(mark)).enter(id, room))) headers.set(REFUSED, "1");
+    const device = deviceIn(search), id = crypto.randomUUID();
+    // A browser's door comes first, so that one browser with many windows doesn't use up the places of its address. A browser that sent no id of its own is counted with its address only.
+    const doors: [name: string, most: number][] = [...(device ? [[`d:${await codeOf(device, 8)}`, EACH] as [string, number]] : []), [await codeOf(home, 3), CROWD]];
+    const through: string[] = [];
+    for (const [name, most] of doors) { if (await env.Door.get(env.Door.idFromName(name)).enter(id, room, most)) through.push(name); else break; }
+    if (through.length < doors.length) { await Promise.all(through.map((name) => env.Door.get(env.Door.idFromName(name)).leave(id))); headers.set(REFUSED, "1"); }
+    else headers.set(HOME, through.join(","));
     return (await getServerByName(env.Room, room)).fetch(new Request(`https://room/?_pk=${id}`, { headers }));
   },
 } satisfies ExportedHandler<Env>;

@@ -344,6 +344,7 @@
   "privacy.live.never": "It is never your real location. Names and emoji come from fixed lists, and nobody can type a message.",
   "privacy.live.keep": "Each visit gets a new random ID, which is gone when you leave. Where you went and what you sent are never stored.",
   "privacy.live.host": "The connection runs on Cloudflare, which handles your IP address to connect you. While you are connected, our server also keeps a short code made from it, which hundreds of addresses share, so one address can't send too many avatars.",
+  "privacy.live.device": "So that one device can't send too many avatars, your browser keeps a random ID and sends it when you connect. Our server keeps only a code made from it, and only while you are connected. Nobody else sees it, and it is used for nothing else. To get a new one, clear this site's data in your browser.",
   "privacy.live.off": "To turn it off, choose Private when you pick an avatar, or press the Public button at the top while you roam. Then nobody sees you, and you see nobody. Your browser remembers this.",
   "privacy.services": "Services we use",
   "privacy.services.host": "The site is hosted by Vercel, which handles basic request details such as your IP address to deliver pages and keep them secure.",

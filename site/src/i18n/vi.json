@@ -344,6 +344,7 @@
   "privacy.live.never": "Đó không bao giờ là vị trí thật của bạn. Tên và emoji lấy từ danh sách có sẵn, và không ai có thể gõ tin nhắn.",
   "privacy.live.keep": "Mỗi lượt ghé thăm nhận một mã ngẫu nhiên mới, và mã này biến mất khi bạn rời đi. Nơi bạn đã đi và những gì bạn gửi không bao giờ được lưu lại.",
   "privacy.live.host": "Kết nối chạy trên Cloudflare, dịch vụ này xử lý địa chỉ IP để kết nối bạn. Trong khi bạn kết nối, máy chủ của chúng tôi cũng giữ một mã ngắn tạo từ địa chỉ đó, dùng chung cho hàng trăm địa chỉ, để một địa chỉ không gửi quá nhiều avatar.",
+  "privacy.live.device": "Để một thiết bị không gửi quá nhiều avatar, trình duyệt của bạn giữ một ID ngẫu nhiên và gửi nó khi kết nối. Máy chủ của chúng tôi chỉ giữ một mã tạo từ ID đó, và chỉ trong khi bạn kết nối. Không ai khác thấy nó, và nó không được dùng vào việc gì khác. Để có ID mới, hãy xóa dữ liệu của trang này trong trình duyệt.",
   "privacy.live.off": "Để tắt, hãy chọn Riêng tư khi chọn avatar, hoặc nhấn nút Công khai ở phía trên khi đang dạo chơi. Khi đó không ai thấy bạn và bạn cũng không thấy ai. Trình duyệt sẽ ghi nhớ điều này.",
   "privacy.services": "Các dịch vụ chúng tôi dùng",
   "privacy.services.host": "Trang web được lưu trữ bởi Vercel. Dịch vụ này xử lý thông tin yêu cầu cơ bản, như địa chỉ IP của bạn, để hiển thị các trang và giữ an toàn cho chúng.",

@@ -55,6 +55,7 @@ export default function Privacy() {
               <Point icon="chart"><T k="privacy.live.count" /></Point>
               <Point icon="forget"><T k="privacy.live.keep" /></Point>
               <Point icon="server"><T k="privacy.live.host" /></Point>
+              <Point icon="forget"><T k="privacy.live.device" /></Point>
               <Point icon="press"><T k="privacy.live.off" /></Point>
             </ul>
           </Part>}

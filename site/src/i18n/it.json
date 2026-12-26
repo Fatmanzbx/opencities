@@ -344,6 +344,7 @@
   "privacy.live.never": "Non è mai la tua posizione reale. Nomi ed emoji vengono da elenchi fissi e nessuno può scrivere messaggi.",
   "privacy.live.keep": "Ogni visita riceve un nuovo ID casuale, che scompare quando te ne vai. I luoghi visitati e ciò che hai inviato non vengono mai salvati.",
   "privacy.live.host": "La connessione passa da Cloudflare, che tratta il tuo indirizzo IP per collegarti. Durante la connessione il nostro server conserva anche un breve codice ricavato dall’indirizzo, condiviso da centinaia di indirizzi, così un solo indirizzo non può inviare troppi avatar.",
+  "privacy.live.device": "Perché un solo dispositivo non invii troppi avatar, il tuo browser conserva un ID casuale e lo invia quando ti colleghi. Il nostro server conserva solo un codice ricavato da esso, e solo durante la connessione. Nessun altro lo vede e non serve a nient’altro. Per averne uno nuovo, cancella i dati di questo sito nel browser.",
   "privacy.live.off": "Per disattivarla, scegli Privato quando scegli l’avatar oppure premi il pulsante Pubblico in alto mentre giri. Così nessuno vede te e tu non vedi nessuno. Il tuo browser se lo ricorda.",
   "privacy.services": "I servizi che usiamo",
   "privacy.services.host": "Il sito è ospitato da Vercel, che tratta i dati di base di ogni richiesta, come il tuo indirizzo IP, per fornire le pagine e tenerle al sicuro.",

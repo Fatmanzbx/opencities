@@ -19,8 +19,12 @@ export const EMOJI = [
 export const NAMES = 100;
 /** The most people on one map. Whoever comes next roams alone until someone leaves. */
 export const FULL = 50;
-/** The most people from one internet address, on all maps together, so nobody can fill the cities with avatars. */
-export const EACH = 3;
+/** The most avatars from one browser, on all maps together: two windows side by side, and no more. */
+export const EACH = 2;
+/** The most people from one internet address, on all maps together. A whole school shares one address, so this only stops a flood. */
+export const CROWD = 100;
+/** The random id that a browser made for itself and keeps, from an address such as `?d=0123…`: 32 hex digits, or null for anything else. It says nothing about the person or the device. */
+export const deviceIn = (search: string) => { const d = new URLSearchParams(search).get("d"); return d !== null && /^[0-9a-f]{32}$/.test(d) ? d : null; };
 /** The part of an internet address that belongs to one home or office. With IPv6 that is the first half, because each home has the rest to itself. */
 export function homeOf(ip: string) {
   if (!ip.includes(":")) return ip;

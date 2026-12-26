@@ -344,6 +344,7 @@
   "privacy.live.never": "Bu hiçbir zaman gerçek konumunuz değildir. İsimler ve emojiler sabit listelerden gelir ve kimse mesaj yazamaz.",
   "privacy.live.keep": "Her ziyaret yeni, rastgele bir kimlik alır ve siz ayrılınca bu kimlik kaybolur. Nereye gittiğiniz ve ne gönderdiğiniz hiçbir zaman saklanmaz.",
   "privacy.live.host": "Bağlantı Cloudflare üzerinden çalışır; Cloudflare sizi bağlamak için IP adresinizi işler. Bağlı olduğunuz sürece sunucumuz bu adresten üretilen ve yüzlerce adresin paylaştığı kısa bir kod da tutar; böylece tek bir adres çok fazla avatar gönderemez.",
+  "privacy.live.device": "Tek bir cihaz çok fazla avatar gönderemesin diye tarayıcınız rastgele bir kimlik saklar ve bağlanırken gönderir. Sunucumuz yalnızca bu kimlikten üretilen bir kodu, yalnızca bağlı olduğunuz sürece tutar. Başka kimse onu görmez ve başka hiçbir şey için kullanılmaz. Yenisini almak için tarayıcınızda bu sitenin verilerini silin.",
   "privacy.live.off": "Kapatmak için avatar seçerken Gizli'yi seçin veya gezerken üstteki Herkese açık düğmesine basın. O zaman kimse sizi görmez, siz de kimseyi görmezsiniz. Tarayıcınız bunu hatırlar.",
   "privacy.services": "Kullandığımız hizmetler",
   "privacy.services.host": "Site Vercel'de barındırılıyor. Vercel, sayfaları göstermek ve güvende tutmak için IP adresin gibi temel istek bilgilerini işler.",
