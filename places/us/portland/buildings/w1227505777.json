@@ -1,0 +1,199 @@
+{
+ "id": "w1227505777",
+ "name": "U.S. Bancorp Tower",
+ "by": "zhou-boxuan",
+ "facts": {
+  "height": {
+   "value": 163.4,
+   "source": "https://www.skyscrapercenter.com/city/portland",
+   "checked": "2026-12-26"
+  }
+ },
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/1227505777",
+  "https://commons.wikimedia.org/wiki/File:Aerial_of_U.S._Bancorp_Tower_(2016).jpg"
+ ],
+ "notes": "The outlines are from OpenStreetMap and the low roofs from the 2019 laser scan. Over the tower itself the scan saw little more than the rim of the roof and read 7 m too high, so the tower uses its published height. The pink of the granite and glass is estimated from photos.",
+ "sections": [
+  {
+   "outline": [
+    [
+     45.5225737,
+     -122.6763589
+    ],
+    [
+     45.5225467,
+     -122.6763717
+    ],
+    [
+     45.5225153,
+     -122.676391
+    ],
+    [
+     45.5225108,
+     -122.6765192
+    ],
+    [
+     45.5219853,
+     -122.6768141
+    ],
+    [
+     45.5218236,
+     -122.6765833
+    ],
+    [
+     45.5216035,
+     -122.6762435
+    ],
+    [
+     45.5221784,
+     -122.6759358
+    ],
+    [
+     45.5225198,
+     -122.6757563
+    ],
+    [
+     45.5225512,
+     -122.6757371
+    ],
+    [
+     45.5225782,
+     -122.6757179
+    ]
+   ],
+   "top": 31,
+   "wall": "#c99f92",
+   "roofColor": "#8f8a86",
+   "windows": "bands"
+  },
+  {
+   "outline": [
+    [
+     45.5219763,
+     -122.6763269
+    ],
+    [
+     45.5222862,
+     -122.6761602
+    ],
+    [
+     45.5222862,
+     -122.6763269
+    ],
+    [
+     45.5220571,
+     -122.6764551
+    ]
+   ],
+   "base": 30.0,
+   "top": 41.5,
+   "wall": "#c99f92",
+   "roofColor": "#8f8a86",
+   "windows": "bands"
+  },
+  {
+   "outline": [
+    [
+     45.522367,
+     -122.6764551
+    ],
+    [
+     45.5220571,
+     -122.6766282
+    ],
+    [
+     45.5218146,
+     -122.6762564
+    ],
+    [
+     45.5223176,
+     -122.6759807
+    ],
+    [
+     45.5223715,
+     -122.6759551
+    ]
+   ],
+   "base": 27.0,
+   "top": 35.5,
+   "wall": "#c99f92",
+   "roofColor": "#8f8a86",
+   "windows": "bands"
+  },
+  {
+   "outline": [
+    [
+     45.5225782,
+     -122.6757179
+    ],
+    [
+     45.5229105,
+     -122.6755448
+    ],
+    [
+     45.522906,
+     -122.6761794
+    ],
+    [
+     45.5225737,
+     -122.6763589
+    ]
+   ],
+   "top": 162.4,
+   "wall": "#c99f92",
+   "roofColor": "#8f8a86",
+   "windows": "bands"
+  },
+  {
+   "outline": [
+    [
+     45.5226815,
+     -122.6758012
+    ],
+    [
+     45.5227668,
+     -122.6758012
+    ],
+    [
+     45.5227668,
+     -122.6758204
+    ],
+    [
+     45.5228027,
+     -122.6758204
+    ],
+    [
+     45.5228027,
+     -122.6758269
+    ],
+    [
+     45.5228252,
+     -122.6758269
+    ],
+    [
+     45.5228252,
+     -122.6761602
+    ],
+    [
+     45.5227039,
+     -122.6761602
+    ],
+    [
+     45.5227039,
+     -122.6761153
+    ],
+    [
+     45.5226815,
+     -122.6761153
+    ]
+   ],
+   "base": 162,
+   "top": 163.4,
+   "wall": "#8f8a86",
+   "roofColor": "#8f8a86",
+   "windows": "none"
+  }
+ ]
+}

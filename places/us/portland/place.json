@@ -1,0 +1,169 @@
+{
+  "id": "us/portland",
+  "name": "Portland",
+  "region": "Oregon",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "波特兰",
+      "region": "俄勒冈州"
+    },
+    "es": {
+      "name": "Portland",
+      "region": "Oregón"
+    },
+    "fr": {
+      "name": "Portland",
+      "region": "Oregon"
+    },
+    "ja": {
+      "name": "ポートランド",
+      "region": "オレゴン州"
+    },
+    "de": {
+      "name": "Portland",
+      "region": "Oregon"
+    },
+    "pt": {
+      "name": "Portland",
+      "region": "Oregon"
+    },
+    "it": {
+      "name": "Portland",
+      "region": "Oregon"
+    },
+    "ko": {
+      "name": "포틀랜드",
+      "region": "오리건"
+    },
+    "hi": {
+      "name": "पोर्टलैंड",
+      "region": "औरिगन"
+    },
+    "pl": {
+      "name": "Portland",
+      "region": "Oregon"
+    },
+    "ru": {
+      "name": "Портленд",
+      "region": "Орегон"
+    },
+    "he": {
+      "name": "פורטלנד",
+      "region": "אורגון"
+    },
+    "fi": {
+      "name": "Portland",
+      "region": "Oregon"
+    },
+    "ar": {
+      "name": "بورتلاند",
+      "region": "أوريغون"
+    },
+    "id": {
+      "name": "Portland",
+      "region": "Oregon"
+    },
+    "tr": {
+      "name": "Portland",
+      "region": "Oregon"
+    },
+    "vi": {
+      "name": "Portland",
+      "region": "Oregon"
+    },
+    "ne": {
+      "name": "Portland",
+      "region": "Oregon"
+    }
+  },
+  "kind": "city",
+  "center": [
+    45.52,
+    -122.678
+  ],
+  "reach": 6000,
+  "population": 652503,
+  "populationSource": "https://www.openstreetmap.org/relation/186579",
+  "qualifies": "Portland has about 652,503 people.",
+  "osm": "relation/186579",
+  "wikidata": "Q6106",
+  "style": "city",
+  "maintainers": [
+    "zhou-boxuan"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "counts": {
+    "mapped": 127914,
+    "drawn": 26000,
+    "recorded": 6909,
+    "floors": 8742,
+    "guessed": 10349,
+    "sections": 3100,
+    "bridges": 1232,
+    "trees": 67708,
+    "mappedTrees": 7708,
+    "canopy": 276390,
+    "measured": 25841,
+    "notMeasured": 127
+  },
+  "relief": 286,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and ground heights from the 2019 laser scan"
+    }
+  ],
+  "measured": "2026-12-26",
+  "heights": "Measured by the 2019 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "view": {
+    "at": [
+      45.5175,
+      -122.6755
+    ],
+    "facing": 300,
+    "distance": 2100,
+    "rise": 0.24
+  },
+  "walk": {
+    "at": [
+      45.5189,
+      -122.6793
+    ],
+    "facing": 80,
+    "rise": 0.05
+  },
+  "landmarks": [
+    {"id":"w681305114","name":"Powell's City of Books","wikidata":"Q2106972","names":{"zh":"Powell's书店","es":"Powell's Books","fr":"Powell's Books","ja":"パウエルズ・ブックス","de":"Powell’s","pt":"Powell's Books","it":"Powell's Books","pl":"Powell's Books","ru":"Книжный магазин Пауэлла","he":"פאוולז","ar":"باولز","tr":"Powell's Books"}},
+    {"id":"w73908289","name":"Pittock Mansion","names":{"zh":"皮托克邸","es":"Mansión Pittock","ja":"ピトック邸"}},
+    {"id":"w156423744","name":"Portland Union Station","names":{"zh":"波特蘭聯合車站","es":"Union Station","fr":"Portland Union","ja":"ポートランド・ユニオン駅","de":"Portland Union Station","it":"Stazione di Portland Union","hi":"यूनियन स्टेशन","pl":"Portland Union Station"}},
+    {"id":"w31732583","name":"Pioneer Courthouse","names":{}},
+    {"id":"w25667700","name":"Oregon Convention Center","names":{"zh":"奧勒岡會議中心","es":"Centro de Convenciones de Oregón","fr":"Oregon Convention Center","ja":"オレゴン コンベンション センター","it":"Oregon Convention Center","pl":"Oregon Convention Center","ru":"Орегонский конференц-центр"}}
+  ]
+}

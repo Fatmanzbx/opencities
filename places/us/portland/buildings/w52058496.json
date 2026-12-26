@@ -1,0 +1,42 @@
+{
+ "id": "w52058496",
+ "name": "Park Avenue West",
+ "by": "zhou-boxuan",
+ "facts": {
+  "height": {
+   "value": 141.4,
+   "source": "https://www.skyscrapercenter.com/city/portland",
+   "checked": "2026-12-26"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/52058496"
+ ],
+ "notes": "The 2019 laser scan saw only the rim of this roof and read about 12 m too low, so the tower uses its published height. The outline and colors are from OpenStreetMap.",
+ "sections": [
+  {
+   "outline": [
+    [
+     45.5196542,
+     -122.6810963
+    ],
+    [
+     45.5191421,
+     -122.6813783
+    ],
+    [
+     45.5190478,
+     -122.6810129
+    ],
+    [
+     45.5195553,
+     -122.6807309
+    ]
+   ],
+   "top": 141.4,
+   "wall": "#292f4c",
+   "roofColor": "#f0ece9",
+   "windows": "glass"
+  }
+ ]
+}
