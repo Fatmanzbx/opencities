@@ -1,0 +1,169 @@
+{
+  "id": "us/urbana-champaign",
+  "name": "Urbana-Champaign",
+  "region": "Illinois",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "厄巴纳-香槟",
+      "region": "伊利诺伊州"
+    },
+    "es": {
+      "name": "Urbana-Champaign",
+      "region": "Illinois"
+    },
+    "fr": {
+      "name": "Urbana-Champaign",
+      "region": "Illinois"
+    },
+    "ja": {
+      "name": "Urbana-Champaign",
+      "region": "イリノイ州"
+    },
+    "de": {
+      "name": "Urbana-Champaign",
+      "region": "Illinois"
+    },
+    "pt": {
+      "name": "Urbana-Champaign",
+      "region": "Illinois"
+    },
+    "it": {
+      "name": "Urbana-Champaign",
+      "region": "Illinois"
+    },
+    "ko": {
+      "name": "Urbana-Champaign",
+      "region": "일리노이"
+    },
+    "hi": {
+      "name": "Urbana-Champaign",
+      "region": "इलिनॉय"
+    },
+    "pl": {
+      "name": "Urbana-Champaign",
+      "region": "Illinois"
+    },
+    "ru": {
+      "name": "Эрбана-Шампейн",
+      "region": "Иллинойс"
+    },
+    "he": {
+      "name": "אורבנה-שמפיין",
+      "region": "אילינוי"
+    },
+    "fi": {
+      "name": "Urbana-Champaign",
+      "region": "Illinois"
+    },
+    "ar": {
+      "name": "Urbana-Champaign",
+      "region": "إلينوي"
+    },
+    "id": {
+      "name": "Urbana-Champaign",
+      "region": "Illinois"
+    },
+    "tr": {
+      "name": "Urbana-Champaign",
+      "region": "Illinois"
+    },
+    "vi": {
+      "name": "Urbana-Champaign",
+      "region": "Illinois"
+    },
+    "ne": {
+      "name": "Urbana-Champaign",
+      "region": "Illinois"
+    }
+  },
+  "kind": "city",
+  "center": [
+    40.1075,
+    -88.2272
+  ],
+  "reach": 5000,
+  "population": 88302,
+  "populationSource": "https://www.openstreetmap.org/relation/126114",
+  "qualifies": "Urbana-Champaign has about 88,302 people.",
+  "osm": "relation/126114",
+  "wikidata": "Q577964",
+  "style": "city",
+  "maintainers": [
+    "zhou-boxuan"
+  ],
+  "photos": [
+    1000,
+    2300,
+    5250
+  ],
+  "counts": {
+    "mapped": 29591,
+    "drawn": 26000,
+    "recorded": 498,
+    "floors": 2866,
+    "guessed": 22636,
+    "sections": 771,
+    "bridges": 121,
+    "trees": 43301,
+    "mappedTrees": 20280,
+    "canopy": 52355,
+    "measured": 25068,
+    "notMeasured": 931
+  },
+  "relief": 23,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights, ground heights and trees from the 2019 laser scan"
+    }
+  ],
+  "measured": "2026-12-26",
+  "heights": "Measured by the 2019 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "view": {
+    "at": [
+      40.1066,
+      -88.2272
+    ],
+    "facing": 180,
+    "distance": 620,
+    "rise": 0.3
+  },
+  "walk": {
+    "at": [
+      40.1078,
+      -88.2272
+    ],
+    "facing": 180,
+    "rise": 0.03
+  },
+  "landmarks": [
+    {"id":"w899034633","name":"State Farm Center","names":{"fr":"State Farm Center","ja":"ステート・ファーム・センター"}},
+    {"id":"w49898803","name":"Foellinger Auditorium","names":{"zh":"福林杰礼堂","vi":"Thính phòng Foellinger"}},
+    {"id":"w220347991","name":"Altgeld Hall","names":{"zh":"奧爾特蓋爾德禮堂"}},
+    {"id":"w137475345","name":"McFarland Bell Tower","names":{}},
+    {"id":"w275860063","name":"Virginia Theatre","names":{"es":"Virginia Theatre","fr":"Virginia Theatre","de":"Virginia Theatre"}}
+  ]
+}

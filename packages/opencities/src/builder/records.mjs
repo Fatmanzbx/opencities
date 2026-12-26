@@ -98,6 +98,8 @@ export const CITIES = [
   { box: [1.15, 103.59, 1.48, 104.1], bare: true },
   // Dubai's urban coast is nearly flat; inland sand dunes and sea depth otherwise trip terrain mode and blur wide-map streets.
   { box: [24.95, 55.05, 25.4, 55.55], bare: true, flat: true },
+  // Champaign and Urbana, Illinois. Their 23 m of relief would count as flat, and `npm run measure` needs ground heights to use the laser scan.
+  { box: [40.04, -88.34, 40.18, -88.14], hilly: true },
   // Warsaw. The world's heights put a false hill of 13 m under the Palace of Culture. The Old Town stands on the edge of a real 25 m slope, so only towers are taken out, not its four-story houses.
   // The laser heights are the middle of each roof, so `middle` keeps them out of the panel of a church or a pitched roof, whose top is higher.
   {
