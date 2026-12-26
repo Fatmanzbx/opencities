@@ -4,6 +4,7 @@ import Link from "next/link";
 import { type Listed, placeIn } from "@/lib/brand";
 import { localeOf } from "@/lib/language";
 import type { Leader } from "@/lib/leaders";
+import { Paged } from "./paged";
 import { useText } from "./text";
 
 /** Who has added the most places. */
@@ -11,7 +12,7 @@ export function Leaderboard({ leaders }: { leaders: Leader<Listed>[] }) {
   const { count, language } = useText();
   if (!leaders.length) return null;
   return (
-    <ol className="grid gap-2 pt-6">
+    <Paged ordered ids={leaders.map((l) => l.user)} className="grid gap-2 pt-6">
       {leaders.map(({ user, rank, places }) => (
         <li key={user}>
           <Link href={`/contributors#${user}`} className="flex items-center gap-3 rounded-lg bg-surface px-3 py-3 hover:brightness-95 sm:gap-4 sm:px-4">
@@ -25,6 +26,6 @@ export function Leaderboard({ leaders }: { leaders: Leader<Listed>[] }) {
           </Link>
         </li>
       ))}
-    </ol>
+    </Paged>
   );
 }

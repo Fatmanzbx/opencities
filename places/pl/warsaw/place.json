@@ -245,6 +245,12 @@
       "license": "ODbL-1.0",
       "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/centrum.mjs",
       "used": "Shapes of Warszawa Centralna station and the sunken square at Centrum metro station, made from OpenStreetMap and GUGiK data"
+    },
+    {
+      "name": "pablo-mano",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/warszawa-sign.mjs",
+      "used": "Shape of the Warszawa neon sign, drawn by eye from photos"
     }
   ]
 }

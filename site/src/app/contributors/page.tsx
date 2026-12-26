@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { T } from "@/components/text";
+import { Paged } from "@/components/paged";
 import { People } from "@/components/people";
 import { DidFor, ShareName } from "@/components/did";
 import { REPO } from "@/lib/brand";
@@ -16,7 +17,7 @@ export default async function Contributors() {
   const people = await Promise.all((await contributors()).map(async (c) => ({ ...c, general: await generalOf(c) })));
   return (
     <People tab="/contributors">
-      <ul>
+      <Paged ids={people.map((c) => c.user)}>
         {people.map((c) => (
           <li key={c.user} id={c.user} className="flex scroll-mt-20 gap-4 border-b border-line py-6 sm:gap-5">
             <Image src={`https://github.com/${c.user}.png`} alt="" width={56} height={56} className="size-14 shrink-0 rounded-full bg-surface" />
@@ -43,7 +44,7 @@ export default async function Contributors() {
             </div>
           </li>
         ))}
-      </ul>
+      </Paged>
     </People>
   );
 }
