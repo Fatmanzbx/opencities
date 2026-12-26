@@ -1,5 +1,5 @@
 "use client";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isGear, isRide, type Landmark, type PaintName, PAINTS, type Way, WAYS } from "opencities/engine";
 import { type CityView, type Options, neighborsOf, type Region, regions, type ShopCard, type Shown } from "opencities/engine";
@@ -10,7 +10,7 @@ import { EMOJI, OUTFITS, PEOPLE } from "opencities-live/rules";
 import { Hours, useOpen } from "./hours";
 import { Back, useText } from "./text";
 
-const KEY = "opencities-avatar", NAME = "opencities-name", FOLDER = "/avatars", CAR = "/drive/car.bin";
+const KEY = "opencities-avatar", NAME = "opencities-name-number", FOLDER = "/avatars", CAR = "/drive/car.bin";
 type Outfit = (typeof OUTFITS)[number];
 /** People come in the hoodie, so only the other outfits are named. */
 const nameOf = (person: string, outfit: Outfit) => (outfit === "hoodie" ? person : `${person}+${outfit}`);
@@ -94,13 +94,13 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
   /** The list of ways to get around is open. */
   const [tray, setTray] = useState(false), trayNow = useRef(tray);
   const [shop, setShop] = useState<ShopCard | null>(null), shopNow = useRef(shop);
+  /** The number of the name someone chose, or null. Every language has its own list, in the same order, so others read it in theirs. */
+  const names = useMemo(() => t("walk.names").split("|"), [t]), [title, setTitle] = useState<number | null>(null), called = useRef("");
+  called.current = title === null ? "" : names[title] ?? "";
   /** Other people here: the connection, whether someone wants it, how many are here, and the list of emoji. */
-  /** What someone calls their avatar. It never leaves this browser. */
-  const [title, setTitle] = useState(""), called = useRef(title);
-  called.current = title.trim();
   const live = useRef<Live | null>(null), [social, setSocial] = useState(true), [here, setHere] = useState<number | null>(null), [full, setFull] = useState(false), [emoji, setEmoji] = useState(false), emojiNow = useRef(emoji), standing = useRef(areaId);
   emojiNow.current = emoji;
-  const meet = () => { const view = city.current; if (LIVE && view && me.current) { live.current?.stop(); live.current = goLive({ view, place: standing.current, avatar: nameOf(person, outfit), car: CAR, count: (n) => { setFull(n === "full"); setHere(n === "full" ? null : n); } }); } };
+  const meet = () => { const view = city.current; if (LIVE && view && me.current) { live.current?.stop(); live.current = goLive({ view, place: standing.current, avatar: nameOf(person, outfit), name: title, names, car: CAR, count: (n) => { setFull(n === "full"); setHere(n === "full" ? null : n); } }); } };
   const mingle = () => { const on = !social; setSocial(on); rememberLive(on); if (on) meet(); else { live.current?.stop(); live.current = null; setFull(false); setEmoji(false); } area.current?.focus({ preventScroll: true }); };
   const say = (n: number) => { live.current?.say(n); setEmoji(false); area.current?.focus({ preventScroll: true }); };
   bigNow.current = big; trayNow.current = tray; shopNow.current = shop;
@@ -112,7 +112,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
   done.current = onStep; readingNow.current = reading; closing.current = onClose; air.current = onAir;
   useEffect(() => {
     try { const [p, o] = (localStorage.getItem(KEY) ?? "").split("+"); if (PEOPLE.includes(p)) setPerson(p); setOutfit(OUTFITS.find((x) => x === o) ?? "hoodie"); } catch { /* storage is blocked */ }
-    try { setTitle(localStorage.getItem(NAME) ?? ""); } catch { /* storage is blocked */ }
+    try { const n = localStorage.getItem(NAME); if (n !== null && names[Number(n)]) setTitle(Number(n)); /* Names were typed at first. */ localStorage.removeItem("opencities-name"); } catch { /* storage is blocked */ }
     setSocial(wantsLive());
     setKnown(true);
     let held = city.current;
@@ -127,7 +127,7 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
     listing.current?.abort();
     listing.current = request;
     setState("loading");
-    try { localStorage.setItem(KEY, a); if (called.current) localStorage.setItem(NAME, called.current); else localStorage.removeItem(NAME); } catch { /* storage is blocked */ }
+    try { localStorage.setItem(KEY, a); if (title !== null) localStorage.setItem(NAME, String(title)); else localStorage.removeItem(NAME); } catch { /* storage is blocked */ }
     try {
       const walker = await city.current?.explore(FOLDER, a, undefined, 0, stop ?? undefined);
       if (request.signal.aborted) return;
@@ -255,7 +255,10 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
         ))}
       </div>
       <label className="mt-3 block text-[15px]">{t("walk.name")}
-        <input value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && ready && state !== "loading") void start(); }} maxLength={24} autoComplete="off" spellCheck={false} className="ph-no-capture mt-1 block min-h-11 w-full rounded-lg border border-white/25 bg-white/10 px-3 text-base text-white" />
+        <select value={title ?? ""} onChange={(e) => setTitle(e.target.value === "" ? null : Number(e.target.value))} className="mt-1 block min-h-11 w-full rounded-lg border border-white/25 bg-[#232323] px-3 text-base text-white">
+          <option value="">{t("walk.name.none")}</option>
+          {names.map((x, n) => <option key={x} value={n}>{x}</option>)}
+        </select>
         <span className="mt-1 block text-[13px]">{t("walk.name.note")}</span>
       </label>
       <div className="sticky -bottom-4 z-10 -mx-4 -mb-4 rounded-b-xl bg-[#0a0a0a] px-4 pt-3 pb-4">
@@ -297,12 +300,12 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={vr === "loading" ? "animate-pulse" : ""} aria-hidden><path d={VR} /></svg>
       </button>, vrSlot)}
       {vr === "failed" && <p role="alert" className="absolute inset-x-6 top-1/3 mx-auto w-fit glass rounded-lg px-4 py-2 text-[15px]">{t("walk.failed")}</p>}
-      {help && !shop && <p role="note" className={`pointer-events-none absolute inset-x-3 mx-auto w-fit ${LIVE ? "top-17 max-w-[calc(100%-24rem)] max-lg:top-48 max-lg:max-w-full" : "top-3 max-w-[calc(100%-30rem)]"} glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden`}>{t(driving ? (way === "coupe" ? "walk.keys.drive" : "walk.keys.ride") : "walk.keys")}</p>}
+      {help && !shop && <p role="note" className={`pointer-events-none absolute inset-x-3 mx-auto w-fit ${LIVE ? "top-17 max-w-[max(17rem,calc(100%-24rem))] max-lg:top-48 max-lg:max-w-full" : "top-3 max-w-[calc(100%-30rem)]"} glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:hidden`}>{t(driving ? (way === "coupe" ? "walk.keys.drive" : "walk.keys.ride") : "walk.keys")}</p>}
       {help && !big && !shop && <p role="note" className="pointer-events-none absolute inset-x-6 top-48 mx-auto hidden w-fit landscape:max-lg:top-17 landscape:max-lg:right-3 landscape:max-lg:left-76 lg:landscape:top-17 lg:landscape:max-w-[calc(100%-25rem)] glass rounded-lg px-4 py-2 text-center text-[15px] pointer-coarse:block">{t(driving ? (way === "coupe" ? "walk.touch.drive" : "walk.touch.ride") : "walk.touch")}</p>}
       <SmallMap key={`${areaId} ${areas.length}`} next={neighborsOf(areas, areaId).map((a) => ({ id: a.id, name: places.find((p) => p.id === a.id)?.name ?? a.name, center: a.center }))} onLeave={leave} city={city} big={big} onBig={(to) => { setBig(to); if (!to) area.current?.focus({ preventScroll: true }); }} />
       {shop && !big && <Shop key={shop.id} shop={shop} onClose={() => { setShop(null); area.current?.focus({ preventScroll: true }); }} />}
       {!big && <Stick onMove={(x, y) => me.current?.push(x, y)} />}
-      {!big && <div role="group" aria-label={t("walk.moves")} className="absolute right-3 bottom-12 flex gap-2 pointer-coarse:right-4 pointer-coarse:bottom-14 pointer-coarse:grid pointer-coarse:grid-cols-2">
+      {!big && <div role="group" aria-label={t("walk.moves")} className="absolute right-3 bottom-12 z-30 flex gap-2 pointer-coarse:right-4 pointer-coarse:bottom-14 pointer-coarse:grid pointer-coarse:grid-cols-2">
         {/* First, so the other buttons stay where they are when it comes and goes. */}
         {high && <Move name={t("walk.down")} hint={t("walk.shift")} wide on={diving} onPress={() => me.current?.dive(true)} onRelease={() => me.current?.dive(false)} icon="M12 5v14M5.500 12.500 12 19l6.500-6.500" />}
         {here !== null && <Move name={t("live.emoji")} hint="E" wide on={emoji} onPress={() => { setTray(false); setEmoji(!emoji); }} icon="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.500 14.500c.800 1.300 2 2 3.500 2s2.700-.700 3.500-2M9 9.500h.01M15 9.500h.01" />}

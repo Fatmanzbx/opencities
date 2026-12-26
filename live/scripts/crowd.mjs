@@ -9,7 +9,7 @@ let leader = null, lead = null;
 for (let i = 0; i < Number(many); i++) {
   const socket = new WebSocket(`ws://localhost:8787/${place}`, { headers: { Origin: "http://localhost:3517" } }), send = (m) => { if (socket.readyState === 1) socket.send(JSON.stringify(m)); };
   const outfit = OUTFITS[i % 4], way = WAYS[i % WAYS.length], r = 5 + (i % 6) * 4, pace = [1.5, 14, 0, 6][i % 4], up = i % 5 === 4 ? 6 : 0;
-  socket.onopen = () => { send({ t: "join", avatar: PEOPLE[i % 9] + (outfit === "hoodie" ? "" : `+${outfit}`) }); console.log(`${i}: ${way}, ${outfit}`); };
+  socket.onopen = () => { send({ t: "join", avatar: PEOPLE[i % 9] + (outfit === "hoodie" ? "" : `+${outfit}`), ...(i % 4 !== 3 && { name: (i * 7) % 100 }) }); console.log(`${i}: ${way}, ${outfit}`); };
   socket.onclose = (e) => console.log(`${i}: closed`, e.code, e.reason);
   if (!i) socket.onmessage = ({ data }) => {
     const m = JSON.parse(data), said = m.t === "hello" ? m.people[0] : m.t === "at" ? m : null;

@@ -12,11 +12,11 @@ export const rememberLive = (on: boolean) => { try { if (on) localStorage.remove
 
 export type Live = ReturnType<typeof goLive>;
 /** Shows other people who roam the same map, and shows them this person's avatar. Only where someone stands in the 3D city is sent, and never anything typed. `count` hears how many people are here, null while not connected, or "full" when there is no free place. Then it asks again after 4 seconds, and once a minute. */
-export function goLive({ view, place, avatar, car, count }: { view: CityView; place: string; avatar: string; car: string; count: (people: number | null | "full") => void }) {
+export function goLive({ view, place, avatar, name, names, car, count }: { view: CityView; place: string; avatar: string; /** The number of their name, and all names in the language of this page. */ name: number | null; names: string[]; car: string; count: (people: number | null | "full") => void }) {
   type Socket = InstanceType<typeof import("partysocket/ws").default>;
   let now = { view, place }, socket: Socket | null = null, turn = 0, last = "", said = 0, over = false, worn = false, tries = 0, hide: ReturnType<typeof setTimeout> | undefined, again: ReturnType<typeof setTimeout> | undefined;
   /** Everybody here, with their avatar. */
-  const people = new Map<string, string>();
+  const people = new Map<string, string>(), named = (n?: number) => (n === undefined ? "" : names[n] ?? "");
   const send = (m: Said) => socket?.send(JSON.stringify(m)), tell = () => count(socket?.readyState === 1 ? people.size + 1 : null);
   const empty = () => { people.clear(); now.view.walker()?.part(); };
   const close = () => { turn++; clearTimeout(again); socket?.close(); socket = null; empty(); tell(); };
@@ -28,15 +28,15 @@ export function goLive({ view, place, avatar, car, count }: { view: CityView; pl
     if (mine !== turn) return;
     // After a few tries it stays quiet until the next map, so a server that is down costs nothing.
     const s = socket = new Socket(() => `${SERVER}/${now.place}`, [], { maxRetries: 4, minReconnectionDelay: 1000, maxReconnectionDelay: 15_000, maxEnqueuedMessages: 0 });
-    s.addEventListener("open", () => { if (mine !== turn) return; last = ""; send({ t: "join", avatar }); s.send("ping"); });
+    s.addEventListener("open", () => { if (mine !== turn) return; last = ""; send({ t: "join", avatar, ...(name !== null && { name }) }); s.send("ping"); });
     s.addEventListener("close", (e) => { if (mine !== turn) return; empty(); tell(); if (e.code === FLOOD) close(); });
     s.addEventListener("message", (e) => {
       if (mine !== turn || e.data === "pong") return;
       let m: Heard;
       try { m = JSON.parse(e.data); } catch { return; }
       if (m.t === "full") { close(); count("full"); again = setTimeout(open, tries++ ? 60_000 : 4000); return; }
-      if (m.t === "hello") { tries = 0; empty(); for (const p of m.people) { people.set(p.id, p.avatar); now.view.meet(p.id, p.avatar, unpack(p.at), car); } tell(); }
-      else if (m.t === "at") { const a = m.avatar ?? people.get(m.id); if (!a) return; const fresh = !people.has(m.id); people.set(m.id, a); now.view.meet(m.id, a, unpack(m.at), car); if (fresh) tell(); }
+      if (m.t === "hello") { tries = 0; empty(); for (const p of m.people) { people.set(p.id, p.avatar); now.view.meet(p.id, p.avatar, unpack(p.at), car, named(p.name)); } tell(); }
+      else if (m.t === "at") { const a = m.avatar ?? people.get(m.id); if (!a) return; const fresh = !people.has(m.id); people.set(m.id, a); now.view.meet(m.id, a, unpack(m.at), car, named(m.name)); if (fresh) tell(); }
       else if (m.t === "gone") { if (people.delete(m.id)) { now.view.walker()?.part(m.id); tell(); } }
       else if (m.t === "emoji") now.view.walker()?.say(EMOJI[m.n], m.id);
     });

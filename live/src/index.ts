@@ -4,7 +4,7 @@ import { EACH, FLOOD, FULL, type Heard, homeOf, limits, read, roomIn, type Said 
 
 type Env = { Room: DurableObjectNamespace<Room>; Door: DurableObjectNamespace<Door>; ORIGINS: string; /** Another limit than `EACH`, to try a crowd on one computer. */ EACH?: string; JOINS: RateLimit };
 /** All that is known about someone. It is kept with their connection, and is gone when they leave. */
-type Who = { /** Came when there was no free place, and is about to be closed. */ full?: true; /** The mark of the address they came from, to tell its door when they leave. */ home?: string; avatar?: string; at?: Extract<Said, { t: "at" }>["at"] };
+type Who = { /** Came when there was no free place, and is about to be closed. */ full?: true; /** The mark of the address they came from, to tell its door when they leave. */ home?: string; avatar?: string; name?: number; at?: Extract<Said, { t: "at" }>["at"] };
 
 /** Browsers say this now and then. Cloudflare answers by itself, without waking the room. */
 const PING = "ping", PONG = "pong", QUIET = 100_000, HOME = "x-home", REFUSED = "x-refused", HOUR = 3_600_000;
@@ -69,7 +69,7 @@ export class Room extends Server<Env> {
       return me.close(1000, "full");
     }
     me.setState({ home });
-    const people = [...this.getConnections<Who>()].flatMap((c) => (c.id !== me.id && c.state?.avatar && c.state.at ? [{ id: c.id, avatar: c.state.avatar, at: c.state.at }] : []));
+    const people = [...this.getConnections<Who>()].flatMap((c) => (c.id !== me.id && c.state?.avatar && c.state.at ? [{ id: c.id, avatar: c.state.avatar, name: c.state.name, at: c.state.at }] : []));
     me.send(JSON.stringify({ t: "hello", people } satisfies Heard));
   }
 
@@ -81,9 +81,9 @@ export class Room extends Server<Env> {
     if (may === "skip" || !said) return;
     const who = me.state ?? {};
     if (who.full) return;
-    if (said.t === "join") { if (!who.avatar) me.setState({ ...who, avatar: said.avatar }); return; }
+    if (said.t === "join") { if (!who.avatar) me.setState({ ...who, avatar: said.avatar, name: said.name }); return; }
     if (!who.avatar) return;
-    if (said.t === "at") { me.setState({ ...who, at: said.at }); this.#tell({ t: "at", id: me.id, at: said.at, ...(!who.at && { avatar: who.avatar }) }, me); }
+    if (said.t === "at") { me.setState({ ...who, at: said.at }); this.#tell({ t: "at", id: me.id, at: said.at, ...(!who.at && { avatar: who.avatar, name: who.name }) }, me); }
     else if (who.at) this.#tell({ t: "emoji", id: me.id, n: said.n }, me);
   }
 

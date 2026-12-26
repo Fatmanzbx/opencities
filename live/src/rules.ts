@@ -15,6 +15,8 @@ export const EMOJI = [
   "☕", "🍕", "🍜", "🍦", "🎂", "🎵", "⚽", "🐶",
 ] as const;
 
+/** How many names there are to choose from. Every language has its own list, and only the number of a name is sent, so nobody can write one. */
+export const NAMES = 100;
 /** The most people on one map. Whoever comes next roams alone until someone leaves. */
 export const FULL = 50;
 /** The most people from one internet address, on all maps together, so nobody can fill the cities with avatars. */
@@ -34,11 +36,11 @@ export const LONGEST = 512;
 /** Where someone is on Earth, in degrees and in meters above the sea, which way they face, and how they get around. */
 export type Spot = { lat: number; lon: number; y: number; turn: number; /** Off the ground. */ air: boolean; /** Held up by something, instead of falling. */ hover: boolean; way: Way; coat: PaintName };
 export type Packed = readonly [lat: number, lon: number, y: number, turn: number, up: number, way: string, coat: string];
-export type Said = { t: "join"; avatar: string } | { t: "at"; at: Packed } | { t: "emoji"; n: number };
+export type Said = { t: "join"; avatar: string; /** The number of a name, if they chose one. */ name?: number } | { t: "at"; at: Packed } | { t: "emoji"; n: number };
 export type Heard =
-  | { t: "hello"; people: { id: string; avatar: string; at: Packed }[] }
-  | { /** No place left here, so the browser tries the next room. */ t: "full" }
-  | { t: "at"; id: string; at: Packed; /** Only the first time. */ avatar?: string }
+  | { t: "hello"; people: { id: string; avatar: string; name?: number; at: Packed }[] }
+  | { /** No free place here now. */ t: "full" }
+  | { t: "at"; id: string; at: Packed; /** Only the first time, and so is the name. */ avatar?: string; name?: number }
   | { t: "emoji"; id: string; n: number }
   | { t: "gone"; id: string };
 
@@ -52,6 +54,7 @@ export const isAvatar = (v: unknown): v is string => {
   const [person, outfit, more] = v.split("+");
   return more === undefined && PEOPLE.includes(person) && (outfit === undefined || (outfit !== "hoodie" && (OUTFITS as readonly string[]).includes(outfit)));
 };
+export const isName = (v: unknown): v is number => Number.isInteger(v) && within(v, 0, NAMES - 1);
 const isSpot = (v: unknown): v is Packed => Array.isArray(v) && v.length === 7
   && within(v[0], -90, 90) && within(v[1], -180, 180) && within(v[2], -1000, 20_000) && within(v[3], -4, 4) && Number.isInteger(v[4]) && within(v[4], 0, 3)
   && (WAYS as readonly unknown[]).includes(v[5]) && typeof v[6] === "string" && Object.hasOwn(PAINTS, v[6]);
@@ -62,7 +65,7 @@ export function read(text: unknown): Said | null {
   let m: Record<string, unknown> | null;
   try { m = JSON.parse(text); } catch { return null; }
   if (!m || typeof m !== "object") return null;
-  if (m.t === "join" && isAvatar(m.avatar)) return { t: "join", avatar: m.avatar };
+  if (m.t === "join" && isAvatar(m.avatar)) return { t: "join", avatar: m.avatar, ...(isName(m.name) && { name: m.name }) };
   if (m.t === "at" && isSpot(m.at)) return { t: "at", at: m.at };
   if (m.t === "emoji" && Number.isInteger(m.n) && within(m.n, 0, EMOJI.length - 1)) return { t: "emoji", n: m.n };
   return null;

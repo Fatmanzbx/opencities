@@ -1438,9 +1438,9 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       return p && { lat: p.at[0], lon: p.at[1], y: p.y, turn: p.turn, air: p.air, hover: p.air && p.pack, way: p.way, coat: p.coat };
     },
     /** Shows another person who roams this map, or moves them. `car` is the file of the car. */
-    meet(id: string, avatar: string, { lat, lon, y, ...how }: Presence, car: string) {
+    meet(id: string, avatar: string, { lat, lon, y, ...how }: Presence, car: string, name = "") {
       const [e, n] = flat([lat, lon]);
-      person?.meet(id, avatar, { ...how, x: e / 2, y: y - zeroOf(data.hills, place), z: -n / 2 }, car);
+      person?.meet(id, avatar, { ...how, x: e / 2, y: y - zeroOf(data.hills, place), z: -n / 2 }, car, name);
     },
     /** Puts the person on the street nearest to a spot. */
     async visit(at: [lat: number, lon: number]) {

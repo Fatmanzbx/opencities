@@ -329,10 +329,10 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
     /** Tells someone each time driving or hovering starts or stops. */
     watch(f: (d: Doing) => void) { tell = f; say(); },
     /** Another person is here, or has moved. `car` is the file of the car. */
-    meet(id: string, name: string, step: Other, car: string) { if (!closed()) (others ??= othersOf({ scene: city.scene, light: city.light, renderer, ground: world.ground, folder, car })).set(id, name, step); },
+    meet(id: string, who: string, step: Other, car: string, name = "") { if (!closed()) (others ??= othersOf({ scene: city.scene, light: city.light, renderer, ground: world.ground, folder, car })).set(id, who, step, name); },
     /** They left. Without an id, everybody did. */
     part(id?: string) { if (id === undefined) others?.clear(); else others?.remove(id); },
-    /** A name over this person, only on this screen. */
+    /** A name over this person. */
     name: label.name,
     /** An emoji over someone's head, or over this person's own. */
     say(emoji: string, id?: string) { if (id === undefined) bubble.say(emoji); else others?.say(id, emoji); },

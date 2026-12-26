@@ -24,6 +24,9 @@ for (const l of Object.keys(LANGUAGES)) test(`${l} says everything English does,
     assert.deepEqual(marks(words[k]), marks(en[k] ?? en[k.replace(/_\w+$/, "_other")]), k);
   }
 });
+test("every language has 100 different names for avatars", () => {
+  for (const l of Object.keys(LANGUAGES)) assert.equal(new Set(read(l)["walk.names"].split("|").map((x) => x.trim()).filter((x) => x && x.length <= 24)).size, 100, l);
+});
 test("the first visit follows the browser, and falls back to English", () => {
   assert.equal(choose([null, "fr-CA", "en"]), "fr");
   assert.equal(choose([null, "nl-NL", "ja"]), "ja");
