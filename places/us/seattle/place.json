@@ -145,6 +145,12 @@
       "license": "Public domain",
       "url": "https://www.usgs.gov/3d-elevation-program",
       "used": "Building heights and ground heights from the 2021 laser scan"
+    },
+    {
+      "name": "OpenCities, original landmark shapes",
+      "license": "MIT",
+      "url": "https://github.com/william-wei-zhu/opencities/blob/main/site/scripts/art/seattle.mjs",
+      "used": "Shape of Pacific Science Center Arches"
     }
   ],
   "measured": "2026-12-24",
