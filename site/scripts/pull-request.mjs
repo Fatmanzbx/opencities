@@ -19,6 +19,12 @@ export const run = (command, args, { cwd, env } = {}) => new Promise((done) => {
 /** The same, for a command that has to work. */
 export async function must(...a) { const r = await run(...a); if (!r.ok) throw new Error(`${a[0]} ${a[1].join(" ")}\n${r.out}`); return r.said; }
 
+/** The commit on main that brought in `head`. When main moved after a review, GitHub can name the merge of main into the branch instead, which never deploys. */
+export async function mergeOf(head, main, cwd) {
+  const list = async (...a) => (await must("git", ["rev-list", ...a, main, `^${head}`], { cwd })).split("\n").filter(Boolean), after = new Set(await list("--ancestry-path"));
+  return (await list("--first-parent")).findLast((c) => after.has(c)) ?? null;
+}
+
 /** Checks don't depend on each other, so they run at the same time. */
 export async function checks(cwd, places, env) {
   const list = [...places.map((p) => [`check ${p}`, ["run", "-s", "check", "--", `places/${p}`]]), ...places.map((p) => [`neighbors ${p}`, ["run", "-s", "neighbors", "--", p]]), ["tests", ["test"]], ["typecheck", ["run", "-s", "typecheck", "-w", "site"]]];
