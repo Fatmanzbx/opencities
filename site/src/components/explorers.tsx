@@ -11,7 +11,7 @@ import { useText } from "./text";
 let known: number | null = null, played = false;
 /** How many people have explored OpenCities, on a board of flaps like an old station clock. Nothing shows until the number is there, or if it can't be reached. */
 export function Explorers() {
-  const { t, count, language } = useText(), { total } = useHere(), [people, setPeople] = useState(known), [run, setRun] = useState(played), board = useRef<HTMLDivElement>(null);
+  const { t, language } = useText(), { total } = useHere(), [people, setPeople] = useState(known), [run, setRun] = useState(played), board = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (known !== null) return;
     let here = true;
@@ -27,7 +27,7 @@ export function Explorers() {
   }, [people]);
   if (people === null) return null;
   const number = new Intl.NumberFormat(localeOf(language)), says = number.format(people), digits = Array.from({ length: 10 }, (_, n) => number.format(n));
-  const online = total > 0 && ` (${count("home.online", total)})`;
+  const online = total > 0 && ` (${t("home.online", { count: number.format(total) })})`;
   let place = 0;
   return (
     <div ref={board} className="relative flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg bg-[#f8dfc6] px-3 py-1.5 text-black">
