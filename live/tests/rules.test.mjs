@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { EMOJI, FULL, isAvatar, limits, LONGEST, pack, read, roomIn, ROOMS, unpack, homeOf } from "../src/rules.ts";
+import { EMOJI, isAvatar, limits, LONGEST, pack, read, roomIn, unpack, homeOf } from "../src/rules.ts";
 
 const here = { lat: 40.7061234, lon: -73.9969876, y: 41.25, turn: 1.5, air: true, hover: true, way: "coupe", coat: "blue" };
 const at = pack(here), say = (m) => read(JSON.stringify(m));
@@ -27,11 +27,9 @@ test("avatars come from the list", () => {
   for (const a of ["", "z", "a+", "a+hoodie", "a+hero+hero", "../a", "a+../x", 1, null]) assert.ok(!isAvatar(a), String(a));
 });
 test("a room belongs to a map", () => {
-  assert.equal(roomIn("/us/new-york/1"), "us/new-york/1");
-  assert.equal(roomIn("/connector/bay-bridge/1"), "connector/bay-bridge/1");
-  assert.equal(roomIn(`/us/new-york/${ROOMS}`), `us/new-york/${ROOMS}`);
-  for (const p of ["/", "/us/new-york", "/us/new-york/0", `/us/new-york/${ROOMS + 1}`, "/US/x/1", "/us/a b/1", "/us/../1", "/us/x/1/2"]) assert.equal(roomIn(p), null, p);
-  assert.ok(FULL > 1);
+  assert.equal(roomIn("/us/new-york"), "us/new-york");
+  assert.equal(roomIn("/connector/bay-bridge"), "connector/bay-bridge");
+  for (const p of ["/", "/us", "/us/new-york/", "/us/new-york/1", "/US/x", "/us/a b", "/us/..", "/us/x/1/2"]) assert.equal(roomIn(p), null, p);
 });
 test("4 steps a second is fine for hours, and the ninth in a second is left out", () => {
   const allow = limits();

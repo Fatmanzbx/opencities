@@ -1,12 +1,52 @@
+import { DurableObject } from "cloudflare:workers";
 import { type Connection, type ConnectionContext, getServerByName, Server } from "partyserver";
 import { EACH, FLOOD, FULL, type Heard, homeOf, limits, read, roomIn, type Said } from "./rules.ts";
 
-type Env = { Room: DurableObjectNamespace<Room>; ORIGINS: string; /** Another limit than `EACH`, to try a crowd on one computer. */ EACH?: string; JOINS: RateLimit };
+type Env = { Room: DurableObjectNamespace<Room>; Door: DurableObjectNamespace<Door>; ORIGINS: string; /** Another limit than `EACH`, to try a crowd on one computer. */ EACH?: string; JOINS: RateLimit };
 /** All that is known about someone. It is kept with their connection, and is gone when they leave. */
-type Who = { /** Came when the room was full, and is on the way to the next one. */ full?: true; /** A short mark for the address they came from, to count how many share it. Many addresses have the same mark, so it leads back to none. */ home?: string; avatar?: string; at?: Extract<Said, { t: "at" }>["at"] };
+type Who = { /** Came when there was no free place, and is about to be closed. */ full?: true; /** The mark of the address they came from, to tell its door when they leave. */ home?: string; avatar?: string; at?: Extract<Said, { t: "at" }>["at"] };
 
 /** Browsers say this now and then. Cloudflare answers by itself, without waking the room. */
-const PING = "ping", PONG = "pong", QUIET = 100_000, HOME = "x-home";
+const PING = "ping", PONG = "pong", QUIET = 100_000, HOME = "x-home", REFUSED = "x-refused", HOUR = 3_600_000;
+
+/** Who came in from one address: the map of each id, and when. */
+type Inside = Record<string, { room: string; since: number }>;
+
+/** Counts the people from one internet address, on all maps together. Its name is a mark that hundreds of addresses share, so it leads back to none. It keeps only random ids and their maps, and forgets them when they leave. */
+export class Door extends DurableObject<Env> {
+  #in() { return this.ctx.storage.kv.get<Inside>("in") ?? {}; }
+  #keep(all: Inside) { this.ctx.storage.kv.put("in", all); }
+
+  /** Whether one more may come in. */
+  async enter(id: string, room: string) {
+    const most = Number(this.env.EACH ?? EACH);
+    if (Object.keys(this.#in()).length >= most) await this.#sweep();
+    const all = this.#in();
+    if (Object.keys(all).length >= most) return false;
+    all[id] = { room, since: Date.now() };
+    this.#keep(all);
+    if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + HOUR);
+    return true;
+  }
+
+  async leave(id: string) {
+    const all = this.#in();
+    delete all[id];
+    if (Object.keys(all).length) this.#keep(all); else { await this.ctx.storage.deleteAlarm(); this.ctx.storage.kv.delete("in"); }
+  }
+
+  /** Asks the maps who is still there, in case a goodbye got lost. Someone who came just now may still be on the way. */
+  async #sweep() {
+    const old = Object.entries(this.#in()).filter(([, x]) => Date.now() - x.since > 15_000);
+    const gone = (await Promise.all(old.map(async ([id, x]) => ((await (await getServerByName(this.env.Room, x.room)).holds(id)) ? [] : [id])))).flat();
+    for (const id of gone) await this.leave(id);
+  }
+
+  async alarm() {
+    await this.#sweep();
+    if (Object.keys(this.#in()).length) await this.ctx.storage.setAlarm(Date.now() + HOUR);
+  }
+}
 
 /** Everyone who roams the same map. Nothing here is ever stored or logged. */
 export class Room extends Server<Env> {
@@ -16,15 +56,18 @@ export class Room extends Server<Env> {
   onStart() { this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG)); }
 
   onConnect(me: Connection<Who>, { request }: ConnectionContext) {
-    const now = Date.now(), home = request.headers.get(HOME) ?? "";
-    let count = 0, same = 0;
+    const home = request.headers.get(HOME) ?? "", refused = request.headers.has(REFUSED);
+    let count = 0;
     for (const c of this.getConnections<Who>()) {
       if (c.id === me.id || c.state?.full) continue;
-      // Someone whose computer went to sleep never said goodbye.
-      const heard = this.ctx.getWebSocketAutoResponseTimestamp(c)?.getTime();
-      if (heard !== undefined && now - heard > QUIET) { c.close(1001); this.#gone(c); } else { count++; if (c.state?.home === home) same++; }
+      if (this.#asleep(c)) { c.close(1001); this.#gone(c); } else count++;
     }
-    if (count >= FULL || same >= Number(this.env.EACH ?? EACH)) { me.setState({ full: true }); me.send(JSON.stringify({ t: "full" } satisfies Heard)); return me.close(1000, "full"); }
+    if (refused || count >= FULL) {
+      if (!refused) this.#leave(me.id, home);
+      me.setState({ full: true });
+      me.send(JSON.stringify({ t: "full" } satisfies Heard));
+      return me.close(1000, "full");
+    }
     me.setState({ home });
     const people = [...this.getConnections<Who>()].flatMap((c) => (c.id !== me.id && c.state?.avatar && c.state.at ? [{ id: c.id, avatar: c.state.avatar, at: c.state.at }] : []));
     me.send(JSON.stringify({ t: "hello", people } satisfies Heard));
@@ -47,7 +90,16 @@ export class Room extends Server<Env> {
   onClose(me: Connection<Who>) { this.#gone(me); }
   onError(me: Connection<Who>) { this.#gone(me); }
 
-  #gone(who: Connection<Who>) { this.#limits.delete(who.id); if (who.state?.at) this.#tell({ t: "gone", id: who.id }, who); }
+  /** Whether someone is still here. Their door asks. */
+  holds(id: string) { const c = this.getConnection<Who>(id); return Boolean(c && !c.state?.full && !this.#asleep(c)); }
+  /** Someone whose computer went to sleep never said goodbye. */
+  #asleep(c: Connection<Who>) { const heard = this.ctx.getWebSocketAutoResponseTimestamp(c)?.getTime(); return heard !== undefined && Date.now() - heard > QUIET; }
+  #leave(id: string, home: string) { this.ctx.waitUntil(this.env.Door.get(this.env.Door.idFromName(home)).leave(id)); }
+  #gone(who: Connection<Who>) {
+    this.#limits.delete(who.id);
+    if (who.state?.home) this.#leave(who.id, who.state.home);
+    if (who.state?.at) this.#tell({ t: "gone", id: who.id }, who);
+  }
   #tell(what: Heard, except: Connection) { this.broadcast(JSON.stringify(what), [except.id]); }
 }
 
@@ -61,8 +113,9 @@ export default {
     // Only what is needed to connect goes on to the room: no address, no id that a browser chose.
     const headers = new Headers();
     for (const [k, v] of request.headers) if (k === "upgrade" || k === "connection" || k.startsWith("sec-websocket-")) headers.set(k, v);
-    const mark = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${room} ${home}`)));
-    headers.set(HOME, [...mark.slice(0, 4)].map((b) => b.toString(16).padStart(2, "0")).join(""));
-    return (await getServerByName(env.Room, room)).fetch(new Request(`https://room/?_pk=${crypto.randomUUID()}`, { headers }));
+    const mark = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(home)))].slice(0, 3).map((b) => b.toString(16).padStart(2, "0")).join(""), id = crypto.randomUUID();
+    headers.set(HOME, mark);
+    if (!(await env.Door.get(env.Door.idFromName(mark)).enter(id, room))) headers.set(REFUSED, "1");
+    return (await getServerByName(env.Room, room)).fetch(new Request(`https://room/?_pk=${id}`, { headers }));
   },
 } satisfies ExportedHandler<Env>;

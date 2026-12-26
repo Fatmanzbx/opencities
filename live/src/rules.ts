@@ -15,10 +15,10 @@ export const EMOJI = [
   "☕", "🍕", "🍜", "🍦", "🎂", "🎵", "⚽", "🐶",
 ] as const;
 
-/** The most people in one room, and the most rooms one map can fill. */
-export const FULL = 40, ROOMS = 10;
-/** The most people from one internet address in one room. The next one goes on to another room, so a class on one network still gets in, and nobody can fill a room alone. */
-export const EACH = 5;
+/** The most people on one map. Whoever comes next roams alone until someone leaves. */
+export const FULL = 50;
+/** The most people from one internet address, on all maps together, so nobody can fill the cities with avatars. */
+export const EACH = 3;
 /** The part of an internet address that belongs to one home or office. With IPv6 that is the first half, because each home has the rest to itself. */
 export function homeOf(ip: string) {
   if (!ip.includes(":")) return ip;
@@ -68,11 +68,8 @@ export function read(text: unknown): Said | null {
   return null;
 }
 
-/** The map and the number of the room in an address such as /us/new-york/1. A road between two cities is a map too, such as connector/bay-bridge. */
-export function roomIn(path: string) {
-  const m = /^\/((?:[a-z]{2}|connector)\/[a-z0-9-]{1,80})\/([1-9]\d?)$/.exec(path);
-  return m && Number(m[2]) <= ROOMS ? `${m[1]}/${m[2]}` : null;
-}
+/** The map in an address such as /us/new-york. A road between two cities is a map too, such as connector/bay-bridge. */
+export const roomIn = (path: string) => /^\/((?:[a-z]{2}|connector)\/[a-z0-9-]{1,80})$/.exec(path)?.[1] ?? null;
 
 /** What one person may send: 8 steps and 1 emoji a second. The rest is left out, and someone who keeps going is a flood. */
 export function limits() {

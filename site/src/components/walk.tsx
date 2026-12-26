@@ -98,10 +98,10 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
   /** What someone calls their avatar. It never leaves this browser. */
   const [title, setTitle] = useState(""), called = useRef(title);
   called.current = title.trim();
-  const live = useRef<Live | null>(null), [social, setSocial] = useState(true), [here, setHere] = useState<number | null>(null), [emoji, setEmoji] = useState(false), emojiNow = useRef(emoji), standing = useRef(areaId);
+  const live = useRef<Live | null>(null), [social, setSocial] = useState(true), [here, setHere] = useState<number | null>(null), [full, setFull] = useState(false), [emoji, setEmoji] = useState(false), emojiNow = useRef(emoji), standing = useRef(areaId);
   emojiNow.current = emoji;
-  const meet = () => { const view = city.current; if (LIVE && view && me.current) { live.current?.stop(); live.current = goLive({ view, place: standing.current, avatar: nameOf(person, outfit), car: CAR, count: setHere }); } };
-  const mingle = () => { const on = !social; setSocial(on); rememberLive(on); if (on) meet(); else { live.current?.stop(); live.current = null; setEmoji(false); } area.current?.focus({ preventScroll: true }); };
+  const meet = () => { const view = city.current; if (LIVE && view && me.current) { live.current?.stop(); live.current = goLive({ view, place: standing.current, avatar: nameOf(person, outfit), car: CAR, count: (n) => { setFull(n === "full"); setHere(n === "full" ? null : n); } }); } };
+  const mingle = () => { const on = !social; setSocial(on); rememberLive(on); if (on) meet(); else { live.current?.stop(); live.current = null; setFull(false); setEmoji(false); } area.current?.focus({ preventScroll: true }); };
   const say = (n: number) => { live.current?.say(n); setEmoji(false); area.current?.focus({ preventScroll: true }); };
   bigNow.current = big; trayNow.current = tray; shopNow.current = shop;
   /** Watches for the next city, and the map to leave when the roaming ends. */
@@ -286,9 +286,10 @@ export function Walk({ places, area: areaId, box, layer, listen, dress, onCross,
         onPointerUp={(e) => { const f = from.current; if (f?.id !== e.pointerId) return; from.current = null; if (f.far < 8 && !e.button) tap(e); }} onPointerCancel={() => { from.current = null; }} />
       <div className="absolute top-3 left-3 z-10 flex gap-2">
       <button onClick={() => onStep(null)} aria-label={t("walk.leave")} title={t("walk.leave")} className="min-h-11 min-w-11 glass rounded-lg px-4 text-[15px] font-medium max-sm:px-0"><Back /> <span className="max-sm:hidden">{t("walk.leave")}</span></button>
-        {LIVE && <button onClick={mingle} onMouseDown={(e) => e.preventDefault()} aria-label={`${t(social ? "live.public" : "live.private")}${social && here && here > 1 ? `, ${count("live.here", here)}` : ""}. ${t(social ? "live.public.note" : "live.private.note")}`} title={t(social ? "live.public.note" : "live.private.note")} className="flex min-h-11 min-w-11 items-center justify-center gap-2 glass rounded-lg px-3 text-[15px] font-medium">
+        {LIVE && <button onClick={mingle} onMouseDown={(e) => e.preventDefault()} aria-label={`${t(social ? "live.public" : "live.private")}${social && here && here > 1 ? `, ${count("live.here", here)}` : ""}${social && full ? `, ${t("live.full")}` : ""}. ${t(social ? "live.public.note" : "live.private.note")}`} title={t(social ? "live.public.note" : "live.private.note")} className="flex min-h-11 min-w-11 items-center justify-center gap-2 glass rounded-lg px-3 text-[15px] font-medium">
           <Seen on={social} />
           <span className="max-sm:hidden">{t(social ? "live.public" : "live.private")}</span>
+          {social && full && <span role="status" className="text-[13px] sm:border-s sm:border-white/40 sm:ps-2 sm:text-[15px]">{t("live.full")}</span>}
           {social && here !== null && here > 1 && <span><span className="sm:hidden">{here}</span><span className="border-s border-white/40 ps-2 max-sm:hidden">{count("live.here", here)}</span></span>}
         </button>}
       </div>

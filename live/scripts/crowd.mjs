@@ -7,7 +7,7 @@ const [place = "us/new-york", many = "11"] = process.argv.slice(2);
 /** Pretend people stay quiet until someone real has moved, so the first one heard is real. */
 let leader = null, lead = null;
 for (let i = 0; i < Number(many); i++) {
-  const socket = new WebSocket(`ws://localhost:8787/${place}/1`, { headers: { Origin: "http://localhost:3517" } }), send = (m) => { if (socket.readyState === 1) socket.send(JSON.stringify(m)); };
+  const socket = new WebSocket(`ws://localhost:8787/${place}`, { headers: { Origin: "http://localhost:3517" } }), send = (m) => { if (socket.readyState === 1) socket.send(JSON.stringify(m)); };
   const outfit = OUTFITS[i % 4], way = WAYS[i % WAYS.length], r = 5 + (i % 6) * 4, pace = [1.5, 14, 0, 6][i % 4], up = i % 5 === 4 ? 6 : 0;
   socket.onopen = () => { send({ t: "join", avatar: PEOPLE[i % 9] + (outfit === "hoodie" ? "" : `+${outfit}`) }); console.log(`${i}: ${way}, ${outfit}`); };
   socket.onclose = (e) => console.log(`${i}: closed`, e.code, e.reason);
