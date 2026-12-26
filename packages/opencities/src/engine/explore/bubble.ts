@@ -1,19 +1,22 @@
 import * as THREE from "three";
 import type { Way } from "./kit.ts";
 
-const SIZE = 192, LONG = 3.2;
+/** The size a bubble is planned in, how much sharper it is drawn, and how many seconds it stays unless another emoji takes its place. */
+const SIZE = 192, SHARP = 2.5, LONG = 10;
 const drawn = new Map<string, THREE.CanvasTexture>();
 /** A white speech bubble with one emoji in it. Each one is drawn once. */
 function picture(emoji: string) {
   const had = drawn.get(emoji);
   if (had) return had;
   const canvas = document.createElement("canvas"), g = canvas.getContext("2d")!;
-  canvas.width = canvas.height = SIZE;
-  g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 10; g.shadowOffsetY = 4;
+  canvas.width = canvas.height = SIZE * SHARP;
+  g.scale(SHARP, SHARP);
+  g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 10 * SHARP; g.shadowOffsetY = 4 * SHARP;
   g.fillStyle = "#fff";
   g.beginPath();
   g.roundRect(18, 12, SIZE - 36, SIZE - 52, 50);
-  g.moveTo(SIZE / 2 - 18, SIZE - 44); g.lineTo(SIZE / 2, SIZE - 16); g.lineTo(SIZE / 2 + 18, SIZE - 44);
+  // The same way around as the bubble, or a gap is left where they meet.
+  g.moveTo(SIZE / 2 + 18, SIZE - 44); g.lineTo(SIZE / 2, SIZE - 16); g.lineTo(SIZE / 2 - 18, SIZE - 44);
   g.fill();
   g.shadowColor = "transparent";
   g.font = `92px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
@@ -30,10 +33,11 @@ function picture(emoji: string) {
 /** How high over someone's feet there is room for a bubble, in meters. */
 export const aboveHead = (way: Way) => ({ coupe: 1.7, balloons: 4, bird: 3.2, cloud: 2.4, carpet: 2.2, duck: 2.5, tub: 2.3, saucer: 2.5 } as Partial<Record<Way, number>>)[way] ?? 2;
 
-/** What someone says, over their head for a moment. */
+/** What someone says, over their head for a while. */
 export function bubbleOf() {
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false })), still = matchMedia("(prefers-reduced-motion: reduce)");
-  sprite.center.set(0.5, 0);
+  // Its tip touches the head: below it, the picture is empty.
+  sprite.center.set(0.5, 14 / SIZE);
   sprite.renderOrder = 24;
   sprite.visible = false;
   let age = LONG;
@@ -45,10 +49,10 @@ export function bubbleOf() {
       age += dt;
       sprite.visible = age < LONG;
       if (!sprite.visible) return;
-      const pop = still.matches ? 1 : Math.min(1, age / 0.18), bounce = pop + (still.matches ? 0 : Math.sin(Math.min(1, age / 0.4) * Math.PI) * 0.15), size = Math.max(0.85, eye.distanceTo(head) * 0.085) * Math.max(0.01, bounce);
+      const pop = still.matches ? 1 : Math.min(1, age / 0.18), bounce = pop + (still.matches ? 0 : Math.sin(Math.min(1, age / 0.4) * Math.PI) * 0.15), size = Math.max(1.7, eye.distanceTo(head) * 0.17) * Math.max(0.01, bounce);
       sprite.scale.set(size, size, 1);
       sprite.position.copy(head);
-      if (!still.matches) sprite.position.y += (age / LONG) * 0.35 + Math.sin(age * 4) * 0.03;
+      if (!still.matches) sprite.position.y += Math.sin(age * 3) * 0.03;
       sprite.material.opacity = Math.min(1, (LONG - age) / 0.5);
     },
     dispose() { sprite.removeFromParent(); sprite.material.dispose(); },
