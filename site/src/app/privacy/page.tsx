@@ -4,6 +4,7 @@ import { Footer, Header } from "@/components/header";
 import { Part, Point } from "@/components/part";
 import { T } from "@/components/text";
 import { REPO } from "@/lib/brand";
+import { LIVE } from "@/lib/live";
 
 export const metadata: Metadata = { title: "Privacy" };
 
@@ -24,6 +25,7 @@ export default function Privacy() {
             <ul className="grid gap-3.5">
               <Point icon="search"><T k="privacy.stays.search" /></Point>
               <Point icon="memory"><T k="privacy.stays.remember" /></Point>
+              <Point icon="people"><T k="privacy.stays.name" /></Point>
             </ul>
           </Part>
           <Part icon="place" tone="gold" title="privacy.near">
@@ -45,6 +47,15 @@ export default function Privacy() {
               <Point icon="people"><T k="privacy.count.once" /></Point>
             </ul>
           </Part>
+          {LIVE && <Part wide icon="people" tone="blue" title="privacy.live">
+            <ul className="grid gap-x-12 gap-y-3.5 md:grid-cols-2">
+              <Point icon="people"><T k="privacy.live.see" /></Point>
+              <Point icon="never"><T k="privacy.live.never" /></Point>
+              <Point icon="forget"><T k="privacy.live.keep" /></Point>
+              <Point icon="server"><T k="privacy.live.host" /></Point>
+              <Point icon="press"><T k="privacy.live.off" /></Point>
+            </ul>
+          </Part>}
           <Part icon="server" tone="gold" title="privacy.services">
             <ul className="grid gap-3.5">
               <Point icon="shield"><T k="privacy.services.host" /></Point>

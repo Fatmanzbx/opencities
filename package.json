@@ -2,7 +2,7 @@
   "name": "opencities-repo",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "site"],
+  "workspaces": ["packages/*", "live", "site"],
   "scripts": {
     "new": "node packages/opencities/bin/opencities.mjs new",
     "measure": "node packages/opencities/bin/opencities.mjs measure",
@@ -24,7 +24,8 @@
     "check": "node packages/opencities/bin/opencities.mjs check",
     "speed": "node site/scripts/speed.mjs",
     "dev": "npm run dev -w site",
+    "live": "npm run dev -w opencities-live",
     "build": "npm run build -w site",
-    "test": "npm test -w opencities && npm test -w site"
+    "test": "npm test -w opencities && npm test -w opencities-live && npm test -w site"
   }
 }

@@ -25,7 +25,7 @@ export type Design = {
   sway?(time: number, going: Going): number;
 };
 
-/** Something to ride that is made of simple shapes. The avatar's own lights fall on it, because the person sits on it in the open. */
+/** Something to ride that is made of simple shapes. The avatar's light falls on it, because the person sits on it in the open. */
 export function rideOf(renderer: THREE.WebGLRenderer, light: Light, d: Design) {
   const group = new THREE.Group(), pivot = new THREE.Group(), root = new THREE.Group(), seat = new THREE.Group(), jets = jetsOf(renderer, light, d.trail), MID = 0.6;
   // It rolls around its middle, not the road.

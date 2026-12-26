@@ -17,12 +17,15 @@ import { type Car, drivesLeft } from "./traffic.ts";
 import { STYLES } from "./styles.ts";
 import { streetDemand, streetKeys, streetReady, STREET_MARGIN } from "./explore/street-stream.ts";
 import type { explorer, Passing, StreetLoading } from "./explore/index.ts";
+import type { PaintName, Way } from "./explore/kit.ts";
 import type { ShopFile } from "./explore/shops.ts";
 import type { SmallMap } from "./explore/map.ts";
 import type { wear } from "./explore/vr.ts";
 import { highestOf } from "./hills.ts";
 import { besides, type Neighbor } from "./beside.ts";
 
+/** Someone who roams, as others see them: a spot on Earth in degrees, meters above the sea, and which way they face. */
+export type Presence = { lat: number; lon: number; y: number; turn: number; /** Off the ground. */ air: boolean; /** Held up, instead of falling. */ hover: boolean; way: Way; coat: PaintName };
 /** How near someone roaming must come for a stop of the tour to count, in meters: from a building's walls, or from the spot itself in a park. */
 const THERE = { building: 150, peak: 900, fall: 400, camp: 400, icefall: 700 };
 
@@ -1426,6 +1429,18 @@ async function start(el: HTMLElement, { place: id, base = "https://opencities.de
       if (!person || worn || gone()) return null;
       const { x, z, ...rest } = person.pass(), low = zeroOf(data.hills, place);
       return { ...rest, y: rest.y + low, from: rest.from + low, at: [place.center[0] - z / 111320, place.center[1] + x / (111320 * Math.cos((place.center[0] * Math.PI) / 180))] };
+    },
+    /** The person roaming here, if there is one. */
+    walker: () => person,
+    /** What other people at this map see of the person: where they are on Earth, and how they get around. */
+    presence(): Presence | null {
+      const p = this.pass();
+      return p && { lat: p.at[0], lon: p.at[1], y: p.y, turn: p.turn, air: p.air, hover: p.air && p.pack, way: p.way, coat: p.coat };
+    },
+    /** Shows another person who roams this map, or moves them. `car` is the file of the car. */
+    meet(id: string, avatar: string, { lat, lon, y, ...how }: Presence, car: string) {
+      const [e, n] = flat([lat, lon]);
+      person?.meet(id, avatar, { ...how, x: e / 2, y: y - zeroOf(data.hills, place), z: -n / 2 }, car);
     },
     /** Puts the person on the street nearest to a spot. */
     async visit(at: [lat: number, lon: number]) {
