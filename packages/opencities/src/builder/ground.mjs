@@ -2,6 +2,7 @@
 import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { bareGround, levelWater } from "./bare.mjs";
+import { DALLAS, DALLAS_DAY, DALLAS_PHOTO, dallasPhoto } from "./dallas.mjs";
 import { CANYON, CANYON_CURVE, CANYON_DAY, CANYON_PHOTO, canyonPhoto } from "./canyon.mjs";
 import { METERS } from "./geo.mjs";
 import { FUJI, FUJI_PHOTO, fujiPhoto } from "./japan.mjs";
@@ -128,7 +129,7 @@ export function toneOf(small, n) {
 }
 
 /** One day's pictures from the Sentinel-2 satellites, as kept by Microsoft's Planetary Computer: a layer for each of the satellite's own tiles. The curve keeps detail in both sunlit snow and dark rock, which the ready-made color picture burns out. */
-const satellite = (items, { range = "1000,12500", gamma = 1.9 } = {}) => (box, size) => items.map((item) => `https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/${box.map((v) => v.toFixed(6)).join(",")}/${size}x${size}.png?${new URLSearchParams([["collection", "sentinel-2-l2a"], ["item", item], ["assets", "B04"], ["assets", "B03"], ["assets", "B02"], ["rescale", range], ["nodata", "0"], ["resampling", "bilinear"], ["color_formula", `Gamma RGB ${gamma}`]])}`);
+const satellite = (items, { range = "1000,12500", gamma = 1.9, bands = ["B04", "B03", "B02"] } = {}) => (box, size) => items.map((item) => `https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/${box.map((v) => v.toFixed(6)).join(",")}/${size}x${size}.png?${new URLSearchParams([["collection", "sentinel-2-l2a"], ["item", item], ...bands.map((b) => ["assets", b]), ["rescale", range], ["nodata", "0"], ["resampling", "bilinear"], ["color_formula", `Gamma RGB ${gamma}`]])}`);
 
 /** Where open aerial photos come from, by country. `box` is for a photo of one city only, `[south, west, north, east]`, `area` is the same for photos that need no filling or brightening, `leaves` is for photos with infrared light, which shows treetops, and `snowy` keeps the photo's own light, because evening it out turns snow gray and its shade yellow. Each answers with the address of one square photo between two corners, [west, south, east, north], or with several to lay over each other. With `read` it makes the photo itself instead, also of the country past the map's edge. */
 export const PHOTOS = {
@@ -139,6 +140,8 @@ export const PHOTOS = {
   },
   // Only around the Grand Canyon, where low sun hides the red walls in the photo above. Treetops still come from its infrared.
   canyon: { country: "us", area: CANYON, leaves: true, snowy: true, read: (box, size) => canyonPhoto(box, size, { space: satellite(CANYON_DAY, CANYON_CURVE), air: PHOTOS.us.at }), source: CANYON_PHOTO },
+  // Only around Dallas, where the photo above was taken in a drought.
+  dallas: { country: "us", area: DALLAS, leaves: true, read: (box, size) => dallasPhoto(box, size, { space: satellite(DALLAS_DAY, { range: "1000,6000", gamma: 1, bands: ["B08", "B04", "B03"] }), air: PHOTOS.us.at }), source: DALLAS_PHOTO },
   // `year` picks an older photo, because the newest may show a building site or a passing event.
   fr: {
     leaves: true,

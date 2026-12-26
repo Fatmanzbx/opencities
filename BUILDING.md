@@ -156,6 +156,7 @@ What we have learned so far about building cities, towns and national parks, and
 - **Open hillsides can come out as bare earth,** because only woods and parks were drawn green. Where they stay green all year, set `lush` in `LOCAL`.
 - **Tall buildings lean in aerial photos,** and their shadows look like stains. Where you can, combine several summers to cancel both out. The viewer shows the photo only on low roofs for the same reason.
 - **Pick the photo's year.** The newest photo of Paris shows a temporary Olympic stadium below the Eiffel Tower, so `--photo-year 2021` asks for an older one.
+- **A brown city may only be a dry summer.** The newest aerial photo of Dallas is from the drought of July 2022, so its parks and river meadows looked like dirt. A clear spring day from Sentinel-2 shows where grass grows. `builder/dallas.mjs` turns only that ground green, and keeps the sharp photo's detail.
 - **In a dense city, show less of the photo.** Shadows and cars fill narrow streets. `photo` in a style sets how much of it is seen there.
 - **Match photos to the scene's light.** They are usually too dark and too blue.
 - **One city's photos stop at its border.** Rio's come back empty over the open sea and in Niterói. Ask for them with a see-through background, never white, and fill the gaps with `fillGaps`. White spoils the brightness and leaves a pale edge along the shore. A `box` in `PHOTOS` keeps other cities from asking the same server. Asking for see-through white also cuts holes in bright white roofs, so small gaps on land are filled with white.
