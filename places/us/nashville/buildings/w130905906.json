@@ -1,0 +1,237 @@
+{
+ "id": "w130905906",
+ "name": "Ryman Auditorium",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/130905906",
+  "https://commons.wikimedia.org/wiki/File:Ryman_Auditorium.jpg"
+ ],
+ "notes": "The steep roof, with its ridge at about 32 m, and the lower parts at both ends follow the 2022 laser scan. The bands of light stone, the large window on Fifth Avenue and the colors are estimated from a photo. The pointed windows are drawn as rectangles, and the small gables and chimneys are left out.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.1609913,
+     -86.7786225
+    ],
+    [
+     36.1611963,
+     -86.778145
+    ],
+    [
+     36.1614977,
+     -86.7783435
+    ],
+    [
+     36.1612927,
+     -86.778821
+    ]
+   ],
+   "top": 31.7,
+   "roof": "gable",
+   "roofHeight": 17.3,
+   "roofColor": "#555a57",
+   "wall": "#8e4335",
+   "windows": "separate"
+  },
+  {
+   "outline": [
+    [
+     36.160973,
+     -86.7786533
+    ],
+    [
+     36.1609882,
+     -86.7786179
+    ],
+    [
+     36.1612975,
+     -86.7788216
+    ],
+    [
+     36.1612824,
+     -86.778857
+    ]
+   ],
+   "top": 15.4,
+   "roofColor": "#8a8580",
+   "wall": "#8e4335",
+   "windows": "separate"
+  },
+  {
+   "outline": [
+    [
+     36.1611915,
+     -86.7781444
+    ],
+    [
+     36.161205,
+     -86.7781129
+    ],
+    [
+     36.1615143,
+     -86.7783167
+    ],
+    [
+     36.1615008,
+     -86.7783481
+    ]
+   ],
+   "top": 16.4,
+   "roofColor": "#8a8580",
+   "wall": "#8e4335",
+   "windows": "separate"
+  },
+  {
+   "outline": [
+    [
+     36.1609706,
+     -86.7786542
+    ],
+    [
+     36.1609866,
+     -86.7786168
+    ],
+    [
+     36.1612991,
+     -86.7788226
+    ],
+    [
+     36.1612831,
+     -86.77886
+    ]
+   ],
+   "base": 15.2,
+   "top": 15.9,
+   "wall": "#e4dccd",
+   "roofColor": "#e4dccd",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     36.1609706,
+     -86.7786542
+    ],
+    [
+     36.1609719,
+     -86.7786512
+    ],
+    [
+     36.1612844,
+     -86.778857
+    ],
+    [
+     36.1612831,
+     -86.77886
+    ]
+   ],
+   "base": 7.9,
+   "top": 8.4,
+   "wall": "#e4dccd",
+   "roofColor": "#e4dccd",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     36.161114,
+     -86.7787064
+    ],
+    [
+     36.1611153,
+     -86.7787035
+    ],
+    [
+     36.1611692,
+     -86.778739
+    ],
+    [
+     36.1611679,
+     -86.7787419
+    ]
+   ],
+   "base": 18.5,
+   "top": 25.5,
+   "wall": "#e4dccd",
+   "roofColor": "#e4dccd",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     36.1611176,
+     -86.77871
+    ],
+    [
+     36.1611182,
+     -86.7787085
+    ],
+    [
+     36.1611642,
+     -86.7787388
+    ],
+    [
+     36.1611636,
+     -86.7787403
+    ]
+   ],
+   "base": 19,
+   "top": 25,
+   "wall": "#4a5560",
+   "roofColor": "#4a5560",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     36.1609898,
+     -86.7786189
+    ],
+    [
+     36.1611931,
+     -86.7781454
+    ],
+    [
+     36.1611958,
+     -86.7781472
+    ],
+    [
+     36.1609926,
+     -86.7786208
+    ]
+   ],
+   "base": 13.8,
+   "top": 14.4,
+   "wall": "#e4dccd",
+   "roofColor": "#e4dccd",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     36.1612932,
+     -86.7788187
+    ],
+    [
+     36.1614965,
+     -86.7783452
+    ],
+    [
+     36.1614992,
+     -86.778347
+    ],
+    [
+     36.161296,
+     -86.7788206
+    ]
+   ],
+   "base": 13.8,
+   "top": 14.4,
+   "wall": "#e4dccd",
+   "roofColor": "#e4dccd",
+   "windows": "none"
+  }
+ ]
+}

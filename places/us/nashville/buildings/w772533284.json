@@ -1,0 +1,67 @@
+{
+ "id": "w772533284",
+ "name": "505",
+ "by": "zhou-boxuan",
+ "facts": {
+  "height": {
+   "value": 159.1,
+   "source": "https://www.skyscrapercenter.com/city/nashville",
+   "checked": "2026-12-26"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/772533284",
+  "https://www.usgs.gov/3d-elevation-program"
+ ],
+ "notes": "The outline is from OpenStreetMap. The laser went through most of the glass roof, so the scan shows only the edges of the tower, up to about 161 m. The tower fills the northwest part of the outline and uses the published height. The colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.162984,
+     -86.7801824
+    ],
+    [
+     36.1627819,
+     -86.7806497
+    ],
+    [
+     36.1620812,
+     -86.780199
+    ],
+    [
+     36.1622833,
+     -86.7797262
+    ]
+   ],
+   "top": 26.5,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  },
+  {
+   "outline": [
+    [
+     36.162984,
+     -86.7801824
+    ],
+    [
+     36.1627819,
+     -86.7806497
+    ],
+    [
+     36.1626141,
+     -86.7805417
+    ],
+    [
+     36.1628135,
+     -86.7800713
+    ]
+   ],
+   "top": 159.1,
+   "wall": "#7d95a6",
+   "roofColor": "#a9adb0",
+   "windows": "glass"
+  }
+ ]
+}

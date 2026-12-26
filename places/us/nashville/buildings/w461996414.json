@@ -1,0 +1,140 @@
+{
+ "id": "w461996414",
+ "name": "William R. Snodgrass Tennessee Tower",
+ "by": "zhou-boxuan",
+ "facts": {
+  "height": {
+   "value": 137.8,
+   "source": "https://www.skyscrapercenter.com/city/nashville",
+   "checked": "2026-12-26"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/461996414",
+  "https://www.usgs.gov/3d-elevation-program"
+ ],
+ "notes": "The outlines are from OpenStreetMap and the heights from the 2022 laser scan. The main roof is at 120 m in the scan. The part above it uses the published height, about 4 m more than the scan shows, and its size is approximate. The colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.1641428,
+     -86.7853783
+    ],
+    [
+     36.1635365,
+     -86.7849555
+    ],
+    [
+     36.1630783,
+     -86.7846551
+    ],
+    [
+     36.1632535,
+     -86.784249
+    ],
+    [
+     36.1637027,
+     -86.7845438
+    ],
+    [
+     36.1637386,
+     -86.7844604
+    ],
+    [
+     36.1638464,
+     -86.7845327
+    ],
+    [
+     36.1639722,
+     -86.7842434
+    ],
+    [
+     36.1642237,
+     -86.7844159
+    ],
+    [
+     36.1643225,
+     -86.7841933
+    ],
+    [
+     36.1646639,
+     -86.7844214
+    ],
+    [
+     36.1642282,
+     -86.7854339
+    ]
+   ],
+   "top": 6.0,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  },
+  {
+   "outline": [
+    [
+     36.1641743,
+     -86.7848331
+    ],
+    [
+     36.1640485,
+     -86.785128
+    ],
+    [
+     36.1640261,
+     -86.7851836
+    ],
+    [
+     36.1636083,
+     -86.784911
+    ],
+    [
+     36.1636308,
+     -86.7848554
+    ],
+    [
+     36.163761,
+     -86.7845605
+    ]
+   ],
+   "top": 120.3,
+   "windows": "separate",
+   "wall": "#cfcabd",
+   "roofColor": "#b9b5ab"
+  },
+  {
+   "outline": [
+    [
+     36.1640395,
+     -86.7848686
+    ],
+    [
+     36.1639704,
+     -86.7850307
+    ],
+    [
+     36.163958,
+     -86.7850613
+    ],
+    [
+     36.1637283,
+     -86.7849114
+    ],
+    [
+     36.1637406,
+     -86.7848808
+    ],
+    [
+     36.1638123,
+     -86.7847186
+    ]
+   ],
+   "base": 120,
+   "top": 137.8,
+   "windows": "none",
+   "wall": "#cfcabd",
+   "roofColor": "#b9b5ab"
+  }
+ ]
+}

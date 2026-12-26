@@ -1,0 +1,169 @@
+{
+  "id": "us/nashville",
+  "name": "Nashville",
+  "region": "Tennessee",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "纳什维尔",
+      "region": "田纳西州"
+    },
+    "es": {
+      "name": "Nashville",
+      "region": "Tennessee"
+    },
+    "fr": {
+      "name": "Nashville",
+      "region": "Tennessee"
+    },
+    "ja": {
+      "name": "ナッシュビル",
+      "region": "テネシー州"
+    },
+    "de": {
+      "name": "Nashville",
+      "region": "Tennessee"
+    },
+    "pt": {
+      "name": "Nashville",
+      "region": "Tennessee"
+    },
+    "it": {
+      "name": "Nashville",
+      "region": "Tennessee"
+    },
+    "ko": {
+      "name": "내슈빌",
+      "region": "테네시"
+    },
+    "hi": {
+      "name": "नैशविले",
+      "region": "टेनेसी"
+    },
+    "pl": {
+      "name": "Nashville",
+      "region": "Tennessee"
+    },
+    "ru": {
+      "name": "Нашвилл",
+      "region": "Теннесси"
+    },
+    "he": {
+      "name": "נאשוויל",
+      "region": "טנסי"
+    },
+    "fi": {
+      "name": "Nashville",
+      "region": "Tennessee"
+    },
+    "ar": {
+      "name": "ناشفيل-ديفيدسون",
+      "region": "تينيسي"
+    },
+    "id": {
+      "name": "Nashville",
+      "region": "Tennessee"
+    },
+    "tr": {
+      "name": "Nashville",
+      "region": "Tennessee"
+    },
+    "vi": {
+      "name": "Nashville",
+      "region": "Tennessee"
+    },
+    "ne": {
+      "name": "Nashville",
+      "region": "Tennessee"
+    }
+  },
+  "kind": "city",
+  "center": [
+    36.159,
+    -86.785
+  ],
+  "reach": 6000,
+  "population": 654610,
+  "populationSource": "https://www.openstreetmap.org/relation/197472",
+  "qualifies": "Nashville has about 654,610 people.",
+  "osm": "relation/197472",
+  "wikidata": "Q23197",
+  "style": "city",
+  "maintainers": [
+    "zhou-boxuan"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "counts": {
+    "mapped": 51229,
+    "drawn": 26000,
+    "recorded": 133,
+    "floors": 298,
+    "guessed": 25569,
+    "sections": 1350,
+    "bridges": 796,
+    "trees": 56586,
+    "mappedTrees": 609,
+    "canopy": 106449,
+    "measured": 25441,
+    "notMeasured": 563
+  },
+  "relief": 71,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights, ground heights and trees from the 2022 laser scan"
+    }
+  ],
+  "measured": "2026-12-26",
+  "heights": "Measured by the 2022 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "view": {
+    "at": [
+      36.1622339,
+      -86.7773229
+    ],
+    "facing": 212,
+    "distance": 900,
+    "rise": 0.2
+  },
+  "walk": {
+    "at": [
+      36.1588024,
+      -86.7765775
+    ],
+    "facing": 352,
+    "rise": -0.1
+  },
+  "landmarks": [
+    {"id":"w130913355","name":"Parthenon","wikidata":"Q1467467","names":{"zh":"帕德嫩神庙","es":"Partenón","fr":"Parthénon de Nashville","ja":"パルテノン神殿","de":"Parthenon","pt":"Partenon","it":"Partenone","ko":"파르테논","hi":"पार्थेनॉन","pl":"Partenon w Nashville","ru":"Парфенон","fi":"Parthenon"}},
+    {"id":"w130905906","name":"Ryman Auditorium","wikidata":"Q931449","names":{"zh":"赖曼礼堂","es":"Auditorio Ryman","fr":"Ryman Auditorium","ja":"ライマン公会堂","de":"Ryman Auditorium","pt":"Ryman Auditorium","he":"אודיטוריום רימן"}},
+    {"id":"w130905919","name":"Country Music Hall of Fame","wikidata":"Q680685","names":{"zh":"鄉村音樂名人堂","es":"Museo y Salón de la Fama del Country","fr":"Country Music Hall of Fame","ja":"カントリー・ミュージック殿堂博物館","de":"Country Music Hall of Fame","it":"Country Music Hall of Fame","ko":"컨트리 음악 명예의 전당 박물관","ru":"Зал славы и музей кантри","he":"היכל התהילה של מוזיקת הקאנטרי","fi":"Country Music Hall of Fame","ar":"قاعة مشاهير موسيقى الكانتري","id":"Country Music Hall of Fame and Museum"}},
+    {"id":"w130910785","name":"AT&T Building","wikidata":"Q298562","names":{"zh":"AT&T大廈","es":"AT&T Building","fr":"AT&T Building","ja":"AT&T ビル","de":"AT&T Building","pl":"AT&T Building"}},
+    {"id":"w249147622","name":"Tennessee State Capitol","wikidata":"Q2570396","names":{"zh":"田纳西州议会大厦","es":"Capitolio de Tennessee","fr":"Capitole de l'État du Tennessee","ja":"テネシー州会議事堂","de":"Tennessee State Capitol","pt":"Capitólio Estadual do Tennessee","it":"Campidoglio","ru":"Капитолий штата Теннесси","he":"קפיטול מדינת טנסי","fi":"Tennessee State Capitol"}}
+  ]
+}

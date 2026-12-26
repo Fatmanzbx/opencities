@@ -1,0 +1,36 @@
+{
+ "id": "w524758937",
+ "name": "House",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/524758937",
+  "https://www.usgs.gov/3d-elevation-program"
+ ],
+ "notes": "OpenStreetMap gives this house 25 floors, which looks like a typing mistake. The 2022 laser scan reads about 4 m.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.2097321,
+     -86.7814674
+    ],
+    [
+     36.2097456,
+     -86.7813673
+    ],
+    [
+     36.2099118,
+     -86.7814118
+    ],
+    [
+     36.2098938,
+     -86.7815119
+    ]
+   ],
+   "top": 4,
+   "wall": "#cfc6b4",
+   "roofColor": "#8a8580",
+   "windows": "separate"
+  }
+ ]
+}

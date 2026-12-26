@@ -1,0 +1,80 @@
+{
+ "id": "w464659471",
+ "name": "Nashville Life & Casualty Tower",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/464659471",
+  "https://www.usgs.gov/3d-elevation-program"
+ ],
+ "notes": "This outline is the low base, at 8 m in the 2022 laser scan. The tower itself is on the map as separate outlines, so it is not repeated here.",
+ "sections": [
+  {
+   "outline": [
+    [
+     36.1635455,
+     -86.7790642
+    ],
+    [
+     36.1634466,
+     -86.7792811
+    ],
+    [
+     36.1634242,
+     -86.77927
+    ],
+    [
+     36.1633883,
+     -86.7793423
+    ],
+    [
+     36.163231,
+     -86.7792422
+    ],
+    [
+     36.1632849,
+     -86.7791142
+    ],
+    [
+     36.1631816,
+     -86.779053
+    ],
+    [
+     36.1631951,
+     -86.7790197
+    ],
+    [
+     36.1631727,
+     -86.7789974
+    ],
+    [
+     36.1632041,
+     -86.7789362
+    ],
+    [
+     36.1632221,
+     -86.7789529
+    ],
+    [
+     36.1632849,
+     -86.7788305
+    ],
+    [
+     36.1634916,
+     -86.7789585
+    ],
+    [
+     36.1635185,
+     -86.7789696
+    ],
+    [
+     36.1635365,
+     -86.7790197
+    ]
+   ],
+   "top": 8,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  }
+ ]
+}
