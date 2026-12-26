@@ -59,7 +59,7 @@ export function checkBuilding(b, file, { center, outlines }) {
     const at = `section ${i + 1}`;
     if (!Array.isArray(s.outline) || s.outline.length < 3 || s.outline.length > 200 || !s.outline.every(spot)) return say(`${at} needs an "outline" of 3 to 200 [latitude, longitude] corners`);
     const ring = s.outline.map(([lat, lon]) => [(lon - center[1]) * kx, (lat - center[0]) * 111320 * 2]);
-    if (Math.abs(area(ring)) / 4 < 0.02) say(`${at} is smaller than 0.02 square meters`);
+    if (Math.abs(area(ring)) < 0.02) say(`${at} is smaller than 0.02 square meters`);
     if (home && !ring.every((p) => home.some((h) => away(p, h) <= 30))) say(`${at} sits more than 15 m outside the real building`);
     if (!(s.top > 0 && s.top <= 850)) say(`${at} needs a "top" in meters, up to 850`);
     if (s.base !== undefined && !(s.base >= 0 && s.base < s.top)) say(`${at}'s "base" must be below its top`);
