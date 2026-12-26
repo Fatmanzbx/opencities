@@ -1,4 +1,5 @@
 "use client";
+import { useHere } from "./here";
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isGear, isRide, type Landmark, type PaintName, PAINTS, type Way, WAYS } from "opencities/engine";
@@ -67,11 +68,11 @@ function findRegions(signal: AbortSignal, found: (areas: Region[]) => void) {
 }
 
 /** The way in: the largest button on the page, with the people you can be standing on it. */
-export const WalkButton = ({ place, onClick }: { place: string; onClick: () => void }) => {
-  const { t } = useText();
+export const WalkButton = ({ id, place, onClick }: { id: string; place: string; onClick: () => void }) => {
+  const { t, count } = useText(), people = useHere().places[id] ?? 0;
   return (
     <button onClick={onClick} className="group relative flex h-30 lg:h-[clamp(7.5rem,min(28cqi,18dvh),9rem)] items-center overflow-hidden rounded-lg bg-linear-to-b from-[#7fb2dc] to-[#f6dcc0] ps-5 text-start text-black hover:brightness-105 max-sm:h-27 max-sm:ps-4">
-      <span className="relative z-10 min-w-0 flex-1 text-[clamp(1.25rem,6.6cqi,1.7rem)] leading-[1.12] font-bold tracking-tight text-balance">{t("walk.in", { place })}</span>
+      <span className="relative z-10 min-w-0 flex-1 text-[clamp(1.25rem,6.6cqi,1.7rem)] leading-[1.12] font-bold tracking-tight text-balance">{t("walk.in", { place })}{people > 0 && <span className="mt-1 block text-[0.72em] leading-tight font-semibold tracking-normal">{count("walk.with", people)}</span>}</span>
       <img src={`${FOLDER}/looks/crew-trio.webp`} alt="" className="h-full max-[22.5rem]:h-[78%] w-auto shrink-0 self-end transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none origin-bottom" />
     </button>
   );

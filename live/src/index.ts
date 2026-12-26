@@ -2,12 +2,12 @@ import { DurableObject } from "cloudflare:workers";
 import { type Connection, type ConnectionContext, getServerByName, Server } from "partyserver";
 import { EACH, FLOOD, FULL, type Heard, homeOf, limits, read, roomIn, type Said } from "./rules.ts";
 
-type Env = { Room: DurableObjectNamespace<Room>; Door: DurableObjectNamespace<Door>; ORIGINS: string; /** Another limit than `EACH`, to try a crowd on one computer. */ EACH?: string; JOINS: RateLimit };
+type Env = { Room: DurableObjectNamespace<Room>; Door: DurableObjectNamespace<Door>; Board: DurableObjectNamespace<Board>; ORIGINS: string; /** Another limit than `EACH`, to try a crowd on one computer. */ EACH?: string; JOINS: RateLimit };
 /** All that is known about someone. It is kept with their connection, and is gone when they leave. */
 type Who = { /** Came when there was no free place, and is about to be closed. */ full?: true; /** The mark of the address they came from, to tell its door when they leave. */ home?: string; avatar?: string; name?: number; at?: Extract<Said, { t: "at" }>["at"] };
 
 /** Browsers say this now and then. Cloudflare answers by itself, without waking the room. */
-const PING = "ping", PONG = "pong", QUIET = 100_000, HOME = "x-home", REFUSED = "x-refused", HOUR = 3_600_000;
+const PING = "ping", PONG = "pong", QUIET = 100_000, HOME = "x-home", REFUSED = "x-refused", HOUR = 3_600_000, AGAIN = 300_000;
 
 /** Who came in from one address: the map of each id, and when. */
 type Inside = Record<string, { room: string; since: number }>;
@@ -48,6 +48,24 @@ export class Door extends DurableObject<Env> {
   }
 }
 
+/** How many people roam each map. The maps tell it when that changes, so one question answers for all of them, and empty maps stay asleep. */
+export class Board extends DurableObject<Env> {
+  #read() { return this.ctx.storage.kv.get<Record<string, { people: number; at: number }>>("maps") ?? {}; }
+
+  set(room: string, people: number) {
+    const all = this.#read();
+    if (people) all[room] = { people, at: Date.now() }; else delete all[room];
+    this.ctx.storage.kv.put("maps", all);
+  }
+
+  /** Now and then it asks a map again, because a computer that went to sleep never says goodbye. */
+  async all() {
+    const old = Object.entries(this.#read()).filter(([, x]) => Date.now() - x.at > AGAIN);
+    await Promise.all(old.map(async ([room]) => this.set(room, await (await getServerByName(this.env.Room, room)).here())));
+    return Object.fromEntries(Object.entries(this.#read()).map(([room, x]) => [room, x.people]));
+  }
+}
+
 /** Everyone who roams the same map. Nothing here is ever stored or logged. */
 export class Room extends Server<Env> {
   static options = { hibernate: true };
@@ -83,13 +101,16 @@ export class Room extends Server<Env> {
     if (who.full) return;
     if (said.t === "join") { if (!who.avatar) me.setState({ ...who, avatar: said.avatar, name: said.name }); return; }
     if (!who.avatar) return;
-    if (said.t === "at") { me.setState({ ...who, at: said.at }); this.#tell({ t: "at", id: me.id, at: said.at, ...(!who.at && { avatar: who.avatar, name: who.name }) }, me); }
+    if (said.t === "at") { me.setState({ ...who, at: said.at }); this.#tell({ t: "at", id: me.id, at: said.at, ...(!who.at && { avatar: who.avatar, name: who.name }) }, me); if (!who.at) this.#count(); }
     else if (who.at) this.#tell({ t: "emoji", id: me.id, n: said.n }, me);
   }
 
   onClose(me: Connection<Who>) { this.#gone(me); }
   onError(me: Connection<Who>) { this.#gone(me); }
 
+  /** How many people others can see here now. */
+  here(except?: string) { return [...this.getConnections<Who>()].filter((c) => c.id !== except && c.state?.at && !this.#asleep(c)).length; }
+  #count(except?: string) { this.ctx.waitUntil(this.env.Board.get(this.env.Board.idFromName("all")).set(this.name, this.here(except))); }
   /** Whether someone is still here. Their door asks. */
   holds(id: string) { const c = this.getConnection<Who>(id); return Boolean(c && !c.state?.full && !this.#asleep(c)); }
   /** Someone whose computer went to sleep never said goodbye. */
@@ -98,15 +119,18 @@ export class Room extends Server<Env> {
   #gone(who: Connection<Who>) {
     this.#limits.delete(who.id);
     if (who.state?.home) this.#leave(who.id, who.state.home);
-    if (who.state?.at) this.#tell({ t: "gone", id: who.id }, who);
+    if (who.state?.at) { this.#tell({ t: "gone", id: who.id }, who); this.#count(who.id); }
   }
   #tell(what: Heard, except: Connection) { this.broadcast(JSON.stringify(what), [except.id]); }
 }
 
 export default {
   async fetch(request, env) {
-    const room = roomIn(new URL(request.url).pathname);
-    if (!room || request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("Not found", { status: 404 });
+    const { pathname } = new URL(request.url), room = roomIn(pathname);
+    // The site asks how many people roam each map, about twice a minute for everybody together.
+    if (pathname === "/" && request.method === "GET") return Response.json({ people: await env.Board.get(env.Board.idFromName("all")).all() });
+    if (!room) return new Response("Not found", { status: 404 });
+    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return new Response("Not found", { status: 404 });
     if (!env.ORIGINS.split(",").includes(request.headers.get("Origin") ?? "")) return new Response("Not allowed", { status: 403 });
     const home = homeOf(request.headers.get("CF-Connecting-IP") ?? ""), { success } = await env.JOINS.limit({ key: home });
     if (!success) return new Response("Too many", { status: 429 });
