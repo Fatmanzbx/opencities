@@ -16,8 +16,8 @@ const yearOf = (name) => Math.max(0, ...(name.match(/(?:19|20)\d\d/g) ?? []).map
 const OWN = [TURKU_SCAN];
 const US = { name: "US Geological Survey 3DEP", license: "Public domain", url: "https://www.usgs.gov/3d-elevation-program" };
 
-/** Scans that mark everything high above the street as noise (18), tall towers included. Dallas's stops at about 45 m, so its skyline is only in those points. */
-const LOFTY = new Set(["TX_Pecos_Dallas_B3_2018"]);
+/** Scans that mark everything high above the street as noise (18), tall towers included. Dallas's stops at about 45 m and Minneapolis's at about 77 m, so their skylines are only in those points. */
+const LOFTY = new Set(["TX_Pecos_Dallas_B3_2018", "MN_CentralMissRiver_4_B22"]);
 
 /** Adds the high points of a scan like that to its other points. A roof has points at its own height all around it, and a bird or a speck of dust doesn't. */
 export function withHigh(other, high, n) {

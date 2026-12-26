@@ -1,0 +1,47 @@
+{
+ "id": "w27346721",
+ "name": "33 South Sixth",
+ "by": "zhou-boxuan",
+ "facts": {
+  "height": {
+   "value": 203.6,
+   "source": "https://www.skyscrapercenter.com/city/minneapolis",
+   "checked": "2026-12-26"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/27346721",
+  "https://www.usgs.gov/3d-elevation-program"
+ ],
+ "notes": "The outlines are from OpenStreetMap and the heights from the 2022 laser scan. The scan reads about 198 m over the top section, which includes its lower edges, so that section uses the published height.",
+ "sections": [
+  {
+   "outline": [
+    [
+     44.9781338,
+     -93.2733107
+    ],
+    [
+     44.9778284,
+     -93.2725933
+    ],
+    [
+     44.9781249,
+     -93.2723457
+    ],
+    [
+     44.9784303,
+     -93.2730631
+    ],
+    [
+     44.9783989,
+     -93.2730885
+    ]
+   ],
+   "top": 203.6,
+   "wall": "#bdb8ae",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  }
+ ]
+}

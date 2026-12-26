@@ -1,0 +1,166 @@
+{
+ "id": "w41763762",
+ "name": "Wells Fargo Center",
+ "by": "zhou-boxuan",
+ "facts": {
+  "height": {
+   "value": 236.3,
+   "source": "https://www.skyscrapercenter.com/city/minneapolis",
+   "checked": "2026-12-26"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/41763762",
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://commons.wikimedia.org/wiki/File:Wells_Fargo_Center_Minneapolis_night_1.jpg"
+ ],
+ "notes": "The outlines are from OpenStreetMap and the heights from the 2022 laser scan. The top uses the published height. The setbacks near the top are placed by the scan and drawn as simple boxes, and the colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     44.9766337,
+     -93.2713044
+    ],
+    [
+     44.9764765,
+     -93.2709298
+    ],
+    [
+     44.9769885,
+     -93.2705171
+    ],
+    [
+     44.9770469,
+     -93.27046
+    ],
+    [
+     44.97724,
+     -93.270314
+    ],
+    [
+     44.9774152,
+     -93.2707457
+    ],
+    [
+     44.9771637,
+     -93.2709552
+    ],
+    [
+     44.9767549,
+     -93.2713108
+    ],
+    [
+     44.976719,
+     -93.2712346
+    ]
+   ],
+   "top": 24.5,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  },
+  {
+   "outline": [
+    [
+     44.976719,
+     -93.2712346
+    ],
+    [
+     44.9766337,
+     -93.2713044
+    ],
+    [
+     44.9764765,
+     -93.2709298
+    ],
+    [
+     44.9770469,
+     -93.27046
+    ],
+    [
+     44.9771996,
+     -93.2708346
+    ]
+   ],
+   "top": 143,
+   "wall": "#c4a886",
+   "roofColor": "#a89a86",
+   "windows": "bands"
+  },
+  {
+   "outline": [
+    [
+     44.9765528,
+     -93.270879
+    ],
+    [
+     44.9769571,
+     -93.2705489
+    ],
+    [
+     44.9771008,
+     -93.2708981
+    ],
+    [
+     44.9766966,
+     -93.2712346
+    ]
+   ],
+   "top": 214,
+   "wall": "#c4a886",
+   "roofColor": "#a89a86",
+   "windows": "bands"
+  },
+  {
+   "outline": [
+    [
+     44.9765802,
+     -93.2708801
+    ],
+    [
+     44.976944,
+     -93.270583
+    ],
+    [
+     44.9770734,
+     -93.2708973
+    ],
+    [
+     44.9767096,
+     -93.2712001
+    ]
+   ],
+   "base": 213,
+   "top": 226,
+   "wall": "#c4a886",
+   "roofColor": "#a89a86",
+   "windows": "bands"
+  },
+  {
+   "outline": [
+    [
+     44.9766295,
+     -93.2708821
+    ],
+    [
+     44.9769206,
+     -93.2706444
+    ],
+    [
+     44.9770241,
+     -93.2708959
+    ],
+    [
+     44.976733,
+     -93.2711381
+    ]
+   ],
+   "base": 225,
+   "top": 236.3,
+   "wall": "#c4a886",
+   "roofColor": "#a89a86",
+   "windows": "bands"
+  }
+ ]
+}

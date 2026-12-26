@@ -68,6 +68,8 @@ test("a scan that marks no roofs is told apart from one that does", async () => 
 test("an indoor arena isn't an open stadium", async () => {
   const { hasRoof } = await import("../src/builder/scene.mjs");
   for (const sport of ["basketball;hockey", "ice_hockey"]) assert.equal(hasRoof({ sport }), true);
+  assert.equal(hasRoof({ sport: "american_football", "roof:shape": "gabled" }), true);
+  assert.equal(hasRoof({ sport: "american_football", "roof:shape": "flat" }), false);
   for (const sport of [undefined, "baseball", "american_football;soccer", "field_hockey", "athletics;basketball"]) assert.equal(hasRoof({ sport }), false);
 });
 

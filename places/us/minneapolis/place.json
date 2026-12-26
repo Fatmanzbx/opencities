@@ -1,0 +1,169 @@
+{
+  "id": "us/minneapolis",
+  "name": "Minneapolis",
+  "region": "Minnesota",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "明尼阿波利斯",
+      "region": "明尼苏达州"
+    },
+    "es": {
+      "name": "Minneapolis",
+      "region": "Minnesota"
+    },
+    "fr": {
+      "name": "Minneapolis",
+      "region": "Minnesota"
+    },
+    "ja": {
+      "name": "ミネアポリス",
+      "region": "ミネソタ州"
+    },
+    "de": {
+      "name": "Minneapolis",
+      "region": "Minnesota"
+    },
+    "pt": {
+      "name": "Mineápolis",
+      "region": "Minnesota"
+    },
+    "it": {
+      "name": "Minneapolis",
+      "region": "Minnesota"
+    },
+    "ko": {
+      "name": "미니애나폴리스",
+      "region": "미네소타"
+    },
+    "hi": {
+      "name": "मिन्यापोलिस्",
+      "region": "मिनेसोटा"
+    },
+    "pl": {
+      "name": "Minneapolis",
+      "region": "Minnesota"
+    },
+    "ru": {
+      "name": "Миннеаполис",
+      "region": "Миннесота"
+    },
+    "he": {
+      "name": "מיניאפוליס",
+      "region": "מינסוטה"
+    },
+    "fi": {
+      "name": "Minneapolis",
+      "region": "Minnesota"
+    },
+    "ar": {
+      "name": "منيابولس",
+      "region": "مينيسوتا"
+    },
+    "id": {
+      "name": "Minneapolis",
+      "region": "Minnesota"
+    },
+    "tr": {
+      "name": "Minneapolis",
+      "region": "Minnesota"
+    },
+    "vi": {
+      "name": "Minneapolis",
+      "region": "Minnesota"
+    },
+    "ne": {
+      "name": "Minneapolis",
+      "region": "Minnesota"
+    }
+  },
+  "kind": "city",
+  "center": [
+    44.973,
+    -93.259
+  ],
+  "reach": 6000,
+  "population": 429954,
+  "populationSource": "https://www.openstreetmap.org/relation/136712",
+  "qualifies": "Minneapolis has about 429,954 people.",
+  "osm": "relation/136712",
+  "wikidata": "Q36091",
+  "style": "city",
+  "maintainers": [
+    "zhou-boxuan"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "counts": {
+    "mapped": 133783,
+    "drawn": 26000,
+    "recorded": 82,
+    "floors": 3221,
+    "guessed": 22697,
+    "sections": 3521,
+    "bridges": 1162,
+    "trees": 72952,
+    "mappedTrees": 12952,
+    "canopy": 126682,
+    "measured": 23801,
+    "notMeasured": 2110
+  },
+  "relief": 58,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and ground heights from the 2022 laser scan"
+    }
+  ],
+  "measured": "2026-12-26",
+  "heights": "Measured by the 2022 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "view": {
+    "at": [
+      44.9746,
+      -93.2618
+    ],
+    "facing": 285,
+    "distance": 2050,
+    "rise": 0.3
+  },
+  "walk": {
+    "at": [
+      44.9747,
+      -93.2603
+    ],
+    "facing": 120,
+    "rise": 0.05
+  },
+  "landmarks": [
+    {"id":"w743461508","name":"U.S. Bank Stadium","names":{"zh":"美國合眾銀行體育場","es":"U.S. Bank Stadium","fr":"U.S. Bank Stadium","ja":"USバンク・スタジアム","de":"U.S. Bank Stadium","pt":"U.S. Bank Stadium","it":"U.S. Bank Stadium","ko":"U.S. 뱅크 스타디움","ru":"U.S. Bank Stadium","he":"אצטדיון יו. אס. בנק","fi":"U.S. Bank Stadium","ar":"ملعب يو إس بانك","tr":"U.S. Bank Stadyumu","vi":"Sân vận động U.S. Bank"}},
+    {"id":"r4503577","name":"Minneapolis City Hall","names":{"zh":"明尼阿波利斯市政厅","fr":"Hôtel de ville de Minneapolis","ja":"ミネアポリス市庁舎","de":"Minneapolis City Hall and Hennepin County Courthouse","it":"Municipio di Minneapolis","ru":"Ратуша Миннеаполиса"}},
+    {"id":"w1385236413","name":"IDS Center","wikidata":"Q2745898","names":{"zh":"IDS中心","es":"IDS Center","fr":"IDS Center","ja":"IDSセンター","pt":"IDS Tower","it":"IDS Center","ko":"IDS 타워","pl":"IDS Tower","ru":"IDS Center"}},
+    {"id":"w39422725","name":"Basilica of Saint Mary","names":{"zh":"圣玛利亚圣殿","es":"Basílica de Santa María","fr":"Basilique Sainte-Marie de Minneapolis","de":"Basilica of Saint Mary","pt":"Basílica de Santa Maria","id":"Katedral Minneapolis"}},
+    {"id":"w35091113","name":"Weisman Art Museum","names":{"zh":"魏斯曼美術館","es":"Museo de Arte Weisman","fr":"Weisman Art Museum","ja":"フレデリック・R.ワイズマン美術館","de":"Weisman Art Museum","it":"Weisman Art Museum","pl":"Weisman Art Museum","ru":"Художественный музей Вейсмана","he":"מוזיאון וייסמן לאמנות","tr":"Weisman Art Museum"}}
+  ]
+}

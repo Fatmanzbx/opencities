@@ -1,0 +1,131 @@
+{
+ "id": "w44684851",
+ "name": "Two22",
+ "by": "zhou-boxuan",
+ "facts": {
+  "height": {
+   "value": 177.2,
+   "source": "https://www.skyscrapercenter.com/city/minneapolis",
+   "checked": "2026-12-26"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/44684851",
+  "https://www.usgs.gov/3d-elevation-program"
+ ],
+ "notes": "The outlines are from OpenStreetMap and the heights from the 2022 laser scan. The tower ends in slanted bands of different heights. They are drawn as three, and the highest one uses the published height. The colors are estimated.",
+ "sections": [
+  {
+   "outline": [
+    [
+     44.9733908,
+     -93.2698632
+    ],
+    [
+     44.9737725,
+     -93.269533
+    ],
+    [
+     44.9739342,
+     -93.2698886
+    ],
+    [
+     44.9740555,
+     -93.2701679
+    ],
+    [
+     44.9738309,
+     -93.2703584
+    ],
+    [
+     44.9738175,
+     -93.2703203
+    ],
+    [
+     44.9736468,
+     -93.27046
+    ],
+    [
+     44.9736198,
+     -93.2703902
+    ]
+   ],
+   "top": 11.5,
+   "wall": "#8fa6b5",
+   "roofColor": "#a9adb0",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [
+     44.9739706,
+     -93.2700856
+    ],
+    [
+     44.9736288,
+     -93.2703838
+    ],
+    [
+     44.9734105,
+     -93.2698876
+    ]
+   ],
+   "top": 148,
+   "wall": "#8fa6b5",
+   "roofColor": "#a9adb0",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [
+     44.9733997,
+     -93.2698632
+    ],
+    [
+     44.9735198,
+     -93.2697597
+    ],
+    [
+     44.9739161,
+     -93.269889
+    ],
+    [
+     44.9739926,
+     -93.2700664
+    ],
+    [
+     44.9739706,
+     -93.2700856
+    ],
+    [
+     44.9734105,
+     -93.2698876
+    ]
+   ],
+   "top": 177.2,
+   "wall": "#8fa6b5",
+   "roofColor": "#a9adb0",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [
+     44.9735198,
+     -93.2697597
+    ],
+    [
+     44.9737681,
+     -93.2695457
+    ],
+    [
+     44.9739161,
+     -93.269889
+    ]
+   ],
+   "top": 160,
+   "wall": "#8fa6b5",
+   "roofColor": "#a9adb0",
+   "windows": "glass"
+  }
+ ]
+}

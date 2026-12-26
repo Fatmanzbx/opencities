@@ -1,0 +1,68 @@
+{
+ "id": "w30263208",
+ "name": "Lumber Exchange",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/30263208",
+  "https://www.usgs.gov/3d-elevation-program"
+ ],
+ "notes": "The outlines are from OpenStreetMap and the heights from the 2022 laser scan. The scan also has a patch of points about 40 m above the roof, perhaps steam, so the scan step had drawn a tower there. It is left out.",
+ "sections": [
+  {
+   "outline": [
+    [
+     44.9796565,
+     -93.2721869
+    ],
+    [
+     44.979652,
+     -93.2721933
+    ],
+    [
+     44.9796385,
+     -93.2721933
+    ],
+    [
+     44.9794499,
+     -93.2717425
+    ],
+    [
+     44.9794544,
+     -93.2717362
+    ],
+    [
+     44.9794095,
+     -93.2716409
+    ],
+    [
+     44.97967,
+     -93.271425
+    ],
+    [
+     44.9796475,
+     -93.2713679
+    ],
+    [
+     44.9797733,
+     -93.27126
+    ],
+    [
+     44.9799709,
+     -93.2717488
+    ],
+    [
+     44.9799754,
+     -93.2717488
+    ],
+    [
+     44.9797867,
+     -93.2720092
+    ]
+   ],
+   "top": 44,
+   "wall": "#9c8674",
+   "roofColor": "#a8a59c",
+   "windows": "separate"
+  }
+ ]
+}

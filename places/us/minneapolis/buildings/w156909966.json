@@ -1,0 +1,179 @@
+{
+ "id": "w156909966",
+ "name": "60 South Sixth",
+ "by": "zhou-boxuan",
+ "facts": {
+  "height": {
+   "value": 164.1,
+   "source": "https://www.skyscrapercenter.com/city/minneapolis",
+   "checked": "2026-12-26"
+  }
+ },
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/156909966",
+  "https://www.usgs.gov/3d-elevation-program"
+ ],
+ "notes": "The outlines are from OpenStreetMap and the heights from the 2022 laser scan. The scan reads about 162 m over the top section, which includes its lower edges, so that section uses the published height.",
+ "sections": [
+  {
+   "outline": [
+    [
+     44.9778149,
+     -93.2709679
+    ],
+    [
+     44.9777521,
+     -93.2708155
+    ],
+    [
+     44.9781788,
+     -93.27046
+    ],
+    [
+     44.9782416,
+     -93.2706124
+    ]
+   ],
+   "top": 161.5,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  },
+  {
+   "outline": [
+    [
+     44.9778464,
+     -93.2710378
+    ],
+    [
+     44.9778149,
+     -93.2709679
+    ],
+    [
+     44.9782416,
+     -93.2706124
+    ],
+    [
+     44.9782731,
+     -93.2706822
+    ]
+   ],
+   "top": 121.0,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  },
+  {
+   "outline": [
+    [
+     44.9777521,
+     -93.2708155
+    ],
+    [
+     44.9777251,
+     -93.2707521
+    ],
+    [
+     44.9781473,
+     -93.2703902
+    ],
+    [
+     44.9781788,
+     -93.27046
+    ]
+   ],
+   "top": 164.1,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  },
+  {
+   "outline": [
+    [
+     44.9779138,
+     -93.2712028
+    ],
+    [
+     44.9776937,
+     -93.2706759
+    ],
+    [
+     44.9779183,
+     -93.2704917
+    ],
+    [
+     44.9778958,
+     -93.2704346
+    ],
+    [
+     44.9780485,
+     -93.270314
+    ],
+    [
+     44.9784393,
+     -93.2699838
+    ],
+    [
+     44.9786818,
+     -93.2705616
+    ],
+    [
+     44.9781788,
+     -93.2709806
+    ]
+   ],
+   "top": 20.5,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  },
+  {
+   "outline": [
+    [
+     44.9782551,
+     -93.2706378
+    ],
+    [
+     44.9778374,
+     -93.2709806
+    ],
+    [
+     44.9777116,
+     -93.2706759
+    ],
+    [
+     44.9781294,
+     -93.2703267
+    ]
+   ],
+   "top": 161.5,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  },
+  {
+   "outline": [
+    [
+     44.9782147,
+     -93.2707901
+    ],
+    [
+     44.9779183,
+     -93.2710314
+    ],
+    [
+     44.9778823,
+     -93.2709425
+    ],
+    [
+     44.9781788,
+     -93.2707013
+    ]
+   ],
+   "top": 161.5,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  }
+ ]
+}

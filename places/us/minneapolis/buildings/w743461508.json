@@ -1,0 +1,169 @@
+{
+ "id": "w743461508",
+ "name": "U.S. Bank Stadium",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.usgs.gov/3d-elevation-program",
+  "https://www.openstreetmap.org/way/743461508",
+  "https://commons.wikimedia.org/wiki/File:U.S._Bank_Stadium_(cropped).jpg"
+ ],
+ "notes": "The two roof planes, their ridge and the point in the northwest come from the 2022 laser scan, within about 2 m. The south half is see-through, and the laser went partly through it, so its plane uses the lowest points. The walls stand upright on the outline from OpenStreetMap, and their pattern of dark panels and glass is simplified. The colors are estimated from a photo.",
+ "sections": [
+  {
+   "outline": [
+    [
+     44.9746513,
+     -93.2571521
+    ],
+    [
+     44.9748326,
+     -93.2574191
+    ],
+    [
+     44.9746983,
+     -93.2584057
+    ],
+    [
+     44.9747039,
+     -93.2585536
+    ],
+    [
+     44.9747203,
+     -93.2589429
+    ],
+    [
+     44.9747184,
+     -93.2589419
+    ]
+   ],
+   "top": 20,
+   "wall": "#565a5f",
+   "roofColor": "#8c8f92",
+   "windows": "glass"
+  },
+  {
+   "outline": [
+    [
+     44.9747169,
+     -93.2589003
+    ],
+    [
+     44.9728067,
+     -93.256117
+    ],
+    [
+     44.973018,
+     -93.2559144
+    ],
+    [
+     44.973274,
+     -93.2556795
+    ],
+    [
+     44.9739298,
+     -93.2559588
+    ],
+    [
+     44.9744059,
+     -93.2567905
+    ],
+    [
+     44.9746513,
+     -93.2571521
+    ],
+    [
+     44.9746983,
+     -93.2584057
+    ],
+    [
+     44.9746978,
+     -93.2584095
+    ],
+    [
+     44.9747039,
+     -93.2585536
+    ]
+   ],
+   "base": 0,
+   "top": 85.31,
+   "roof": "slope",
+   "roofHeight": 47.29,
+   "slopeToward": 59.72,
+   "wall": "#4c4f54",
+   "roofColor": "#a3a6a8",
+   "windows": "none"
+  },
+  {
+   "outline": [
+    [
+     44.9726407,
+     -93.2562763
+    ],
+    [
+     44.9728067,
+     -93.256117
+    ],
+    [
+     44.9747169,
+     -93.2589003
+    ],
+    [
+     44.9747184,
+     -93.2589419
+    ],
+    [
+     44.9742487,
+     -93.2587016
+    ],
+    [
+     44.9734447,
+     -93.2592159
+    ],
+    [
+     44.9729551,
+     -93.258746
+    ],
+    [
+     44.9729102,
+     -93.2587016
+    ],
+    [
+     44.9725823,
+     -93.2578508
+    ],
+    [
+     44.9722769,
+     -93.2571715
+    ],
+    [
+     44.9722858,
+     -93.2571207
+    ],
+    [
+     44.9722589,
+     -93.2570508
+    ],
+    [
+     44.9724071,
+     -93.2567588
+    ],
+    [
+     44.9724835,
+     -93.2565175
+    ],
+    [
+     44.9725014,
+     -93.2564985
+    ]
+   ],
+   "base": 0,
+   "top": 85.31,
+   "roof": "slope",
+   "roofHeight": 45.46,
+   "slopeToward": 203.84,
+   "wall": "#56636c",
+   "roofColor": "#c3ccd2",
+   "windows": "glass"
+  }
+ ]
+}

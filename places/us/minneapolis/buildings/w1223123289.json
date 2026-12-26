@@ -1,0 +1,43 @@
+{
+ "id": "w1223123289",
+ "name": "4th & Park",
+ "by": "zhou-boxuan",
+ "shapeSources": [
+  "https://www.openstreetmap.org/way/1223123289"
+ ],
+ "notes": "The 2022 laser scan shows a building site here. The outline and height are from OpenStreetMap.",
+ "sections": [
+  {
+   "outline": [
+    [
+     44.9754928,
+     -93.2593048
+    ],
+    [
+     44.9756545,
+     -93.2591714
+    ],
+    [
+     44.9759599,
+     -93.2598889
+    ],
+    [
+     44.9759689,
+     -93.2599143
+    ],
+    [
+     44.9757982,
+     -93.2600476
+    ],
+    [
+     44.9755826,
+     -93.2595206
+    ]
+   ],
+   "top": 89.0,
+   "wall": "#a9a59c",
+   "roofColor": "#b9b5ab",
+   "windows": "auto"
+  }
+ ]
+}

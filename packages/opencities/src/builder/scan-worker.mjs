@@ -36,8 +36,8 @@ function read(file, placed) {
   for (let i = 0; i < count; i++) {
     zip.getPoint(point);
     const v = L.HEAP32 ? L.HEAP32.subarray(point >> 2, (point >> 2) + 3) : new Int32Array(L.HEAPU8.buffer, point, 3), flags = L.HEAPU8[point + (newer ? 16 : 15)];
-    // Older files mark noise and withheld points with the top bits.
-    if (!newer && flags & 128) continue;
+    // Older files mark noise and withheld points with the top bits. Minneapolis's marks its towers that way too, so a scan in LOFTY keeps those.
+    if (!newer && flags & 128 && !(grids.high && (flags & 31) === 18)) continue;
     const kind = KIND[newer ? flags : flags & 31];
     if (!kind) continue;
     const x = v[0] * scale[0] + offset[0], y = v[1] * scale[1] + offset[1], z = v[2] * scale[2] + offset[2];
