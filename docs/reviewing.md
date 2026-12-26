@@ -16,6 +16,20 @@ If you happen to notice something from the right side, mention it in the thank-y
 
 Every pull request is merged under the newest rules. Main moves quickly, so if the work is good, bring it up to date yourself and tell the contributor what you changed. Don't send it back for something you can fix in a few minutes.
 
+## Three kinds of pull request
+
+Decide which kind it is before you start, because each has its own review.
+
+| Kind | What it changes | How it is reviewed |
+| --- | --- | --- |
+| **A building** | One building, landmark model or business in a place that is already live, with no effect on anything else | The fast lane below. No speed test, no live check and two pictures. Several are reviewed and merged together. A cloud session can do it |
+| **A city** | A new place, or a large change to one | The full checklist. One pull request in one session at a time. A cloud session can do it |
+| **The whole site** | Code, or anything else that other places can feel | William approves each one. Never review or merge it in a cloud session |
+
+When in doubt, take the slower kind.
+
+**After every merge, of any kind:** check that the contributor is on https://opencities.dev/contributors, and post the thank-you comment on the pull request. Neither is ever skipped. The page updates itself, usually within an hour.
+
 ## Start with one command
 
 `npm run review -- 31` does steps 1 and 2 below: it makes a worktree in `../opencities-pr-31`, merges the newest main, runs every check, measures the speed, takes a picture of each landmark, flies the tour up to the badge, and writes one report in `.cache/review/31/`. It never pushes, merges or comments.
@@ -60,11 +74,12 @@ It puts them on top of the newest main in one folder that is kept, `../opencitie
 | Speed test | `npm run check` already limits a building's triangles and the place's download and graphics memory |
 | Tests, typecheck and neighbors | No code, ground, road or bridge changes. The check on `main` runs them after the merge |
 | The tour, and opening the site in Chrome | The report has pictures of what changed. Open the site only when they leave a doubt |
+| The live check after the merge | A building can't break the page. Thank the contributor right after the merge, with the link to the building and to their certificate |
 
 What is left for you:
 
 - [ ] Read each description, and the names, notes and sources in the report. "Always stop for" above still counts
-- [ ] Look at the pictures. In a dense city a neighbor can hide the building in two of them, so look at the one from above
+- [ ] Look at two pictures of each building: one from the side and the one from above. In a dense city a neighbor can hide it from the side, and then the one from above is enough
 - [ ] Merge the good ones, one `--no-ff` merge for each pull request, and push them together, so the site deploys once:
 
 ```sh
@@ -73,7 +88,9 @@ git merge --no-ff COMMIT -m "Merge pull request #56 from USERNAME/BRANCH" -m "TI
 git push origin HEAD:main
 ```
 
-Use the commit that the report names, and run the review again if the pull request has a newer one. If `main` moved, check again only when the command that the review printed lists a file. Start the next review while the site deploys, then check the live pages and thank everyone at once. Keep the folder for next time.
+Use the commit that the report names, and run the review again if the pull request has a newer one. If `main` moved, check again only when the command that the review printed lists a file. Then thank everyone at once, without waiting for the deploy. Keep the folder for next time.
+
+**One landmark's 3D model counts as a building** when the pull request changes only that landmark: its files in `models/` and `near/`, its own lines in `scene.json`, `facts.json` and `place.json`, and its license notice in `DATA-LICENSE.md`. `npm run review -- buildings` doesn't take these yet, so do the same by hand: merge the newest `main` in a worktree, run `npm run check -- places/sg/singapore` and `npm test`, compare `scene.json` with `main` to see that only that landmark's blocks left, and take the two pictures. Lau Pa Sat (#86) was the first.
 
 ## Do each thing once
 
@@ -82,7 +99,7 @@ Don't repeat what the command already did:
 | Step | How much |
 | --- | --- |
 | The pictures in the report | Look once at the sheet, and at a single picture only when something on it looks odd. The command flies the tour, so open Chrome only if it fails, or the change touches the tour or the viewer |
-| Speed | The one run in the report. If it is over a limit, run it again when the computer is less busy, three runs at most, and without London |
+| Speed | Only for a city or the whole site, never for a building. The one run in the report. If it is over a limit, run it again when the computer is less busy, three runs at most, and without London |
 | Checks before the push | Skip them if they passed on a `main` from the last hour and the newest `main` merges without conflicts. GitHub runs them again on `main` |
 | Names of private people | Act on one you notice. Don't search the files for them. The command finds phone numbers and email addresses |
 | Tunes | No new ones before January 17, 2027. See step 7 |
@@ -180,3 +197,4 @@ Add to this list when a review teaches you something.
 - **Geisenfeld and Rome (#66, #67):** both passed the map's buildings to every city's `sections` in `builder/records.mjs`, and Rio's own function read them as its height limit. No check failed, because nothing is built again in a review. When a shared call gets a new argument, look at every function it calls.
 - **Rocky Steps (#73):** `main` moved after the review, so `npm run finish` merged it into the branch first. GitHub then named that commit as the pull request's merge, and the command waited for a deploy and checks that never came. It now finds the merge on `main` by itself.
 - **Seattle (#84):** the report took pictures of the tour's five landmarks, and none of the three that the pull request changed. For a place that is already live, take those yourself, with the site running from the worktree: `node site/scripts/shots.mjs OUT_FOLDER us/seattle/w108384951`. `SITE=http://localhost:3584` in front uses another port.
+- **Lau Pa Sat (#86):** a low market hall among towers was hidden in all four side pictures, and only the one from above showed it. The speed test took longer than the rest of the review and could say nothing about one model that loads up close. So a building now skips it, and the live check too. In a cloud session `npm run review` and `npm run finish` stop at `gh pr view`, which is refused there. Use `gh api repos/OWNER/REPO/pulls/86` for the facts, and do the steps by hand.
