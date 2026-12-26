@@ -6,7 +6,7 @@ A small server that lets people who roam the same map see each other's avatars a
 - **At most 3 people from one internet address**, on all maps together, and 60 joins a minute.
 - **What it passes on:** an avatar, a spot in the 3D city, how someone gets around, the number of a name from a fixed list, and one emoji from another. `src/rules.ts` checks every message. Nothing anyone typed can get through. Keep it that way.
 - **How many people are there:** a plain request to `/` answers with a number for each map that has people. The maps report to one counter, and the site asks it through `/api/here`, which everybody shares for 30 seconds.
-- **What it keeps:** someone's last spot stays with their connection, and is gone when they leave. To count the people from one address, it keeps random ids under a short code made from the address, which hundreds of addresses share, and deletes them when they leave.
+- **What it keeps:** someone's last spot stays with their connection, and is gone when they leave. To count the people from one address, it keeps random ids under a short code made from the address, which hundreds of addresses share, and deletes them when they leave. It also keeps how many people are on each map, which is only a number.
 - **When it is down or over its daily limit,** the site works as usual, without other people.
 
 ## Run it
