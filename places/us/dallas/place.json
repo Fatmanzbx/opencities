@@ -155,12 +155,6 @@
       "license": "Public domain, and Copernicus Sentinel data terms (free, full and open)",
       "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
       "used": "Aerial photos, and where trees stand in parks"
-    },
-    {
-      "name": "US Geological Survey 3DEP",
-      "license": "Public domain",
-      "url": "https://www.usgs.gov/3d-elevation-program",
-      "used": "Building heights and ground heights from the 2018 laser scan"
     }
   ],
   "measured": "2026-12-26",
