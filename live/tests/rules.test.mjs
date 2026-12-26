@@ -57,3 +57,9 @@ test("one home counts as one address", () => {
   assert.equal(homeOf("2001:db8::1"), "2001:db8:0:0");
   assert.equal(homeOf("::1"), "0:0:0:0");
 });
+test("a name is a number from the list, never words", () => {
+  const join = (name) => read(JSON.stringify({ t: "join", avatar: "a", name }));
+  assert.equal(join(0).name, 0);
+  assert.equal(join(99).name, 99);
+  for (const bad of ["Panda", "5", -1, 100, 1.5, null, [1], {}]) assert.deepEqual(join(bad), { t: "join", avatar: "a" });
+});

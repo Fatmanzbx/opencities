@@ -10,7 +10,7 @@ const kx = METERS * Math.cos((lat0 * Math.PI) / 180), L = await createLazPerf(wa
 const keep = (grid, i, v, better) => { for (let was = Atomics.load(grid, i); better(v, was); ) { const now = Atomics.compareExchange(grid, i, was, v); if (now === was) return; was = now; } };
 const higher = (v, was) => v > was, lower = (v, was) => was === EMPTY || v < was;
 const EMPTY = -32768;
-const KIND = { 1: "other", 2: "ground", 3: "plant", 4: "plant", 5: "plant", 6: "roof", 17: "bridge", ...own?.kinds };
+const KIND = { 1: "other", 2: "ground", 3: "plant", 4: "plant", 5: "plant", 6: "roof", 17: "bridge", ...(grids.high && { 18: "high" }), ...own?.kinds };
 
 async function bytesOf(key) {
   for (let tries = 0; ; tries++) {

@@ -16,6 +16,21 @@ const yearOf = (name) => Math.max(0, ...(name.match(/(?:19|20)\d\d/g) ?? []).map
 const OWN = [TURKU_SCAN];
 const US = { name: "US Geological Survey 3DEP", license: "Public domain", url: "https://www.usgs.gov/3d-elevation-program" };
 
+/** Scans that mark everything high above the street as noise (18), tall towers included. Dallas's stops at about 45 m, so its skyline is only in those points. */
+const LOFTY = new Set(["TX_Pecos_Dallas_B3_2018"]);
+
+/** Adds the high points of a scan like that to its other points. A roof has points at its own height all around it, and a bird or a speck of dust doesn't. */
+export function withHigh(other, high, n) {
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const k = r * n + c, v = high[k];
+    if (v === EMPTY || v <= other[k]) continue;
+    let near = 0;
+    for (let j = Math.max(0, r - 2); j <= Math.min(n - 1, r + 2); j++) for (let i = Math.max(0, c - 2); i <= Math.min(n - 1, c + 2); i++) { const o = high[j * n + i]; if (o !== EMPTY && Math.abs(o - v) < 40) near++; }
+    if (near >= 5) other[k] = v;
+  }
+  return other;
+}
+
 /** The newest public scan that covers a spot, or null. */
 export async function newestScan([lat, lon]) {
   const own = OWN.find(({ box: [s, w, n, e] }) => lat > s && lat < n && lon > w && lon < e);
@@ -42,10 +57,10 @@ async function piecesOf(root, center, half, depth) {
 
 /** Heights in decimeters above the sea for every square meter, row by row from the northwest. `depth` 10 is a few points per square meter. */
 export async function readScan(name, center, half, { depth = 10, say = () => {} } = {}) {
-  const n = half * 2, key = createHash("sha256").update(JSON.stringify([name, center, half, depth, 1])).digest("hex").slice(0, 20), file = (k) => join(cacheDir, `scan-${key}-${k}.bin`);
+  const n = half * 2, key = createHash("sha256").update(JSON.stringify([name, center, half, depth, LOFTY.has(name) ? "high" : 1])).digest("hex").slice(0, 20), file = (k) => join(cacheDir, `scan-${key}-${k}.bin`);
   if (KINDS.every((k) => existsSync(file(k)))) return { n, half, ...Object.fromEntries(KINDS.map((k) => { const b = readFileSync(file(k)); return [k, new Int16Array(b.buffer, b.byteOffset, n * n)]; })) };
   const own = OWN.find((o) => o.name === name), root = `${STORE}${name}/`, tiles = own ? new Set(own.tiles(center, half)) : await piecesOf(root, center, half, depth);
-  const grids = Object.fromEntries(KINDS.map((k) => [k, new Int16Array(new SharedArrayBuffer(n * n * 2)).fill(EMPTY)]));
+  const grids = Object.fromEntries([...KINDS, ...(LOFTY.has(name) ? ["high"] : [])].map((k) => [k, new Int16Array(new SharedArrayBuffer(n * n * 2)).fill(EMPTY)]));
   const queue = [...tiles], total = queue.length, crew = Math.max(2, Math.min(8, availableParallelism() - (own ? 1 : 3)));
   say(`Reading ${total} tiles of the laser scan ${name}...`);
   let done = 0, told = 0;
@@ -63,7 +78,8 @@ export async function readScan(name, center, half, { depth = 10, say = () => {} 
     // Several downloads wait at once while one tile is being read. A city's own files are a hundred times larger.
     for (let i = 0; i < (own ? 2 : 6); i++) next();
   })));
+  if (grids.high) withHigh(grids.other, grids.high, n);
   mkdirSync(cacheDir, { recursive: true });
   for (const k of KINDS) writeFileSync(file(k), Buffer.from(grids[k].buffer));
-  return { n, half, ...grids };
+  return { n, half, ...Object.fromEntries(KINDS.map((k) => [k, grids[k]])) };
 }

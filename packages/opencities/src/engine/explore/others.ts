@@ -4,7 +4,7 @@ import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { addTraveler } from "../beside.ts";
 import type { buildLight } from "../light.ts";
 import { loadAvatar } from "./avatar.ts";
-import { aboveHead, bubbleOf } from "./bubble.ts";
+import { aboveHead, bubbleOf, labelOf } from "./bubble.ts";
 import { isGear, isRide, type PaintName, type Way } from "./kit.ts";
 import { loadRide, type Ride } from "./rides/index.ts";
 import { nearestOf, type Step, trackOf } from "./track.ts";
@@ -13,7 +13,7 @@ import { nearestOf, type Step, trackOf } from "./track.ts";
 export type Other = Step & { way: Way; coat: PaintName };
 type Avatar = Awaited<ReturnType<typeof loadAvatar>>;
 /** `body` is what is seen of them, once it has loaded. */
-type One = { avatar: string; now: Other; track: ReturnType<typeof trackOf>; far: number; bubble: ReturnType<typeof bubbleOf>; body: Avatar | null; ride: Ride | null; /** What the ride is, or is becoming. */ riding: string; wanted: boolean; coming: boolean; grown: number; air: boolean; tries: number };
+type One = { avatar: string; now: Other; track: ReturnType<typeof trackOf>; far: number; bubble: ReturnType<typeof bubbleOf>; label: ReturnType<typeof labelOf>; body: Avatar | null; ride: Ride | null; /** What the ride is, or is becoming. */ riding: string; wanted: boolean; coming: boolean; grown: number; air: boolean; tries: number };
 
 /** How many people are drawn, how far away, in meters, and how many of them in cars. */
 const MOST = 12, REACH = 400, CARS = 4;
@@ -38,7 +38,7 @@ export function shelfOf() {
 export function othersOf({ scene, light, renderer, ground, folder, car }: { scene: THREE.Scene; light: ReturnType<typeof buildLight>["uniforms"]; renderer: THREE.WebGLRenderer; ground: (x: number, z: number) => number; /** Where the avatars are, and the car's file. */ folder: string; car: string }) {
   const all = new Map<string, One>(), shelf = shelfOf(), head = new THREE.Vector3();
   let gone = false, since = 1;
-  const strip = (o: One) => { o.wanted = false; o.body?.dispose(); o.body = null; o.ride?.dispose(); o.ride = null; o.riding = ""; o.grown = 0; };
+  const strip = (o: One) => { o.wanted = false; o.body?.dispose(); o.body = null; o.ride?.dispose(); o.ride = null; o.riding = ""; o.grown = 0; o.label.sprite.visible = false; };
   const here = (o: One) => !gone && o.wanted;
   /** Brings in the person, one at a time, so a crowd never holds up the picture. */
   let queue = Promise.resolve();
@@ -70,16 +70,17 @@ export function othersOf({ scene, light, renderer, ground, folder, car }: { scen
   };
   return {
     /** Someone moved, or arrived. */
-    set(id: string, avatar: string, step: Other, now = performance.now() / 1000) {
+    set(id: string, avatar: string, step: Other, name = "", now = performance.now() / 1000) {
       const had = all.get(id);
       if (had) { had.now = step; had.track.add(step, now); return; }
-      const bubble = bubbleOf();
-      addTraveler(scene, bubble.sprite);
-      all.set(id, { avatar, now: step, track: trackOf(step, now), far: Infinity, bubble, body: null, ride: null, riding: "", wanted: false, coming: false, grown: 0, air: false, tries: 0 });
+      const bubble = bubbleOf(), label = labelOf();
+      label.name(name);
+      addTraveler(scene, bubble.sprite, label.sprite);
+      all.set(id, { avatar, now: step, track: trackOf(step, now), far: Infinity, bubble, label, body: null, ride: null, riding: "", wanted: false, coming: false, grown: 0, air: false, tries: 0 });
       since = 1;
     },
     say(id: string, emoji: string) { const o = all.get(id); if (o?.body) o.bubble.say(emoji); },
-    remove(id: string) { const o = all.get(id); if (!o) return; all.delete(id); strip(o); o.bubble.dispose(); },
+    remove(id: string) { const o = all.get(id); if (!o) return; all.delete(id); strip(o); o.bubble.dispose(); o.label.dispose(); },
     clear() { for (const id of [...all.keys()]) this.remove(id); },
     /** `me` is where the person at this screen is, and `boost` makes up for the light when they are in the car. */
     step(dt: number, me: THREE.Vector3, eye: THREE.Vector3, boost: number, now = performance.now() / 1000) {
@@ -123,7 +124,11 @@ export function othersOf({ scene, light, renderer, ground, folder, car }: { scen
         const close = eye.distanceTo(head.set(p.x, p.y + 1.2, p.z)) < 1.2;
         if (close) body.group.visible = false;
         if (ride) ride.group.visible = eye.distanceTo(head) > 3;
-        o.bubble.step(dt, head.set(p.x, p.y + aboveHead(way), p.z), eye);
+        head.set(p.x, p.y + aboveHead(way), p.z);
+        // From far away, names would only cover the city.
+        const off = eye.distanceTo(head);
+        head.y += o.label.step(head, eye, off > 1.5 && off < 150);
+        o.bubble.step(dt, head, eye);
       }
     },
     dispose() { gone = true; this.clear(); shelf.dispose(); },

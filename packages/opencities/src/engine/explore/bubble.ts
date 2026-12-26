@@ -55,7 +55,7 @@ export function bubbleOf() {
   };
 }
 
-/** A name over the head of the person at this screen. Nobody else is ever sent it. */
+/** A name over someone's head. */
 export function labelOf() {
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }));
   sprite.center.set(0.5, 0);
