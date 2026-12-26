@@ -1,0 +1,180 @@
+{
+  "id": "us/los-angeles",
+  "name": "Los Angeles",
+  "region": "California",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "洛杉矶",
+      "region": "加利福尼亚州"
+    },
+    "es": {
+      "name": "Los Ángeles",
+      "region": "California"
+    },
+    "fr": {
+      "name": "Los Angeles",
+      "region": "Californie"
+    },
+    "ja": {
+      "name": "ロサンゼルス",
+      "region": "カリフォルニア州"
+    },
+    "de": {
+      "name": "Los Angeles",
+      "region": "Kalifornien"
+    },
+    "pt": {
+      "name": "Los Angeles",
+      "region": "Califórnia"
+    },
+    "it": {
+      "name": "Los Angeles",
+      "region": "California"
+    },
+    "ko": {
+      "name": "로스앤젤레스",
+      "region": "캘리포니아"
+    },
+    "hi": {
+      "name": "लॉस एंजिलस",
+      "region": "कैलिफ़ोर्निया"
+    },
+    "pl": {
+      "name": "Los Angeles",
+      "region": "Kalifornia"
+    },
+    "ru": {
+      "name": "Лос-Анджелес",
+      "region": "Калифорния"
+    },
+    "he": {
+      "name": "לוס אנג'לס",
+      "region": "קליפורניה"
+    },
+    "fi": {
+      "name": "Los Angeles",
+      "region": "Kalifornia"
+    },
+    "ar": {
+      "name": "لوس أنجلس",
+      "region": "كاليفورنيا"
+    },
+    "id": {
+      "name": "Los Angeles",
+      "region": "California"
+    },
+    "tr": {
+      "name": "Los Angeles",
+      "region": "Kaliforniya"
+    },
+    "vi": {
+      "name": "Los Angeles",
+      "region": "Ca Li"
+    },
+    "ne": {
+      "name": "लस एन्जलस",
+      "region": "क्यालिफोर्निया"
+    }
+  },
+  "kind": "city",
+  "center": [
+    34.09,
+    -118.285
+  ],
+  "reach": 7000,
+  "population": 4030904,
+  "populationSource": "https://www.openstreetmap.org/relation/207359",
+  "qualifies": "Los Angeles has about 4,030,904 people.",
+  "osm": "relation/207359",
+  "wikidata": "Q65",
+  "style": "city",
+  "maintainers": [
+    "zhou-boxuan"
+  ],
+  "photos": [
+    1400,
+    3220,
+    7350
+  ],
+  "photoSpots": {
+    "near": [
+      34.052,
+      -118.25
+    ],
+    "mid": [
+      34.12,
+      -118.31
+    ]
+  },
+  "most": 44200,
+  "counts": {
+    "mapped": 207413,
+    "drawn": 44200,
+    "recorded": 40443,
+    "floors": 603,
+    "guessed": 3154,
+    "sections": 12903,
+    "bridges": 2921,
+    "trees": 63699,
+    "mappedTrees": 3699,
+    "canopy": 82870,
+    "measured": 42728,
+    "notMeasured": 1493
+  },
+  "relief": 313,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "USDA NAIP through USGS",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-aerial-photography-national-agriculture-imagery-program-naip",
+      "used": "Aerial photos, and where trees stand in parks"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and ground heights from the 2023 laser scan"
+    }
+  ],
+  "measured": "2026-12-26",
+  "heights": "Measured by the 2023 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "view": {
+    "at": [
+      34.0525,
+      -118.2525
+    ],
+    "facing": 28,
+    "distance": 2500,
+    "rise": 0.2
+  },
+  "walk": {
+    "at": [
+      34.0558,
+      -118.2458
+    ],
+    "facing": 125,
+    "rise": 0.05
+  },
+  "landmarks": [
+    {"id":"w422130705","name":"Griffith Observatory","names":{"zh":"格里菲斯天文台","es":"Observatorio Griffith","fr":"Observatoire Griffith","ja":"グリフィス天文台","de":"Griffith-Observatorium","pt":"Observatório Griffith","it":"Osservatorio di Griffith","ko":"그리피스 천문대","hi":"ग्रिफ़िथ वेधशाला","pl":"Obserwatorium Griffitha","ru":"Обсерватория Гриффита","he":"מצפה הכוכבים גריפית'","fi":"Griffithin observatorio","ar":"مرصد جريفيث","id":"Observatorium Griffith"}},
+    {"id":"r6333150","name":"Walt Disney Concert Hall","names":{"zh":"华特·迪士尼音乐厅","es":"Walt Disney Concert Hall","fr":"Walt Disney Concert Hall","ja":"ウォルト・ディズニー・コンサートホール","de":"Walt Disney Concert Hall","pt":"Walt Disney Concert Hall","it":"Walt Disney Concert Hall","ko":"월트 디즈니 콘서트홀","pl":"Walt Disney Concert Hall","ru":"Концертный зал имени Уолта Диснея","he":"אולם הקונצרטים על שם וולט דיסני","fi":"Walt Disney Concert Hall","ar":"قاعة والت ديزني للحفلات الموسيقية","id":"Gedung Konser Walt Disney","tr":"Walt Disney Concert Hall","vi":"Nhà biểu diễn nhạc Walt Disney"}},
+    {"id":"w424105908","name":"TCL Chinese Theatre","names":{"zh":"中国戏院","es":"Grauman's Chinese Theatre","fr":"Grauman's Chinese Theatre","ja":"グローマンズ・チャイニーズ・シアター","de":"Grauman’s Chinese Theatre","pt":"TCL Chinese Theater","it":"Grauman's Chinese Theatre","ko":"TCL 차이니즈 시어터","pl":"Grauman's Chinese Theatre","ru":"Китайский театр TLC","he":"התיאטרון הסיני של גראומן","fi":"Grauman’s Chinese Theatre","ar":"مسرح غرومان الصيني","id":"Grauman's Chinese Theatre","tr":"TCL Çin Tiyatrosu"}},
+    {"id":"r6333145","name":"Los Angeles City Hall","names":{"zh":"洛杉矶市政厅","es":"Ayuntamiento de Los Ángeles","fr":"Hôtel de ville de Los Angeles","ja":"ロサンゼルス市庁舎","de":"Los Angeles City Hall","pt":"Los Angeles City Hall","it":"Municipio di Los Angeles","ko":"로스앤젤레스 시청","pl":"Los Angeles City Hall","ru":"Ратуша Лос-Анджелеса","he":"בניין העירייה של לוס אנג'לס","ar":"مبنى بلدية لوس أنجلوس","id":"Balai Kota Los Angeles","tr":"Los Angeles Belediye Binası"}},
+    {"id":"w422141102","name":"Capitol Records Building","names":{"zh":"国会唱片大楼","es":"Capitol Records Building","fr":"Capitol Records Building","ja":"キャピトル・レコード","de":"Capitol Records Building","pt":"Prédio da Capitol Records","it":"Capitol Records Building","ko":"캐피틀 레코드 빌딩"}}
+  ]
+}

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { area } from "../src/builder/geo.mjs";
 import { shapeBridge } from "../src/builder/bridges.mjs";
-import { cells, fromScan, liftDecks, towersOf } from "../src/builder/measure.mjs";
+import { cells, fromScan, liftDecks, stoodBefore, towersOf } from "../src/builder/measure.mjs";
 import { EMPTY, withHigh } from "../src/builder/scan.mjs";
 import { color } from "../src/builder/sections.mjs";
 
@@ -27,6 +27,16 @@ test("a tower on a wide base is found in the scan", () => {
 
 test("a building the scan barely saw keeps its old height", () => {
   assert.equal(fromScan(ring, points.slice(0, 100), 1600), null);
+});
+
+test("a building older than the scan, or a house, can't have been built since", () => {
+  assert.equal(stoodBefore({ year: "1928-04-26" }, 2023), true);
+  assert.equal(stoodBefore({ use: "house" }, 2023), true);
+  // A tower that may be newer, or that says nothing about its age, keeps the height on the map.
+  assert.equal(stoodBefore({ year: "2024", use: "apartments" }, 2023), false);
+  assert.equal(stoodBefore({ year: "2023" }, 2023), false);
+  assert.equal(stoodBefore({ use: "commercial" }, 2023), false);
+  assert.equal(stoodBefore(undefined, 2023), false);
 });
 
 test("pure colors become daylight colors, and calm ones stay", () => {
