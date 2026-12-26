@@ -7,7 +7,7 @@ import type { Deck } from "../hills.ts";
 import { pick, type Solid } from "../pick.ts";
 import { type Body, stopsOf } from "../traffic.ts";
 import { loadAvatar } from "./avatar.ts";
-import { aboveHead, bubbleOf, labelOf } from "./bubble.ts";
+import { aboveHead, bubbleOf, fits, labelOf } from "./bubble.ts";
 import { lampOf } from "./lamp.ts";
 import { type Other, othersOf } from "./others.ts";
 import { isGear, isRide, type PaintName, type RideName, type Way } from "./kit.ts";
@@ -466,7 +466,7 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
       lamp.step(coupe);
       if (roam) {
         avatar.group.visible = false;
-        others?.step(dt, at, camera.position, 1);
+        others?.step(dt, at, camera, 1);
         bubble.sprite.visible = label.sprite.visible = false;
         return aim.set(at.x, at.y + 1.5, at.z);
       }
@@ -509,9 +509,9 @@ export async function explorer({ tunnels = [], pits, city, renderer, solids, dec
       camera.updateProjectionMatrix();
       camera.lookAt(hit.copy(aim));
       camera.updateMatrixWorld();
-      others?.step(dt, at, eye, coupe ? 1.7 : 1);
+      others?.step(dt, at, camera, coupe ? 1.7 : 1);
       head.set(at.x, at.y + aboveHead(now), at.z);
-      head.y += label.step(head, eye, away > 1.5);
+      head.y += label.step(head, eye, away > 1.5, fits(camera));
       bubble.step(dt, head, eye);
       return aim;
     },
