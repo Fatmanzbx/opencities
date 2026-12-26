@@ -2,8 +2,8 @@
   "name": "opencities-live",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "durable_objects": { "bindings": [{ "name": "Room", "class_name": "Room" }, { "name": "Door", "class_name": "Door" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Door"] }],
+  "durable_objects": { "bindings": [{ "name": "Room", "class_name": "Room" }, { "name": "Door", "class_name": "Door" }, { "name": "Board", "class_name": "Board" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Door"] }, { "tag": "v3", "new_sqlite_classes": ["Board"] }],
   // The sites that may connect, separated by commas.
   "vars": { "ORIGINS": "https://opencities.dev" },
   // How often one address may join a room. Schools and offices share one, so it is generous.
