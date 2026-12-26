@@ -5,6 +5,7 @@ import { labelled, match } from "../src/builder/sights.mjs";
 import { downhill, dropOn, fallsFrom, streamThrough } from "../src/builder/falls.mjs";
 import { inside, insideOf } from "../src/builder/geo.mjs";
 import { believable, endsAtBorder, photoKey, PHOTOS, photosAt, raisePeaks, stepsOf, toneOf } from "../src/builder/ground.mjs";
+import { springColor } from "../src/builder/dallas.mjs";
 import { fromTiles, sharpen } from "../src/builder/japan.mjs";
 import sharp from "sharp";
 import { buildScene, nearRoads, tooSteep } from "../src/builder/scene.mjs";
@@ -181,4 +182,17 @@ test("a spot named by hand needs a node, a name and a kind", () => {
   assert.deepEqual(checkNamed([{ id: "n1", kind: "camp", name: "Base Camp" }, { id: "n2", kind: "icefall", name: "Khumbu Icefall" }]), []);
   for (const bad of [{ id: "w1", kind: "camp", name: "Base Camp" }, { id: "n1", kind: "hotel", name: "Base Camp" }, { id: "n1", kind: "camp" }]) assert.equal(checkNamed([bad]).length, 1);
   assert.equal(checkNamed({}).length, 1);
+});
+
+test("Dallas's drought photo turns green only where grass grows in spring", () => {
+  assert.equal(photosAt("us", [32.7763, -96.7969]), PHOTOS.dallas);
+  assert.equal(photosAt("us", [32.7555, -97.3308]), PHOTOS.us);
+  assert.ok(PHOTOS.dallas.leaves && !PHOTOS.dallas.snowy && !endsAtBorder(PHOTOS.dallas));
+  // Dry grass, a parking lot of the same color, a white roof beside trees, and a street in a tower's shadow.
+  const dry = [160, 145, 115], alive = [200, 60, 70], paved = [100, 95, 90], fine = Buffer.from([...dry, ...dry, 240, 238, 230, 30, 32, 45]);
+  const got = [...springColor(fine, Buffer.from([...alive, ...paved, ...alive, ...paved]))], spot = (i) => got.slice(i * 3, i * 3 + 3);
+  assert.ok(spot(0)[1] > spot(0)[0] * 1.08 && spot(0)[1] > spot(0)[2] * 1.2, "grass is green");
+  assert.ok(spot(1)[1] <= spot(1)[0], "pavement isn't");
+  assert.deepEqual(spot(2), [240, 238, 230]);
+  assert.ok(Math.min(...spot(3)) > 60, "shade is lighter");
 });

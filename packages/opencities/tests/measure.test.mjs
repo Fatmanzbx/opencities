@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { area } from "../src/builder/geo.mjs";
 import { shapeBridge } from "../src/builder/bridges.mjs";
 import { cells, fromScan, liftDecks, towersOf } from "../src/builder/measure.mjs";
-import { EMPTY } from "../src/builder/scan.mjs";
+import { EMPTY, withHigh } from "../src/builder/scan.mjs";
 import { color } from "../src/builder/sections.mjs";
 
 // A 40 by 40 meter block, in half meters, with a 20 by 20 meter tower in one corner.
@@ -107,4 +107,15 @@ test("an inland bridge keeps the height the scan saw, and doesn't fall to the ri
   assert.ok(heights(wrong[0]).every((v) => v < 217));
   countFromSea(scene); liftDecks({ n, half, bridge }, scene.decks, river);
   assert.ok(heights(scene.decks[0]).every((v) => Math.abs(v - 243.1) < 0.1));
+});
+
+test("a scan that calls towers noise gives their roofs back, without its birds", () => {
+  const n = 20, other = new Int16Array(n * n).fill(EMPTY), high = new Int16Array(n * n).fill(EMPTY);
+  other.fill(1300, 0, n);
+  for (let r = 5; r < 10; r++) for (let c = 5; c < 10; c++) high[r * n + c] = 4100 + c;
+  high[15 * n + 15] = 6000;
+  withHigh(other, high, n);
+  assert.equal(other[7 * n + 7], 4107);
+  assert.equal(other[15 * n + 15], EMPTY);
+  assert.equal(other[3], 1300);
 });

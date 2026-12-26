@@ -1,0 +1,169 @@
+{
+  "id": "us/dallas",
+  "name": "Dallas",
+  "region": "Texas",
+  "country": "United States",
+  "names": {
+    "zh": {
+      "name": "达拉斯",
+      "region": "得克萨斯州"
+    },
+    "es": {
+      "name": "Dallas",
+      "region": "Texas"
+    },
+    "fr": {
+      "name": "Dallas",
+      "region": "Texas"
+    },
+    "ja": {
+      "name": "ダラス",
+      "region": "テキサス州"
+    },
+    "de": {
+      "name": "Dallas",
+      "region": "Texas"
+    },
+    "pt": {
+      "name": "Dallas",
+      "region": "Texas"
+    },
+    "it": {
+      "name": "Dallas",
+      "region": "Texas"
+    },
+    "ko": {
+      "name": "댈러스",
+      "region": "텍사스"
+    },
+    "hi": {
+      "name": "डैलस",
+      "region": "टेक्सास"
+    },
+    "pl": {
+      "name": "Dallas",
+      "region": "Teksas"
+    },
+    "ru": {
+      "name": "Даллас",
+      "region": "Техас"
+    },
+    "he": {
+      "name": "דאלאס",
+      "region": "טקסס"
+    },
+    "fi": {
+      "name": "Dallas",
+      "region": "Texas"
+    },
+    "ar": {
+      "name": "دالاس",
+      "region": "تكساس"
+    },
+    "id": {
+      "name": "Dallas",
+      "region": "Texas"
+    },
+    "tr": {
+      "name": "Dallas",
+      "region": "Teksas"
+    },
+    "vi": {
+      "name": "Dallas",
+      "region": "Texas"
+    },
+    "ne": {
+      "name": "Dallas",
+      "region": "Texas"
+    }
+  },
+  "kind": "city",
+  "center": [
+    32.77627,
+    -96.79686
+  ],
+  "reach": 6000,
+  "population": 1288457,
+  "populationSource": "https://www.openstreetmap.org/relation/6571629",
+  "qualifies": "Dallas has about 1,288,457 people.",
+  "osm": "relation/6571629",
+  "wikidata": "Q16557",
+  "style": "dallas",
+  "maintainers": [
+    "ttaegel"
+  ],
+  "photos": [
+    1200,
+    2760,
+    6300
+  ],
+  "most": 44200,
+  "counts": {
+    "mapped": 63605,
+    "drawn": 44200,
+    "recorded": 221,
+    "floors": 1031,
+    "guessed": 42948,
+    "sections": 3842,
+    "bridges": 1715,
+    "trees": 62718,
+    "mappedTrees": 2718,
+    "canopy": 202699,
+    "measured": 43964,
+    "notMeasured": 245
+  },
+  "relief": 61,
+  "built": "2026-12-26",
+  "added": "2026-12-26",
+  "view": {
+    "at": [
+      32.779,
+      -96.803
+    ],
+    "facing": 55,
+    "distance": 1250,
+    "rise": 0.15
+  },
+  "landmarks": [
+    {"id":"w1428779225","name":"Reunion Tower","names":{"zh":"重逢塔","es":"Torre Reunión","fr":"Reunion Tower","ja":"リユニオンタワー","de":"Reunion Tower","pt":"Reunion Tower","it":"Reunion Tower","pl":"Wieża Reunion"}},
+    {"id":"w727595366","name":"Texas School Book Depository"},
+    {"id":"w27129838","name":"Dallas City Hall","names":{"zh":"達拉斯市政廳","es":"Ayuntamiento de Dallas","fr":"Hôtel de ville de Dallas","de":"Dallas City Hall","ru":"Далласская ратуша","id":"Balai Kota Dallas"}},
+    {"id":"w618964796","name":"Perot Museum of Nature and Science","names":{"zh":"培罗特自然科学博物馆","ja":"ペロー自然科学博物館","he":"מוזיאון פרות לטבע ולמדע"}},
+    {"id":"w27113243","name":"Hall of State","names":{}}
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap contributors",
+      "license": "ODbL-1.0",
+      "url": "https://www.openstreetmap.org/copyright",
+      "used": "Buildings, streets, water, parks"
+    },
+    {
+      "name": "Terrain Tiles (Mapzen, hosted by AWS)",
+      "license": "Various open licenses",
+      "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "used": "Ground heights"
+    },
+    {
+      "name": "US Geological Survey 3DEP",
+      "license": "Public domain",
+      "url": "https://www.usgs.gov/3d-elevation-program",
+      "used": "Building heights and ground heights from the 2018 laser scan"
+    },
+    {
+      "name": "USDA NAIP photos through USGS, and contains modified Copernicus Sentinel data 2026, edited by OpenCities",
+      "license": "Public domain, and Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+      "used": "Aerial photos, and where trees stand in parks"
+    }
+  ],
+  "measured": "2026-12-26",
+  "heights": "Measured by the 2018 laser scan where possible, otherwise from OpenStreetMap or estimated",
+  "walk": {
+    "at": [
+      32.77865,
+      -96.80835
+    ],
+    "facing": 75
+  }
+}
